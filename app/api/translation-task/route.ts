@@ -1,0 +1,120 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { calculateStreak, isCompletedToday } from '@/lib/streak-calculator'
+
+export async function GET(request: NextRequest) {
+    try {
+        const searchParams = request.nextUrl.searchParams
+        const userId = searchParams.get('userId') || 'default-user'
+
+        // Fetch the translation task
+        const translationTask = await prisma.translationTask.findFirst({
+            where: {
+                userId,
+            },
+        })
+
+        // Check if task needs daily reset
+        if (translationTask && translationTask.lastCompletedAt) {
+            const completedToday = isCompletedToday(translationTask.lastCompletedAt)
+
+            if (!completedToday && translationTask.isCompleted) {
+                // Reset the task for today
+                await prisma.translationTask.update({
+                    where: {
+                        id: translationTask.id,
+                    },
+                    data: {
+                        isCompleted: false,
+                        completedAt: null,
+                    },
+                })
+
+                translationTask.isCompleted = false
+                translationTask.completedAt = null
+            }
+        }
+
+        return NextResponse.json({
+            success: true,
+            data: translationTask,
+        })
+    } catch (error) {
+        console.error('Error fetching translation task:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to fetch translation task',
+            },
+            { status: 500 }
+        )
+    }
+}
+
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json()
+        const { userId = 'default-user', taskId } = body
+
+        // Get the translation task
+        const task = await prisma.translationTask.findUnique({
+            where: {
+                id: taskId,
+            },
+        })
+
+        if (!task) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Translation task not found',
+                },
+                { status: 404 }
+            )
+        }
+
+        // Check if already completed today
+        if (isCompletedToday(task.lastCompletedAt)) {
+            return NextResponse.json({
+                success: true,
+                data: task,
+                message: 'Already completed today',
+            })
+        }
+
+        // Calculate new streak
+        const newStreakData = calculateStreak(
+            task.lastCompletedAt,
+            task.currentStreak,
+            task.longestStreak
+        )
+
+        // Update task
+        const updatedTask = await prisma.translationTask.update({
+            where: {
+                id: taskId,
+            },
+            data: {
+                isCompleted: true,
+                completedAt: new Date(),
+                currentStreak: newStreakData.currentStreak,
+                longestStreak: newStreakData.longestStreak,
+                lastCompletedAt: newStreakData.lastCompletedAt,
+            },
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: updatedTask,
+        })
+    } catch (error) {
+        console.error('Error completing translation task:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to complete translation task',
+            },
+            { status: 500 }
+        )
+    }
+}

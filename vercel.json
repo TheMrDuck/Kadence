@@ -1,0 +1,16 @@
+{
+    "version": 2,
+    "builds": [
+        {
+            "src": "package.json",
+            "use": "@vercel/next"
+        }
+    ],
+    "env": {
+        "DATABASE_URL": "@database_url",
+        "ALADHAN_API_URL": "https://api.aladhan.com/v1",
+        "PRAYER_TIMES_CITY": "Cairo",
+        "PRAYER_TIMES_COUNTRY": "Egypt",
+        "PRAYER_TIMES_METHOD": "5"
+    }
+}

@@ -1,0 +1,187 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scheduleItems       ScheduleItem[]
+  prayerTimes         PrayerTime[]
+  exams               Exam[]
+  learningPaths       LearningPath[]
+  learningStreaks     LearningStreak[]
+  technicalCourses    TechnicalCourse[]
+  courseProgress      TechnicalCourseProgress[]
+  courseStreaks       TechnicalCourseStreak[]
+  translationTasks    TranslationTask[]
+  globalStreaks       GlobalStreak[]
+}
+
+model ScheduleItem {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dayOfWeek   String   // "Saturday", "Sunday", "Monday", "Tuesday"
+  title       String
+  startTime   String   // "09:45"
+  endTime     String   // "11:00"
+  type        String   // "transportation", "lecture"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, dayOfWeek])
+}
+
+model PrayerTime {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  fajr      String
+  dhuhr     String
+  asr       String
+  maghrib   String
+  isha      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model Exam {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject     String
+  examDate    DateTime  @db.Date
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, examDate])
+}
+
+model LearningPath {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String   // "Busuu - Chinese", "Busuu - Italian", "Renshuu - Japanese", "Shinobi - Japanese Reading"
+  platform    String   // "Busuu", "Renshuu", "Shinobi"
+  language    String   // "Chinese", "Italian", "Japanese"
+  progress    Float    @default(0) // 0-100
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  streaks LearningStreak[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model LearningStreak {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningPathId  String
+  learningPath    LearningPath @relation(fields: [learningPathId], references: [id], onDelete: Cascade)
+  currentStreak   Int       @default(0)
+  longestStreak   Int       @default(0)
+  lastCompletedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, learningPathId])
+  @@index([userId, learningPathId])
+}
+
+model TechnicalCourse {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String   // "Python Capstone (Coursera)", "IBM Full-Stack Cloud Developer"
+  platform    String   // "Coursera", "IBM"
+  progress    Float    @default(0) // 0-100
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  progressRecords TechnicalCourseProgress[]
+  streaks         TechnicalCourseStreak[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model TechnicalCourseProgress {
+  id                String          @id @default(cuid())
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  technicalCourseId String
+  technicalCourse   TechnicalCourse @relation(fields: [technicalCourseId], references: [id], onDelete: Cascade)
+  completedAt       DateTime        @default(now())
+  progressSnapshot  Float           // Progress at time of completion
+  createdAt         DateTime        @default(now())
+
+  @@index([userId, technicalCourseId])
+}
+
+model TechnicalCourseStreak {
+  id                String          @id @default(cuid())
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  technicalCourseId String
+  technicalCourse   TechnicalCourse @relation(fields: [technicalCourseId], references: [id], onDelete: Cascade)
+  currentStreak     Int             @default(0)
+  longestStreak     Int             @default(0)
+  lastCompletedAt   DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([userId, technicalCourseId])
+  @@index([userId, technicalCourseId])
+}
+
+model TranslationTask {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String    @default("Renshuu UI Translation (10 sentences)")
+  targetCount     Int       @default(10)
+  isCompleted     Boolean   @default(false)
+  completedAt     DateTime?
+  currentStreak   Int       @default(0)
+  longestStreak   Int       @default(0)
+  lastCompletedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model GlobalStreak {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentStreak   Int      @default(0)
+  longestStreak   Int      @default(0)
+  lastUpdatedAt   DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId])
+  @@index([userId])
+}

@@ -1,0 +1,146 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { calculateStreak, isCompletedToday } from '@/lib/streak-calculator'
+
+export async function GET(request: NextRequest) {
+    try {
+        const searchParams = request.nextUrl.searchParams
+        const userId = searchParams.get('userId') || 'default-user'
+
+        // Fetch all technical courses with their streaks
+        const courses = await prisma.technicalCourse.findMany({
+            where: {
+                userId,
+            },
+            include: {
+                streaks: true,
+                progressRecords: {
+                    orderBy: {
+                        completedAt: 'desc',
+                    },
+                    take: 10,
+                },
+            },
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: courses,
+        })
+    } catch (error) {
+        console.error('Error fetching technical courses:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to fetch technical courses',
+            },
+            { status: 500 }
+        )
+    }
+}
+
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json()
+        const { userId = 'default-user', technicalCourseId, progress } = body
+
+        // Get the technical course and its streak
+        const course = await prisma.technicalCourse.findUnique({
+            where: {
+                id: technicalCourseId,
+            },
+            include: {
+                streaks: true,
+            },
+        })
+
+        if (!course) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Technical course not found',
+                },
+                { status: 404 }
+            )
+        }
+
+        const streak = course.streaks[0]
+
+        // Check if already completed today
+        if (streak && isCompletedToday(streak.lastCompletedAt)) {
+            return NextResponse.json({
+                success: true,
+                data: course,
+                message: 'Already completed today',
+            })
+        }
+
+        // Calculate new streak
+        const newStreakData = calculateStreak(
+            streak?.lastCompletedAt || null,
+            streak?.currentStreak || 0,
+            streak?.longestStreak || 0
+        )
+
+        // Update or create streak
+        const updatedStreak = await prisma.technicalCourseStreak.upsert({
+            where: {
+                userId_technicalCourseId: {
+                    userId,
+                    technicalCourseId,
+                },
+            },
+            update: {
+                currentStreak: newStreakData.currentStreak,
+                longestStreak: newStreakData.longestStreak,
+                lastCompletedAt: newStreakData.lastCompletedAt,
+            },
+            create: {
+                userId,
+                technicalCourseId,
+                currentStreak: newStreakData.currentStreak,
+                longestStreak: newStreakData.longestStreak,
+                lastCompletedAt: newStreakData.lastCompletedAt,
+            },
+        })
+
+        // Update progress if provided
+        let updatedCourse = course
+        if (progress !== undefined) {
+            updatedCourse = await prisma.technicalCourse.update({
+                where: {
+                    id: technicalCourseId,
+                },
+                data: {
+                    progress,
+                },
+            })
+
+            // Record progress history
+            await prisma.technicalCourseProgress.create({
+                data: {
+                    userId,
+                    technicalCourseId,
+                    progressSnapshot: progress,
+                },
+            })
+        }
+
+        return NextResponse.json({
+            success: true,
+            data: {
+                ...updatedCourse,
+                streaks: [updatedStreak],
+            },
+        })
+    } catch (error) {
+        console.error('Error updating technical course:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to update technical course',
+            },
+            { status: 500 }
+        )
+    }
+}
