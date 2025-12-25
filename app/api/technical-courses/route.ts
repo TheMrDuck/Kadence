@@ -114,6 +114,9 @@ export async function POST(request: NextRequest) {
                 data: {
                     progress,
                 },
+                include: {
+                    streaks: true,
+                },
             })
 
             // Record progress history
