@@ -79,6 +79,7 @@ async function main() {
         { name: 'Busuu - Italian', platform: 'Busuu', language: 'Italian', progress: 0 },
         { name: 'Renshuu - Japanese', platform: 'Renshuu', language: 'Japanese', progress: 0 },
         { name: 'Shinobi - Japanese Reading', platform: 'Shinobi', language: 'Japanese', progress: 0 },
+        { name: 'Gaijin Mode - Speaking Practice', platform: 'Gaijin Mode', language: 'Japanese', progress: 0 },
     ]
 
     for (const path of learningPaths) {
