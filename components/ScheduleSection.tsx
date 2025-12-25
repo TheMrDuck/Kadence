@@ -46,7 +46,7 @@ export default function ScheduleSection() {
             <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-slide-up">
                 <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
                     <span className="text-3xl">📅</span>
-                    Today's Schedule
+                    Today&apos;s Schedule
                 </h2>
                 <div className="text-center py-8">
                     <p className="text-gray-300 text-lg">
@@ -62,7 +62,7 @@ export default function ScheduleSection() {
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-slide-up">
             <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
                 <span className="text-3xl">📅</span>
-                {schedule.dayOfWeek}'s Schedule
+                {schedule.dayOfWeek}&apos;s Schedule
             </h2>
             <div className="space-y-3">
                 {schedule.items.map((item) => (
