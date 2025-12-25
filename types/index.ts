@@ -166,11 +166,11 @@ export interface ExamWithCountdown extends Exam {
 }
 
 export interface LearningPathWithStreak extends LearningPath {
-    streak: LearningStreak
+    streaks: LearningStreak[]
 }
 
 export interface TechnicalCourseWithStreak extends TechnicalCourse {
-    streak: TechnicalCourseStreak
+    streaks: TechnicalCourseStreak[]
 }
 
 export interface GlobalStreakSummary {
