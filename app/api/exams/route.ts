@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { differenceInDays } from 'date-fns'
 
+export const dynamic = 'force-dynamic'
+
 const LAST_EXAM_DATE = new Date('2024-12-13')
 
 export async function GET(request: NextRequest) {

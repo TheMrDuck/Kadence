@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
 
+export const dynamic = 'force-dynamic'
+
 const UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
 
 export async function GET(request: NextRequest) {
