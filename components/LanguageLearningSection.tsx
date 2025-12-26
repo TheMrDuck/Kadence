@@ -47,6 +47,13 @@ export default function LanguageLearningSection() {
         }
     }
 
+    const isCompletedToday = (lastCompletedAt: Date | null | undefined): boolean => {
+        if (!lastCompletedAt) return false
+        const now = new Date()
+        const lastCompleted = new Date(lastCompletedAt)
+        return now.toDateString() === lastCompleted.toDateString()
+    }
+
     const getLanguageIcon = (language: string) => {
         const icons: { [key: string]: string } = {
             Chinese: '🇨🇳',
@@ -100,26 +107,16 @@ export default function LanguageLearningSection() {
                                 )}
                             </div>
 
-                            {/* Progress Bar */}
-                            <div className="mb-4">
-                                <div className="flex justify-between text-sm text-gray-300 mb-1">
-                                    <span>Progress</span>
-                                    <span>{Math.round(path.progress)}%</span>
-                                </div>
-                                <div className="w-full bg-gray-700/50 rounded-full h-3 overflow-hidden">
-                                    <div
-                                        className="bg-gradient-to-r from-blue-500 to-cyan-400 h-full rounded-full transition-all duration-500 ease-out"
-                                        style={{ width: `${path.progress}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-
                             {/* Complete Button */}
                             <button
                                 onClick={() => handleComplete(path.id, path.progress)}
-                                className="w-full py-2 bg-blue-500/30 hover:bg-blue-500/50 text-blue-200 rounded-lg transition-all duration-300 hover:scale-105 border border-blue-400/50 font-semibold"
+                                disabled={streak && isCompletedToday(streak.lastCompletedAt)}
+                                className={`w-full py-2 rounded-lg transition-all duration-300 border font-semibold ${streak && isCompletedToday(streak.lastCompletedAt)
+                                    ? 'bg-green-500/30 text-green-200 border-green-400/50 cursor-not-allowed'
+                                    : 'bg-blue-500/30 hover:bg-blue-500/50 text-blue-200 border-blue-400/50 hover:scale-105'
+                                    }`}
                             >
-                                ✓ Complete Today
+                                {streak && isCompletedToday(streak.lastCompletedAt) ? '✓ Completed' : '✓ Complete for Today'}
                             </button>
 
                             {streak && streak.lastCompletedAt && (
