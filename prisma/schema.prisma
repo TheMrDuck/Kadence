@@ -27,6 +27,7 @@ model User {
   courseStreaks       TechnicalCourseStreak[]
   translationTasks    TranslationTask[]
   globalStreaks       GlobalStreak[]
+  todoItems           TodoItem[]
 }
 
 model ScheduleItem {
@@ -41,6 +42,7 @@ model ScheduleItem {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  @@unique([userId, dayOfWeek, title, startTime])
   @@index([userId, dayOfWeek])
 }
 
@@ -184,4 +186,21 @@ model GlobalStreak {
 
   @@unique([userId])
   @@index([userId])
+}
+
+model TodoItem {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+  dueDate     DateTime? @db.Date
+  priority    String    @default("medium") // "low", "medium", "high"
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([userId, isCompleted])
 }

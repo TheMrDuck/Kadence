@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { calculateStreak, isCompletedToday } from '@/lib/streak-calculator'
+import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,19 +10,43 @@ export async function GET(request: NextRequest) {
         const userId = searchParams.get('userId') || 'default-user'
 
         // Fetch the translation task
-        const translationTask = await prisma.translationTask.findFirst({
+        let translationTask = await prisma.translationTask.findFirst({
             where: {
                 userId,
             },
         })
 
+        if (!translationTask) {
+            return NextResponse.json({
+                success: true,
+                data: null,
+            })
+        }
+
+        // Check if streak needs to be reset (when more than 1 day has passed)
+        const resetData = checkAndResetStreak(
+            translationTask.lastCompletedAt,
+            translationTask.currentStreak,
+            translationTask.longestStreak
+        )
+
+        if (resetData) {
+            // Reset the streak to 0
+            translationTask = await prisma.translationTask.update({
+                where: { id: translationTask.id },
+                data: {
+                    currentStreak: 0,
+                },
+            })
+        }
+
         // Check if task needs daily reset
-        if (translationTask && translationTask.lastCompletedAt) {
+        if (translationTask.lastCompletedAt) {
             const completedToday = isCompletedToday(translationTask.lastCompletedAt)
 
             if (!completedToday && translationTask.isCompleted) {
                 // Reset the task for today
-                await prisma.translationTask.update({
+                translationTask = await prisma.translationTask.update({
                     where: {
                         id: translationTask.id,
                     },
@@ -31,9 +55,6 @@ export async function GET(request: NextRequest) {
                         completedAt: null,
                     },
                 })
-
-                translationTask.isCompleted = false
-                translationTask.completedAt = null
             }
         }
 

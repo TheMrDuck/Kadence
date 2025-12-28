@@ -45,8 +45,20 @@ async function main() {
     ]
 
     for (const item of scheduleItems) {
-        await prisma.scheduleItem.create({
-            data: {
+        await prisma.scheduleItem.upsert({
+            where: {
+                userId_dayOfWeek_title_startTime: {
+                    userId,
+                    dayOfWeek: item.dayOfWeek,
+                    title: item.title,
+                    startTime: item.startTime,
+                },
+            },
+            update: {
+                endTime: item.endTime,
+                type: item.type,
+            },
+            create: {
                 userId,
                 ...item,
             },
@@ -140,6 +152,24 @@ async function main() {
         },
     })
     console.log('✓ Created translation task')
+
+    // Create sample todo items
+    const todoItems = [
+        { title: 'Review Machine Learning notes', description: 'Prepare for upcoming exam', priority: 'high' },
+        { title: 'Complete Python Capstone project', description: 'Finish module 3', priority: 'medium' },
+        { title: 'Practice Japanese kanji', priority: 'medium' },
+        { title: 'Update resume', priority: 'low' },
+    ]
+
+    for (const item of todoItems) {
+        await prisma.todoItem.create({
+            data: {
+                userId,
+                ...item,
+            },
+        })
+    }
+    console.log('✓ Created todo items')
 
     // Create global streak
     await prisma.globalStreak.create({

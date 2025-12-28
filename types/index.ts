@@ -140,6 +140,19 @@ export interface GlobalStreak {
     updatedAt: Date
 }
 
+export interface TodoItem {
+    id: string
+    userId: string
+    title: string
+    description?: string
+    isCompleted: boolean
+    completedAt?: Date
+    dueDate?: Date
+    priority: string
+    createdAt: Date
+    updatedAt: Date
+}
+
 // API Response Types
 export interface ApiResponse<T> {
     success: boolean

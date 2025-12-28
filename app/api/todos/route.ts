@@ -1,0 +1,165 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+
+export const dynamic = 'force-dynamic'
+
+export async function GET(request: NextRequest) {
+    try {
+        const searchParams = request.nextUrl.searchParams
+        const userId = searchParams.get('userId') || 'default-user'
+        const filter = searchParams.get('filter') // 'all', 'active', 'completed'
+
+        const where: any = { userId }
+
+        if (filter === 'active') {
+            where.isCompleted = false
+        } else if (filter === 'completed') {
+            where.isCompleted = true
+        }
+
+        const todos = await prisma.todoItem.findMany({
+            where,
+            orderBy: [
+                { isCompleted: 'asc' },
+                { createdAt: 'desc' },
+            ],
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: todos,
+        })
+    } catch (error) {
+        console.error('Error fetching todos:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to fetch todos',
+            },
+            { status: 500 }
+        )
+    }
+}
+
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json()
+        const { userId = 'default-user', title, description, dueDate, priority = 'medium' } = body
+
+        if (!title) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Title is required',
+                },
+                { status: 400 }
+            )
+        }
+
+        const todo = await prisma.todoItem.create({
+            data: {
+                userId,
+                title,
+                description,
+                dueDate: dueDate ? new Date(dueDate) : null,
+                priority,
+            },
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: todo,
+        })
+    } catch (error) {
+        console.error('Error creating todo:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to create todo',
+            },
+            { status: 500 }
+        )
+    }
+}
+
+export async function PATCH(request: NextRequest) {
+    try {
+        const body = await request.json()
+        const { todoId, title, description, isCompleted, dueDate, priority } = body
+
+        if (!todoId) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Todo ID is required',
+                },
+                { status: 400 }
+            )
+        }
+
+        const updateData: any = {}
+        if (title !== undefined) updateData.title = title
+        if (description !== undefined) updateData.description = description
+        if (dueDate !== undefined) updateData.dueDate = dueDate ? new Date(dueDate) : null
+        if (priority !== undefined) updateData.priority = priority
+
+        if (isCompleted !== undefined) {
+            updateData.isCompleted = isCompleted
+            updateData.completedAt = isCompleted ? new Date() : null
+        }
+
+        const todo = await prisma.todoItem.update({
+            where: { id: todoId },
+            data: updateData,
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: todo,
+        })
+    } catch (error) {
+        console.error('Error updating todo:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to update todo',
+            },
+            { status: 500 }
+        )
+    }
+}
+
+export async function DELETE(request: NextRequest) {
+    try {
+        const searchParams = request.nextUrl.searchParams
+        const todoId = searchParams.get('todoId')
+
+        if (!todoId) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Todo ID is required',
+                },
+                { status: 400 }
+            )
+        }
+
+        await prisma.todoItem.delete({
+            where: { id: todoId },
+        })
+
+        return NextResponse.json({
+            success: true,
+            message: 'Todo deleted successfully',
+        })
+    } catch (error) {
+        console.error('Error deleting todo:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to delete todo',
+            },
+            { status: 500 }
+        )
+    }
+}

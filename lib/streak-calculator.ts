@@ -75,3 +75,34 @@ export function calculateGlobalStreak(activityStreaks: number[]): number {
     if (activityStreaks.length === 0) return 0
     return Math.min(...activityStreaks)
 }
+
+/**
+ * Check if a streak should be reset due to missed days
+ * Returns updated streak data if reset is needed, or null if no reset needed
+ */
+export function checkAndResetStreak(
+    lastCompletedAt: Date | null,
+    currentStreak: number,
+    longestStreak: number
+): StreakData | null {
+    if (!lastCompletedAt) {
+        // No completion history, no reset needed
+        return null
+    }
+
+    const now = startOfDay(new Date())
+    const lastCompleted = startOfDay(new Date(lastCompletedAt))
+    const daysSinceLastCompletion = differenceInDays(now, lastCompleted)
+
+    // If more than 1 day has passed, reset the streak
+    if (daysSinceLastCompletion > 1) {
+        return {
+            currentStreak: 0,
+            longestStreak,
+            lastCompletedAt,
+        }
+    }
+
+    // No reset needed
+    return null
+}

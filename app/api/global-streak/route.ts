@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { calculateGlobalStreak } from '@/lib/streak-calculator'
+import { calculateGlobalStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 import { startOfWeek, addDays, format } from 'date-fns'
 
 export const dynamic = 'force-dynamic'
@@ -23,7 +23,53 @@ export async function GET(request: NextRequest) {
             }),
         ])
 
-        // Collect all current streaks
+        // Check and reset streaks if needed
+        for (const streak of learningStreaks) {
+            const resetData = checkAndResetStreak(
+                streak.lastCompletedAt,
+                streak.currentStreak,
+                streak.longestStreak
+            )
+            if (resetData) {
+                await prisma.learningStreak.update({
+                    where: { id: streak.id },
+                    data: { currentStreak: 0 },
+                })
+                streak.currentStreak = 0
+            }
+        }
+
+        for (const streak of courseStreaks) {
+            const resetData = checkAndResetStreak(
+                streak.lastCompletedAt,
+                streak.currentStreak,
+                streak.longestStreak
+            )
+            if (resetData) {
+                await prisma.technicalCourseStreak.update({
+                    where: { id: streak.id },
+                    data: { currentStreak: 0 },
+                })
+                streak.currentStreak = 0
+            }
+        }
+
+        if (translationTask) {
+            const resetData = checkAndResetStreak(
+                translationTask.lastCompletedAt,
+                translationTask.currentStreak,
+                translationTask.longestStreak
+            )
+            if (resetData) {
+                await prisma.translationTask.update({
+                    where: { id: translationTask.id },
+                    data: { currentStreak: 0 },
+                })
+                translationTask.currentStreak = 0
+            }
+        }
+
+        // Collect all current streaks (after potential resets)
         const allStreaks: number[] = [
             ...learningStreaks.map((s) => s.currentStreak),
             ...courseStreaks.map((s) => s.currentStreak),
@@ -36,9 +82,20 @@ export async function GET(request: NextRequest) {
         // Calculate global streak (minimum of all streaks)
         const currentGlobalStreak = calculateGlobalStreak(allStreaks)
 
-        // Count activities completed today
+        // Count activities completed TODAY (not just activities with streak > 0)
         const totalActivities = allStreaks.length
-        const activitiesCompleted = allStreaks.filter((streak) => streak > 0).length
+        let activitiesCompleted = 0
+
+        // Check learning paths completed today
+        activitiesCompleted += learningStreaks.filter(s => isCompletedToday(s.lastCompletedAt)).length
+
+        // Check technical courses completed today
+        activitiesCompleted += courseStreaks.filter(s => isCompletedToday(s.lastCompletedAt)).length
+
+        // Check translation task completed today
+        if (translationTask && isCompletedToday(translationTask.lastCompletedAt)) {
+            activitiesCompleted += 1
+        }
 
         // Generate weekly summary
         const weekStart = startOfWeek(new Date(), { weekStartsOn: 6 }) // Saturday

@@ -47,6 +47,13 @@ export default function TechnicalCoursesSection() {
         }
     }
 
+    const isCompletedToday = (lastCompletedAt: Date | null | undefined): boolean => {
+        if (!lastCompletedAt) return false
+        const now = new Date()
+        const lastCompleted = new Date(lastCompletedAt)
+        return now.toDateString() === lastCompleted.toDateString()
+    }
+
     const getCourseIcon = (platform: string) => {
         const icons: { [key: string]: string } = {
             Coursera: '🎓',
@@ -116,9 +123,13 @@ export default function TechnicalCoursesSection() {
                             {/* Complete Button */}
                             <button
                                 onClick={() => handleComplete(course.id, course.progress)}
-                                className="w-full py-2 bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 rounded-lg transition-all duration-300 hover:scale-105 border border-purple-400/50 font-semibold"
+                                disabled={streak && isCompletedToday(streak.lastCompletedAt)}
+                                className={`w-full py-2 rounded-lg transition-all duration-300 border font-semibold ${streak && isCompletedToday(streak.lastCompletedAt)
+                                        ? 'bg-green-500/30 text-green-200 border-green-400/50 cursor-not-allowed'
+                                        : 'bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 border-purple-400/50 hover:scale-105'
+                                    }`}
                             >
-                                ✓ Complete Today
+                                {streak && isCompletedToday(streak.lastCompletedAt) ? '✓ Completed' : '✓ Complete for Today'}
                             </button>
 
                             {streak && streak.lastCompletedAt && (

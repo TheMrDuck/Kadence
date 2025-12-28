@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { calculateStreak, isCompletedToday } from '@/lib/streak-calculator'
+import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,9 +19,41 @@ export async function GET(request: NextRequest) {
             },
         })
 
+        // Check and reset streaks if needed (when more than 1 day has passed)
+        for (const path of learningPaths) {
+            const streak = path.streaks[0]
+            if (streak) {
+                const resetData = checkAndResetStreak(
+                    streak.lastCompletedAt,
+                    streak.currentStreak,
+                    streak.longestStreak
+                )
+
+                if (resetData) {
+                    // Reset the streak to 0
+                    await prisma.learningStreak.update({
+                        where: { id: streak.id },
+                        data: {
+                            currentStreak: 0,
+                        },
+                    })
+                }
+            }
+        }
+
+        // Fetch updated data after potential resets
+        const updatedLearningPaths = await prisma.learningPath.findMany({
+            where: {
+                userId,
+            },
+            include: {
+                streaks: true,
+            },
+        })
+
         return NextResponse.json({
             success: true,
-            data: learningPaths,
+            data: updatedLearningPaths,
         })
     } catch (error) {
         console.error('Error fetching learning paths:', error)

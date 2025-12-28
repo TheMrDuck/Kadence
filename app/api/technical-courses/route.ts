@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { calculateStreak, isCompletedToday } from '@/lib/streak-calculator'
+import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,9 +25,47 @@ export async function GET(request: NextRequest) {
             },
         })
 
+        // Check and reset streaks if needed (when more than 1 day has passed)
+        for (const course of courses) {
+            const streak = course.streaks[0]
+            if (streak) {
+                const resetData = checkAndResetStreak(
+                    streak.lastCompletedAt,
+                    streak.currentStreak,
+                    streak.longestStreak
+                )
+
+                if (resetData) {
+                    // Reset the streak to 0
+                    await prisma.technicalCourseStreak.update({
+                        where: { id: streak.id },
+                        data: {
+                            currentStreak: 0,
+                        },
+                    })
+                }
+            }
+        }
+
+        // Fetch updated data after potential resets
+        const updatedCourses = await prisma.technicalCourse.findMany({
+            where: {
+                userId,
+            },
+            include: {
+                streaks: true,
+                progressRecords: {
+                    orderBy: {
+                        completedAt: 'desc',
+                    },
+                    take: 10,
+                },
+            },
+        })
+
         return NextResponse.json({
             success: true,
-            data: courses,
+            data: updatedCourses,
         })
     } catch (error) {
         console.error('Error fetching technical courses:', error)

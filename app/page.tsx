@@ -8,6 +8,7 @@ import LanguageLearningSection from '@/components/LanguageLearningSection'
 import TechnicalCoursesSection from '@/components/TechnicalCoursesSection'
 import TranslationTaskSection from '@/components/TranslationTaskSection'
 import GlobalStreakSection from '@/components/GlobalStreakSection'
+import TodoListSection from '@/components/TodoListSection'
 
 export default function Home() {
     const [mounted, setMounted] = useState(false)
@@ -56,6 +57,9 @@ export default function Home() {
 
                 {/* Translation Task */}
                 <TranslationTaskSection />
+
+                {/* To-Do List */}
+                <TodoListSection />
             </div>
         </main>
     )
