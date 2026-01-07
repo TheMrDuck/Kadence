@@ -37,6 +37,7 @@ export interface Exam {
     userId: string
     subject: string
     examDate: Date
+    examType: string
     isCompleted: boolean
     completedAt?: Date
     createdAt: Date

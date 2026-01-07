@@ -1,29 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { differenceInDays } from 'date-fns'
+import { differenceInDays, startOfDay } from 'date-fns'
 
 export const dynamic = 'force-dynamic'
-
-const LAST_EXAM_DATE = new Date('2024-12-13')
 
 export async function GET(request: NextRequest) {
     try {
         const searchParams = request.nextUrl.searchParams
         const userId = searchParams.get('userId') || 'default-user'
 
-        const now = new Date()
-
-        // Auto-hide entire section after 13/12
-        if (now > LAST_EXAM_DATE) {
-            return NextResponse.json({
-                success: true,
-                data: {
-                    exams: [],
-                    hideSection: true,
-                    message: 'All exams completed',
-                },
-            })
-        }
+        const now = startOfDay(new Date())
 
         // Fetch all exams
         const exams = await prisma.exam.findMany({
@@ -44,11 +30,21 @@ export async function GET(request: NextRequest) {
             }
         })
 
+        // Determine if section should be hidden
+        // Hide only if ALL exams are in the past
+        let hideSection = false
+        if (exams.length > 0) {
+            const allExamsPast = exams.every((exam) => {
+                return new Date(exam.examDate) < now
+            })
+            hideSection = allExamsPast
+        }
+
         return NextResponse.json({
             success: true,
             data: {
                 exams: examsWithCountdown,
-                hideSection: false,
+                hideSection,
             },
         })
     } catch (error) {
@@ -57,6 +53,46 @@ export async function GET(request: NextRequest) {
             {
                 success: false,
                 error: 'Failed to fetch exams',
+            },
+            { status: 500 }
+        )
+    }
+}
+
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json()
+        const { userId = 'default-user', subject, examDate, examType = 'mid' } = body
+
+        if (!subject || !examDate) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Subject and exam date are required',
+                },
+                { status: 400 }
+            )
+        }
+
+        const exam = await prisma.exam.create({
+            data: {
+                userId,
+                subject,
+                examDate: new Date(examDate),
+                examType,
+            },
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: exam,
+        })
+    } catch (error) {
+        console.error('Error creating exam:', error)
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to create exam',
             },
             { status: 500 }
         )
@@ -94,29 +130,37 @@ export async function PATCH(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export async function DELETE(request: NextRequest) {
     try {
-        const body = await request.json()
-        const { userId = 'default-user', subject, examDate } = body
+        const searchParams = request.nextUrl.searchParams
+        const examId = searchParams.get('examId')
 
-        const exam = await prisma.exam.create({
-            data: {
-                userId,
-                subject,
-                examDate: new Date(examDate),
+        if (!examId) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Exam ID is required',
+                },
+                { status: 400 }
+            )
+        }
+
+        await prisma.exam.delete({
+            where: {
+                id: examId,
             },
         })
 
         return NextResponse.json({
             success: true,
-            data: exam,
+            message: 'Exam deleted successfully',
         })
     } catch (error) {
-        console.error('Error creating exam:', error)
+        console.error('Error deleting exam:', error)
         return NextResponse.json(
             {
                 success: false,
-                error: 'Failed to create exam',
+                error: 'Failed to delete exam',
             },
             { status: 500 }
         )
