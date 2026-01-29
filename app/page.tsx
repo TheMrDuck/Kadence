@@ -1,6 +1,4 @@
-'use client'
-
-import { useEffect, useState } from 'react'
+import { getSchedule } from '@/lib/data'
 import ScheduleSection from '@/components/ScheduleSection'
 import PrayerTimesSection from '@/components/PrayerTimesSection'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
@@ -10,26 +8,20 @@ import TranslationTaskSection from '@/components/TranslationTaskSection'
 import GlobalStreakSection from '@/components/GlobalStreakSection'
 import TodoListSection from '@/components/TodoListSection'
 
-export default function Home() {
-    const [mounted, setMounted] = useState(false)
+export const dynamic = 'force-dynamic'
 
-    useEffect(() => {
-        setMounted(true)
-    }, [])
-
-    if (!mounted) {
-        return null
-    }
+export default async function Home() {
+    const schedule = await getSchedule()
 
     return (
-        <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4 md:p-8">
+        <main className="min-h-screen bg-gradient-to-br from-slate-100 via-purple-50 to-slate-100 dark:from-slate-900 dark:via-purple-900 dark:to-slate-900 p-4 md:p-8 transition-colors duration-500">
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
                 <header className="text-center mb-8 animate-fade-in">
-                    <h1 className="text-4xl md:text-5xl font-bold text-white mb-2 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
+                    <h1 className="text-4xl md:text-5xl font-bold text-slate-800 dark:text-white mb-2 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-600 dark:from-purple-400 dark:to-pink-600">
                         Daily Tracking Dashboard
                     </h1>
-                    <p className="text-gray-300 text-lg">
+                    <p className="text-slate-600 dark:text-gray-300 text-lg">
                         Track your progress, maintain your streaks, achieve your goals
                     </p>
                 </header>
@@ -40,7 +32,7 @@ export default function Home() {
                 {/* Main Grid Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Schedule */}
-                    <ScheduleSection />
+                    <ScheduleSection schedule={schedule} />
 
                     {/* Prayer Times */}
                     <PrayerTimesSection />

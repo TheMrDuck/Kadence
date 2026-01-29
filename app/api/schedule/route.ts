@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
+import { getSchedule } from '@/lib/data'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,39 +12,21 @@ export async function GET(request: NextRequest) {
         const searchParams = request.nextUrl.searchParams
         const userId = searchParams.get('userId') || 'default-user'
 
-        // Get current day of week
-        const now = new Date()
-        const dayOfWeek = format(now, 'EEEE') // "Saturday", "Sunday", etc.
+        const data = await getSchedule(userId)
 
-        // Only return schedule for university days
-        if (!UNIVERSITY_DAYS.includes(dayOfWeek)) {
-            return NextResponse.json({
-                success: true,
-                data: {
-                    items: [],
-                    dayOfWeek,
-                    message: 'No classes today',
+        if (!data) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Failed to fetch schedule',
                 },
-            })
+                { status: 500 }
+            )
         }
-
-        // Fetch schedule items for today
-        const scheduleItems = await prisma.scheduleItem.findMany({
-            where: {
-                userId,
-                dayOfWeek,
-            },
-            orderBy: {
-                startTime: 'asc',
-            },
-        })
 
         return NextResponse.json({
             success: true,
-            data: {
-                items: scheduleItems,
-                dayOfWeek,
-            },
+            data,
         })
     } catch (error) {
         console.error('Error fetching schedule:', error)
