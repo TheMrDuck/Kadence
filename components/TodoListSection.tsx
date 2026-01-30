@@ -2,6 +2,22 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { TodoItem } from '@/types'
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent
+} from '@dnd-kit/core'
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { SortableTodoItem } from './SortableTodoItem'
 
 interface TodoListSectionProps {
     initialData: TodoItem[]
@@ -14,6 +30,31 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [newTodoDescription, setNewTodoDescription] = useState('')
     const [newTodoPriority, setNewTodoPriority] = useState('medium')
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
+
+    // DnD Hooks MUST be at the top level, before any early returns.
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    )
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event
+
+        if (over && active.id !== over.id) {
+            setTodos((items) => {
+                const oldIndex = items.findIndex((item) => item.id === active.id)
+                const newIndex = items.findIndex((item) => item.id === over.id)
+
+                return arrayMove(items, oldIndex, newIndex)
+            })
+        }
+    }
 
     const fetchTodos = useCallback(async () => {
         setLoading(true)
@@ -239,74 +280,25 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         {filter === 'completed' ? 'No completed tasks yet' : 'No tasks yet. Add one above!'}
                     </div>
                 ) : (
-                    displayTodos.map((todo) => (
-                        <div
-                            key={todo.id}
-                            className={`p-4 rounded-xl border transition-all duration-300 hover:scale-[1.01] ${todo.isCompleted
-                                ? 'bg-muted/50 border-input opacity-70'
-                                : 'bg-card border-l-4 border-l-primary border-y-border border-r-border shadow-sm'
-                                }`}
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                    >
+                        <SortableContext
+                            items={displayTodos.map(t => t.id)}
+                            strategy={verticalListSortingStrategy}
                         >
-                            <div className="flex items-start gap-3">
-                                <input
-                                    type="checkbox"
-                                    checked={todo.isCompleted}
-                                    onChange={() => handleToggleTodo(todo.id, todo.isCompleted)}
-                                    className="mt-1 w-5 h-5 rounded border-input bg-input checked:bg-primary cursor-pointer"
+                            {displayTodos.map((todo) => (
+                                <SortableTodoItem
+                                    key={todo.id}
+                                    todo={todo}
+                                    onToggle={handleToggleTodo}
+                                    onDelete={handleDeleteTodo}
                                 />
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h3
-                                            className={`font-semibold text-foreground ${todo.isCompleted ? 'line-through text-muted-foreground' : ''
-                                                }`}
-                                        >
-                                            {todo.title}
-                                        </h3>
-                                        {/* Priority Badge */}
-                                        <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider ${todo.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
-                                            todo.priority === 'low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
-                                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
-                                            }`}>
-                                            {todo.priority}
-                                        </span>
-                                    </div>
-
-                                    {todo.description && (
-                                        <div className="mt-1">
-                                            <p
-                                                className={`text-sm text-muted-foreground ${todo.isCompleted ? 'line-through' : ''
-                                                    }`}
-                                            >
-                                                {todo.description.replace(/#[\w-]+/g, '').trim()}
-                                            </p>
-                                            {/* Tags */}
-                                            {(todo.description.match(/#[\w-]+/g) || []).length > 0 && (
-                                                <div className="flex gap-1 mt-2 flex-wrap">
-                                                    {(todo.description.match(/#[\w-]+/g) || []).map((tag, i) => (
-                                                        <span key={i} className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-md font-medium">
-                                                            {tag}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    {todo.completedAt && (
-                                        <p className="text-xs text-green-600 dark:text-green-400 mt-2">
-                                            Completed: {new Date(todo.completedAt).toLocaleDateString()}
-                                        </p>
-                                    )}
-                                </div>
-                                <button
-                                    onClick={() => handleDeleteTodo(todo.id)}
-                                    className="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors p-1"
-                                    title="Delete task"
-                                >
-                                    🗑️
-                                </button>
-                            </div>
-                        </div>
-                    ))
+                            ))}
+                        </SortableContext>
+                    </DndContext>
                 )}
             </div>
         </div>
