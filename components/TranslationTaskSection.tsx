@@ -50,7 +50,7 @@ export default function TranslationTaskSection({ initialData }: TranslationTaskS
     }
 
     return (
-        <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-slide-up">
+        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
             <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
                 <span className="text-3xl">🔤</span>
                 Translation Task

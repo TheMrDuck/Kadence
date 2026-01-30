@@ -103,7 +103,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
     if (loading && todos.length === 0) {
         return (
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-pulse">
+            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-pulse">
                 <div className="h-8 bg-white/20 rounded w-1/3 mb-4"></div>
                 <div className="space-y-3">
                     <div className="h-16 bg-white/20 rounded"></div>
@@ -155,8 +155,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             : todos.filter(t => t.isCompleted)
 
     return (
-        <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-slide-up">
-            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                 <span className="text-3xl">✅</span>
                 To-Do List
             </h2>
@@ -169,7 +169,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         value={newTodoTitle}
                         onChange={(e) => setNewTodoTitle(e.target.value)}
                         placeholder="Add a new task..."
-                        className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                        className="w-full px-4 py-3 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     />
                     <div className="flex gap-2">
                         <input
@@ -177,7 +177,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             value={newTodoDescription}
                             onChange={(e) => setNewTodoDescription(e.target.value)}
                             placeholder="Description (optional)"
-                            className="flex-1 px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-sm"
+                            className="flex-1 px-4 py-2 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-sm"
                         />
                         <button
                             type="submit"
@@ -195,7 +195,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     onClick={() => setFilter('all')}
                     className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'all'
                         ? 'bg-blue-500/30 text-blue-200 border border-blue-400/50'
-                        : 'bg-white/10 text-gray-300 border border-white/20 hover:bg-white/20'
+                        : 'bg-white dark:bg-white/10 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/20'
                         }`}
                 >
                     All ({todos.length})
@@ -204,7 +204,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     onClick={() => setFilter('active')}
                     className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'active'
                         ? 'bg-blue-500/30 text-blue-200 border border-blue-400/50'
-                        : 'bg-white/10 text-gray-300 border border-white/20 hover:bg-white/20'
+                        : 'bg-white dark:bg-white/10 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/20'
                         }`}
                 >
                     Active ({todos.filter(t => !t.isCompleted).length})
@@ -213,7 +213,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     onClick={() => setFilter('completed')}
                     className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'completed'
                         ? 'bg-blue-500/30 text-blue-200 border border-blue-400/50'
-                        : 'bg-white/10 text-gray-300 border border-white/20 hover:bg-white/20'
+                        : 'bg-white dark:bg-white/10 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/20'
                         }`}
                 >
                     Completed ({todos.filter(t => t.isCompleted).length})

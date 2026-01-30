@@ -15,7 +15,8 @@
     "react-dom": "^18.3.0",
     "@prisma/client": "^5.20.0",
     "date-fns": "^3.0.0",
-    "axios": "^1.6.0"
+    "axios": "^1.6.0",
+    "@vercel/speed-insights": "^1.0.10"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

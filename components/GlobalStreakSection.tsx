@@ -51,13 +51,13 @@ export default function GlobalStreakSection({ initialData }: GlobalStreakSection
                 )}
 
                 <div className="grid grid-cols-2 gap-4 mb-6">
-                    <div className="bg-white/10 p-4 rounded-xl border border-white/20">
+                    <div className="bg-white/80 dark:bg-white/10 p-4 rounded-xl border border-white/50 dark:border-white/20">
                         <p className="text-4xl font-bold text-white">
                             {globalStreak.activitiesCompleted}
                         </p>
                         <p className="text-gray-300 text-sm mt-1">Completed Today</p>
                     </div>
-                    <div className="bg-white/10 p-4 rounded-xl border border-white/20">
+                    <div className="bg-white/80 dark:bg-white/10 p-4 rounded-xl border border-white/50 dark:border-white/20">
                         <p className="text-4xl font-bold text-white">
                             {globalStreak.totalActivities}
                         </p>

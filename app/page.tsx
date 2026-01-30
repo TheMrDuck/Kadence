@@ -44,7 +44,7 @@ export default async function Home() {
     ])
 
     return (
-        <main className="min-h-screen bg-gradient-to-br from-slate-100 via-purple-50 to-slate-100 dark:from-slate-900 dark:via-purple-900 dark:to-slate-900 p-4 md:p-8 transition-colors duration-500">
+        <main className="min-h-screen bg-fixed bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-slate-900 dark:via-purple-900 dark:to-slate-900 p-4 md:p-8 transition-colors duration-500">
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
                 <header className="text-center mb-8 animate-fade-in">

@@ -119,7 +119,7 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
     // Show compact "Show Exams" button when hidden (unless manually shown)
     if (hideSection && !manuallyShown) {
         return (
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-4 shadow-2xl border border-white/20 animate-slide-up">
+            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-4 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
                 <button
                     onClick={() => setManuallyShown(true)}
                     className="w-full py-3 bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 rounded-lg transition-all duration-300 hover:scale-[1.02] border border-purple-400/50 font-semibold flex items-center justify-center gap-2"
@@ -132,7 +132,7 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
     }
 
     return (
-        <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-slide-up">
+        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-2xl font-bold text-white flex items-center gap-2">
                     <span className="text-3xl">📝</span>
@@ -155,14 +155,14 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
                             value={newExamSubject}
                             onChange={(e) => setNewExamSubject(e.target.value)}
                             placeholder="Exam subject (e.g., Machine Learning)"
-                            className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                            className="w-full px-4 py-2 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                             required
                         />
                         <input
                             type="date"
                             value={newExamDate}
                             onChange={(e) => setNewExamDate(e.target.value)}
-                            className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                            className="w-full px-4 py-2 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                             required
                         />
                         <div className="flex gap-4">
