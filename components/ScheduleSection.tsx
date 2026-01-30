@@ -38,7 +38,7 @@ export default function ScheduleSection({ schedule }: ScheduleSectionProps) {
             <div className="bg-card text-card-foreground rounded-xl border border-border shadow-md p-6 animate-slide-up relative group">
                 <button
                     onClick={() => setShowEditor(true)}
-                    className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
+                    className="absolute top-4 right-4 p-2 text-muted-foreground hover:text-primary transition-opacity opacity-100 md:opacity-0 md:group-hover:opacity-100"
                     title="Manage Schedule"
                 >
                     ⚙️

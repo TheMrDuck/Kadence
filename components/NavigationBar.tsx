@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import ThemeToggle from './ThemeToggle'
 
 export default function NavigationBar() {
     const pathname = usePathname()
@@ -65,6 +66,10 @@ export default function NavigationBar() {
                             {item.name}
                         </Link>
                     ))}
+                    <div className="pt-4 border-t border-border/40 flex items-center justify-between">
+                        <span className="text-foreground/80 font-medium">Theme</span>
+                        <ThemeToggle />
+                    </div>
                 </div>
             )}
         </>
