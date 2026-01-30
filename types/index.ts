@@ -145,7 +145,7 @@ export interface TodoItem {
     id: string
     userId: string
     title: string
-    description?: string
+    description?: string | null
     isCompleted: boolean
     completedAt?: Date | null
     dueDate?: Date | null
