@@ -39,7 +39,7 @@ export interface Exam {
     examDate: Date
     examType: string
     isCompleted: boolean
-    completedAt?: Date
+    completedAt?: Date | null
     createdAt: Date
     updatedAt: Date
 }
@@ -61,7 +61,7 @@ export interface LearningStreak {
     learningPathId: string
     currentStreak: number
     longestStreak: number
-    lastCompletedAt?: Date
+    lastCompletedAt?: Date | null
     createdAt: Date
     updatedAt: Date
 }
@@ -91,7 +91,7 @@ export interface TechnicalCourseStreak {
     technicalCourseId: string
     currentStreak: number
     longestStreak: number
-    lastCompletedAt?: Date
+    lastCompletedAt?: Date | null
     createdAt: Date
     updatedAt: Date
 }
@@ -101,10 +101,10 @@ export interface DailyTask {
     userId: string
     name: string
     isCompleted: boolean
-    completedAt?: Date
+    completedAt?: Date | null
     currentStreak: number
     longestStreak: number
-    lastCompletedAt?: Date
+    lastCompletedAt?: Date | null
     createdAt: Date
     updatedAt: Date
 }
@@ -123,10 +123,10 @@ export interface TranslationTask {
     name: string
     targetCount: number
     isCompleted: boolean
-    completedAt?: Date
+    completedAt?: Date | null
     currentStreak: number
     longestStreak: number
-    lastCompletedAt?: Date
+    lastCompletedAt?: Date | null
     createdAt: Date
     updatedAt: Date
 }
@@ -147,8 +147,8 @@ export interface TodoItem {
     title: string
     description?: string
     isCompleted: boolean
-    completedAt?: Date
-    dueDate?: Date
+    completedAt?: Date | null
+    dueDate?: Date | null
     priority: string
     createdAt: Date
     updatedAt: Date

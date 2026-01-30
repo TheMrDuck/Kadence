@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { TodoItem } from '@/types'
 
 interface TodoListSectionProps {
@@ -8,38 +8,13 @@ interface TodoListSectionProps {
 }
 
 export default function TodoListSection({ initialData }: TodoListSectionProps) {
-    // Initial state matching the logic of initialData
-    // IMPORTANT: If filter changes, we might need to fetch new data or filter locally. 
-    // To keep it simple and performant, let's assume initialData is for 'all' or default view.
-    // If the user switches filter, we will fetch client-side.
-
-    // For simplicity, let's start with initialData and allow client-side refetching on filter change.
-    // But to match the "instant load" goal, we should assume initialData corresponds to the default 'all' state.
-
     const [todos, setTodos] = useState<TodoItem[]>(initialData || [])
     const [loading, setLoading] = useState(false)
     const [newTodoTitle, setNewTodoTitle] = useState('')
     const [newTodoDescription, setNewTodoDescription] = useState('')
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
 
-    // We only need to fetch if filter changes from default or after mutations
-    // BUT since we passed initialData, we should suppress the very first fetch if it matches default.
-    // Actually, `useEffect` with `[filter]` will run on mount.
-    // To handle this gracefully:
-    // 1. We can use a ref to skip the first render fetch if we assume initialData is correct for 'all'.
-    // 2. Or just let it re-fetch if filter changes. 
-    // Let's implement a specific fetch function and call it when needed.
-
-    useEffect(() => {
-        // If we have initialData and haven't changed filter yet, we might want to skip.
-        // However, simpler is just to allow fetching when filter changes.
-        // Let's rely on the user interaction to trigger fetches for non-default filters.
-        if (filter !== 'all') { // Assuming initial load is 'all'
-            fetchTodos()
-        }
-    }, [filter])
-
-    const fetchTodos = async () => {
+    const fetchTodos = useCallback(async () => {
         setLoading(true)
         try {
             const response = await fetch(`/api/todos?userId=default-user&filter=${filter}`)
@@ -52,7 +27,16 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
         } finally {
             setLoading(false)
         }
-    }
+    }, [filter])
+
+    useEffect(() => {
+        // If we have initialData and haven't changed filter yet, we might want to skip.
+        // However, simpler is just to allow fetching when filter changes.
+        // Let's rely on the user interaction to trigger fetches for non-default filters.
+        if (filter !== 'all') { // Assuming initial load is 'all'
+            fetchTodos()
+        }
+    }, [filter, fetchTodos])
 
     const handleAddTodo = async (e: React.FormEvent) => {
         e.preventDefault()
