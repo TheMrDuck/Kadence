@@ -216,109 +216,113 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             : todos.filter(t => t.isCompleted)
 
     return (
-        <div className="bg-card text-card-foreground rounded-xl border border-border shadow-md p-6 animate-slide-up">
-            <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                <span className="text-3xl">✅</span>
-                To-Do List
-            </h2>
+        <ClientOnly>
+            <div className="bg-card text-card-foreground rounded-xl border border-border shadow-md p-6 animate-slide-up">
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
+                    <span className="text-3xl">✅</span>
+                    To-Do List
+                </h2>
 
-            {/* Add Todo Form */}
-            <form onSubmit={handleAddTodo} className="mb-6">
-                <div className="space-y-3">
-                    <input
-                        type="text"
-                        value={newTodoTitle}
-                        onChange={(e) => setNewTodoTitle(e.target.value)}
-                        placeholder="Add a new task..."
-                        className="w-full px-4 py-3 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                    />
-                    <div className="flex gap-2">
+                {/* Add Todo Form */}
+                <form onSubmit={handleAddTodo} className="mb-6">
+                    <div className="space-y-3">
                         <input
                             type="text"
-                            value={newTodoDescription}
-                            onChange={(e) => setNewTodoDescription(e.target.value)}
-                            placeholder="Description (optional)"
-                            className="flex-1 px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+                            aria-label="New task title"
+                            value={newTodoTitle}
+                            onChange={(e) => setNewTodoTitle(e.target.value)}
+                            placeholder="Add a new task..."
+                            className="w-full px-4 py-3 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                         />
-                        <select
-                            value={newTodoPriority}
-                            onChange={(e) => setNewTodoPriority(e.target.value)}
-                            className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                        >
-                            <option value="low">Low</option>
-                            <option value="medium">Medium</option>
-                            <option value="high">High</option>
-                        </select>
-                        <button
-                            type="submit"
-                            className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
-                        >
-                            Add
-                        </button>
+                        <div className="flex gap-2">
+                            <input
+                                type="text"
+                                aria-label="Task description"
+                                value={newTodoDescription}
+                                onChange={(e) => setNewTodoDescription(e.target.value)}
+                                placeholder="Description (optional)"
+                                className="flex-1 px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+                            />
+                            <select
+                                aria-label="Task priority"
+                                value={newTodoPriority}
+                                onChange={(e) => setNewTodoPriority(e.target.value)}
+                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                            >
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                            <button
+                                type="submit"
+                                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
+                            >
+                                Add
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </form>
+                </form>
 
-            {/* Filter Buttons */}
-            <div className="flex gap-2 mb-4">
-                <button
-                    onClick={() => setFilter('all')}
-                    className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'all'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                        }`}
-                >
-                    All ({todos.length})
-                </button>
-                <button
-                    onClick={() => setFilter('active')}
-                    className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'active'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                        }`}
-                >
-                    Active ({todos.filter(t => !t.isCompleted).length})
-                </button>
-                <button
-                    onClick={() => setFilter('completed')}
-                    className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'completed'
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                        }`}
-                >
-                    Completed ({todos.filter(t => t.isCompleted).length})
-                </button>
-            </div>
-
-            {/* Todo List */}
-            <div className="space-y-2">
-                {displayTodos.length === 0 ? (
-                    <div className="text-center py-8 text-gray-400">
-                        {filter === 'completed' ? 'No completed tasks yet' : 'No tasks yet. Add one above!'}
-                    </div>
-                ) : (
-                    <DndContext
-                        sensors={sensors}
-                        collisionDetection={closestCenter}
-                        onDragEnd={handleDragEnd}
+                {/* Filter Buttons */}
+                <div className="flex gap-2 mb-4">
+                    <button
+                        onClick={() => setFilter('all')}
+                        className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'all'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                            }`}
                     >
-                        <SortableContext
-                            items={displayTodos.map(t => t.id)}
-                            strategy={verticalListSortingStrategy}
+                        All ({todos.length})
+                    </button>
+                    <button
+                        onClick={() => setFilter('active')}
+                        className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'active'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                            }`}
+                    >
+                        Active ({todos.filter(t => !t.isCompleted).length})
+                    </button>
+                    <button
+                        onClick={() => setFilter('completed')}
+                        className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'completed'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                            }`}
+                    >
+                        Completed ({todos.filter(t => t.isCompleted).length})
+                    </button>
+                </div>
+
+                {/* Todo List */}
+                <div className="space-y-2">
+                    {displayTodos.length === 0 ? (
+                        <div className="text-center py-8 text-gray-400">
+                            {filter === 'completed' ? 'No completed tasks yet' : 'No tasks yet. Add one above!'}
+                        </div>
+                    ) : (
+                        <DndContext
+                            sensors={sensors}
+                            collisionDetection={closestCenter}
+                            onDragEnd={handleDragEnd}
                         >
-                            {displayTodos.map((todo) => (
-                                <SortableTodoItem
-                                    key={todo.id}
-                                    todo={todo}
-                                    onToggle={handleToggleTodo}
-                                    onDelete={handleDeleteTodo}
-                                />
-                            ))}
-                        </SortableContext>
-                    </DndContext>
-                )}
+                            <SortableContext
+                                items={displayTodos.map(t => t.id)}
+                                strategy={verticalListSortingStrategy}
+                            >
+                                {displayTodos.map((todo) => (
+                                    <SortableTodoItem
+                                        key={todo.id}
+                                        todo={todo}
+                                        onToggle={handleToggleTodo}
+                                        onDelete={handleDeleteTodo}
+                                    />
+                                ))}
+                            </SortableContext>
+                        </DndContext>
+                    )}
+                </div>
             </div>
-        </div>
-        </ClientOnly >
+        </ClientOnly>
     )
 }
