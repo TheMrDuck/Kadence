@@ -43,7 +43,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
         })
     )
 
-    const handleDragEnd = (event: DragEndEvent) => {
+    const handleDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event
 
         if (over && active.id !== over.id) {
@@ -51,7 +51,26 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 const oldIndex = items.findIndex((item) => item.id === active.id)
                 const newIndex = items.findIndex((item) => item.id === over.id)
 
-                return arrayMove(items, oldIndex, newIndex)
+                const newItems = arrayMove(items, oldIndex, newIndex)
+
+                // Optimistic update
+                // Calculate new orders. We want index 0 to have highest order? 
+                // Let's rely on array index for now.
+                // Or better: Assign order = length - index. So top item has highest number.
+
+                const updates = newItems.map((item, index) => ({
+                    id: item.id,
+                    order: newItems.length - index // Higher order first
+                }))
+
+                // Send to API
+                fetch('/api/todos', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ updates })
+                }).catch(err => console.error("Failed to save order", err))
+
+                return newItems
             })
         }
     }
@@ -95,6 +114,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     title: newTodoTitle,
                     description: newTodoDescription || undefined,
                     priority: newTodoPriority,
+                    order: todos.length + 1 // Newest on top
                 }),
             })
             const data = await response.json()

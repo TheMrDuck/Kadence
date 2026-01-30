@@ -199,6 +199,7 @@ model TodoItem {
   completedAt DateTime?
   dueDate     DateTime? @db.Date
   priority    String    @default("medium") // "low", "medium", "high"
+  order       Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 

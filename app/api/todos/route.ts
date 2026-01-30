@@ -85,13 +85,30 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
     try {
         const body = await request.json()
-        const { todoId, title, description, isCompleted, dueDate, priority } = body
+        const { todoId, title, description, isCompleted, dueDate, priority, order, updates } = body
+
+        // Handle Bulk Reorder
+        if (updates && Array.isArray(updates)) {
+            // updates: { id: string, order: number }[]
+            const transaction = updates.map((update: { id: string, order: number }) =>
+                prisma.todoItem.update({
+                    where: { id: update.id },
+                    data: { order: update.order },
+                })
+            )
+            await prisma.$transaction(transaction)
+
+            return NextResponse.json({
+                success: true,
+                message: 'Todos reordered successfully',
+            })
+        }
 
         if (!todoId) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Todo ID is required',
+                    error: 'Todo ID is required (or updates array for reordering)',
                 },
                 { status: 400 }
             )
@@ -102,6 +119,7 @@ export async function PATCH(request: NextRequest) {
         if (description !== undefined) updateData.description = description
         if (dueDate !== undefined) updateData.dueDate = dueDate ? new Date(dueDate) : null
         if (priority !== undefined) updateData.priority = priority
+        if (order !== undefined) updateData.order = order
 
         if (isCompleted !== undefined) {
             updateData.isCompleted = isCompleted
