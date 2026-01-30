@@ -12,6 +12,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [loading, setLoading] = useState(false)
     const [newTodoTitle, setNewTodoTitle] = useState('')
     const [newTodoDescription, setNewTodoDescription] = useState('')
+    const [newTodoPriority, setNewTodoPriority] = useState('medium')
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
 
     const fetchTodos = useCallback(async () => {
@@ -52,12 +53,14 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     userId: 'default-user',
                     title: newTodoTitle,
                     description: newTodoDescription || undefined,
+                    priority: newTodoPriority,
                 }),
             })
             const data = await response.json()
             if (data.success) {
                 setNewTodoTitle('')
                 setNewTodoDescription('')
+                setNewTodoPriority('medium')
                 // Helper to refresh current view
                 fetchTodos()
             }
@@ -179,6 +182,15 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             placeholder="Description (optional)"
                             className="flex-1 px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                         />
+                        <select
+                            value={newTodoPriority}
+                            onChange={(e) => setNewTodoPriority(e.target.value)}
+                            className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                        >
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
                         <button
                             type="submit"
                             className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
@@ -252,8 +264,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                         </h3>
                                         {/* Priority Badge */}
                                         <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider ${todo.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
-                                                todo.priority === 'low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
-                                                    'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
+                                            todo.priority === 'low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
+                                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
                                             }`}>
                                             {todo.priority}
                                         </span>
