@@ -1,15 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { TranslationTask } from '@/types'
 
-export default function TranslationTaskSection() {
-    const [translationTask, setTranslationTask] = useState<TranslationTask | null>(null)
-    const [loading, setLoading] = useState(true)
+interface TranslationTaskSectionProps {
+    initialData: TranslationTask | null
+}
 
-    useEffect(() => {
-        fetchTranslationTask()
-    }, [])
+export default function TranslationTaskSection({ initialData }: TranslationTaskSectionProps) {
+    const [translationTask, setTranslationTask] = useState<TranslationTask | null>(initialData)
 
     const fetchTranslationTask = async () => {
         try {
@@ -20,8 +19,6 @@ export default function TranslationTaskSection() {
             }
         } catch (error) {
             console.error('Error fetching translation task:', error)
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -46,15 +43,6 @@ export default function TranslationTaskSection() {
         } catch (error) {
             console.error('Error completing translation task:', error)
         }
-    }
-
-    if (loading) {
-        return (
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-pulse">
-                <div className="h-8 bg-white/20 rounded w-2/3 mb-4"></div>
-                <div className="h-32 bg-white/20 rounded-xl"></div>
-            </div>
-        )
     }
 
     if (!translationTask) {
@@ -89,8 +77,8 @@ export default function TranslationTaskSection() {
                     onClick={handleComplete}
                     disabled={translationTask.isCompleted}
                     className={`w-full py-3 rounded-lg transition-all duration-300 font-semibold ${translationTask.isCompleted
-                            ? 'bg-green-500/30 text-green-300 border border-green-400/50 cursor-not-allowed'
-                            : 'bg-teal-500/30 hover:bg-teal-500/50 text-teal-200 border border-teal-400/50 hover:scale-105'
+                        ? 'bg-green-500/30 text-green-300 border border-green-400/50 cursor-not-allowed'
+                        : 'bg-teal-500/30 hover:bg-teal-500/50 text-teal-200 border border-teal-400/50 hover:scale-105'
                         }`}
                 >
                     {translationTask.isCompleted ? '✓ Completed' : '✓ Mark as Complete'}

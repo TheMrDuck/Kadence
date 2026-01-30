@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 interface PrayerTimes {
     fajr: string
@@ -11,28 +11,13 @@ interface PrayerTimes {
     lastUpdated: Date
 }
 
-export default function PrayerTimesSection() {
-    const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null)
-    const [loading, setLoading] = useState(true)
+interface PrayerTimesSectionProps {
+    initialData: PrayerTimes | null
+}
+
+export default function PrayerTimesSection({ initialData }: PrayerTimesSectionProps) {
+    const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(initialData)
     const [refreshing, setRefreshing] = useState(false)
-
-    useEffect(() => {
-        fetchPrayerTimes()
-    }, [])
-
-    const fetchPrayerTimes = async () => {
-        try {
-            const response = await fetch('/api/prayer-times?userId=default-user')
-            const data = await response.json()
-            if (data.success) {
-                setPrayerTimes(data.data)
-            }
-        } catch (error) {
-            console.error('Error fetching prayer times:', error)
-        } finally {
-            setLoading(false)
-        }
-    }
 
     const handleRefresh = async () => {
         setRefreshing(true)
@@ -51,6 +36,10 @@ export default function PrayerTimesSection() {
         }
     }
 
+    if (!prayerTimes) {
+        return null
+    }
+
     const prayers = [
         { name: 'Fajr', time: prayerTimes?.fajr, icon: '🌅' },
         { name: 'Dhuhr', time: prayerTimes?.dhuhr, icon: '☀️' },
@@ -58,19 +47,6 @@ export default function PrayerTimesSection() {
         { name: 'Maghrib', time: prayerTimes?.maghrib, icon: '🌆' },
         { name: 'Isha', time: prayerTimes?.isha, icon: '🌙' },
     ]
-
-    if (loading) {
-        return (
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-pulse">
-                <div className="h-8 bg-white/20 rounded w-1/3 mb-4"></div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {[...Array(5)].map((_, i) => (
-                        <div key={i} className="h-20 bg-white/20 rounded-xl"></div>
-                    ))}
-                </div>
-            </div>
-        )
-    }
 
     return (
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-slide-up">

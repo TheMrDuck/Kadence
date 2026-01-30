@@ -1,15 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { TechnicalCourseWithStreak } from '@/types'
 
-export default function TechnicalCoursesSection() {
-    const [courses, setCourses] = useState<TechnicalCourseWithStreak[]>([])
-    const [loading, setLoading] = useState(true)
+interface TechnicalCoursesSectionProps {
+    initialData: TechnicalCourseWithStreak[]
+}
 
-    useEffect(() => {
-        fetchCourses()
-    }, [])
+export default function TechnicalCoursesSection({ initialData }: TechnicalCoursesSectionProps) {
+    const [courses, setCourses] = useState<TechnicalCourseWithStreak[]>(initialData || [])
 
     const fetchCourses = async () => {
         try {
@@ -20,8 +19,6 @@ export default function TechnicalCoursesSection() {
             }
         } catch (error) {
             console.error('Error fetching technical courses:', error)
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -60,19 +57,6 @@ export default function TechnicalCoursesSection() {
             IBM: '💼',
         }
         return icons[platform] || '📚'
-    }
-
-    if (loading) {
-        return (
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-pulse">
-                <div className="h-8 bg-white/20 rounded w-1/3 mb-4"></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[...Array(2)].map((_, i) => (
-                        <div key={i} className="h-40 bg-white/20 rounded-xl"></div>
-                    ))}
-                </div>
-            </div>
-        )
     }
 
     return (
@@ -125,8 +109,8 @@ export default function TechnicalCoursesSection() {
                                 onClick={() => handleComplete(course.id, course.progress)}
                                 disabled={streak && isCompletedToday(streak.lastCompletedAt)}
                                 className={`w-full py-2 rounded-lg transition-all duration-300 border font-semibold ${streak && isCompletedToday(streak.lastCompletedAt)
-                                        ? 'bg-green-500/30 text-green-200 border-green-400/50 cursor-not-allowed'
-                                        : 'bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 border-purple-400/50 hover:scale-105'
+                                    ? 'bg-green-500/30 text-green-200 border-green-400/50 cursor-not-allowed'
+                                    : 'bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 border-purple-400/50 hover:scale-105'
                                     }`}
                             >
                                 {streak && isCompletedToday(streak.lastCompletedAt) ? '✓ Completed' : '✓ Complete for Today'}

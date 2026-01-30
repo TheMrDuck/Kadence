@@ -1,15 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { LearningPathWithStreak } from '@/types'
 
-export default function LanguageLearningSection() {
-    const [learningPaths, setLearningPaths] = useState<LearningPathWithStreak[]>([])
-    const [loading, setLoading] = useState(true)
+interface LanguageLearningSectionProps {
+    initialData: LearningPathWithStreak[]
+}
 
-    useEffect(() => {
-        fetchLearningPaths()
-    }, [])
+export default function LanguageLearningSection({ initialData }: LanguageLearningSectionProps) {
+    const [learningPaths, setLearningPaths] = useState<LearningPathWithStreak[]>(initialData || [])
 
     const fetchLearningPaths = async () => {
         try {
@@ -20,8 +19,6 @@ export default function LanguageLearningSection() {
             }
         } catch (error) {
             console.error('Error fetching learning paths:', error)
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -61,19 +58,6 @@ export default function LanguageLearningSection() {
             Japanese: '🇯🇵',
         }
         return icons[language] || '🌐'
-    }
-
-    if (loading) {
-        return (
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-pulse">
-                <div className="h-8 bg-white/20 rounded w-1/3 mb-4"></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[...Array(4)].map((_, i) => (
-                        <div key={i} className="h-40 bg-white/20 rounded-xl"></div>
-                    ))}
-                </div>
-            </div>
-        )
     }
 
     return (

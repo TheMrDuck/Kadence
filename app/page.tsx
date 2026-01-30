@@ -1,4 +1,13 @@
-import { getSchedule } from '@/lib/data'
+import {
+    getSchedule,
+    getPrayerTimes,
+    getGlobalStreak,
+    getExamsWithCountdown,
+    getLearningPathsWithStreaks,
+    getTechnicalCoursesWithStreaks,
+    getTranslationTask,
+    getTodos
+} from '@/lib/data'
 import ScheduleSection from '@/components/ScheduleSection'
 import PrayerTimesSection from '@/components/PrayerTimesSection'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
@@ -11,7 +20,28 @@ import TodoListSection from '@/components/TodoListSection'
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {
-    const schedule = await getSchedule()
+    const userId = 'default-user' // In a real app, from auth session
+
+    // Parallel data fetching for maximum performance
+    const [
+        schedule,
+        prayerTimes,
+        globalStreak,
+        examsData,
+        learningPaths,
+        technicalCourses,
+        translationTask,
+        todos
+    ] = await Promise.all([
+        getSchedule(),
+        getPrayerTimes(),
+        getGlobalStreak(),
+        getExamsWithCountdown(),
+        getLearningPathsWithStreaks(),
+        getTechnicalCoursesWithStreaks(),
+        getTranslationTask(),
+        getTodos(userId)
+    ])
 
     return (
         <main className="min-h-screen bg-gradient-to-br from-slate-100 via-purple-50 to-slate-100 dark:from-slate-900 dark:via-purple-900 dark:to-slate-900 p-4 md:p-8 transition-colors duration-500">
@@ -27,7 +57,7 @@ export default async function Home() {
                 </header>
 
                 {/* Global Streak - Prominent Display */}
-                <GlobalStreakSection />
+                <GlobalStreakSection initialData={globalStreak} />
 
                 {/* Main Grid Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -35,23 +65,23 @@ export default async function Home() {
                     <ScheduleSection schedule={schedule} />
 
                     {/* Prayer Times */}
-                    <PrayerTimesSection />
+                    <PrayerTimesSection initialData={prayerTimes} />
                 </div>
 
                 {/* Exam Countdown */}
-                <ExamCountdownSection />
+                <ExamCountdownSection initialData={examsData} />
 
                 {/* Language Learning Paths */}
-                <LanguageLearningSection />
+                <LanguageLearningSection initialData={learningPaths} />
 
                 {/* Technical Courses */}
-                <TechnicalCoursesSection />
+                <TechnicalCoursesSection initialData={technicalCourses} />
 
                 {/* Translation Task */}
-                <TranslationTaskSection />
+                <TranslationTaskSection initialData={translationTask} />
 
                 {/* To-Do List */}
-                <TodoListSection />
+                <TodoListSection initialData={todos} />
             </div>
         </main>
     )

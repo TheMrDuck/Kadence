@@ -1,23 +1,26 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ExamWithCountdown } from '@/types'
 
-export default function ExamCountdownSection() {
-    const [exams, setExams] = useState<ExamWithCountdown[]>([])
-    const [hideSection, setHideSection] = useState(false)
+interface ExamCountdownSectionProps {
+    initialData: {
+        exams: ExamWithCountdown[]
+        hideSection: boolean
+    } | null
+}
+
+export default function ExamCountdownSection({ initialData }: ExamCountdownSectionProps) {
+    const [exams, setExams] = useState<ExamWithCountdown[]>(initialData?.exams || [])
+    const [hideSection, setHideSection] = useState(initialData?.hideSection || false)
     const [manuallyShown, setManuallyShown] = useState(false)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(false)
 
     // Form state
     const [showForm, setShowForm] = useState(false)
     const [newExamSubject, setNewExamSubject] = useState('')
     const [newExamDate, setNewExamDate] = useState('')
     const [newExamType, setNewExamType] = useState<'mid' | 'final'>('mid')
-
-    useEffect(() => {
-        fetchExams()
-    }, [])
 
     const fetchExams = async () => {
         try {
@@ -111,19 +114,6 @@ export default function ExamCountdownSection() {
         return examType === 'final'
             ? { text: 'Final', color: 'bg-red-500/30 text-red-200 border-red-400/50' }
             : { text: 'Mid-Term', color: 'bg-orange-500/30 text-orange-200 border-orange-400/50' }
-    }
-
-    if (loading) {
-        return (
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-2xl border border-white/20 animate-pulse">
-                <div className="h-8 bg-white/20 rounded w-1/3 mb-4"></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {[...Array(3)].map((_, i) => (
-                        <div key={i} className="h-32 bg-white/20 rounded-xl"></div>
-                    ))}
-                </div>
-            </div>
-        )
     }
 
     // Show compact "Show Exams" button when hidden (unless manually shown)
@@ -222,8 +212,8 @@ export default function ExamCountdownSection() {
                             <div
                                 key={exam.id}
                                 className={`p-5 rounded-xl border-2 transition-all duration-300 hover:scale-[1.02] bg-gradient-to-br ${exam.isCompleted
-                                        ? 'from-green-500/20 to-emerald-500/20 border-green-400 opacity-75'
-                                        : getExamTypeColor(exam.examType || 'mid')
+                                    ? 'from-green-500/20 to-emerald-500/20 border-green-400 opacity-75'
+                                    : getExamTypeColor(exam.examType || 'mid')
                                     } hover:shadow-lg`}
                             >
                                 <div className="flex justify-between items-start mb-3">
