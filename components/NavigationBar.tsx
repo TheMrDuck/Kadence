@@ -52,7 +52,7 @@ export default function NavigationBar() {
             {/* Mobile Menu Dropdown */}
             {/* Mobile Menu Overlay */}
             {isMobileMenuOpen && (
-                <div className="fixed inset-0 top-[3.5rem] z-50 bg-background/95 backdrop-blur-sm p-6 md:hidden flex flex-col space-y-6 shadow-lg animate-in slide-in-from-top-5">
+                <div className="fixed inset-0 top-[3.5rem] z-50 bg-background p-6 md:hidden flex flex-col space-y-6 shadow-lg animate-in slide-in-from-top-5">
                     {navItems.map((item) => (
                         <Link
                             key={item.href}
