@@ -49,16 +49,17 @@ export default function NavigationBar() {
             </button>
 
             {/* Mobile Menu Dropdown */}
+            {/* Mobile Menu Overlay */}
             {isMobileMenuOpen && (
-                <div className="absolute top-14 left-0 w-full bg-background border-b border-border p-4 md:hidden flex flex-col space-y-4 shadow-lg animate-in slide-in-from-top-5">
+                <div className="fixed inset-0 top-[3.5rem] z-50 bg-background/95 backdrop-blur-sm p-6 md:hidden flex flex-col space-y-6 shadow-lg animate-in slide-in-from-top-5">
                     {navItems.map((item) => (
                         <Link
                             key={item.href}
                             href={item.href}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={cn(
-                                "text-lg font-medium transition-colors hover:text-primary",
-                                pathname === item.href ? "text-primary" : "text-foreground/60"
+                                "text-xl font-semibold transition-colors hover:text-primary py-3 border-b border-border/40",
+                                pathname === item.href ? "text-primary" : "text-foreground/80"
                             )}
                         >
                             {item.name}

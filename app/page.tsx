@@ -44,7 +44,7 @@ export default async function Home() {
     ])
 
     return (
-        <main className="min-h-screen bg-background text-foreground p-3 md:p-8 transition-colors duration-300">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
             <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
                 {/* Header */}
                 <header className="text-center mb-6 md:mb-8 animate-fade-in">

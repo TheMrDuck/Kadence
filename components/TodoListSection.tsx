@@ -234,7 +234,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             placeholder="Add a new task..."
                             className="w-full px-4 py-3 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                         />
-                        <div className="flex gap-2">
+                        <div className="flex flex-col md:flex-row gap-2">
                             <input
                                 type="text"
                                 aria-label="Task description"
@@ -264,7 +264,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 </form>
 
                 {/* Filter Buttons */}
-                <div className="flex gap-2 mb-4">
+                <div className="flex flex-wrap gap-2 mb-4">
                     <button
                         onClick={() => setFilter('all')}
                         className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'all'
