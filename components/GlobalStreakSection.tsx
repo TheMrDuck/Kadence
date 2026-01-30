@@ -41,8 +41,10 @@ export default function GlobalStreakSection({ initialData }: GlobalStreakSection
             }`}>
 
             {/* Level Badge */}
-            <div className="absolute top-4 right-4 bg-primary/10 border border-primary/20 rounded-full px-3 py-1 md:px-4 md:py-1">
-                <p className="text-primary font-bold text-xs md:text-sm">Level {globalStreak.level || 1}</p>
+            <div className="flex justify-center md:absolute md:top-4 md:right-4 mb-4 md:mb-0">
+                <div className="bg-primary/10 border border-primary/20 rounded-full px-3 py-1 md:px-4 md:py-1">
+                    <p className="text-primary font-bold text-xs md:text-sm">Level {globalStreak.level || 1}</p>
+                </div>
             </div>
 
             <div className="text-center">
