@@ -196,4 +196,7 @@ export interface GlobalStreakSummary {
         day: string
         completed: boolean
     }[]
+    xp: number
+    level: number
+    nextLevelXp: number
 }

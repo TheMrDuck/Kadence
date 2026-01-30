@@ -243,22 +243,44 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                     className="mt-1 w-5 h-5 rounded border-input bg-input checked:bg-primary cursor-pointer"
                                 />
                                 <div className="flex-1">
-                                    <h3
-                                        className={`font-semibold text-foreground ${todo.isCompleted ? 'line-through text-muted-foreground' : ''
-                                            }`}
-                                    >
-                                        {todo.title}
-                                    </h3>
-                                    {todo.description && (
-                                        <p
-                                            className={`text-sm text-muted-foreground mt-1 ${todo.isCompleted ? 'line-through' : ''
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <h3
+                                            className={`font-semibold text-foreground ${todo.isCompleted ? 'line-through text-muted-foreground' : ''
                                                 }`}
                                         >
-                                            {todo.description}
-                                        </p>
+                                            {todo.title}
+                                        </h3>
+                                        {/* Priority Badge */}
+                                        <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider ${todo.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
+                                                todo.priority === 'low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
+                                                    'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
+                                            }`}>
+                                            {todo.priority}
+                                        </span>
+                                    </div>
+
+                                    {todo.description && (
+                                        <div className="mt-1">
+                                            <p
+                                                className={`text-sm text-muted-foreground ${todo.isCompleted ? 'line-through' : ''
+                                                    }`}
+                                            >
+                                                {todo.description.replace(/#[\w-]+/g, '').trim()}
+                                            </p>
+                                            {/* Tags */}
+                                            {(todo.description.match(/#[\w-]+/g) || []).length > 0 && (
+                                                <div className="flex gap-1 mt-2 flex-wrap">
+                                                    {(todo.description.match(/#[\w-]+/g) || []).map((tag, i) => (
+                                                        <span key={i} className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-md font-medium">
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
                                     )}
                                     {todo.completedAt && (
-                                        <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                                        <p className="text-xs text-green-600 dark:text-green-400 mt-2">
                                             Completed: {new Date(todo.completedAt).toLocaleDateString()}
                                         </p>
                                     )}

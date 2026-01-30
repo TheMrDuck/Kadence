@@ -6,20 +6,45 @@ interface GlobalStreakSectionProps {
     initialData: GlobalStreakSummary | null
 }
 
+import confetti from 'canvas-confetti'
+import { useEffect, useRef } from 'react'
+
 export default function GlobalStreakSection({ initialData }: GlobalStreakSectionProps) {
-    // If we wanted to add client-side refreshing later, we could use SWR here with `initialData` fallback.
-    // For now, static server data is fine and much faster.
     const globalStreak = initialData
+    const confettifired = useRef(false)
+
+    useEffect(() => {
+        if (globalStreak &&
+            globalStreak.activitiesCompleted === globalStreak.totalActivities &&
+            globalStreak.totalActivities > 0 &&
+            !confettifired.current
+        ) {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            })
+            confettifired.current = true
+        }
+    }, [globalStreak])
 
     if (!globalStreak) {
         return null
     }
 
     const streakMilestone = globalStreak.currentStreak >= 30
+    // XP Progress Calculation
+    const xpProgress = ((globalStreak.xp % 500) / 500) * 100
 
     return (
-        <div className={`bg-card rounded-2xl p-8 shadow-md border-2 animate-slide-up ${streakMilestone ? 'border-yellow-400 shadow-yellow-500/10' : 'border-border'
+        <div className={`bg-card rounded-2xl p-8 shadow-md border-2 animate-slide-up relative overflow-hidden ${streakMilestone ? 'border-yellow-400 shadow-yellow-500/10' : 'border-border'
             }`}>
+
+            {/* Level Badge */}
+            <div className="absolute top-4 right-4 bg-primary/10 border border-primary/20 rounded-full px-4 py-1">
+                <p className="text-primary font-bold text-sm">Level {globalStreak.level || 1}</p>
+            </div>
+
             <div className="text-center">
                 <h2 className="text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-3">
                     <span className="text-5xl animate-pulse-slow">🔥</span>
@@ -40,6 +65,23 @@ export default function GlobalStreakSection({ initialData }: GlobalStreakSection
                         </p>
                         <p className="text-muted-foreground text-xs">Longest</p>
                     </div>
+                </div>
+
+                {/* XP Progress Bar */}
+                <div className="max-w-md mx-auto mb-8">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                        <span>{globalStreak.xp} XP</span>
+                        <span>{globalStreak.nextLevelXp} XP (Next Lvl)</span>
+                    </div>
+                    <div className="h-3 w-full bg-secondary rounded-full overflow-hidden border border-border">
+                        <div
+                            className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-1000"
+                            style={{ width: `${xpProgress}%` }}
+                        />
+                    </div>
+                    <p className="text-xs text-center mt-1 text-muted-foreground">
+                        {Math.floor(500 - (globalStreak.xp % 500))} XP to Level {globalStreak.level + 1}
+                    </p>
                 </div>
 
                 {streakMilestone && (

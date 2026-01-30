@@ -430,12 +430,21 @@ export async function getGlobalStreak(userId: string = 'default-user') {
             },
         })
 
+        // Calculate Virtual XP & Level
+        // Logic: 100 XP per streak day + 50 XP per activity completed today
+        const xp = (globalStreak.currentStreak * 100) + (activitiesCompleted * 50)
+        const level = Math.floor(xp / 500) + 1
+        const nextLevelXp = level * 500
+
         return {
             currentStreak: globalStreak.currentStreak,
             longestStreak: globalStreak.longestStreak,
             activitiesCompleted,
             totalActivities,
             weeklySummary,
+            xp,
+            level,
+            nextLevelXp
         }
     } catch (error) {
         console.error('Error fetching global streak:', error)
