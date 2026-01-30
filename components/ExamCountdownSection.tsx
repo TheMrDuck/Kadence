@@ -112,8 +112,8 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
 
     const getExamTypeBadge = (examType: string) => {
         return examType === 'final'
-            ? { text: 'Final', color: 'bg-red-500/30 text-red-200 border-red-400/50' }
-            : { text: 'Mid-Term', color: 'bg-orange-500/30 text-orange-200 border-orange-400/50' }
+            ? { text: 'Final', color: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800' }
+            : { text: 'Mid-Term', color: 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800' }
     }
 
     // Show compact "Show Exams" button when hidden (unless manually shown)

@@ -258,14 +258,14 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                         </p>
                                     )}
                                     {todo.completedAt && (
-                                        <p className="text-xs text-green-300 mt-1">
+                                        <p className="text-xs text-green-600 dark:text-green-400 mt-1">
                                             Completed: {new Date(todo.completedAt).toLocaleDateString()}
                                         </p>
                                     )}
                                 </div>
                                 <button
                                     onClick={() => handleDeleteTodo(todo.id)}
-                                    className="text-red-400 hover:text-red-300 transition-colors p-1"
+                                    className="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors p-1"
                                     title="Delete task"
                                 >
                                     🗑️
