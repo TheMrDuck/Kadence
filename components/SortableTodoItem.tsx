@@ -31,13 +31,13 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
             ref={setNodeRef}
             style={style}
             {...attributes}
-            className={`p-4 rounded-xl border transition-all duration-300 hover:scale-[1.01] bg-card border-l-4 border-l-primary border-y-border border-r-border shadow-sm group touch-none`}
+            className={`p-4 rounded-xl border transition-all duration-300 hover:scale-[1.01] bg-card border-l-4 border-l-primary border-y-border border-r-border shadow-sm group`}
         >
             <div className="flex items-start gap-3">
                 {/* Drag Handle */}
                 <div
                     {...listeners}
-                    className="mt-1.5 text-muted-foreground/30 hover:text-foreground cursor-grab active:cursor-grabbing"
+                    className="mt-1.5 text-muted-foreground/30 hover:text-foreground cursor-grab active:cursor-grabbing touch-none"
                     title="Drag to reorder"
                 >
                     ⋮⋮
@@ -59,8 +59,8 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                         </h3>
                         {/* Priority Badge */}
                         <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider ${todo.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
-                                todo.priority === 'low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
-                                    'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
+                            todo.priority === 'low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
+                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
                             }`}>
                             {todo.priority}
                         </span>

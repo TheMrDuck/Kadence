@@ -1,6 +1,7 @@
 'use client'
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
+import ClientOnly from './ClientOnly'
 import { useState, useEffect } from 'react'
 
 export default function AnalyticsDashboard() {
@@ -27,25 +28,27 @@ export default function AnalyticsDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
                     <h2 className="text-xl font-semibold mb-4">Weekly Task Completion</h2>
-                    <div className="h-[300px] w-full" style={{ width: '100%', height: 300 }}>
-                        {data.length > 0 ? (
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={data}>
-                                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                                    <XAxis dataKey="name" fontSize={12} stroke="#888888" />
-                                    <YAxis fontSize={12} stroke="#888888" />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
-                                        cursor={{ fill: 'transparent' }}
-                                    />
-                                    <Bar dataKey="tasks" fill="currentColor" className="fill-primary" radius={[4, 4, 0, 0]} />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        ) : (
-                            <div className="h-full flex items-center justify-center text-muted-foreground">
-                                Loading stats...
-                            </div>
-                        )}
+                    <div className="h-[300px] w-full">
+                        <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading chart...</div>}>
+                            {data.length > 0 ? (
+                                <ResponsiveContainer width="99%" height="100%">
+                                    <BarChart data={data}>
+                                        <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                                        <XAxis dataKey="name" fontSize={12} stroke="#888888" />
+                                        <YAxis fontSize={12} stroke="#888888" />
+                                        <Tooltip
+                                            contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
+                                            cursor={{ fill: 'transparent' }}
+                                        />
+                                        <Bar dataKey="tasks" fill="currentColor" className="fill-primary" radius={[4, 4, 0, 0]} />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="h-full flex items-center justify-center text-muted-foreground">
+                                    Loading stats...
+                                </div>
+                            )}
+                        </ClientOnly>
                     </div>
                 </div>
 
