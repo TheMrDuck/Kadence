@@ -50,26 +50,26 @@ export default function TranslationTaskSection({ initialData }: TranslationTaskS
     }
 
     return (
-        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
-            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+        <div className="bg-card text-card-foreground rounded-2xl p-6 shadow-md border border-border animate-slide-up">
+            <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                 <span className="text-3xl">🔤</span>
                 Translation Task
             </h2>
-            <div className="bg-gradient-to-br from-teal-500/20 to-cyan-500/20 p-5 rounded-xl border border-teal-400/30">
+            <div className="bg-secondary p-5 rounded-xl border border-border">
                 <div className="flex justify-between items-start mb-4">
                     <div>
-                        <h3 className="font-semibold text-white text-lg">
+                        <h3 className="font-semibold text-foreground text-lg">
                             Translate {translationTask.targetCount} UI Sentences
                         </h3>
-                        <p className="text-gray-300 text-sm mt-1">
+                        <p className="text-muted-foreground text-sm mt-1">
                             {translationTask.isCompleted ? '✅ Completed today!' : '⭕ Not completed yet'}
                         </p>
                     </div>
-                    <div className="text-center bg-orange-500/30 px-3 py-1 rounded-lg border border-orange-400/50">
-                        <p className="text-orange-300 font-bold text-xl">
+                    <div className="text-center bg-background px-3 py-1 rounded-lg border border-border">
+                        <p className="text-primary font-bold text-xl">
                             {translationTask.currentStreak}
                         </p>
-                        <p className="text-orange-200 text-xs">🔥 streak</p>
+                        <p className="text-muted-foreground text-xs">🔥 streak</p>
                     </div>
                 </div>
 
@@ -77,22 +77,22 @@ export default function TranslationTaskSection({ initialData }: TranslationTaskS
                     onClick={handleComplete}
                     disabled={translationTask.isCompleted}
                     className={`w-full py-3 rounded-lg transition-all duration-300 font-semibold ${translationTask.isCompleted
-                        ? 'bg-green-500/30 text-green-300 border border-green-400/50 cursor-not-allowed'
-                        : 'bg-teal-500/30 hover:bg-teal-500/50 text-teal-200 border border-teal-400/50 hover:scale-105'
+                        ? 'bg-muted text-muted-foreground border border-border cursor-not-allowed'
+                        : 'bg-primary text-primary-foreground hover:bg-primary/90 border border-primary hover:scale-105'
                         }`}
                 >
                     {translationTask.isCompleted ? '✓ Completed' : '✓ Mark as Complete'}
                 </button>
 
                 {translationTask.lastCompletedAt && (
-                    <p className="text-gray-400 text-xs mt-3 text-center">
+                    <p className="text-muted-foreground text-xs mt-3 text-center">
                         Last completed: {new Date(translationTask.lastCompletedAt).toLocaleDateString()}
                     </p>
                 )}
 
-                <div className="mt-4 pt-4 border-t border-white/20">
-                    <p className="text-gray-300 text-sm text-center">
-                        Longest streak: <span className="font-bold text-white">{translationTask.longestStreak}</span> days
+                <div className="mt-4 pt-4 border-t border-border">
+                    <p className="text-muted-foreground text-sm text-center">
+                        Longest streak: <span className="font-bold text-foreground">{translationTask.longestStreak}</span> days
                     </p>
                 </div>
             </div>

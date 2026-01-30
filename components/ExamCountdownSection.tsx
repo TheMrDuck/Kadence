@@ -119,10 +119,10 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
     // Show compact "Show Exams" button when hidden (unless manually shown)
     if (hideSection && !manuallyShown) {
         return (
-            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-4 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
+            <div className="bg-card cursor-pointer hover:shadow-lg transition-all duration-300 rounded-2xl p-4 shadow-md border border-border animate-slide-up">
                 <button
                     onClick={() => setManuallyShown(true)}
-                    className="w-full py-3 bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 rounded-lg transition-all duration-300 hover:scale-[1.02] border border-purple-400/50 font-semibold flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-secondary text-secondary-foreground rounded-lg transition-all duration-300 hover:scale-[1.02] font-semibold flex items-center justify-center gap-2"
                 >
                     <span className="text-2xl">📝</span>
                     Show Exam Section
@@ -132,15 +132,15 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
     }
 
     return (
-        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
+        <div className="bg-card text-card-foreground rounded-2xl p-6 shadow-md border border-border animate-slide-up">
             <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                     <span className="text-3xl">📝</span>
                     Exam Countdown
                 </h2>
                 <button
                     onClick={() => setShowForm(!showForm)}
-                    className="px-4 py-2 bg-blue-500/30 hover:bg-blue-500/50 text-blue-200 rounded-lg transition-all duration-300 hover:scale-105 border border-blue-400/50 font-semibold"
+                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
                 >
                     {showForm ? '✕ Cancel' : '+ Add Exam'}
                 </button>
@@ -148,21 +148,21 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
 
             {/* Add Exam Form */}
             {showForm && (
-                <form onSubmit={handleAddExam} className="mb-6 p-4 bg-white/5 rounded-xl border border-white/10">
+                <form onSubmit={handleAddExam} className="mb-6 p-4 bg-muted/50 rounded-xl border border-border">
                     <div className="space-y-3">
                         <input
                             type="text"
                             value={newExamSubject}
                             onChange={(e) => setNewExamSubject(e.target.value)}
                             placeholder="Exam subject (e.g., Machine Learning)"
-                            className="w-full px-4 py-2 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                            className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                             required
                         />
                         <input
                             type="date"
                             value={newExamDate}
                             onChange={(e) => setNewExamDate(e.target.value)}
-                            className="w-full px-4 py-2 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                            className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
                             required
                         />
                         <div className="flex gap-4">
@@ -175,7 +175,7 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
                                     onChange={(e) => setNewExamType('mid')}
                                     className="w-4 h-4"
                                 />
-                                <span className="text-white">Mid-Term</span>
+                                <span className="text-foreground">Mid-Term</span>
                             </label>
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <input
@@ -186,12 +186,12 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
                                     onChange={(e) => setNewExamType('final')}
                                     className="w-4 h-4"
                                 />
-                                <span className="text-white">Final</span>
+                                <span className="text-foreground">Final</span>
                             </label>
                         </div>
                         <button
                             type="submit"
-                            className="w-full py-2 bg-green-500/30 hover:bg-green-500/50 text-green-200 rounded-lg transition-all duration-300 hover:scale-105 border border-green-400/50 font-semibold"
+                            className="w-full py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
                         >
                             Add Exam
                         </button>
@@ -211,14 +211,14 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
                         return (
                             <div
                                 key={exam.id}
-                                className={`p-5 rounded-xl border-2 transition-all duration-300 hover:scale-[1.02] bg-gradient-to-br ${exam.isCompleted
-                                    ? 'from-green-500/20 to-emerald-500/20 border-green-400 opacity-75'
-                                    : getExamTypeColor(exam.examType || 'mid')
+                                className={`p-5 rounded-xl border transition-all duration-300 hover:scale-[1.02] ${exam.isCompleted
+                                    ? 'bg-muted/50 border-input opacity-70'
+                                    : 'bg-card border-border shadow-sm'
                                     } hover:shadow-lg`}
                             >
                                 <div className="flex justify-between items-start mb-3">
                                     <div className="flex-1">
-                                        <h3 className="font-semibold text-white text-lg">{exam.subject}</h3>
+                                        <h3 className="font-semibold text-foreground text-lg">{exam.subject}</h3>
                                         <span className={`inline-block mt-1 px-2 py-1 rounded text-xs font-semibold border ${badge.color}`}>
                                             {badge.text}
                                         </span>
@@ -247,12 +247,12 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
                                     })}
                                 </p>
                                 {!exam.isCompleted && (
-                                    <div className="mt-3 pt-3 border-t border-white/20">
+                                    <div className="mt-3 pt-3 border-t border-border">
                                         <p className="text-center">
-                                            <span className={`text-3xl font-bold ${exam.examType === 'final' ? 'text-red-300' : 'text-orange-300'}`}>
+                                            <span className={`text-3xl font-bold ${exam.examType === 'final' ? 'text-destructive' : 'text-orange-500'}`}>
                                                 {exam.daysUntil}
                                             </span>
-                                            <span className="text-gray-300 text-sm ml-2">
+                                            <span className="text-muted-foreground text-sm ml-2">
                                                 {exam.daysUntil === 1 ? 'day' : 'days'} left
                                             </span>
                                         </p>

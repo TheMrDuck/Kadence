@@ -49,16 +49,16 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
     ]
 
     return (
-        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
+        <div className="bg-card text-card-foreground rounded-2xl p-6 shadow-md border border-border animate-slide-up">
             <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                     <span className="text-3xl">🕌</span>
                     Prayer Times
                 </h2>
                 <button
                     onClick={handleRefresh}
                     disabled={refreshing}
-                    className="px-4 py-2 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg transition-all duration-300 hover:scale-105 disabled:opacity-50 border border-green-400/30"
+                    className="px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-all duration-300 hover:scale-105 disabled:opacity-50 border border-primary/20"
                 >
                     {refreshing ? '🔄' : '↻'} Refresh
                 </button>
@@ -67,12 +67,12 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
                 {prayers.map((prayer) => (
                     <div
                         key={prayer.name}
-                        className="bg-gradient-to-br from-green-500/20 to-emerald-500/20 p-4 rounded-xl border border-green-400/30 hover:scale-105 transition-all duration-300 hover:shadow-lg hover:shadow-green-500/20"
+                        className="bg-secondary p-4 rounded-xl border border-border hover:scale-105 transition-all duration-300 hover:shadow-lg"
                     >
                         <div className="text-center">
                             <div className="text-3xl mb-2">{prayer.icon}</div>
-                            <h3 className="font-semibold text-white text-lg">{prayer.name}</h3>
-                            <p className="text-green-300 text-xl font-bold mt-1">
+                            <h3 className="font-semibold text-foreground text-lg">{prayer.name}</h3>
+                            <p className="text-primary text-xl font-bold mt-1">
                                 {prayer.time || '--:--'}
                             </p>
                         </div>
@@ -80,7 +80,7 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
                 ))}
             </div>
             {prayerTimes?.lastUpdated && (
-                <p className="text-gray-400 text-xs mt-4 text-center">
+                <p className="text-muted-foreground text-xs mt-4 text-center">
                     Last updated: {new Date(prayerTimes.lastUpdated).toLocaleString()}
                 </p>
             )}

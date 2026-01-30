@@ -8,7 +8,7 @@ export default function ThemeToggle() {
     return (
         <button
             onClick={toggleTheme}
-            className="fixed bottom-6 right-6 p-3 rounded-full bg-white dark:bg-white/10 backdrop-blur-lg border border-gray-200 dark:border-white/20 shadow-xl hover:scale-110 active:scale-95 transition-all z-50 group text-slate-800 dark:text-white"
+            className="fixed bottom-6 right-6 p-3 rounded-full bg-card text-foreground border border-border shadow-lg hover:scale-110 active:scale-95 transition-all z-50 group"
             aria-label="Toggle Theme"
         >
             <div className="relative w-6 h-6">

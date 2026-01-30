@@ -103,11 +103,11 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
     if (loading && todos.length === 0) {
         return (
-            <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-pulse">
-                <div className="h-8 bg-white/20 rounded w-1/3 mb-4"></div>
+            <div className="bg-card rounded-xl p-6 shadow-md border border-border animate-pulse">
+                <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
                 <div className="space-y-3">
-                    <div className="h-16 bg-white/20 rounded"></div>
-                    <div className="h-16 bg-white/20 rounded"></div>
+                    <div className="h-16 bg-muted rounded"></div>
+                    <div className="h-16 bg-muted rounded"></div>
                 </div>
             </div>
         )
@@ -155,8 +155,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             : todos.filter(t => t.isCompleted)
 
     return (
-        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+        <div className="bg-card text-card-foreground rounded-xl border border-border shadow-md p-6 animate-slide-up">
+            <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                 <span className="text-3xl">✅</span>
                 To-Do List
             </h2>
@@ -169,7 +169,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         value={newTodoTitle}
                         onChange={(e) => setNewTodoTitle(e.target.value)}
                         placeholder="Add a new task..."
-                        className="w-full px-4 py-3 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                        className="w-full px-4 py-3 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                     <div className="flex gap-2">
                         <input
@@ -177,11 +177,11 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             value={newTodoDescription}
                             onChange={(e) => setNewTodoDescription(e.target.value)}
                             placeholder="Description (optional)"
-                            className="flex-1 px-4 py-2 bg-white dark:bg-white/10 border border-gray-200 dark:border-white/20 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-sm"
+                            className="flex-1 px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                         />
                         <button
                             type="submit"
-                            className="px-6 py-2 bg-blue-500/30 hover:bg-blue-500/50 text-blue-200 rounded-lg transition-all duration-300 hover:scale-105 border border-blue-400/50 font-semibold"
+                            className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
                         >
                             Add
                         </button>
@@ -194,8 +194,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 <button
                     onClick={() => setFilter('all')}
                     className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'all'
-                        ? 'bg-blue-500/30 text-blue-200 border border-blue-400/50'
-                        : 'bg-white dark:bg-white/10 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/20'
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
                         }`}
                 >
                     All ({todos.length})
@@ -203,8 +203,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 <button
                     onClick={() => setFilter('active')}
                     className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'active'
-                        ? 'bg-blue-500/30 text-blue-200 border border-blue-400/50'
-                        : 'bg-white dark:bg-white/10 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/20'
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
                         }`}
                 >
                     Active ({todos.filter(t => !t.isCompleted).length})
@@ -212,8 +212,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 <button
                     onClick={() => setFilter('completed')}
                     className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'completed'
-                        ? 'bg-blue-500/30 text-blue-200 border border-blue-400/50'
-                        : 'bg-white dark:bg-white/10 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/20'
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
                         }`}
                 >
                     Completed ({todos.filter(t => t.isCompleted).length})
@@ -231,8 +231,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         <div
                             key={todo.id}
                             className={`p-4 rounded-xl border transition-all duration-300 hover:scale-[1.01] ${todo.isCompleted
-                                ? 'bg-green-500/10 border-green-400/30'
-                                : 'bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border-indigo-400/30'
+                                ? 'bg-muted/50 border-input opacity-70'
+                                : 'bg-card border-l-4 border-l-primary border-y-border border-r-border shadow-sm'
                                 }`}
                         >
                             <div className="flex items-start gap-3">
@@ -240,18 +240,18 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                     type="checkbox"
                                     checked={todo.isCompleted}
                                     onChange={() => handleToggleTodo(todo.id, todo.isCompleted)}
-                                    className="mt-1 w-5 h-5 rounded border-2 border-white/30 bg-white/10 checked:bg-green-500/50 cursor-pointer"
+                                    className="mt-1 w-5 h-5 rounded border-input bg-input checked:bg-primary cursor-pointer"
                                 />
                                 <div className="flex-1">
                                     <h3
-                                        className={`font-semibold text-white ${todo.isCompleted ? 'line-through opacity-60' : ''
+                                        className={`font-semibold text-foreground ${todo.isCompleted ? 'line-through text-muted-foreground' : ''
                                             }`}
                                     >
                                         {todo.title}
                                     </h3>
                                     {todo.description && (
                                         <p
-                                            className={`text-sm text-gray-300 mt-1 ${todo.isCompleted ? 'line-through opacity-60' : ''
+                                            className={`text-sm text-muted-foreground mt-1 ${todo.isCompleted ? 'line-through' : ''
                                                 }`}
                                         >
                                             {todo.description}

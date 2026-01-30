@@ -44,14 +44,14 @@ export default async function Home() {
     ])
 
     return (
-        <main className="min-h-screen bg-fixed bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-slate-900 dark:via-purple-900 dark:to-slate-900 p-4 md:p-8 transition-colors duration-500">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
                 <header className="text-center mb-8 animate-fade-in">
-                    <h1 className="text-4xl md:text-5xl font-bold text-slate-800 dark:text-white mb-2 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-600 dark:from-purple-400 dark:to-pink-600">
+                    <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-2">
                         Daily Tracking Dashboard
                     </h1>
-                    <p className="text-slate-600 dark:text-gray-300 text-lg">
+                    <p className="text-muted-foreground text-lg">
                         Track your progress, maintain your streaks, achieve your goals
                     </p>
                 </header>

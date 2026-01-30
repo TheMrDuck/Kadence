@@ -60,8 +60,8 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
     }
 
     return (
-        <div className="bg-white/80 dark:bg-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-white/50 dark:border-white/20 animate-slide-up">
-            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+        <div className="bg-card text-card-foreground rounded-2xl p-6 shadow-md border border-border animate-slide-up">
+            <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                 <span className="text-3xl">💻</span>
                 Technical Courses
             </h2>
@@ -71,34 +71,34 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
                     return (
                         <div
                             key={course.id}
-                            className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 p-5 rounded-xl border border-purple-400/30 hover:scale-[1.02] transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20"
+                            className="bg-secondary p-5 rounded-xl border border-border hover:scale-[1.02] transition-all duration-300 hover:shadow-md"
                         >
                             <div className="flex justify-between items-start mb-3">
                                 <div>
-                                    <h3 className="font-semibold text-white text-lg flex items-center gap-2">
+                                    <h3 className="font-semibold text-foreground text-lg flex items-center gap-2">
                                         {getCourseIcon(course.platform)} {course.name}
                                     </h3>
-                                    <p className="text-gray-300 text-sm">{course.platform}</p>
+                                    <p className="text-muted-foreground text-sm">{course.platform}</p>
                                 </div>
                                 {streak && (
-                                    <div className="text-center bg-orange-500/30 px-3 py-1 rounded-lg border border-orange-400/50">
-                                        <p className="text-orange-300 font-bold text-xl">
+                                    <div className="text-center bg-background px-3 py-1 rounded-lg border border-border">
+                                        <p className="text-primary font-bold text-xl">
                                             {streak.currentStreak}
                                         </p>
-                                        <p className="text-orange-200 text-xs">🔥 streak</p>
+                                        <p className="text-muted-foreground text-xs">🔥 streak</p>
                                     </div>
                                 )}
                             </div>
 
                             {/* Progress Bar */}
                             <div className="mb-4">
-                                <div className="flex justify-between text-sm text-gray-300 mb-1">
+                                <div className="flex justify-between text-sm text-muted-foreground mb-1">
                                     <span>Progress</span>
                                     <span>{Math.round(course.progress)}%</span>
                                 </div>
-                                <div className="w-full bg-gray-700/50 rounded-full h-3 overflow-hidden">
+                                <div className="w-full bg-muted-foreground/20 rounded-full h-3 overflow-hidden">
                                     <div
-                                        className="bg-gradient-to-r from-purple-500 to-pink-400 h-full rounded-full transition-all duration-500 ease-out"
+                                        className="bg-primary h-full rounded-full transition-all duration-500 ease-out"
                                         style={{ width: `${course.progress}%` }}
                                     ></div>
                                 </div>
@@ -109,15 +109,15 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
                                 onClick={() => handleComplete(course.id, course.progress)}
                                 disabled={streak && isCompletedToday(streak.lastCompletedAt)}
                                 className={`w-full py-2 rounded-lg transition-all duration-300 border font-semibold ${streak && isCompletedToday(streak.lastCompletedAt)
-                                    ? 'bg-green-500/30 text-green-200 border-green-400/50 cursor-not-allowed'
-                                    : 'bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 border-purple-400/50 hover:scale-105'
+                                    ? 'bg-muted text-muted-foreground border-border cursor-not-allowed'
+                                    : 'bg-primary text-primary-foreground hover:bg-primary/90 border-primary hover:scale-105'
                                     }`}
                             >
                                 {streak && isCompletedToday(streak.lastCompletedAt) ? '✓ Completed' : '✓ Complete for Today'}
                             </button>
 
                             {streak && streak.lastCompletedAt && (
-                                <p className="text-gray-400 text-xs mt-2 text-center">
+                                <p className="text-muted-foreground text-xs mt-2 text-center">
                                     Last: {new Date(streak.lastCompletedAt).toLocaleDateString()}
                                 </p>
                             )}
