@@ -206,3 +206,30 @@ model TodoItem {
   @@index([userId])
   @@index([userId, isCompleted])
 }
+
+model FocusSession {
+  id              String   @id @default(uuid())
+  userId          String   @default("default-user")
+  startTime       DateTime
+  endTime         DateTime?
+  durationMinutes Int
+  completed       Boolean  @default(false)
+  
+  // Potential for linking to specific Todo/Category later
+  tag             String?  // "Study", "Work", "Code", etc.
+
+  createdAt       DateTime @default(now())
+}
+
+model UserSettings {
+  id              String   @id @default(uuid())
+  userId          String   @unique // Ensure only one settings row per user
+  pin             String?  // If null, use environment variable fallback
+  
+  themeAccent     String   @default("blue") // blue, green, purple, orange
+  pomodoroWork    Int      @default(25)
+  pomodoroBreak   Int      @default(5)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

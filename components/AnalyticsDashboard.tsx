@@ -1,18 +1,24 @@
 'use client'
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
+import { useState, useEffect } from 'react'
 
 export default function AnalyticsDashboard() {
-    // Mock Data
-    const data = [
-        { name: 'Mon', tasks: 4 },
-        { name: 'Tue', tasks: 3 },
-        { name: 'Wed', tasks: 7 },
-        { name: 'Thu', tasks: 5 },
-        { name: 'Fri', tasks: 8 },
-        { name: 'Sat', tasks: 2 },
-        { name: 'Sun', tasks: 6 },
-    ]
+    // Real Data State
+    const [data, setData] = useState<{ name: string, tasks: number }[]>([])
+    const [xp, setXp] = useState(0)
+
+    useEffect(() => {
+        fetch('/api/stats')
+            .then(res => res.json())
+            .then(json => {
+                if (json.success) {
+                    setData(json.chartData)
+                    setXp(json.totalXp)
+                }
+            })
+            .catch(err => console.error(err))
+    }, [])
 
     return (
         <div className="space-y-8">
@@ -37,13 +43,13 @@ export default function AnalyticsDashboard() {
                     </div>
                 </div>
 
-                {/* Placeholder for XP or Focus Stats */}
+                {/* XP Stats */}
                 <div className="bg-card p-6 rounded-xl border border-border shadow-sm flex flex-col items-center justify-center text-center">
-                    <div className="p-4 rounded-full bg-primary/10 mb-4">
+                    <div className="p-4 rounded-full bg-primary/10 mb-4 animate-bounce">
                         <span className="text-4xl">⚡</span>
                     </div>
-                    <h3 className="text-2xl font-bold">1,250 XP</h3>
-                    <p className="text-muted-foreground">Total gained this week</p>
+                    <h3 className="text-4xl font-bold text-primary">{xp} XP</h3>
+                    <p className="text-muted-foreground mt-2">Total Power Level</p>
                 </div>
             </div>
         </div>

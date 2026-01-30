@@ -9,15 +9,35 @@ export default function SettingsPage() {
     const [themeAccent, setThemeAccent] = useState('blue')
     const [pomodoroWork, setPomodoroWork] = useState(25)
 
-    // Load settings (Mock load for now, would fetch from API)
+    // Loadsettings
     useEffect(() => {
-        // fetch('/api/settings')...
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    setPomodoroWork(data.data.pomodoroWork || 25)
+                }
+            })
     }, [])
 
-    const handleSave = () => {
-        // Save to API
-        // For now just simulate
-        alert('Settings saved! (Simulation)')
+    const handleSave = async () => {
+        try {
+            const res = await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    pin,
+                    pomodoroWork
+                })
+            })
+            if (res.ok) {
+                alert('Settings saved successfully!')
+                if (pin) alert('Please restart app to apply new PIN (simulation)')
+            }
+        } catch (e) {
+            console.error(e)
+            alert('Failed to save.')
+        }
     }
 
     return (
