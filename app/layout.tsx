@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import ThemeToggle from '@/components/ThemeToggle'
 import NavigationBar from '@/components/NavigationBar'
 import { Toaster } from 'sonner'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import SpeedInsightsWrapper from '@/components/SpeedInsightsWrapper'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -42,7 +42,7 @@ export default function RootLayout({
                         </main>
                     </div>
                     <Toaster />
-                    <SpeedInsights />
+                    <SpeedInsightsWrapper />
                 </ThemeProvider>
             </body>
         </html>

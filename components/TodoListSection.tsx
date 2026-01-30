@@ -32,7 +32,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
 
     // DnD Hooks MUST be at the top level, before any early returns.
-    // DnD Hooks MUST be at the top level, before any early returns.
     const sensors = useSensors(
         useSensor(PointerSensor, {
             activationConstraint: {
@@ -41,11 +40,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
-            keyboardCodes: {
-                start: ['Space', 'Enter'],
-                cancel: ['Escape'],
-                end: ['Space', 'Enter'],
-            },
         })
     )
 
