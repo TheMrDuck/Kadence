@@ -31,7 +31,7 @@ export default function AnalyticsDashboard() {
                     <div className="h-[300px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading chart...</div>}>
                             {data.length > 0 ? (
-                                <ResponsiveContainer width="99%" height="100%">
+                                <ResponsiveContainer width="99%" height="100%" minWidth={0}>
                                     <BarChart data={data}>
                                         <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                                         <XAxis dataKey="name" fontSize={12} stroke="#888888" />

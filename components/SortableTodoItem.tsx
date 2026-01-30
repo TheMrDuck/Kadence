@@ -94,6 +94,7 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                 </div>
                 <button
                     onClick={() => onDelete(todo.id)}
+                    onPointerDown={(e) => e.stopPropagation()}
                     className="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors p-1"
                     title="Delete task"
                 >

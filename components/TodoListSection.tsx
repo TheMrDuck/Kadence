@@ -17,6 +17,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { SortableTodoItem } from './SortableTodoItem'
+import ClientOnly from './ClientOnly'
 
 interface TodoListSectionProps {
     initialData: TodoItem[]
@@ -318,5 +319,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 )}
             </div>
         </div>
+        </ClientOnly >
     )
 }
