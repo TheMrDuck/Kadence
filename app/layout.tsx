@@ -3,13 +3,15 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import ThemeToggle from '@/components/ThemeToggle'
+import NavigationBar from '@/components/NavigationBar'
+import { Toaster } from 'sonner'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
 const inter = Inter({ subsets: ['latin'] })
 
-export const metadata: Metadata = {
-    title: 'Daily Tracking Dashboard',
-    description: 'Personal daily tracking dashboard for university schedule, prayer times, exams, language learning, and technical courses',
+export const metadata = {
+    title: 'Daily Schedule & Student Dashboard',
+    description: 'A comprehensive dashboard for students.',
 }
 
 export default function RootLayout({
@@ -18,12 +20,29 @@ export default function RootLayout({
     children: React.ReactNode
 }) {
     return (
-        <html lang="en">
-            <body className={inter.className}>
-                <ThemeProvider>
-                    {children}
+        <html lang="en" suppressHydrationWarning>
+            <body className={`${inter.className} min-h-screen bg-background text-foreground transition-colors duration-300`}>
+                <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                    <div className="flex flex-col min-h-screen">
+                        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                            <div className="container flex h-14 items-center justify-between">
+                                <div className="mr-4 hidden md:flex">
+                                    <a className="mr-6 flex items-center space-x-2 font-bold" href="/">
+                                        🎓 EduDash
+                                    </a>
+                                    <NavigationBar />
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <ThemeToggle />
+                                </div>
+                            </div>
+                        </header>
+                        <main className="flex-1 container py-6">
+                            {children}
+                        </main>
+                    </div>
+                    <Toaster />
                     <SpeedInsights />
-                    <ThemeToggle />
                 </ThemeProvider>
             </body>
         </html>

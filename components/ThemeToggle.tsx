@@ -1,14 +1,24 @@
 'use client'
 
-import { useTheme } from './ThemeProvider'
+import { useTheme } from 'next-themes'
+import { useEffect, useState } from 'react'
 
 export default function ThemeToggle() {
-    const { theme, toggleTheme } = useTheme()
+    const { theme, setTheme } = useTheme()
+    const [mounted, setMounted] = useState(false)
+
+    useEffect(() => setMounted(true), [])
+
+    if (!mounted) return null
+
+    const toggleTheme = () => {
+        setTheme(theme === 'dark' ? 'light' : 'dark')
+    }
 
     return (
         <button
             onClick={toggleTheme}
-            className="fixed bottom-6 right-6 p-3 rounded-full bg-card text-foreground border border-border shadow-lg hover:scale-110 active:scale-95 transition-all z-50 group"
+            className="p-2 rounded-full hover:bg-muted transition-all"
             aria-label="Toggle Theme"
         >
             <div className="relative w-6 h-6">
@@ -44,9 +54,7 @@ export default function ThemeToggle() {
                     />
                 </svg>
             </div>
-            <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-2 py-1 bg-black/80 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-            </span>
+
         </button>
     )
 }
