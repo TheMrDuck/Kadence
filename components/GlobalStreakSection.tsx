@@ -37,27 +37,27 @@ export default function GlobalStreakSection({ initialData }: GlobalStreakSection
     const xpProgress = ((globalStreak.xp % 500) / 500) * 100
 
     return (
-        <div className={`bg-card rounded-2xl p-8 shadow-md border-2 animate-slide-up relative overflow-hidden ${streakMilestone ? 'border-yellow-400 shadow-yellow-500/10' : 'border-border'
+        <div className={`bg-card rounded-2xl p-4 md:p-8 shadow-md border-2 animate-slide-up relative overflow-hidden ${streakMilestone ? 'border-yellow-400 shadow-yellow-500/10' : 'border-border'
             }`}>
 
             {/* Level Badge */}
-            <div className="absolute top-4 right-4 bg-primary/10 border border-primary/20 rounded-full px-4 py-1">
-                <p className="text-primary font-bold text-sm">Level {globalStreak.level || 1}</p>
+            <div className="absolute top-4 right-4 bg-primary/10 border border-primary/20 rounded-full px-3 py-1 md:px-4 md:py-1">
+                <p className="text-primary font-bold text-xs md:text-sm">Level {globalStreak.level || 1}</p>
             </div>
 
             <div className="text-center">
-                <h2 className="text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-3">
-                    <span className="text-5xl animate-pulse-slow">🔥</span>
+                <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-3">
+                    <span className="text-4xl md:text-5xl animate-pulse-slow">🔥</span>
                     Global Streak
-                    {streakMilestone && <span className="text-5xl animate-pulse-slow">🏆</span>}
+                    {streakMilestone && <span className="text-4xl md:text-5xl animate-pulse-slow">🏆</span>}
                 </h2>
 
                 <div className="flex justify-center items-baseline gap-4 mb-6">
                     <div>
-                        <p className="text-7xl font-black text-primary">
+                        <p className="text-5xl md:text-7xl font-black text-primary">
                             {globalStreak.currentStreak}
                         </p>
-                        <p className="text-muted-foreground text-sm mt-1">Current Streak</p>
+                        <p className="text-muted-foreground text-xs md:text-sm mt-1">Current Streak</p>
                     </div>
                     <div className="text-left">
                         <p className="text-3xl font-bold text-secondary-foreground">

@@ -81,7 +81,7 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
             </div>
             {prayerTimes?.lastUpdated && (
                 <p className="text-muted-foreground text-xs mt-4 text-center">
-                    Last updated: {new Date(prayerTimes.lastUpdated).toLocaleString()}
+                    Last updated: <span suppressHydrationWarning>{new Date(prayerTimes.lastUpdated).toLocaleString()}</span>
                 </p>
             )}
         </div>

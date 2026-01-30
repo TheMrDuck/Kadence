@@ -240,11 +240,13 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
                                     </div>
                                 </div>
                                 <p className="text-gray-300 text-sm mb-2">
-                                    {new Date(exam.examDate).toLocaleDateString('en-US', {
-                                        month: 'long',
-                                        day: 'numeric',
-                                        year: 'numeric',
-                                    })}
+                                    <span suppressHydrationWarning>
+                                        {new Date(exam.examDate).toLocaleDateString('en-US', {
+                                            month: 'long',
+                                            day: 'numeric',
+                                            year: 'numeric',
+                                        })}
+                                    </span>
                                 </p>
                                 {!exam.isCompleted && (
                                     <div className="mt-3 pt-3 border-t border-border">
