@@ -1,7 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
-
-const UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
+import { UNIVERSITY_DAYS } from '@/lib/constants'
 
 /**
  * Get schedule for a specific day (defaults to today)
@@ -11,7 +10,8 @@ export async function getSchedule(userId: string = 'default-user') {
         const now = new Date()
         const dayOfWeek = format(now, 'EEEE')
 
-        if (!UNIVERSITY_DAYS.includes(dayOfWeek)) {
+        // Type assertion to check inclusion in readonly array
+        if (!(UNIVERSITY_DAYS as readonly string[]).includes(dayOfWeek)) {
             return {
                 items: [],
                 dayOfWeek,

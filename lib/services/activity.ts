@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
+import { ACTIVITY_LEVELS } from '@/lib/constants'
 
 interface ActivityData {
     date: string
@@ -26,10 +27,10 @@ export async function getActivityHistory(userId: string = 'default-user'): Promi
 
         const data = Array.from(activityMap.entries()).map(([date, count]) => {
             let level: 0 | 1 | 2 | 3 | 4 = 0
-            if (count >= 1) level = 1
-            if (count >= 3) level = 2
-            if (count >= 5) level = 3
-            if (count >= 8) level = 4
+            if (count >= ACTIVITY_LEVELS.LOW) level = 1
+            if (count >= ACTIVITY_LEVELS.MEDIUM) level = 2
+            if (count >= ACTIVITY_LEVELS.HIGH) level = 3
+            if (count >= ACTIVITY_LEVELS.MAX) level = 4
 
             return { date, count, level }
         })
