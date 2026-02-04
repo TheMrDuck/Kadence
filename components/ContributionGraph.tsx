@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { ActivityCalendar } from 'react-activity-calendar'
-import { subDays } from 'date-fns'
+import { subDays, format } from 'date-fns'
 
 interface ActivityLog {
     date: string
@@ -15,9 +15,14 @@ interface ContributionGraphProps {
 }
 
 export default function ContributionGraph({ data }: ContributionGraphProps) {
-    // Fill empty days for the last year
+    // If data is empty, provide a fallback range to render an empty calendar for the last year
     const endDate = new Date()
     const startDate = subDays(endDate, 365)
+
+    const displayData = data.length > 0 ? data : [
+        { date: format(startDate, 'yyyy-MM-dd'), count: 0, level: 0 as const },
+        { date: format(endDate, 'yyyy-MM-dd'), count: 0, level: 0 as const }
+    ]
 
     // Theme using our app colors (assuming Tailwind CSS variables)
     // We'll hardcode some harmonious colors for now that match the "blue" theme
@@ -35,7 +40,7 @@ export default function ContributionGraph({ data }: ContributionGraphProps) {
             <div className="w-full overflow-x-auto">
                 <div className="min-w-[800px]">
                     <ActivityCalendar
-                        data={data}
+                        data={displayData}
                         theme={theme}
                         labels={{
                             legend: {
