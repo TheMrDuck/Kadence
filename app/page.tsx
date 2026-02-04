@@ -1,13 +1,13 @@
+
 import {
-    getSchedule,
     getPrayerTimes,
-    getGlobalStreak,
     getExamsWithCountdown,
-    getLearningPathsWithStreaks,
     getTechnicalCoursesWithStreaks,
-    getTranslationTask,
     getTodos,
-    getHabits
+    getHabits,
+    getAllScheduleItems,
+    getActivityHistory,
+    getLearningPathsWithStreaks
 } from '@/lib/data'
 import { maintainStreaks } from './actions'
 import HabitSection from '@/components/HabitSection'
@@ -16,11 +16,10 @@ import PrayerTimesSection from '@/components/PrayerTimesSection'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
 import LanguageLearningSection from '@/components/LanguageLearningSection'
 import TechnicalCoursesSection from '@/components/TechnicalCoursesSection'
-import TranslationTaskSection from '@/components/TranslationTaskSection'
-import GlobalStreakSection from '@/components/GlobalStreakSection'
 import TodoListSection from '@/components/TodoListSection'
+import ContributionGraph from '@/components/ContributionGraph'
 
-// export const dynamic = 'force-dynamic' // Removed to enable caching after refactor
+export const dynamic = 'force-dynamic' // Ensured dynamic for dashboard/mutation logic
 
 export default async function Home() {
     const userId = 'default-user' // In a real app, from auth session
@@ -29,27 +28,25 @@ export default async function Home() {
     // This is a "Write" operation, separate from the "Read" operations below.
     await maintainStreaks(userId)
 
-    // 2. Parallel data fetching for maximum performance
+    // 2. Parallel data fetching    // Parallel data fetching
     const [
-        schedule,
+        scheduleItems,
         prayerTimes,
-        globalStreak,
         examsData,
         learningPaths,
         technicalCourses,
-        translationTask,
         todos,
-        habits
+        habits,
+        activityHistory
     ] = await Promise.all([
-        getSchedule(),
+        getAllScheduleItems(),
         getPrayerTimes(),
-        getGlobalStreak(),
         getExamsWithCountdown(),
         getLearningPathsWithStreaks(),
         getTechnicalCoursesWithStreaks(),
-        getTranslationTask(),
         getTodos(userId),
-        getHabits(userId)
+        getHabits(userId),
+        getActivityHistory(userId)
     ])
 
     return (
@@ -66,34 +63,39 @@ export default async function Home() {
                 </header>
 
                 {/* Global Streak - Prominent Display */}
-                <GlobalStreakSection initialData={globalStreak} />
+                {/* <GlobalStreakSection initialData={globalStreak} /> */} {/* Removed as per new layout */}
 
-                {/* Main Grid Layout */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-                    {/* Schedule */}
-                    <ScheduleSection schedule={schedule} />
+                {/* Dashboard Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
-                    {/* Prayer Times */}
-                    <PrayerTimesSection initialData={prayerTimes} />
+                    {/* 1. Activity History (Visuals) */}
+                    <div className="md:col-span-2 xl:col-span-3">
+                        <ContributionGraph data={activityHistory} />
+                    </div>
+
+                    {/* 2. Weekly Schedule (Calendar) */}
+                    <div className="md:col-span-2 xl:col-span-2">
+                        <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
+                    </div>
+
+                    {/* 3. Daily Habits & Prayer (Right Column on large screens) */}
+                    <div className="space-y-6">
+                        <PrayerTimesSection initialData={prayerTimes} />
+                        <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
+                    </div>
+
+                    {/* Exams */}
+                    <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
+
+                    {/* Technical Courses */}
+                    <TechnicalCoursesSection initialData={JSON.parse(JSON.stringify(technicalCourses))} />
+
+                    {/* Language Learning */}
+                    <LanguageLearningSection initialData={JSON.parse(JSON.stringify(learningPaths))} />
+
+                    {/* To-Do List */}
+                    <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
                 </div>
-
-                {/* Exam Countdown */}
-                <ExamCountdownSection initialData={examsData} />
-
-                {/* Language Learning Paths */}
-                <LanguageLearningSection initialData={learningPaths} />
-
-                {/* Technical Courses */}
-                <TechnicalCoursesSection initialData={technicalCourses} />
-
-                {/* Translation Task */}
-                <TranslationTaskSection initialData={translationTask} />
-
-                {/* Daily Habits (New Generic System) */}
-                <HabitSection initialHabits={habits} />
-
-                {/* To-Do List */}
-                <TodoListSection initialData={todos} />
             </div>
         </main>
     )

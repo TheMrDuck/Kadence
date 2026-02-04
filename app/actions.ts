@@ -56,8 +56,19 @@ export async function toggleHabit(id: string, completed: boolean, userId: string
             dataUpdate = {
                 ...dataUpdate,
                 ...streakData,
+                ...streakData,
                 completed: true
             }
+
+            // Log activity
+            await prisma.activityLog.create({
+                data: {
+                    userId,
+                    action: 'completed_habit',
+                    entityId: id,
+                    metadata: { title: habit.title }
+                }
+            })
         } else if (!completed && habit.completed) {
             // Reverting completion (optional: could decrease streak, but for simplicity just untick)
             dataUpdate = {

@@ -42,6 +42,19 @@ export async function getSchedule(userId: string = 'default-user') {
     }
 }
 
+export async function getAllScheduleItems(userId: string = 'default-user') {
+    try {
+        const items = await prisma.scheduleItem.findMany({
+            where: { userId },
+            orderBy: { startTime: 'asc' }
+        })
+        return items
+    } catch (error) {
+        console.error('Error fetching all schedule items:', error)
+        return []
+    }
+}
+
 export async function getPrayerTimes(userId: string = 'default-user') {
     try {
         const today = startOfDay(new Date())
@@ -336,6 +349,41 @@ export async function getHabits(userId: string = 'default-user') {
         return habits
     } catch (error) {
         console.error('Error fetching habits:', error)
+        return []
+    }
+}
+
+export async function getActivityHistory(userId: string = 'default-user') {
+    try {
+        const allLogs = await prisma.activityLog.findMany({
+            where: { userId },
+            select: { createdAt: true }
+        })
+
+        const activityMap = new Map<string, number>()
+
+        allLogs.forEach((log: { createdAt: Date }) => {
+            const dateStr = format(log.createdAt, 'yyyy-MM-dd')
+            activityMap.set(dateStr, (activityMap.get(dateStr) || 0) + 1)
+        })
+
+        const data = Array.from(activityMap.entries()).map(([date, count]) => {
+            let level: 0 | 1 | 2 | 3 | 4 = 0
+            if (count >= 1) level = 1
+            if (count >= 3) level = 2
+            if (count >= 5) level = 3
+            if (count >= 8) level = 4
+
+            return {
+                date,
+                count,
+                level
+            }
+        })
+
+        return data
+    } catch (error) {
+        console.error('Error fetching activity history:', error)
         return []
     }
 }

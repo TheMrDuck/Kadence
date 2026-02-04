@@ -29,6 +29,7 @@ model User {
   globalStreaks       GlobalStreak[]
   todoItems           TodoItem[]
   habits              Habit[]
+  activityLogs        ActivityLog[]
 }
 
 model ScheduleItem {
@@ -250,4 +251,16 @@ model Habit {
   updatedAt       DateTime  @updatedAt
 
   @@index([userId])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
