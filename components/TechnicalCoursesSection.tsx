@@ -60,7 +60,7 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
     }
 
     return (
-        <div className="bg-card text-card-foreground rounded-2xl p-6 shadow-md border border-border animate-slide-up">
+        <div className="glass-card rounded-xl p-6 animate-slide-up">
             <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                 <span className="text-3xl">💻</span>
                 Technical Courses

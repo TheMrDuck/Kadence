@@ -217,7 +217,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
     return (
         <ClientOnly>
-            <div className="bg-card text-card-foreground rounded-xl border border-border shadow-md p-6 animate-slide-up">
+            <div className="glass-card rounded-xl p-6 animate-slide-up">
                 <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                     <span className="text-3xl">✅</span>
                     To-Do List

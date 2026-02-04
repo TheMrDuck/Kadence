@@ -65,36 +65,52 @@ export default async function Home() {
                 {/* Global Streak - Prominent Display */}
                 {/* <GlobalStreakSection initialData={globalStreak} /> */} {/* Removed as per new layout */}
 
-                {/* Dashboard Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {/* Dashboard Grid - Bento Layout */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 auto-rows-min">
 
-                    {/* 1. Activity History (Visuals) */}
-                    <div className="md:col-span-2 xl:col-span-3">
+                    {/* 1. Activity History (Full Width) */}
+                    <div className="md:col-span-2 xl:col-span-4">
                         <ContributionGraph data={activityHistory} />
                     </div>
 
-                    {/* 2. Weekly Schedule (Calendar) */}
-                    <div className="md:col-span-2 xl:col-span-2">
-                        <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
+                    {/* 2. Weekly Schedule (Large Block) */}
+                    <div className="md:col-span-2 xl:col-span-2 row-span-2 h-full">
+                        <div className="h-full">
+                            <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
+                        </div>
                     </div>
 
-                    {/* 3. Daily Habits & Prayer (Right Column on large screens) */}
-                    <div className="space-y-6">
+                    {/* 3. Daily Habits (Tall Tower) */}
+                    <div className="md:col-span-1 xl:col-span-1 row-span-2 h-full">
+                        <div className="h-full">
+                            <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
+                        </div>
+                    </div>
+
+                    {/* 4. Prayer Times (Compact) */}
+                    <div className="md:col-span-1 xl:col-span-1">
                         <PrayerTimesSection initialData={prayerTimes} />
-                        <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
                     </div>
 
-                    {/* Exams */}
-                    <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
+                    {/* 5. Exams (Compact) */}
+                    <div className="md:col-span-1 xl:col-span-1">
+                        <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
+                    </div>
 
-                    {/* Technical Courses */}
-                    <TechnicalCoursesSection initialData={JSON.parse(JSON.stringify(technicalCourses))} />
+                    {/* 6. Technical Courses (Wide) */}
+                    <div className="md:col-span-2 xl:col-span-2">
+                        <TechnicalCoursesSection initialData={JSON.parse(JSON.stringify(technicalCourses))} />
+                    </div>
 
-                    {/* Language Learning */}
-                    <LanguageLearningSection initialData={JSON.parse(JSON.stringify(learningPaths))} />
+                    {/* 7. Language Learning (Compact) */}
+                    <div className="md:col-span-1 xl:col-span-1">
+                        <LanguageLearningSection initialData={JSON.parse(JSON.stringify(learningPaths))} />
+                    </div>
 
-                    {/* To-Do List */}
-                    <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                    {/* 8. To-Do List (Remaining) */}
+                    <div className="md:col-span-1 xl:col-span-1">
+                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                    </div>
                 </div>
             </div>
         </main>

@@ -92,7 +92,7 @@ export default function HabitSection({ initialHabits }: HabitSectionProps) {
     const displayHabits = initialHabits // Simplified: rely on server revalidation
 
     return (
-        <div className="bg-card text-card-foreground rounded-xl border border-border shadow-md p-6 animate-slide-up">
+        <div className="glass-card rounded-xl p-6 animate-slide-up h-full overflow-y-auto custom-scrollbar">
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                     <span className="text-3xl">✨</span> Daily Habits
@@ -135,16 +135,16 @@ export default function HabitSection({ initialHabits }: HabitSectionProps) {
                     <div
                         key={habit.id}
                         className={`group flex items-center justify-between p-3 rounded-xl border transition-all duration-300 ${habit.completed
-                                ? 'bg-primary/10 border-primary/20'
-                                : 'bg-secondary/50 border-border hover:border-primary/50'
+                            ? 'bg-primary/10 border-primary/20'
+                            : 'bg-secondary/50 border-border hover:border-primary/50'
                             }`}
                     >
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={() => handleToggle(habit.id, !habit.completed)}
                                 className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${habit.completed
-                                        ? 'bg-primary border-primary text-primary-foreground'
-                                        : 'border-muted-foreground hover:border-primary'
+                                    ? 'bg-primary border-primary text-primary-foreground'
+                                    : 'border-muted-foreground hover:border-primary'
                                     }`}
                             >
                                 {habit.completed && '✓'}
