@@ -8,9 +8,17 @@ import { Toaster } from 'sonner'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
-export const metadata = {
+export const metadata: Metadata = {
     title: 'Daily Schedule & Student Dashboard',
     description: 'A comprehensive dashboard for students.',
+    manifest: '/manifest.json',
+    themeColor: '#6366f1',
+    viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
+    appleWebApp: {
+        capable: true,
+        statusBarStyle: 'default',
+        title: 'EduDash',
+    },
 }
 
 export default function RootLayout({
