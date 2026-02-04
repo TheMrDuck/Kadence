@@ -66,7 +66,7 @@ export default function LanguageLearningSection({ initialData }: LanguageLearnin
                 <span className="text-3xl">🌍</span>
                 Language Learning
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
                 {learningPaths.map((path) => {
                     const streak = path.streaks?.[0]
                     return (

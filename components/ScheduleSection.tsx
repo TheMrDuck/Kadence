@@ -27,7 +27,7 @@ export default function ScheduleSection({ items }: ScheduleSectionProps) {
 
     return (
         <>
-            <div className="glass-card rounded-xl p-6 animate-slide-up relative group h-full">
+            <div className="glass-card rounded-xl p-6 animate-slide-up relative group">
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                         <span className="text-3xl">📅</span>
