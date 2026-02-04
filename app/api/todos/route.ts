@@ -139,6 +139,19 @@ export async function PATCH(request: NextRequest) {
             data: updateData,
         })
 
+        // Log activity when todo is completed
+        if (isCompleted === true) {
+            const userId = 'default-user'
+            await prisma.activityLog.create({
+                data: {
+                    userId,
+                    action: 'completed_todo',
+                    entityId: todoId,
+                    metadata: { title: todo.title }
+                }
+            })
+        }
+
         return NextResponse.json({
             success: true,
             data: todo,

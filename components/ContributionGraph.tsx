@@ -37,24 +37,22 @@ export default function ContributionGraph({ data }: ContributionGraphProps) {
                 <span className="text-3xl">📊</span> Activity History
             </h2>
 
-            <div className="w-full overflow-x-auto">
-                <div className="min-w-[800px]">
-                    <ActivityCalendar
-                        data={displayData}
-                        theme={theme}
-                        labels={{
-                            legend: {
-                                less: 'Less',
-                                more: 'More',
-                            },
-                        }}
-                        showWeekdayLabels
-                        blockRadius={4}
-                        blockSize={12}
-                        blockMargin={4}
-                        fontSize={14}
-                    />
-                </div>
+            <div className="w-full">
+                <ActivityCalendar
+                    data={displayData}
+                    theme={theme}
+                    labels={{
+                        legend: {
+                            less: 'Less',
+                            more: 'More',
+                        },
+                    }}
+                    showWeekdayLabels
+                    blockRadius={4}
+                    blockSize={10}
+                    blockMargin={3}
+                    fontSize={12}
+                />
             </div>
         </div>
     )

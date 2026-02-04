@@ -60,18 +60,18 @@ export async function GET(request: NextRequest) {
             }
         })
 
-        // Get Total XP
+        // Get Total XP (based on completed todos + streak bonus)
         const streak = await prisma.globalStreak.findUnique({
             where: { userId }
         })
 
-        let totalXp = 0
-        if (streak) {
-            const allCompletedCount = await prisma.todoItem.count({
-                where: { userId, isCompleted: true }
-            })
-            totalXp = (streak.currentStreak * 100) + (allCompletedCount * 20)
-        }
+        const allCompletedCount = await prisma.todoItem.count({
+            where: { userId, isCompleted: true }
+        })
+
+        // XP = completed todos * 20 + streak bonus * 100
+        const streakBonus = streak?.currentStreak || 0
+        const totalXp = (allCompletedCount * 20) + (streakBonus * 100)
 
         return NextResponse.json({
             success: true,
