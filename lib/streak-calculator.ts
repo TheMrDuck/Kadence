@@ -58,7 +58,7 @@ export function calculateStreak(
 /**
  * Check if a task was completed today
  */
-export function isCompletedToday(lastCompletedAt: Date | null): boolean {
+export function isCompletedToday(lastCompletedAt: Date | null | undefined): boolean {
     if (!lastCompletedAt) return false
 
     const now = startOfDay(new Date())

@@ -44,7 +44,14 @@ export async function toggleHabit(id: string, completed: boolean, userId: string
 
         if (!habit) return { success: false, error: 'Habit not found' }
 
-        let dataUpdate: any = { completed }
+        interface HabitUpdate {
+            completed: boolean
+            currentStreak?: number
+            longestStreak?: number
+            lastCompletedAt?: Date | null
+        }
+
+        let dataUpdate: HabitUpdate = { completed }
 
         // Handle streak updates if completing
         if (completed && !habit.completed) {
@@ -54,8 +61,6 @@ export async function toggleHabit(id: string, completed: boolean, userId: string
                 habit.longestStreak
             )
             dataUpdate = {
-                ...dataUpdate,
-                ...streakData,
                 ...streakData,
                 completed: true
             }
@@ -173,7 +178,12 @@ export async function maintainStreaks(userId: string = 'default-user') {
             // Reset completion status daily
             const completedToday = isCompletedToday(habit.lastCompletedAt)
 
-            let dataUpdate: any = {}
+            let dataUpdate: {
+                completed?: boolean
+                currentStreak?: number
+                longestStreak?: number
+                lastCompletedAt?: Date | null
+            } = {}
             let needsUpdate = false
 
             if (habit.completed && !completedToday) {

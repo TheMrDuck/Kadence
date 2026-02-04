@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
         const userId = searchParams.get('userId') || 'default-user'
         const filter = searchParams.get('filter') // 'all', 'active', 'completed'
 
-        const where: any = { userId }
+        const where: { userId: string; isCompleted?: boolean } = { userId }
 
         if (filter === 'active') {
             where.isCompleted = false
@@ -114,7 +114,15 @@ export async function PATCH(request: NextRequest) {
             )
         }
 
-        const updateData: any = {}
+        const updateData: {
+            title?: string
+            description?: string
+            dueDate?: Date | null
+            priority?: string
+            order?: number
+            isCompleted?: boolean
+            completedAt?: Date | null
+        } = {}
         if (title !== undefined) updateData.title = title
         if (description !== undefined) updateData.description = description
         if (dueDate !== undefined) updateData.dueDate = dueDate ? new Date(dueDate) : null

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { LearningPathWithStreak } from '@/types'
+import { isCompletedToday } from '@/lib/streak-calculator'
 
 interface LanguageLearningSectionProps {
     initialData: LearningPathWithStreak[]
@@ -42,13 +43,6 @@ export default function LanguageLearningSection({ initialData }: LanguageLearnin
         } catch (error) {
             console.error('Error completing learning path:', error)
         }
-    }
-
-    const isCompletedToday = (lastCompletedAt: Date | null | undefined): boolean => {
-        if (!lastCompletedAt) return false
-        const now = new Date()
-        const lastCompleted = new Date(lastCompletedAt)
-        return now.toDateString() === lastCompleted.toDateString()
     }
 
     const getLanguageIcon = (language: string) => {

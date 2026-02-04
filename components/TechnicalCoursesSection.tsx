@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { TechnicalCourseWithStreak } from '@/types'
+import { isCompletedToday } from '@/lib/streak-calculator'
 
 interface TechnicalCoursesSectionProps {
     initialData: TechnicalCourseWithStreak[]
@@ -42,13 +43,6 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
         } catch (error) {
             console.error('Error completing technical course:', error)
         }
-    }
-
-    const isCompletedToday = (lastCompletedAt: Date | null | undefined): boolean => {
-        if (!lastCompletedAt) return false
-        const now = new Date()
-        const lastCompleted = new Date(lastCompletedAt)
-        return now.toDateString() === lastCompleted.toDateString()
     }
 
     const getCourseIcon = (platform: string) => {
