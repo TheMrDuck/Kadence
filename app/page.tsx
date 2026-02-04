@@ -6,8 +6,11 @@ import {
     getLearningPathsWithStreaks,
     getTechnicalCoursesWithStreaks,
     getTranslationTask,
-    getTodos
+    getTodos,
+    getHabits
 } from '@/lib/data'
+import { maintainStreaks } from './actions'
+import HabitSection from '@/components/HabitSection'
 import ScheduleSection from '@/components/ScheduleSection'
 import PrayerTimesSection from '@/components/PrayerTimesSection'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
@@ -17,12 +20,16 @@ import TranslationTaskSection from '@/components/TranslationTaskSection'
 import GlobalStreakSection from '@/components/GlobalStreakSection'
 import TodoListSection from '@/components/TodoListSection'
 
-export const dynamic = 'force-dynamic'
+// export const dynamic = 'force-dynamic' // Removed to enable caching after refactor
 
 export default async function Home() {
     const userId = 'default-user' // In a real app, from auth session
 
-    // Parallel data fetching for maximum performance
+    // 1. Maintain Data Integrity (Reset streaks if needed)
+    // This is a "Write" operation, separate from the "Read" operations below.
+    await maintainStreaks(userId)
+
+    // 2. Parallel data fetching for maximum performance
     const [
         schedule,
         prayerTimes,
@@ -31,7 +38,8 @@ export default async function Home() {
         learningPaths,
         technicalCourses,
         translationTask,
-        todos
+        todos,
+        habits
     ] = await Promise.all([
         getSchedule(),
         getPrayerTimes(),
@@ -40,7 +48,8 @@ export default async function Home() {
         getLearningPathsWithStreaks(),
         getTechnicalCoursesWithStreaks(),
         getTranslationTask(),
-        getTodos(userId)
+        getTodos(userId),
+        getHabits(userId)
     ])
 
     return (
@@ -79,6 +88,9 @@ export default async function Home() {
 
                 {/* Translation Task */}
                 <TranslationTaskSection initialData={translationTask} />
+
+                {/* Daily Habits (New Generic System) */}
+                <HabitSection initialHabits={habits} />
 
                 {/* To-Do List */}
                 <TodoListSection initialData={todos} />

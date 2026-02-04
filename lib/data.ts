@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/prisma'
 import { format, startOfDay, differenceInDays, startOfWeek, addDays } from 'date-fns'
 import { fetchPrayerTimes, shouldRefreshPrayerTimes } from '@/lib/prayer-api'
-import { calculateGlobalStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
+import { calculateGlobalStreak, isCompletedToday } from '@/lib/streak-calculator'
+import { Exam, LearningStreak, TechnicalCourseStreak } from '@/types'
 
 const UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
 
@@ -115,7 +116,7 @@ export async function getExams(userId: string = 'default-user') {
         })
 
         // Calculate countdown for each exam
-        const examsWithCountdown = exams.map((exam) => {
+        const examsWithCountdown = exams.map((exam: Exam) => {
             const daysUntil = differenceInDays(new Date(exam.examDate), now)
             return {
                 ...exam,
@@ -126,7 +127,7 @@ export async function getExams(userId: string = 'default-user') {
         // Determine if section should be hidden
         let hideSection = false
         if (exams.length > 0) {
-            const allExamsPast = exams.every((exam) => {
+            const allExamsPast = exams.every((exam: Exam) => {
                 return new Date(exam.examDate) < now
             })
             hideSection = allExamsPast
@@ -155,39 +156,7 @@ export async function getLearningPaths(userId: string = 'default-user') {
             },
         })
 
-        // Check and reset streaks if needed (when more than 1 day has passed)
-        for (const path of learningPaths) {
-            const streak = path.streaks[0]
-            if (streak) {
-                const resetData = checkAndResetStreak(
-                    streak.lastCompletedAt,
-                    streak.currentStreak,
-                    streak.longestStreak
-                )
-
-                if (resetData) {
-                    // Reset the streak to 0
-                    await prisma.learningStreak.update({
-                        where: { id: streak.id },
-                        data: {
-                            currentStreak: 0,
-                        },
-                    })
-                }
-            }
-        }
-
-        // Fetch updated data after potential resets
-        const updatedLearningPaths = await prisma.learningPath.findMany({
-            where: {
-                userId,
-            },
-            include: {
-                streaks: true,
-            },
-        })
-
-        return updatedLearningPaths
+        return learningPaths
     } catch (error) {
         console.error('Error fetching learning paths:', error)
         return []
@@ -213,45 +182,7 @@ export async function getTechnicalCourses(userId: string = 'default-user') {
             },
         })
 
-        // Check and reset streaks if needed (when more than 1 day has passed)
-        for (const course of courses) {
-            const streak = course.streaks[0]
-            if (streak) {
-                const resetData = checkAndResetStreak(
-                    streak.lastCompletedAt,
-                    streak.currentStreak,
-                    streak.longestStreak
-                )
-
-                if (resetData) {
-                    // Reset the streak to 0
-                    await prisma.technicalCourseStreak.update({
-                        where: { id: streak.id },
-                        data: {
-                            currentStreak: 0,
-                        },
-                    })
-                }
-            }
-        }
-
-        // Fetch updated data after potential resets
-        const updatedCourses = await prisma.technicalCourse.findMany({
-            where: {
-                userId,
-            },
-            include: {
-                streaks: true,
-                progressRecords: {
-                    orderBy: {
-                        completedAt: 'desc',
-                    },
-                    take: 10,
-                },
-            },
-        })
-
-        return updatedCourses
+        return courses
     } catch (error) {
         console.error('Error fetching technical courses:', error)
         return []
@@ -270,41 +201,6 @@ export async function getTranslationTask(userId: string = 'default-user') {
 
         if (!translationTask) {
             return null
-        }
-
-        // Check if streak needs to be reset (when more than 1 day has passed)
-        const resetData = checkAndResetStreak(
-            translationTask.lastCompletedAt,
-            translationTask.currentStreak,
-            translationTask.longestStreak
-        )
-
-        if (resetData) {
-            // Reset the streak to 0
-            translationTask = await prisma.translationTask.update({
-                where: { id: translationTask.id },
-                data: {
-                    currentStreak: 0,
-                },
-            })
-        }
-
-        // Check if task needs daily reset
-        if (translationTask.lastCompletedAt) {
-            const completedToday = isCompletedToday(translationTask.lastCompletedAt)
-
-            if (!completedToday && translationTask.isCompleted) {
-                // Reset the task for today
-                translationTask = await prisma.translationTask.update({
-                    where: {
-                        id: translationTask.id,
-                    },
-                    data: {
-                        isCompleted: false,
-                        completedAt: null,
-                    },
-                })
-            }
         }
 
         return translationTask
@@ -329,56 +225,10 @@ export async function getGlobalStreak(userId: string = 'default-user') {
             }),
         ])
 
-        // Check and reset streaks if needed
-        for (const streak of learningStreaks) {
-            const resetData = checkAndResetStreak(
-                streak.lastCompletedAt,
-                streak.currentStreak,
-                streak.longestStreak
-            )
-            if (resetData) {
-                await prisma.learningStreak.update({
-                    where: { id: streak.id },
-                    data: { currentStreak: 0 },
-                })
-                streak.currentStreak = 0
-            }
-        }
-
-        for (const streak of courseStreaks) {
-            const resetData = checkAndResetStreak(
-                streak.lastCompletedAt,
-                streak.currentStreak,
-                streak.longestStreak
-            )
-            if (resetData) {
-                await prisma.technicalCourseStreak.update({
-                    where: { id: streak.id },
-                    data: { currentStreak: 0 },
-                })
-                streak.currentStreak = 0
-            }
-        }
-
-        if (translationTask) {
-            const resetData = checkAndResetStreak(
-                translationTask.lastCompletedAt,
-                translationTask.currentStreak,
-                translationTask.longestStreak
-            )
-            if (resetData) {
-                await prisma.translationTask.update({
-                    where: { id: translationTask.id },
-                    data: { currentStreak: 0 },
-                })
-                translationTask.currentStreak = 0
-            }
-        }
-
         // Collect all current streaks (after potential resets)
         const allStreaks: number[] = [
-            ...learningStreaks.map((s) => s.currentStreak),
-            ...courseStreaks.map((s) => s.currentStreak),
+            ...learningStreaks.map((s: LearningStreak) => s.currentStreak),
+            ...courseStreaks.map((s: TechnicalCourseStreak) => s.currentStreak),
         ]
 
         if (translationTask) {
@@ -393,10 +243,10 @@ export async function getGlobalStreak(userId: string = 'default-user') {
         let activitiesCompleted = 0
 
         // Check learning paths completed today
-        activitiesCompleted += learningStreaks.filter(s => isCompletedToday(s.lastCompletedAt)).length
+        activitiesCompleted += learningStreaks.filter((s: LearningStreak) => isCompletedToday(s.lastCompletedAt ?? null)).length
 
         // Check technical courses completed today
-        activitiesCompleted += courseStreaks.filter(s => isCompletedToday(s.lastCompletedAt)).length
+        activitiesCompleted += courseStreaks.filter((s: TechnicalCourseStreak) => isCompletedToday(s.lastCompletedAt ?? null)).length
 
         // Check translation task completed today
         if (translationTask && isCompletedToday(translationTask.lastCompletedAt)) {
@@ -473,6 +323,19 @@ export async function getTodos(userId: string = 'default-user', filter: string =
         return todos
     } catch (error) {
         console.error('Error fetching todos:', error)
+        return []
+    }
+}
+
+export async function getHabits(userId: string = 'default-user') {
+    try {
+        const habits = await prisma.habit.findMany({
+            where: { userId },
+            orderBy: { createdAt: 'desc' }
+        })
+        return habits
+    } catch (error) {
+        console.error('Error fetching habits:', error)
         return []
     }
 }
