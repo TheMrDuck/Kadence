@@ -4,6 +4,7 @@
  */
 
 import WeeklyPlanner from '@/components/planner/WeeklyPlanner'
+import WeeklyReview from '@/components/planner/WeeklyReview'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 
@@ -42,6 +43,12 @@ export default async function WeekPage() {
                     <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">
                         ← Back to Dashboard
                     </Link>
+                    <div className="flex items-center gap-2">
+                        {plan && <WeeklyReview weeklyPlanId={plan.id} />}
+                        <span className="text-xs text-muted-foreground">
+                            Press <kbd className="px-1 bg-secondary rounded">?</kbd> for shortcuts
+                        </span>
+                    </div>
                 </nav>
 
                 {/* Weekly Planner */}

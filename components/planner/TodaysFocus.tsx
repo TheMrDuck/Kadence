@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import Link from 'next/link'
 import confetti from 'canvas-confetti'
+import { toast } from 'sonner'
+import { useAutoRefresh } from '@/hooks/useAutoRefresh'
 
 interface DailyBlock {
     id: string
@@ -25,13 +27,40 @@ interface TodaysFocusProps {
 export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     const [blocks, setBlocks] = useState<DailyBlock[]>(initialBlocks)
     const [completing, setCompleting] = useState<string | null>(null)
+    const [isSyncing, setIsSyncing] = useState(false)
 
     const completedCount = blocks.filter(b => b.isCompleted).length
     const totalMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)
     const completedMinutes = blocks.filter(b => b.isCompleted).reduce((sum, b) => sum + b.plannedMinutes, 0)
     const progress = totalMinutes > 0 ? Math.round((completedMinutes / totalMinutes) * 100) : 0
 
+    // Fetch latest blocks from server
+    const fetchBlocks = useCallback(async () => {
+        try {
+            const response = await fetch('/api/weekly-plan?userId=default-user')
+            const data = await response.json()
+            if (data.success && data.data?.days) {
+                const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
+                const todaysBlocks = data.data.days.filter(
+                    (block: DailyBlock & { dayOfWeek: string }) => block.dayOfWeek === today
+                )
+                setBlocks(todaysBlocks)
+            }
+        } catch (error) {
+            console.error('Error fetching blocks:', error)
+        }
+    }, [])
+
+    // Auto-refresh every 30 seconds
+    useAutoRefresh(fetchBlocks, {
+        interval: 30000,
+        enabled: true,
+        onRefreshStart: () => setIsSyncing(true),
+        onRefreshEnd: () => setIsSyncing(false),
+    })
+
     const handleComplete = async (blockId: string) => {
+        const block = blocks.find(b => b.id === blockId)
         setCompleting(blockId)
         try {
             const response = await fetch('/api/blocks', {
@@ -52,9 +81,15 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                     spread: 70,
                     origin: { y: 0.6 },
                 })
+
+                // Toast notification
+                toast.success(`Completed: ${block?.goal?.name || 'Task'}`, {
+                    description: 'Great work! Keep going! 🚀',
+                })
             }
         } catch (error) {
             console.error('Error completing block:', error)
+            toast.error('Failed to mark as complete')
         } finally {
             setCompleting(null)
         }
@@ -73,9 +108,11 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 setBlocks(prev => prev.map(b =>
                     b.id === blockId ? { ...b, isCompleted: false } : b
                 ))
+                toast.info('Block marked as incomplete')
             }
         } catch (error) {
             console.error('Error undoing block:', error)
+            toast.error('Failed to undo completion')
         } finally {
             setCompleting(null)
         }
@@ -89,6 +126,12 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                     <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
                         <span className="text-2xl">🎯</span>
                         Today&apos;s Focus
+                        {/* Sync indicator */}
+                        {isSyncing && (
+                            <span className="text-xs text-muted-foreground animate-sync-pulse ml-2">
+                                ↻ syncing
+                            </span>
+                        )}
                     </h2>
                     <p className="text-muted-foreground text-sm">
                         {blocks.length > 0

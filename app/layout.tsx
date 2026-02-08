@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import ThemeToggle from '@/components/ThemeToggle'
 import NavigationBar from '@/components/NavigationBar'
+import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
 import { Toaster } from 'sonner'
 
 const outfit = Outfit({ subsets: ['latin'] })
@@ -44,9 +45,11 @@ export default function RootLayout({
                                 </div>
                             </div>
                         </header>
-                        <main className="flex-1 container py-6">
-                            {children}
-                        </main>
+                        <KeyboardShortcutsProvider>
+                            <main className="flex-1 container py-6">
+                                {children}
+                            </main>
+                        </KeyboardShortcutsProvider>
                     </div>
                     <Toaster />
                 </ThemeProvider>
