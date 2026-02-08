@@ -60,9 +60,138 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
 
     // Ambient sounds
     const [ambientSound, setAmbientSound] = useState('none')
+    const audioContextRef = useRef<AudioContext | null>(null)
+    const ambientNodesRef = useRef<{ oscillators: OscillatorNode[], gains: GainNode[] } | null>(null)
 
     // Settings
     const [showSettings, setShowSettings] = useState(false)
+
+    // Ambient sound management
+    useEffect(() => {
+        // Stop any existing ambient sound
+        if (ambientNodesRef.current) {
+            ambientNodesRef.current.oscillators.forEach(osc => {
+                try { osc.stop() } catch { /* ignore */ }
+            })
+            ambientNodesRef.current = null
+        }
+
+        // If none selected or timer not active, don't play
+        if (ambientSound === 'none' || !isActive) {
+            return
+        }
+
+        // Create audio context
+        if (!audioContextRef.current) {
+            audioContextRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+        }
+
+        const ctx = audioContextRef.current
+        const oscillators: OscillatorNode[] = []
+        const gains: GainNode[] = []
+
+        try {
+            if (ambientSound === 'rain') {
+                // Rain: Brown noise with filter
+                const bufferSize = 2 * ctx.sampleRate
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
+                const output = noiseBuffer.getChannelData(0)
+                let lastOut = 0
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1
+                    output[i] = (lastOut + (0.02 * white)) / 1.02
+                    lastOut = output[i]
+                    output[i] *= 3.5
+                }
+                const whiteNoiseSource = ctx.createBufferSource()
+                whiteNoiseSource.buffer = noiseBuffer
+                whiteNoiseSource.loop = true
+
+                const filter = ctx.createBiquadFilter()
+                filter.type = 'lowpass'
+                filter.frequency.value = 400
+
+                const gainNode = ctx.createGain()
+                gainNode.gain.value = 0.3
+
+                whiteNoiseSource.connect(filter)
+                filter.connect(gainNode)
+                gainNode.connect(ctx.destination)
+                whiteNoiseSource.start()
+
+                gains.push(gainNode)
+            } else if (ambientSound === 'lofi') {
+                // Lo-fi: Soft chord progression
+                const frequencies = [196, 246.94, 293.66] // G3, B3, D4
+                frequencies.forEach(freq => {
+                    const osc = ctx.createOscillator()
+                    const gain = ctx.createGain()
+                    osc.type = 'sine'
+                    osc.frequency.value = freq
+                    gain.gain.value = 0.08
+                    osc.connect(gain)
+                    gain.connect(ctx.destination)
+                    osc.start()
+                    oscillators.push(osc)
+                    gains.push(gain)
+                })
+            } else if (ambientSound === 'nature') {
+                // Nature: Soft wind-like sound
+                const bufferSize = 2 * ctx.sampleRate
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
+                const output = noiseBuffer.getChannelData(0)
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1
+                }
+                const noiseSource = ctx.createBufferSource()
+                noiseSource.buffer = noiseBuffer
+                noiseSource.loop = true
+
+                const filter = ctx.createBiquadFilter()
+                filter.type = 'bandpass'
+                filter.frequency.value = 800
+                filter.Q.value = 0.5
+
+                const gainNode = ctx.createGain()
+                gainNode.gain.value = 0.15
+
+                noiseSource.connect(filter)
+                filter.connect(gainNode)
+                gainNode.connect(ctx.destination)
+                noiseSource.start()
+
+                gains.push(gainNode)
+            } else if (ambientSound === 'cafe') {
+                // Café: Low frequency hum
+                const osc = ctx.createOscillator()
+                const gain = ctx.createGain()
+                osc.type = 'sawtooth'
+                osc.frequency.value = 60
+                gain.gain.value = 0.05
+
+                const filter = ctx.createBiquadFilter()
+                filter.type = 'lowpass'
+                filter.frequency.value = 200
+
+                osc.connect(filter)
+                filter.connect(gain)
+                gain.connect(ctx.destination)
+                osc.start()
+                oscillators.push(osc)
+                gains.push(gain)
+            }
+
+            ambientNodesRef.current = { oscillators, gains }
+        } catch (e) {
+            console.log('Ambient sound failed:', e)
+        }
+
+        return () => {
+            oscillators.forEach(osc => {
+                try { osc.stop() } catch { /* ignore */ }
+            })
+        }
+    }, [ambientSound, isActive])
 
     // Fetch goals and settings on mount
     useEffect(() => {
