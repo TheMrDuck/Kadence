@@ -6,6 +6,8 @@ import ThemeToggle from '@/components/ThemeToggle'
 import NavigationBar from '@/components/NavigationBar'
 import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
 import OnboardingFlow from '@/components/OnboardingFlow'
+import PageTransition from '@/components/PageTransition'
+import ServiceWorkerRegistration from '@/hooks/usePWA'
 import { Toaster } from 'sonner'
 
 const outfit = Outfit({ subsets: ['latin'] })
@@ -48,11 +50,14 @@ export default function RootLayout({
                         </header>
                         <KeyboardShortcutsProvider>
                             <main className="flex-1 container py-6">
-                                {children}
+                                <PageTransition>
+                                    {children}
+                                </PageTransition>
                             </main>
                         </KeyboardShortcutsProvider>
                     </div>
                     <OnboardingFlow />
+                    <ServiceWorkerRegistration />
                     <Toaster />
                 </ThemeProvider>
             </body>
