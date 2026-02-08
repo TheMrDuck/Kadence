@@ -2,6 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import ThemeScheduler from '@/components/ThemeScheduler'
+import { restartOnboarding } from '@/components/OnboardingFlow'
+import { exportGoalsToCSV, exportSessionsToCSV, downloadFile } from '@/lib/export'
 
 interface ArchivedGoal {
     id: string
@@ -348,8 +351,58 @@ export default function SettingsPage() {
                         </span>
                     </label>
                 </div>
+                <div className="flex gap-2">
+                    <button
+                        onClick={async () => {
+                            try {
+                                const res = await fetch('/api/goals?userId=default-user')
+                                const data = await res.json()
+                                if (data.success) {
+                                    const csv = exportGoalsToCSV(data.data)
+                                    downloadFile(csv, `goals-${new Date().toISOString().split('T')[0]}.csv`)
+                                    toast.success('Goals exported to CSV!')
+                                }
+                            } catch {
+                                toast.error('Failed to export CSV')
+                            }
+                        }}
+                        className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm"
+                    >
+                        📊 Export Goals CSV
+                    </button>
+                    <button
+                        onClick={() => {
+                            const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]')
+                            const csv = exportSessionsToCSV(sessions)
+                            downloadFile(csv, `focus-sessions-${new Date().toISOString().split('T')[0]}.csv`)
+                            toast.success('Focus sessions exported to CSV!')
+                        }}
+                        className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm"
+                    >
+                        ⏱️ Export Sessions CSV
+                    </button>
+                </div>
                 <p className="text-xs text-muted-foreground">
-                    Export your goals, focus sessions, and reflections as a backup file.
+                    Export your goals, focus sessions, and reflections as backup files.
+                </p>
+            </div>
+
+            {/* Theme Scheduler */}
+            <ThemeScheduler />
+
+            {/* Help & Support */}
+            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    ❓ Help & Support
+                </h2>
+                <button
+                    onClick={restartOnboarding}
+                    className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm"
+                >
+                    🎯 Restart Onboarding Tour
+                </button>
+                <p className="text-xs text-muted-foreground">
+                    Show the guided tour again to learn about all features.
                 </p>
             </div>
 

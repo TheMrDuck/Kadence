@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import ThemeToggle from '@/components/ThemeToggle'
 import NavigationBar from '@/components/NavigationBar'
 import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
+import OnboardingFlow from '@/components/OnboardingFlow'
 import { Toaster } from 'sonner'
 
 const outfit = Outfit({ subsets: ['latin'] })
@@ -51,6 +52,7 @@ export default function RootLayout({
                             </main>
                         </KeyboardShortcutsProvider>
                     </div>
+                    <OnboardingFlow />
                     <Toaster />
                 </ThemeProvider>
             </body>

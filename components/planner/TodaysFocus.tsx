@@ -5,6 +5,7 @@ import Link from 'next/link'
 import confetti from 'canvas-confetti'
 import { toast } from 'sonner'
 import { useAutoRefresh } from '@/hooks/useAutoRefresh'
+import { playSoundIfEnabled } from '@/lib/sounds'
 
 interface DailyBlock {
     id: string
@@ -77,9 +78,13 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             if (response.ok) {
                 // Optimistic update
-                setBlocks(prev => prev.map(b =>
+                const updatedBlocks = blocks.map(b =>
                     b.id === blockId ? { ...b, isCompleted: true } : b
-                ))
+                )
+                setBlocks(updatedBlocks)
+
+                // Sound effect
+                playSoundIfEnabled('complete')
 
                 // Celebration!
                 confetti({
@@ -92,6 +97,24 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 toast.success(`Completed: ${block?.goal?.name || 'Task'}`, {
                     description: 'Great work! Keep going! 🚀',
                 })
+
+                // Check if ALL blocks are now complete - weekly celebration!
+                const allComplete = updatedBlocks.every(b => b.isCompleted)
+                if (allComplete && updatedBlocks.length > 0) {
+                    setTimeout(() => {
+                        playSoundIfEnabled('achievement')
+                        // Big confetti burst for all-complete!
+                        confetti({
+                            particleCount: 200,
+                            spread: 180,
+                            origin: { y: 0.5 },
+                            colors: ['#6366f1', '#8b5cf6', '#a855f7', '#ec4899'],
+                        })
+                        toast.success('🎉 ALL DONE FOR TODAY!', {
+                            description: 'You crushed it! Time to rest and recharge.',
+                        })
+                    }, 500)
+                }
             }
         } catch (error) {
             console.error('Error completing block:', error)

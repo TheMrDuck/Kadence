@@ -167,7 +167,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         }
     }
 
-    const saveSession = () => {
+    const saveSession = async () => {
         if (!sessionStartTime) return
 
         const selectedGoal = goals.find(g => g.id === selectedGoalId)
@@ -179,9 +179,47 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             completedAt: new Date().toISOString(),
         }
 
+        // Save to localStorage first (quick)
         const newSessions = [session, ...sessions].slice(0, 10)
         setSessions(newSessions)
         localStorage.setItem('focusSessions', JSON.stringify(newSessions))
+
+        // Then persist to database
+        try {
+            const response = await fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: 'default-user',
+                    duration: workDuration,
+                    goalId: selectedGoalId,
+                    goalName: selectedGoal?.name,
+                    completed: true,
+                }),
+            })
+
+            // Check if this triggered a milestone (streak increase)
+            if (response.ok && selectedGoalId) {
+                // Refetch the goal to get updated streak
+                const goalRes = await fetch(`/api/goals?userId=default-user`)
+                const goalData = await goalRes.json()
+                if (goalData.success) {
+                    const updatedGoal = goalData.data.find((g: Goal) => g.id === selectedGoalId)
+                    if (updatedGoal) {
+                        // Check milestone thresholds
+                        const milestoneThresholds = [7, 10, 21, 30, 50, 75, 100, 150, 200, 365]
+                        if (milestoneThresholds.includes(updatedGoal.currentStreak)) {
+                            toast.success(`🎉 ${updatedGoal.currentStreak} Day Streak!`, {
+                                description: `Amazing progress on ${selectedGoal?.name}!`,
+                            })
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Failed to save session to DB:', error)
+            // Session is still saved locally
+        }
     }
 
     const toggleTimer = () => {

@@ -1,0 +1,97 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+
+interface FocusSessionData {
+    durationMinutes: number
+    completed: boolean
+}
+
+// GET - Retrieve focus sessions
+export async function GET(request: NextRequest) {
+    const { searchParams } = new URL(request.url)
+    const userId = searchParams.get('userId') || 'default-user'
+    const limit = parseInt(searchParams.get('limit') || '20')
+    const goalId = searchParams.get('goalId')
+
+    try {
+        const where: Record<string, unknown> = { userId }
+        if (goalId) {
+            where.tag = goalId
+        }
+
+        const sessions = await prisma.focusSession.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            take: limit,
+        })
+
+        // Calculate stats
+        const totalMinutes = sessions.reduce((sum: number, s: FocusSessionData) => sum + s.durationMinutes, 0)
+        const completedSessions = sessions.filter((s: FocusSessionData) => s.completed).length
+
+        return NextResponse.json({
+            success: true,
+            data: sessions,
+            stats: {
+                totalSessions: sessions.length,
+                totalMinutes,
+                completedSessions,
+                averageMinutes: sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0,
+            }
+        })
+    } catch (error) {
+        console.error('Error fetching focus sessions:', error)
+        return NextResponse.json({ success: false, error: 'Failed to fetch sessions' }, { status: 500 })
+    }
+}
+
+// POST - Create a new focus session
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json()
+        const { userId = 'default-user', duration, goalId, goalName, completed = true } = body
+
+        if (!duration || duration < 1) {
+            return NextResponse.json({ success: false, error: 'Invalid duration' }, { status: 400 })
+        }
+
+        const session = await prisma.focusSession.create({
+            data: {
+                userId,
+                startTime: new Date(Date.now() - duration * 60 * 1000), // Calculate start time
+                endTime: new Date(),
+                durationMinutes: duration,
+                completed,
+                tag: goalId || (goalName ? goalName : null),
+            }
+        })
+
+        // If linked to a goal, update the goal's lastWorkedAt and increment streak
+        if (goalId) {
+            const goal = await prisma.goal.findUnique({ where: { id: goalId } })
+            if (goal) {
+                const now = new Date()
+                const lastWorked = goal.lastWorkedAt
+                const isConsecutiveDay = lastWorked &&
+                    (now.getTime() - lastWorked.getTime()) < 48 * 60 * 60 * 1000
+
+                await prisma.goal.update({
+                    where: { id: goalId },
+                    data: {
+                        lastWorkedAt: now,
+                        currentStreak: isConsecutiveDay ? goal.currentStreak + 1 : 1,
+                        longestStreak: Math.max(
+                            goal.longestStreak,
+                            isConsecutiveDay ? goal.currentStreak + 1 : 1
+                        ),
+                    }
+                })
+            }
+        }
+
+        return NextResponse.json({ success: true, data: session })
+    } catch (error) {
+        console.error('Error creating focus session:', error)
+        return NextResponse.json({ success: false, error: 'Failed to create session' }, { status: 500 })
+    }
+}
