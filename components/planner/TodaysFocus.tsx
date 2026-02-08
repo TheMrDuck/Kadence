@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import confetti from 'canvas-confetti'
 import { toast } from 'sonner'
@@ -51,10 +51,16 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
         }
     }, [])
 
+    // Immediately fetch fresh data on mount
+    useEffect(() => {
+        fetchBlocks()
+    }, [fetchBlocks])
+
     // Auto-refresh every 30 seconds
     useAutoRefresh(fetchBlocks, {
         interval: 30000,
         enabled: true,
+        immediate: false, // Already fetching on mount above
         onRefreshStart: () => setIsSyncing(true),
         onRefreshEnd: () => setIsSyncing(false),
     })
@@ -213,16 +219,30 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         {completing === block.id ? '⏳' : '✓'}
                                     </button>
                                 ) : (
-                                    <button
-                                        onClick={() => handleComplete(block.id)}
-                                        disabled={completing === block.id}
-                                        className="text-muted-foreground hover:text-emerald-500 
-                                            transition-colors text-xl p-1 
-                                            opacity-50 group-hover:opacity-100"
-                                        title="Mark as complete"
-                                    >
-                                        {completing === block.id ? '⏳' : '○'}
-                                    </button>
+                                    <div className="flex items-center gap-1">
+                                        {/* Start Focus Button */}
+                                        {block.goal && (
+                                            <Link
+                                                href={`/focus?goalId=${block.goalId}`}
+                                                className="text-muted-foreground hover:text-primary 
+                                                    transition-colors text-sm p-1 
+                                                    opacity-0 group-hover:opacity-100"
+                                                title="Start focus session"
+                                            >
+                                                ⏱️
+                                            </Link>
+                                        )}
+                                        <button
+                                            onClick={() => handleComplete(block.id)}
+                                            disabled={completing === block.id}
+                                            className="text-muted-foreground hover:text-emerald-500 
+                                                transition-colors text-xl p-1 
+                                                opacity-50 group-hover:opacity-100"
+                                            title="Mark as complete"
+                                        >
+                                            {completing === block.id ? '⏳' : '○'}
+                                        </button>
+                                    </div>
                                 )}
                             </div>
                         </div>

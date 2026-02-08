@@ -1,51 +1,229 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { toast } from 'sonner' // Requires updating import if not installed, but usually part of shadcn or similar. Assuming simple alert if not.
-// Actually, let's use simple alert or simple UI feedback if sonner not installed.
+import { toast } from 'sonner'
+
+interface ArchivedGoal {
+    id: string
+    name: string
+    type: string
+    archivedAt?: string
+}
 
 export default function SettingsPage() {
+    // Security
     const [pin, setPin] = useState('')
-    const [themeAccent, setThemeAccent] = useState('blue')
-    const [pomodoroWork, setPomodoroWork] = useState(25)
 
-    // Loadsettings
+    // Timer settings
+    const [pomodoroWork, setPomodoroWork] = useState(25)
+    const [pomodoroBreak, setPomodoroBreak] = useState(5)
+
+    // Sync settings
+    const [syncInterval, setSyncInterval] = useState(30)
+
+    // Notification settings
+    const [notificationSound, setNotificationSound] = useState('bell')
+
+    // Data
+    const [archivedGoals, setArchivedGoals] = useState<ArchivedGoal[]>([])
+    const [loading, setLoading] = useState(true)
+    const [saving, setSaving] = useState(false)
+    const [exporting, setExporting] = useState(false)
+
+    // Load settings
     useEffect(() => {
+        // Settings
         fetch('/api/settings')
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.data) {
                     setPomodoroWork(data.data.pomodoroWork || 25)
+                    setPomodoroBreak(data.data.pomodoroBreak || 5)
+                    setSyncInterval(data.data.syncInterval || 30)
+                    setNotificationSound(data.data.notificationSound || 'bell')
                 }
             })
+            .finally(() => setLoading(false))
+
+        // Load archived goals from localStorage
+        const archived = localStorage.getItem('archivedGoals')
+        if (archived) {
+            setArchivedGoals(JSON.parse(archived))
+        }
     }, [])
 
     const handleSave = async () => {
+        setSaving(true)
         try {
             const res = await fetch('/api/settings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    pin,
-                    pomodoroWork
+                    pin: pin || undefined,
+                    pomodoroWork,
+                    pomodoroBreak,
+                    syncInterval,
+                    notificationSound,
                 })
             })
             if (res.ok) {
-                alert('Settings saved successfully!')
-                if (pin) alert('Please restart app to apply new PIN (simulation)')
+                toast.success('Settings saved successfully!')
+            } else {
+                throw new Error('Failed to save')
             }
         } catch (e) {
             console.error(e)
-            alert('Failed to save.')
+            toast.error('Failed to save settings')
+        } finally {
+            setSaving(false)
         }
     }
 
+    const handleExport = async () => {
+        setExporting(true)
+        try {
+            // Gather all data
+            const [goalsRes, weeklyPlanRes, statsRes] = await Promise.all([
+                fetch('/api/goals?userId=default-user'),
+                fetch('/api/weekly-plan?userId=default-user'),
+                fetch('/api/stats'),
+            ])
+
+            const goals = await goalsRes.json()
+            const weeklyPlan = await weeklyPlanRes.json()
+            const stats = await statsRes.json()
+
+            // Get focus sessions from localStorage
+            const focusSessions = JSON.parse(localStorage.getItem('focusSessions') || '[]')
+            const reflections = JSON.parse(localStorage.getItem('weeklyReflections') || '[]')
+
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                version: '1.0',
+                goals: goals.data || [],
+                weeklyPlan: weeklyPlan.data || null,
+                stats,
+                focusSessions,
+                reflections,
+            }
+
+            // Download as JSON
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' })
+            const url = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = `learning-os-backup-${new Date().toISOString().split('T')[0]}.json`
+            document.body.appendChild(a)
+            a.click()
+            document.body.removeChild(a)
+            URL.revokeObjectURL(url)
+
+            toast.success('Data exported successfully!')
+        } catch (e) {
+            console.error('Export failed:', e)
+            toast.error('Failed to export data')
+        } finally {
+            setExporting(false)
+        }
+    }
+
+    const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0]
+        if (!file) return
+
+        const reader = new FileReader()
+        reader.onload = async (e) => {
+            try {
+                const data = JSON.parse(e.target?.result as string)
+
+                // Validate
+                if (!data.version) {
+                    throw new Error('Invalid backup file')
+                }
+
+                // Import focus sessions
+                if (data.focusSessions) {
+                    localStorage.setItem('focusSessions', JSON.stringify(data.focusSessions))
+                }
+
+                // Import reflections
+                if (data.reflections) {
+                    localStorage.setItem('weeklyReflections', JSON.stringify(data.reflections))
+                }
+
+                toast.success('Data imported! Refresh the page to see changes.')
+            } catch (e) {
+                console.error('Import failed:', e)
+                toast.error('Failed to import data. Invalid file format.')
+            }
+        }
+        reader.readAsText(file)
+    }
+
+    const handleRestoreGoal = (goalId: string) => {
+        const goal = archivedGoals.find(g => g.id === goalId)
+        if (!goal) return
+
+        // Remove from archived
+        const newArchived = archivedGoals.filter(g => g.id !== goalId)
+        setArchivedGoals(newArchived)
+        localStorage.setItem('archivedGoals', JSON.stringify(newArchived))
+
+        toast.success(`"${goal.name}" restored! Refresh to see it.`)
+    }
+
+    const handleDeleteArchivedGoal = (goalId: string) => {
+        const goal = archivedGoals.find(g => g.id === goalId)
+        if (!goal) return
+
+        const newArchived = archivedGoals.filter(g => g.id !== goalId)
+        setArchivedGoals(newArchived)
+        localStorage.setItem('archivedGoals', JSON.stringify(newArchived))
+
+        toast.info(`"${goal.name}" deleted permanently`)
+    }
+
+    const playTestSound = () => {
+        try {
+            const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+            const oscillator = audioContext.createOscillator()
+            const gainNode = audioContext.createGain()
+
+            oscillator.connect(gainNode)
+            gainNode.connect(audioContext.destination)
+
+            oscillator.frequency.value = notificationSound === 'bell' ? 800 : notificationSound === 'chime' ? 523 : 440
+            oscillator.type = notificationSound === 'bell' ? 'sine' : 'triangle'
+            gainNode.gain.value = 0.3
+
+            oscillator.start()
+            setTimeout(() => oscillator.stop(), 200)
+        } catch (e) {
+            console.log('Audio test failed', e)
+        }
+    }
+
+    if (loading) {
+        return (
+            <div className="max-w-2xl mx-auto p-4">
+                <div className="animate-pulse space-y-4">
+                    <div className="h-8 bg-secondary rounded w-1/4"></div>
+                    <div className="h-40 bg-secondary rounded"></div>
+                    <div className="h-40 bg-secondary rounded"></div>
+                </div>
+            </div>
+        )
+    }
+
     return (
-        <div className="max-w-2xl mx-auto space-y-8">
+        <div className="max-w-2xl mx-auto space-y-8 p-4">
             <h1 className="text-3xl font-bold">Settings</h1>
 
+            {/* Security */}
             <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
-                <h2 className="text-xl font-semibold">Security</h2>
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    🔒 Security
+                </h2>
                 <div>
                     <label className="block text-sm font-medium mb-1">Update PIN</label>
                     <input
@@ -53,15 +231,18 @@ export default function SettingsPage() {
                         value={pin}
                         onChange={(e) => setPin(e.target.value)}
                         placeholder="Enter new 4-digit PIN"
-                        className="w-full p-2 rounded bg-input border border-input"
+                        className="w-full p-2 rounded-lg bg-secondary border border-border"
                         maxLength={4}
                     />
                     <p className="text-xs text-muted-foreground mt-1">Leave empty to keep current PIN.</p>
                 </div>
             </div>
 
+            {/* Focus Timer Settings */}
             <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
-                <h2 className="text-xl font-semibold">Focus Mode Configuration</h2>
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    ⏱️ Focus Timer
+                </h2>
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium mb-1">Work Duration (min)</label>
@@ -69,17 +250,155 @@ export default function SettingsPage() {
                             type="number"
                             value={pomodoroWork}
                             onChange={(e) => setPomodoroWork(Number(e.target.value))}
-                            className="w-full p-2 rounded bg-input border border-input"
+                            className="w-full p-2 rounded-lg bg-secondary border border-border"
+                            min={1}
+                            max={120}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Break Duration (min)</label>
+                        <input
+                            type="number"
+                            value={pomodoroBreak}
+                            onChange={(e) => setPomodoroBreak(Number(e.target.value))}
+                            className="w-full p-2 rounded-lg bg-secondary border border-border"
+                            min={1}
+                            max={30}
                         />
                     </div>
                 </div>
             </div>
 
+            {/* Sync Settings */}
+            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    🔄 Sync Settings
+                </h2>
+                <div>
+                    <label className="block text-sm font-medium mb-1">Auto-refresh interval (seconds)</label>
+                    <select
+                        value={syncInterval}
+                        onChange={(e) => setSyncInterval(Number(e.target.value))}
+                        className="w-full p-2 rounded-lg bg-secondary border border-border"
+                    >
+                        <option value={15}>15 seconds</option>
+                        <option value={30}>30 seconds</option>
+                        <option value={60}>1 minute</option>
+                        <option value={120}>2 minutes</option>
+                        <option value={300}>5 minutes</option>
+                    </select>
+                    <p className="text-xs text-muted-foreground mt-1">
+                        How often to check for updates from other devices
+                    </p>
+                </div>
+            </div>
+
+            {/* Notification Settings */}
+            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    🔔 Notifications
+                </h2>
+                <div>
+                    <label className="block text-sm font-medium mb-1">Timer Complete Sound</label>
+                    <div className="flex gap-2">
+                        <select
+                            value={notificationSound}
+                            onChange={(e) => setNotificationSound(e.target.value)}
+                            className="flex-1 p-2 rounded-lg bg-secondary border border-border"
+                        >
+                            <option value="bell">🔔 Bell</option>
+                            <option value="chime">🎵 Chime</option>
+                            <option value="tone">🎶 Tone</option>
+                            <option value="none">🔇 None</option>
+                        </select>
+                        <button
+                            onClick={playTestSound}
+                            className="px-4 py-2 bg-secondary rounded-lg hover:bg-secondary/80 transition"
+                        >
+                            Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Data Management */}
+            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    💾 Data Management
+                </h2>
+                <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                        onClick={handleExport}
+                        disabled={exporting}
+                        className="flex-1 px-4 py-3 bg-primary text-primary-foreground rounded-lg 
+                            hover:bg-primary/90 transition font-medium disabled:opacity-50"
+                    >
+                        {exporting ? 'Exporting...' : '📤 Export Data'}
+                    </button>
+                    <label className="flex-1">
+                        <input
+                            type="file"
+                            accept=".json"
+                            onChange={handleImport}
+                            className="hidden"
+                        />
+                        <span className="block px-4 py-3 bg-secondary text-foreground rounded-lg 
+                            hover:bg-secondary/80 transition font-medium text-center cursor-pointer">
+                            📥 Import Data
+                        </span>
+                    </label>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                    Export your goals, focus sessions, and reflections as a backup file.
+                </p>
+            </div>
+
+            {/* Archived Goals */}
+            {archivedGoals.length > 0 && (
+                <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+                    <h2 className="text-xl font-semibold flex items-center gap-2">
+                        📦 Archived Goals
+                    </h2>
+                    <div className="space-y-2">
+                        {archivedGoals.map(goal => (
+                            <div
+                                key={goal.id}
+                                className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg"
+                            >
+                                <div>
+                                    <span className="font-medium">{goal.name}</span>
+                                    <span className="text-xs text-muted-foreground ml-2">
+                                        ({goal.type})
+                                    </span>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => handleRestoreGoal(goal.id)}
+                                        className="text-primary hover:underline text-sm"
+                                    >
+                                        Restore
+                                    </button>
+                                    <button
+                                        onClick={() => handleDeleteArchivedGoal(goal.id)}
+                                        className="text-destructive hover:underline text-sm"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Save Button */}
             <button
                 onClick={handleSave}
-                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition"
+                disabled={saving}
+                className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-xl 
+                    hover:bg-primary/90 transition font-semibold disabled:opacity-50"
             >
-                Save Changes
+                {saving ? 'Saving...' : '💾 Save Changes'}
             </button>
         </div>
     )

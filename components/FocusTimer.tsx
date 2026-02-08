@@ -1,51 +1,202 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { toast } from 'sonner'
 
-export default function FocusTimer() {
+interface Goal {
+    id: string
+    name: string
+    type: string
+    estimatedMinutes: number
+}
+
+interface FocusSession {
+    id: string
+    goalId: string | null
+    goalName: string | null
+    duration: number
+    completedAt: string
+}
+
+// Ambient sound options
+const AMBIENT_SOUNDS = [
+    { id: 'none', name: 'None', icon: '🔇' },
+    { id: 'rain', name: 'Rain', icon: '🌧️' },
+    { id: 'lofi', name: 'Lo-Fi', icon: '🎵' },
+    { id: 'nature', name: 'Nature', icon: '🌿' },
+    { id: 'cafe', name: 'Café', icon: '☕' },
+]
+
+// Break activity suggestions
+const BREAK_ACTIVITIES = [
+    { icon: '🚶', activity: 'Take a short walk' },
+    { icon: '💧', activity: 'Drink some water' },
+    { icon: '🧘', activity: 'Do some stretches' },
+    { icon: '👀', activity: 'Rest your eyes (20-20-20 rule)' },
+    { icon: '🌬️', activity: 'Deep breathing exercises' },
+]
+
+interface FocusTimerProps {
+    initialGoalId?: string | null
+}
+
+export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
+    // Timer state
     const [timeLeft, setTimeLeft] = useState(25 * 60)
+    const [workDuration, setWorkDuration] = useState(25)
+    const [breakDuration, setBreakDuration] = useState(5)
     const [isActive, setIsActive] = useState(false)
     const [isBreak, setIsBreak] = useState(false)
     const timerRef = useRef<NodeJS.Timeout | null>(null)
 
-    const toggleTimer = () => {
-        setIsActive(!isActive)
-    }
+    // Goal linking
+    const [goals, setGoals] = useState<Goal[]>([])
+    const [selectedGoalId, setSelectedGoalId] = useState<string | null>(initialGoalId || null)
+    const [loadingGoals, setLoadingGoals] = useState(true)
 
-    const resetTimer = () => {
-        setIsActive(false)
-        setTimeLeft(25 * 60)
-        setIsBreak(false)
-    }
+    // Session history
+    const [sessions, setSessions] = useState<FocusSession[]>([])
+    const [sessionStartTime, setSessionStartTime] = useState<Date | null>(null)
 
+    // Ambient sounds
+    const [ambientSound, setAmbientSound] = useState('none')
+
+    // Settings
+    const [showSettings, setShowSettings] = useState(false)
+
+    // Fetch goals and settings on mount
+    useEffect(() => {
+        // Fetch goals
+        fetch('/api/goals?userId=default-user')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    setGoals(data.data)
+                }
+            })
+            .finally(() => setLoadingGoals(false))
+
+        // Fetch settings
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    if (data.data.pomodoroWork) {
+                        setWorkDuration(data.data.pomodoroWork)
+                        if (!isActive) setTimeLeft(data.data.pomodoroWork * 60)
+                    }
+                    if (data.data.pomodoroBreak) {
+                        setBreakDuration(data.data.pomodoroBreak)
+                    }
+                }
+            })
+
+        // Load session history from localStorage
+        const savedSessions = localStorage.getItem('focusSessions')
+        if (savedSessions) {
+            setSessions(JSON.parse(savedSessions).slice(0, 10))
+        }
+    }, [isActive])
+
+    // Timer logic
     useEffect(() => {
         if (isActive && timeLeft > 0) {
             timerRef.current = setInterval(() => {
                 setTimeLeft((prev) => prev - 1)
             }, 1000)
         } else if (timeLeft === 0) {
-            // Timer finished
             if (timerRef.current) clearInterval(timerRef.current)
             setIsActive(false)
+
+            // Play notification sound
+            playNotificationSound()
+
             if (!isBreak) {
-                // Work session done
-                // Trigger XP or confetti here
-                // TODO: Save session to DB
-                alert("Deep work session complete! Take a break.")
+                // Work session complete - save session
+                saveSession()
+
+                const selectedGoal = goals.find(g => g.id === selectedGoalId)
+                toast.success('🎉 Focus session complete!', {
+                    description: selectedGoal
+                        ? `Great work on ${selectedGoal.name}!`
+                        : 'Time for a break!',
+                })
+
                 setIsBreak(true)
-                setTimeLeft(5 * 60)
+                setTimeLeft(breakDuration * 60)
             } else {
-                // Break done
-                alert("Break over! Ready to focus?")
+                // Break complete
+                toast.info('☕ Break over!', {
+                    description: 'Ready for another focus session?',
+                })
                 setIsBreak(false)
-                setTimeLeft(25 * 60)
+                setTimeLeft(workDuration * 60)
             }
         }
 
         return () => {
             if (timerRef.current) clearInterval(timerRef.current)
         }
-    }, [isActive, timeLeft, isBreak])
+    }, [isActive, timeLeft, isBreak, workDuration, breakDuration, goals, selectedGoalId])
+
+    const playNotificationSound = () => {
+        try {
+            const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+            const oscillator = audioContext.createOscillator()
+            const gainNode = audioContext.createGain()
+
+            oscillator.connect(gainNode)
+            gainNode.connect(audioContext.destination)
+
+            oscillator.frequency.value = 800
+            oscillator.type = 'sine'
+            gainNode.gain.value = 0.3
+
+            oscillator.start()
+            setTimeout(() => oscillator.stop(), 200)
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator()
+                osc2.connect(gainNode)
+                osc2.frequency.value = 1000
+                osc2.type = 'sine'
+                osc2.start()
+                setTimeout(() => osc2.stop(), 200)
+            }, 300)
+        } catch (e) {
+            console.log('Audio notification failed', e)
+        }
+    }
+
+    const saveSession = () => {
+        if (!sessionStartTime) return
+
+        const selectedGoal = goals.find(g => g.id === selectedGoalId)
+        const session: FocusSession = {
+            id: Date.now().toString(),
+            goalId: selectedGoalId,
+            goalName: selectedGoal?.name || null,
+            duration: workDuration,
+            completedAt: new Date().toISOString(),
+        }
+
+        const newSessions = [session, ...sessions].slice(0, 10)
+        setSessions(newSessions)
+        localStorage.setItem('focusSessions', JSON.stringify(newSessions))
+    }
+
+    const toggleTimer = () => {
+        if (!isActive) {
+            setSessionStartTime(new Date())
+        }
+        setIsActive(!isActive)
+    }
+
+    const resetTimer = () => {
+        setIsActive(false)
+        setTimeLeft(workDuration * 60)
+        setIsBreak(false)
+        setSessionStartTime(null)
+    }
 
     const formatTime = (seconds: number) => {
         const mins = Math.floor(seconds / 60)
@@ -53,12 +204,37 @@ export default function FocusTimer() {
         return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
     }
 
-    const progress = 100 - (timeLeft / ((isBreak ? 5 : 25) * 60)) * 100
+    const progress = 100 - (timeLeft / ((isBreak ? breakDuration : workDuration) * 60)) * 100
+
+    const getRandomBreakActivity = () => {
+        return BREAK_ACTIVITIES[Math.floor(Math.random() * BREAK_ACTIVITIES.length)]
+    }
 
     return (
         <div className="flex flex-col items-center justify-center space-y-6">
+            {/* Goal Selector */}
+            <div className="w-full max-w-xs">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
+                    Focusing on:
+                </label>
+                <select
+                    value={selectedGoalId || ''}
+                    onChange={(e) => setSelectedGoalId(e.target.value || null)}
+                    disabled={isActive}
+                    className="w-full p-3 rounded-xl bg-secondary border border-border text-foreground
+                        disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    <option value="">General Focus</option>
+                    {goals.map(goal => (
+                        <option key={goal.id} value={goal.id}>
+                            {goal.type === 'CORE' ? '🎯' : '🛰️'} {goal.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+
+            {/* Timer Display */}
             <div className="relative w-64 h-64 flex items-center justify-center">
-                {/* Circular Progress (Simple CSS for now) */}
                 <svg className="w-full h-full transform -rotate-90">
                     <circle
                         cx="128"
@@ -78,20 +254,27 @@ export default function FocusTimer() {
                         fill="transparent"
                         strokeDasharray={2 * Math.PI * 120}
                         strokeDashoffset={2 * Math.PI * 120 * (1 - progress / 100)}
-                        className={`text-primary transition-all duration-1000 ${isActive ? 'animate-pulse' : ''}`}
+                        strokeLinecap="round"
+                        className={`transition-all duration-1000 ${isBreak ? 'text-emerald-500' : 'text-primary'}`}
                     />
                 </svg>
-                <div className="absolute text-5xl font-mono font-bold">
-                    {formatTime(timeLeft)}
+                <div className="absolute text-center">
+                    <div className="text-5xl font-mono font-bold">
+                        {formatTime(timeLeft)}
+                    </div>
+                    <div className="text-sm text-muted-foreground mt-1">
+                        {isBreak ? '☕ Break Time' : '🍅 Focus Mode'}
+                    </div>
                 </div>
             </div>
 
+            {/* Controls */}
             <div className="flex gap-4">
                 <button
                     onClick={toggleTimer}
                     className={`px-8 py-3 rounded-full text-lg font-bold transition-all ${isActive
-                            ? 'bg-red-500 hover:bg-red-600 text-white'
-                            : 'bg-primary hover:bg-primary/90 text-primary-foreground'
+                        ? 'bg-red-500 hover:bg-red-600 text-white'
+                        : 'bg-primary hover:bg-primary/90 text-primary-foreground'
                         }`}
                 >
                     {isActive ? 'Pause' : 'Start Focus'}
@@ -102,11 +285,120 @@ export default function FocusTimer() {
                 >
                     Reset
                 </button>
+                <button
+                    onClick={() => setShowSettings(!showSettings)}
+                    className="px-6 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+                >
+                    ⚙️
+                </button>
             </div>
 
-            <p className="text-muted-foreground text-sm">
-                {isBreak ? '☕ Break Time' : '🍅 Focus Mode'}
-            </p>
+            {/* Quick Duration Presets (when not active) */}
+            {!isActive && !isBreak && (
+                <div className="flex gap-2">
+                    {[15, 25, 45, 60].map(mins => (
+                        <button
+                            key={mins}
+                            onClick={() => {
+                                setWorkDuration(mins)
+                                setTimeLeft(mins * 60)
+                            }}
+                            className={`px-3 py-1 rounded-lg text-sm transition-colors
+                                ${workDuration === mins
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-secondary text-foreground hover:bg-secondary/80'
+                                }`}
+                        >
+                            {mins}m
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            {/* Ambient Sound Selector */}
+            <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Ambient:</span>
+                {AMBIENT_SOUNDS.map(sound => (
+                    <button
+                        key={sound.id}
+                        onClick={() => setAmbientSound(sound.id)}
+                        title={sound.name}
+                        className={`p-2 rounded-lg transition-colors
+                            ${ambientSound === sound.id
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-secondary hover:bg-secondary/80'
+                            }`}
+                    >
+                        {sound.icon}
+                    </button>
+                ))}
+            </div>
+
+            {/* Break Activity Suggestion (when on break) */}
+            {isBreak && (
+                <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center max-w-xs">
+                    <p className="text-emerald-600 dark:text-emerald-400 font-medium">
+                        {getRandomBreakActivity().icon} {getRandomBreakActivity().activity}
+                    </p>
+                </div>
+            )}
+
+            {/* Settings Panel */}
+            {showSettings && (
+                <div className="bg-secondary/50 rounded-xl p-4 w-full max-w-xs space-y-4">
+                    <h3 className="font-semibold">Timer Settings</h3>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="text-xs text-muted-foreground">Work (min)</label>
+                            <input
+                                type="number"
+                                value={workDuration}
+                                onChange={(e) => {
+                                    const val = Number(e.target.value)
+                                    setWorkDuration(val)
+                                    if (!isActive && !isBreak) setTimeLeft(val * 60)
+                                }}
+                                className="w-full p-2 rounded bg-background border border-border"
+                                min={1}
+                                max={120}
+                            />
+                        </div>
+                        <div>
+                            <label className="text-xs text-muted-foreground">Break (min)</label>
+                            <input
+                                type="number"
+                                value={breakDuration}
+                                onChange={(e) => setBreakDuration(Number(e.target.value))}
+                                className="w-full p-2 rounded bg-background border border-border"
+                                min={1}
+                                max={30}
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Session History */}
+            {sessions.length > 0 && (
+                <div className="w-full max-w-md">
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Recent Sessions</h3>
+                    <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {sessions.slice(0, 5).map(session => (
+                            <div
+                                key={session.id}
+                                className="bg-secondary/30 rounded-lg p-2 flex items-center justify-between text-sm"
+                            >
+                                <span className="text-foreground">
+                                    {session.goalName || 'General Focus'}
+                                </span>
+                                <span className="text-muted-foreground">
+                                    {session.duration}m · {new Date(session.completedAt).toLocaleDateString()}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
