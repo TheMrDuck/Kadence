@@ -1,0 +1,142 @@
+/**
+ * Goals API - CRUD operations for Learning OS goals
+ */
+
+import { NextRequest, NextResponse } from 'next/server'
+import {
+    getGoals,
+    createGoal,
+    updateGoal,
+    archiveGoal,
+    completeGoal,
+    deleteGoal
+} from '@/lib/services/goals'
+
+// GET /api/goals - Get all goals
+export async function GET(request: NextRequest) {
+    try {
+        const { searchParams } = new URL(request.url)
+        const userId = searchParams.get('userId') || 'default-user'
+
+        const goals = await getGoals(userId)
+
+        return NextResponse.json({
+            success: true,
+            data: goals,
+        })
+    } catch (error) {
+        console.error('Error fetching goals:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch goals' },
+            { status: 500 }
+        )
+    }
+}
+
+// POST /api/goals - Create a new goal
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json()
+
+        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, estimatedMinutes, deadline, userId } = body
+
+        if (!name || !type || !cognitiveLoad) {
+            return NextResponse.json(
+                { success: false, error: 'Missing required fields: name, type, cognitiveLoad' },
+                { status: 400 }
+            )
+        }
+
+        const goal = await createGoal({
+            userId: userId || 'default-user',
+            name,
+            description,
+            category,
+            type,
+            cognitiveLoad,
+            progressType,
+            targetValue,
+            preferredDays,
+            estimatedMinutes,
+            deadline: deadline ? new Date(deadline) : undefined,
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: goal,
+        })
+    } catch (error) {
+        console.error('Error creating goal:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to create goal' },
+            { status: 500 }
+        )
+    }
+}
+
+// PATCH /api/goals - Update a goal
+export async function PATCH(request: NextRequest) {
+    try {
+        const body = await request.json()
+        const { goalId, action, ...updateData } = body
+
+        if (!goalId) {
+            return NextResponse.json(
+                { success: false, error: 'Missing goalId' },
+                { status: 400 }
+            )
+        }
+
+        let goal
+
+        switch (action) {
+            case 'archive':
+                goal = await archiveGoal(goalId)
+                break
+            case 'complete':
+                goal = await completeGoal(goalId)
+                break
+            default:
+                goal = await updateGoal(goalId, updateData)
+        }
+
+        return NextResponse.json({
+            success: true,
+            data: goal,
+        })
+    } catch (error) {
+        console.error('Error updating goal:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to update goal' },
+            { status: 500 }
+        )
+    }
+}
+
+// DELETE /api/goals - Delete a goal
+export async function DELETE(request: NextRequest) {
+    try {
+        const { searchParams } = new URL(request.url)
+        const goalId = searchParams.get('goalId')
+
+        if (!goalId) {
+            return NextResponse.json(
+                { success: false, error: 'Missing goalId' },
+                { status: 400 }
+            )
+        }
+
+        await deleteGoal(goalId)
+
+        return NextResponse.json({
+            success: true,
+            message: 'Goal deleted',
+        })
+    } catch (error) {
+        console.error('Error deleting goal:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to delete goal' },
+            { status: 500 }
+        )
+    }
+}

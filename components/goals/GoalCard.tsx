@@ -1,0 +1,165 @@
+'use client'
+
+import { Goal, GoalType, CognitiveLoad, GoalStatus } from '@/types'
+
+interface GoalCardProps {
+    goal: Goal
+    onComplete?: (goalId: string) => void
+    onArchive?: (goalId: string) => void
+    onEdit?: (goal: Goal) => void
+    showActions?: boolean
+}
+
+const TYPE_STYLES: Record<GoalType, { bg: string; badge: string; icon: string }> = {
+    CORE: {
+        bg: 'bg-gradient-to-br from-blue-500/10 to-indigo-500/10',
+        badge: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+        icon: '🎯',
+    },
+    SATELLITE: {
+        bg: 'bg-gradient-to-br from-purple-500/10 to-pink-500/10',
+        badge: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+        icon: '🛰️',
+    },
+}
+
+const LOAD_STYLES: Record<CognitiveLoad, { badge: string; label: string }> = {
+    LIGHT: { badge: 'bg-green-500/20 text-green-400 border-green-500/30', label: 'Light' },
+    MEDIUM: { badge: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30', label: 'Medium' },
+    HEAVY: { badge: 'bg-orange-500/20 text-orange-400 border-orange-500/30', label: 'Heavy' },
+}
+
+const STATUS_STYLES: Record<GoalStatus, { opacity: string; label: string }> = {
+    ACTIVE: { opacity: '', label: 'Active' },
+    PAUSED: { opacity: 'opacity-60', label: 'Paused' },
+    COMPLETED: { opacity: 'opacity-50', label: 'Completed' },
+    ARCHIVED: { opacity: 'opacity-40', label: 'Archived' },
+}
+
+export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActions = true }: GoalCardProps) {
+    const typeStyle = TYPE_STYLES[goal.type]
+    const loadStyle = LOAD_STYLES[goal.cognitiveLoad]
+    const statusStyle = STATUS_STYLES[goal.status]
+
+    // Calculate progress percentage
+    const progress = goal.targetValue
+        ? Math.min((goal.progressValue / goal.targetValue) * 100, 100)
+        : goal.progressValue
+
+    return (
+        <div
+            className={`${typeStyle.bg} ${statusStyle.opacity} rounded-xl p-5 border border-border 
+                hover:border-primary/30 transition-all duration-300 group`}
+        >
+            {/* Header */}
+            <div className="flex justify-between items-start mb-3">
+                <div className="flex items-center gap-2">
+                    <span className="text-2xl">{typeStyle.icon}</span>
+                    <div>
+                        <h3 className="font-semibold text-foreground text-lg">{goal.name}</h3>
+                        {goal.category && (
+                            <p className="text-muted-foreground text-sm">{goal.category}</p>
+                        )}
+                    </div>
+                </div>
+
+                {/* Streak Badge */}
+                {goal.currentStreak > 0 && (
+                    <div className="bg-background px-3 py-1 rounded-lg border border-border text-center">
+                        <p className="text-amber-500 font-bold text-lg">{goal.currentStreak}</p>
+                        <p className="text-muted-foreground text-xs">🔥 streak</p>
+                    </div>
+                )}
+            </div>
+
+            {/* Description */}
+            {goal.description && (
+                <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{goal.description}</p>
+            )}
+
+            {/* Badges */}
+            <div className="flex flex-wrap gap-2 mb-4">
+                <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${typeStyle.badge}`}>
+                    {goal.type}
+                </span>
+                <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${loadStyle.badge}`}>
+                    {loadStyle.label}
+                </span>
+                {goal.status !== 'ACTIVE' && (
+                    <span className="px-2 py-0.5 text-xs font-medium rounded-full border bg-muted text-muted-foreground">
+                        {statusStyle.label}
+                    </span>
+                )}
+            </div>
+
+            {/* Progress Bar (if tracking percentage or artifacts) */}
+            {goal.targetValue && goal.targetValue > 0 && (
+                <div className="mb-4">
+                    <div className="flex justify-between text-sm text-muted-foreground mb-1">
+                        <span>Progress</span>
+                        <span>
+                            {goal.progressType === 'ARTIFACTS'
+                                ? `${Math.round(goal.progressValue)} / ${goal.targetValue}`
+                                : `${Math.round(progress)}%`
+                            }
+                        </span>
+                    </div>
+                    <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden">
+                        <div
+                            className="bg-primary h-full rounded-full transition-all duration-500"
+                            style={{ width: `${Math.min(progress, 100)}%` }}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {/* Time estimate */}
+            <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+                <span className="flex items-center gap-1">
+                    <span>⏱️</span>
+                    {goal.estimatedMinutes} min
+                </span>
+                {goal.preferredDays?.length > 0 && (
+                    <span className="flex items-center gap-1">
+                        <span>📅</span>
+                        {goal.preferredDays.slice(0, 3).map(d => d.slice(0, 3)).join(', ')}
+                        {goal.preferredDays.length > 3 && '...'}
+                    </span>
+                )}
+            </div>
+
+            {/* Action Buttons */}
+            {showActions && goal.status === 'ACTIVE' && (
+                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    {onEdit && (
+                        <button
+                            onClick={() => onEdit(goal)}
+                            className="flex-1 py-2 px-3 rounded-lg bg-secondary hover:bg-secondary/80 
+                                text-foreground text-sm font-medium transition-colors"
+                        >
+                            ✏️ Edit
+                        </button>
+                    )}
+                    {onComplete && (
+                        <button
+                            onClick={() => onComplete(goal.id)}
+                            className="flex-1 py-2 px-3 rounded-lg bg-green-500/20 hover:bg-green-500/30 
+                                text-green-400 text-sm font-medium transition-colors"
+                        >
+                            ✓ Complete
+                        </button>
+                    )}
+                    {onArchive && (
+                        <button
+                            onClick={() => onArchive(goal.id)}
+                            className="py-2 px-3 rounded-lg bg-muted hover:bg-muted/80 
+                                text-muted-foreground text-sm transition-colors"
+                        >
+                            📦
+                        </button>
+                    )}
+                </div>
+            )}
+        </div>
+    )
+}

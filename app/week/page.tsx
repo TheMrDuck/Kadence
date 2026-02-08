@@ -1,0 +1,52 @@
+/**
+ * Learning OS - Week Page
+ * Weekly planning and view
+ */
+
+import WeeklyPlanner from '@/components/planner/WeeklyPlanner'
+import { prisma } from '@/lib/prisma'
+import Link from 'next/link'
+
+async function getCurrentWeekPlan() {
+    const now = new Date()
+    const day = now.getDay()
+    const diff = now.getDate() - day + (day === 0 ? -6 : 1)
+    const weekStart = new Date(now)
+    weekStart.setDate(diff)
+    weekStart.setHours(0, 0, 0, 0)
+
+    const plan = await prisma.weeklyPlan.findFirst({
+        where: {
+            userId: 'default-user',
+            weekStart: weekStart,
+        },
+        include: {
+            days: {
+                include: { goal: true },
+                orderBy: [{ date: 'asc' }, { order: 'asc' }],
+            },
+        },
+    })
+
+    return plan
+}
+
+export default async function WeekPage() {
+    const plan = await getCurrentWeekPlan()
+
+    return (
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
+            <div className="max-w-6xl mx-auto">
+                {/* Navigation */}
+                <nav className="mb-8 flex items-center justify-between">
+                    <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">
+                        ← Back to Dashboard
+                    </Link>
+                </nav>
+
+                {/* Weekly Planner */}
+                <WeeklyPlanner initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null} />
+            </div>
+        </main>
+    )
+}

@@ -17,6 +17,7 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Existing relations
   scheduleItems       ScheduleItem[]
   prayerTimes         PrayerTime[]
   exams               Exam[]
@@ -30,6 +31,11 @@ model User {
   todoItems           TodoItem[]
   habits              Habit[]
   activityLogs        ActivityLog[]
+  
+  // Learning OS relations
+  goals               Goal[]
+  weeklyPlans         WeeklyPlan[]
+  weekTemplates       WeekTemplate[]
 }
 
 model ScheduleItem {
@@ -263,4 +269,200 @@ model ActivityLog {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+// ============================================
+// LEARNING OS MODELS
+// ============================================
+
+// Enums for Goal classification
+enum GoalType {
+  CORE
+  SATELLITE
+}
+
+enum CognitiveLoad {
+  LIGHT
+  MEDIUM
+  HEAVY
+}
+
+enum GoalStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum ProgressType {
+  COMPLETION    // Binary: done or not
+  PERCENTAGE    // 0-100%
+  ARTIFACTS     // Count of outputs (e.g., sentences translated)
+}
+
+enum PlanStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+}
+
+enum BlockType {
+  PRIMARY
+  SECONDARY
+  RECOVERY
+}
+
+// Goal Model - Core of the Learning OS
+model Goal {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Core identity
+  name            String
+  description     String?
+  category        String?      // "Technical", "Language", "Volunteering"
+  
+  // Classification
+  type            GoalType     @default(SATELLITE)
+  cognitiveLoad   CognitiveLoad @default(MEDIUM)
+  
+  // Status
+  status          GoalStatus   @default(ACTIVE)
+  
+  // Progress tracking
+  progressType    ProgressType @default(COMPLETION)
+  progressValue   Float        @default(0)
+  targetValue     Float?       // e.g., 100% for courses, 500 sentences for translation
+  
+  // Scheduling hints
+  preferredDays   String[]     // ["Monday", "Wednesday"]
+  estimatedMinutes Int         @default(60)
+  
+  // Streak & consistency
+  currentStreak   Int          @default(0)
+  longestStreak   Int          @default(0)
+  lastWorkedAt    DateTime?
+  
+  // Metadata
+  deadline        DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  
+  // Relations
+  subGoals        SubGoal[]
+  dailyBlocks     DailyBlock[]
+  
+  @@unique([userId, name])
+  @@index([userId, status])
+}
+
+// SubGoal Model - For language subtasks (e.g., Busuu, YouTube under Chinese)
+model SubGoal {
+  id              String    @id @default(cuid())
+  goalId          String
+  goal            Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  
+  name            String    // "Busuu", "YouTube", "Renshuu", etc.
+  description     String?
+  order           Int       @default(0)
+  
+  // Tracking
+  isCompleted     Boolean   @default(false)
+  completedAt     DateTime?
+  currentStreak   Int       @default(0)
+  lastCompletedAt DateTime?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@unique([goalId, name])
+  @@index([goalId])
+}
+
+// Weekly Plan - AI-generated or manually created week plan
+model WeeklyPlan {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Week identification
+  weekStart       DateTime   @db.Date  // Monday of the week
+  weekNumber      Int                  // ISO week number
+  year            Int
+  
+  // Plan metadata
+  isMinimumViable Boolean    @default(false)
+  plannedHours    Float      @default(0)
+  actualHours     Float      @default(0)
+  
+  // Status
+  status          PlanStatus @default(DRAFT)
+  
+  // User answers from guided planning
+  userTimeAvailable String?  // "light", "normal", "intense"
+  userEnergy        String?  // "exhausted", "normal", "high"
+  
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  
+  // Relations
+  days            DailyBlock[]
+  
+  @@unique([userId, weekStart])
+  @@index([userId, year, weekNumber])
+}
+
+// Daily Block - Individual task block within a day
+model DailyBlock {
+  id              String     @id @default(cuid())
+  
+  // Parent relations
+  weeklyPlanId    String
+  weeklyPlan      WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  goalId          String
+  goal            Goal       @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  
+  // Scheduling
+  date            DateTime   @db.Date
+  dayOfWeek       String     // "Monday", "Tuesday", etc.
+  order           Int        @default(0)  // Order within the day
+  
+  // Time allocation
+  plannedMinutes  Int        @default(60)
+  actualMinutes   Int?
+  startTime       String?    // "09:00" - optional time slot
+  
+  // Execution
+  isCompleted     Boolean    @default(false)
+  completedAt     DateTime?
+  notes           String?
+  
+  // Classification
+  blockType       BlockType  @default(PRIMARY)
+  
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  
+  @@index([weeklyPlanId, date])
+  @@index([goalId])
+}
+
+// Week Template - Configurable default weekly structure
+model WeekTemplate {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name            String    @default("Default")
+  isActive        Boolean   @default(true)
+  
+  // Template structure as JSON - FULLY EDITABLE via UI
+  // Format: { "Monday": { "primary": "IBM Full Stack", "secondary": "Japanese", "recovery": "Light Lang" }, ... }
+  structure       Json
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@unique([userId, name])
 }

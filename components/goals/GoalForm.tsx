@@ -1,0 +1,323 @@
+'use client'
+
+import { useState } from 'react'
+import { Goal, GoalType, CognitiveLoad, ProgressType } from '@/types'
+
+interface GoalFormProps {
+    goal?: Goal | null
+    onClose: () => void
+    onSubmit: () => void
+}
+
+const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const CATEGORIES = ['Technical', 'Language', 'Volunteering', 'Health', 'Creative', 'Other']
+
+export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
+    const [name, setName] = useState(goal?.name || '')
+    const [description, setDescription] = useState(goal?.description || '')
+    const [category, setCategory] = useState(goal?.category || '')
+    const [type, setType] = useState<GoalType>(goal?.type || 'SATELLITE')
+    const [cognitiveLoad, setCognitiveLoad] = useState<CognitiveLoad>(goal?.cognitiveLoad || 'MEDIUM')
+    const [progressType, setProgressType] = useState<ProgressType>(goal?.progressType || 'COMPLETION')
+    const [targetValue, setTargetValue] = useState<number>(goal?.targetValue || 100)
+    const [estimatedMinutes, setEstimatedMinutes] = useState(goal?.estimatedMinutes || 60)
+    const [preferredDays, setPreferredDays] = useState<string[]>(goal?.preferredDays || [])
+    const [isSubmitting, setIsSubmitting] = useState(false)
+
+    const handleDayToggle = (day: string) => {
+        setPreferredDays(prev =>
+            prev.includes(day)
+                ? prev.filter(d => d !== day)
+                : [...prev, day]
+        )
+    }
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!name.trim()) return
+
+        setIsSubmitting(true)
+
+        try {
+            const method = goal ? 'PATCH' : 'POST'
+            const body = goal
+                ? {
+                    goalId: goal.id,
+                    name,
+                    description,
+                    category,
+                    type,
+                    cognitiveLoad,
+                    progressType,
+                    targetValue: progressType !== 'COMPLETION' ? targetValue : null,
+                    estimatedMinutes,
+                    preferredDays,
+                }
+                : {
+                    name,
+                    description,
+                    category,
+                    type,
+                    cognitiveLoad,
+                    progressType,
+                    targetValue: progressType !== 'COMPLETION' ? targetValue : null,
+                    estimatedMinutes,
+                    preferredDays,
+                }
+
+            const response = await fetch('/api/goals', {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            })
+
+            if (response.ok) {
+                onSubmit()
+            } else {
+                alert('Failed to save goal')
+            }
+        } catch (error) {
+            console.error('Error saving goal:', error)
+            alert('Failed to save goal')
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    return (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-background rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-border shadow-xl">
+                <div className="p-6">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-xl font-bold text-foreground">
+                            {goal ? 'Edit Goal' : 'New Goal'}
+                        </h2>
+                        <button
+                            onClick={onClose}
+                            className="text-muted-foreground hover:text-foreground p-2"
+                        >
+                            ✕
+                        </button>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        {/* Name */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-1.5">
+                                Goal Name *
+                            </label>
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="e.g., AWS Solutions Architect"
+                                className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
+                                    focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                required
+                            />
+                        </div>
+
+                        {/* Description */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-1.5">
+                                Description
+                            </label>
+                            <textarea
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                placeholder="Brief description of the goal..."
+                                rows={2}
+                                className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
+                                    focus:outline-none focus:ring-2 focus:ring-primary text-foreground resize-none"
+                            />
+                        </div>
+
+                        {/* Type Selection */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">
+                                Goal Type *
+                            </label>
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setType('CORE')}
+                                    className={`p-4 rounded-xl border-2 text-left transition-all
+                                        ${type === 'CORE'
+                                            ? 'border-blue-500 bg-blue-500/10'
+                                            : 'border-border hover:border-border/80'
+                                        }`}
+                                >
+                                    <span className="text-2xl block mb-1">🎯</span>
+                                    <span className="font-semibold text-foreground">Core</span>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Primary focus, high priority
+                                    </p>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setType('SATELLITE')}
+                                    className={`p-4 rounded-xl border-2 text-left transition-all
+                                        ${type === 'SATELLITE'
+                                            ? 'border-purple-500 bg-purple-500/10'
+                                            : 'border-border hover:border-border/80'
+                                        }`}
+                                >
+                                    <span className="text-2xl block mb-1">🛰️</span>
+                                    <span className="font-semibold text-foreground">Satellite</span>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Supporting goal, flexible
+                                    </p>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Cognitive Load */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">
+                                Cognitive Load *
+                            </label>
+                            <div className="grid grid-cols-3 gap-2">
+                                {(['LIGHT', 'MEDIUM', 'HEAVY'] as CognitiveLoad[]).map(load => (
+                                    <button
+                                        key={load}
+                                        type="button"
+                                        onClick={() => setCognitiveLoad(load)}
+                                        className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition-all
+                                            ${cognitiveLoad === load
+                                                ? load === 'LIGHT'
+                                                    ? 'border-green-500 bg-green-500/20 text-green-400'
+                                                    : load === 'MEDIUM'
+                                                        ? 'border-yellow-500 bg-yellow-500/20 text-yellow-400'
+                                                        : 'border-orange-500 bg-orange-500/20 text-orange-400'
+                                                : 'border-border text-muted-foreground hover:border-border/80'
+                                            }`}
+                                    >
+                                        {load === 'LIGHT' ? '🌱 Light' : load === 'MEDIUM' ? '⚡ Medium' : '🔥 Heavy'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Category & Time */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-1.5">
+                                    Category
+                                </label>
+                                <select
+                                    value={category}
+                                    onChange={(e) => setCategory(e.target.value)}
+                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
+                                        focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                >
+                                    <option value="">Select...</option>
+                                    {CATEGORIES.map(cat => (
+                                        <option key={cat} value={cat}>{cat}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-1.5">
+                                    Est. Time (min)
+                                </label>
+                                <input
+                                    type="number"
+                                    value={estimatedMinutes}
+                                    onChange={(e) => setEstimatedMinutes(Number(e.target.value))}
+                                    min={15}
+                                    max={240}
+                                    step={15}
+                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
+                                        focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Progress Type */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">
+                                Track Progress By
+                            </label>
+                            <div className="flex gap-2 flex-wrap">
+                                {[
+                                    { value: 'COMPLETION', label: '✓ Completion' },
+                                    { value: 'PERCENTAGE', label: '📊 Percentage' },
+                                    { value: 'ARTIFACTS', label: '📝 Count' },
+                                ].map(option => (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={() => setProgressType(option.value as ProgressType)}
+                                        className={`py-2 px-4 rounded-lg border text-sm transition-all
+                                            ${progressType === option.value
+                                                ? 'border-primary bg-primary/20 text-foreground'
+                                                : 'border-border text-muted-foreground hover:border-border/80'
+                                            }`}
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {progressType !== 'COMPLETION' && (
+                                <div className="mt-3">
+                                    <input
+                                        type="number"
+                                        value={targetValue}
+                                        onChange={(e) => setTargetValue(Number(e.target.value))}
+                                        placeholder={progressType === 'PERCENTAGE' ? '100' : 'Target count'}
+                                        className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
+                                            focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Preferred Days */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">
+                                Preferred Days
+                            </label>
+                            <div className="flex flex-wrap gap-2">
+                                {DAYS_OF_WEEK.map(day => (
+                                    <button
+                                        key={day}
+                                        type="button"
+                                        onClick={() => handleDayToggle(day)}
+                                        className={`py-1.5 px-3 rounded-lg border text-sm transition-all
+                                            ${preferredDays.includes(day)
+                                                ? 'border-primary bg-primary/20 text-foreground'
+                                                : 'border-border text-muted-foreground hover:border-border/80'
+                                            }`}
+                                    >
+                                        {day.slice(0, 3)}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Submit */}
+                        <div className="flex gap-3 pt-4">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="flex-1 py-3 rounded-lg bg-secondary text-foreground 
+                                    font-medium hover:bg-secondary/80 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isSubmitting || !name.trim()}
+                                className="flex-1 py-3 rounded-lg bg-primary text-primary-foreground 
+                                    font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                            >
+                                {isSubmitting ? 'Saving...' : goal ? 'Update Goal' : 'Create Goal'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    )
+}

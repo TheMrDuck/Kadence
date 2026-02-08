@@ -95,16 +95,20 @@ async function main() {
     ]
 
     for (const path of learningPaths) {
-        const learningPath = await prisma.learningPath.create({
-            data: {
+        const learningPath = await prisma.learningPath.upsert({
+            where: { userId_name: { userId, name: path.name } },
+            update: { platform: path.platform, language: path.language },
+            create: {
                 userId,
                 ...path,
             },
         })
 
-        // Create initial streak record
-        await prisma.learningStreak.create({
-            data: {
+        // Create initial streak record (upsert to avoid duplicates)
+        await prisma.learningStreak.upsert({
+            where: { userId_learningPathId: { userId, learningPathId: learningPath.id } },
+            update: {},
+            create: {
                 userId,
                 learningPathId: learningPath.id,
                 currentStreak: 0,
@@ -121,16 +125,20 @@ async function main() {
     ]
 
     for (const course of courses) {
-        const technicalCourse = await prisma.technicalCourse.create({
-            data: {
+        const technicalCourse = await prisma.technicalCourse.upsert({
+            where: { userId_name: { userId, name: course.name } },
+            update: { platform: course.platform },
+            create: {
                 userId,
                 ...course,
             },
         })
 
-        // Create initial streak record
-        await prisma.technicalCourseStreak.create({
-            data: {
+        // Create initial streak record (upsert)
+        await prisma.technicalCourseStreak.upsert({
+            where: { userId_technicalCourseId: { userId, technicalCourseId: technicalCourse.id } },
+            update: {},
+            create: {
                 userId,
                 technicalCourseId: technicalCourse.id,
                 currentStreak: 0,
@@ -140,9 +148,11 @@ async function main() {
     }
     console.log('✓ Created technical courses')
 
-    // Create translation task
-    await prisma.translationTask.create({
-        data: {
+    // Create translation task (upsert)
+    await prisma.translationTask.upsert({
+        where: { userId_name: { userId, name: 'Renshuu UI Translation (10 sentences)' } },
+        update: {},
+        create: {
             userId,
             name: 'Renshuu UI Translation (10 sentences)',
             targetCount: 10,
@@ -161,25 +171,205 @@ async function main() {
         { title: 'Update resume', priority: 'low' },
     ]
 
-    for (const item of todoItems) {
-        await prisma.todoItem.create({
-            data: {
-                userId,
-                ...item,
-            },
-        })
+    // Create sample todo items (skip if already existing - no unique constraint on title)
+    const existingTodos = await prisma.todoItem.count({ where: { userId } })
+    if (existingTodos === 0) {
+        for (const item of todoItems) {
+            await prisma.todoItem.create({
+                data: {
+                    userId,
+                    ...item,
+                },
+            })
+        }
+        console.log('✓ Created todo items')
+    } else {
+        console.log('✓ Todo items already exist, skipping')
     }
-    console.log('✓ Created todo items')
 
-    // Create global streak
-    await prisma.globalStreak.create({
-        data: {
+    // Create global streak (upsert)
+    await prisma.globalStreak.upsert({
+        where: { userId },
+        update: {},
+        create: {
             userId,
             currentStreak: 0,
             longestStreak: 0,
         },
     })
     console.log('✓ Created global streak')
+
+    // ============================================
+    // LEARNING OS SEED DATA
+    // ============================================
+
+    // Core Goals
+    const coreGoals = [
+        {
+            name: 'IBM Full Stack Software Developer',
+            description: 'Complete the IBM Full-Stack Cloud Developer certificate on Coursera',
+            category: 'Technical',
+            type: 'CORE' as const,
+            cognitiveLoad: 'HEAVY' as const,
+            progressType: 'PERCENTAGE' as const,
+            targetValue: 100,
+            preferredDays: ['Monday', 'Wednesday', 'Saturday'],
+            estimatedMinutes: 90,
+        },
+        {
+            name: 'Python for Everybody – Capstone',
+            description: 'Complete the Python for Everybody Capstone project on Coursera',
+            category: 'Technical',
+            type: 'CORE' as const,
+            cognitiveLoad: 'HEAVY' as const,
+            progressType: 'PERCENTAGE' as const,
+            targetValue: 100,
+            preferredDays: ['Tuesday', 'Thursday'],
+            estimatedMinutes: 90,
+        },
+    ]
+
+    for (const goal of coreGoals) {
+        await prisma.goal.upsert({
+            where: { userId_name: { userId, name: goal.name } },
+            update: {},
+            create: { userId, ...goal },
+        })
+    }
+    console.log('✓ Created core goals')
+
+    // Satellite Goals with SubGoals
+    const satelliteGoals = [
+        {
+            name: 'Japanese',
+            description: 'Japanese language learning through multiple platforms',
+            category: 'Language',
+            type: 'SATELLITE' as const,
+            cognitiveLoad: 'MEDIUM' as const,
+            progressType: 'COMPLETION' as const,
+            preferredDays: ['Monday', 'Wednesday', 'Thursday'],
+            estimatedMinutes: 60,
+            subGoals: [
+                { name: 'Renshuu', description: 'Vocabulary and grammar practice', order: 0 },
+                { name: 'Gaijin Mode', description: 'Speaking practice', order: 1 },
+                { name: 'Shinobi', description: 'Reading practice', order: 2 },
+                { name: 'YouTube Listening', description: 'Listening comprehension', order: 3 },
+            ],
+        },
+        {
+            name: 'Chinese',
+            description: 'Chinese language learning (Mandarin)',
+            category: 'Language',
+            type: 'SATELLITE' as const,
+            cognitiveLoad: 'LIGHT' as const,
+            progressType: 'COMPLETION' as const,
+            preferredDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+            estimatedMinutes: 30,
+            subGoals: [
+                { name: 'Busuu', description: 'Daily lessons and vocabulary', order: 0 },
+                { name: 'YouTube', description: 'Chinese content listening', order: 1 },
+            ],
+        },
+        {
+            name: 'Italian',
+            description: 'Italian language learning',
+            category: 'Language',
+            type: 'SATELLITE' as const,
+            cognitiveLoad: 'LIGHT' as const,
+            progressType: 'COMPLETION' as const,
+            preferredDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+            estimatedMinutes: 30,
+            subGoals: [
+                { name: 'Busuu', description: 'Daily lessons and vocabulary', order: 0 },
+                { name: 'YouTube', description: 'Italian content listening', order: 1 },
+            ],
+        },
+        {
+            name: 'Volunteering - Renshuu Translation',
+            description: 'Translate Renshuu UI from English to Arabic',
+            category: 'Volunteering',
+            type: 'SATELLITE' as const,
+            cognitiveLoad: 'MEDIUM' as const,
+            progressType: 'ARTIFACTS' as const,
+            targetValue: 500, // Target: 500 sentences
+            preferredDays: ['Friday'],
+            estimatedMinutes: 60,
+            subGoals: [], // No subgoals for this one
+        },
+    ]
+
+    for (const goalData of satelliteGoals) {
+        const { subGoals, ...goalFields } = goalData
+        const goal = await prisma.goal.upsert({
+            where: { userId_name: { userId, name: goalData.name } },
+            update: {},
+            create: { userId, ...goalFields },
+        })
+
+        // Create subgoals (upsert to handle duplicates)
+        for (const subGoal of subGoals) {
+            await prisma.subGoal.upsert({
+                where: { goalId_name: { goalId: goal.id, name: subGoal.name } },
+                update: { description: subGoal.description, order: subGoal.order },
+                create: {
+                    goalId: goal.id,
+                    ...subGoal,
+                },
+            })
+        }
+    }
+    console.log('✓ Created satellite goals with subgoals')
+
+    // Default Week Template
+    const weekTemplateStructure = {
+        Monday: {
+            primary: 'IBM Full Stack Software Developer',
+            secondary: 'Japanese',
+            recovery: 'Chinese',
+        },
+        Tuesday: {
+            primary: 'Python for Everybody – Capstone',
+            secondary: 'Chinese',
+            recovery: 'Japanese',
+        },
+        Wednesday: {
+            primary: 'IBM Full Stack Software Developer',
+            secondary: 'Japanese',
+            recovery: 'Italian',
+        },
+        Thursday: {
+            primary: 'Python for Everybody – Capstone',
+            secondary: 'Italian',
+            recovery: 'Japanese',
+        },
+        Friday: {
+            primary: 'Volunteering - Renshuu Translation',
+            secondary: null,
+            recovery: 'Weekly Review',
+        },
+        Saturday: {
+            primary: 'IBM Full Stack Software Developer',
+            secondary: null,
+            recovery: 'Afternoon Off',
+        },
+        Sunday: {
+            primary: null,
+            secondary: null,
+            recovery: 'Weekly Planning',
+        },
+    }
+
+    await prisma.weekTemplate.upsert({
+        where: { userId_name: { userId, name: 'Default' } },
+        update: { structure: weekTemplateStructure },
+        create: {
+            userId,
+            name: 'Default',
+            isActive: true,
+            structure: weekTemplateStructure,
+        },
+    })
+    console.log('✓ Created default week template')
 
     console.log('🎉 Database seeded successfully!')
 }

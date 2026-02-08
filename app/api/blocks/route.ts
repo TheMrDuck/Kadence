@@ -1,0 +1,106 @@
+/**
+ * Daily Blocks API - Mark blocks as complete
+ */
+
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+
+// PATCH - Mark a block as completed
+export async function PATCH(request: NextRequest) {
+    try {
+        const data = await request.json()
+        const { blockId, isCompleted, actualMinutes } = data
+
+        if (!blockId) {
+            return NextResponse.json(
+                { success: false, error: 'Block ID is required' },
+                { status: 400 }
+            )
+        }
+
+        // Get the block with its goal and weekly plan
+        const block = await prisma.dailyBlock.findUnique({
+            where: { id: blockId },
+            include: {
+                goal: true,
+                weeklyPlan: { include: { days: true } }
+            },
+        })
+
+        if (!block) {
+            return NextResponse.json(
+                { success: false, error: 'Block not found' },
+                { status: 404 }
+            )
+        }
+
+        // Update block completion status
+        const updatedBlock = await prisma.dailyBlock.update({
+            where: { id: blockId },
+            data: {
+                isCompleted: isCompleted ?? true,
+                actualMinutes: actualMinutes ?? block.plannedMinutes,
+                completedAt: isCompleted ? new Date() : null,
+            },
+        })
+
+        // If marking complete, update the goal's streak
+        if (isCompleted && block.goal) {
+            const today = new Date()
+            const lastWorked = block.goal.lastWorkedAt
+            let newStreak = block.goal.currentStreak
+
+            // Check if this is a consecutive day
+            if (lastWorked) {
+                const diffDays = Math.floor((today.getTime() - lastWorked.getTime()) / (1000 * 60 * 60 * 24))
+                if (diffDays === 1) {
+                    newStreak += 1
+                } else if (diffDays > 1) {
+                    newStreak = 1 // Reset if gap
+                }
+                // If same day, don't change streak
+            } else {
+                newStreak = 1
+            }
+
+            await prisma.goal.update({
+                where: { id: block.goal.id },
+                data: {
+                    lastWorkedAt: today,
+                    currentStreak: newStreak,
+                    longestStreak: Math.max(newStreak, block.goal.longestStreak),
+                },
+            })
+        }
+
+        // Update weekly plan actual hours
+        if (block.weeklyPlan) {
+            // Re-calculate with the updated block
+            const completedMinutes = block.weeklyPlan.days
+                .map((b: { id: string; isCompleted: boolean; actualMinutes: number | null; plannedMinutes: number }) =>
+                    b.id === blockId
+                        ? { ...b, isCompleted: true, actualMinutes: actualMinutes ?? b.plannedMinutes }
+                        : b
+                )
+                .filter((b: { isCompleted: boolean }) => b.isCompleted)
+                .reduce((sum: number, b: { actualMinutes: number | null; plannedMinutes: number }) =>
+                    sum + (b.actualMinutes || b.plannedMinutes), 0)
+
+            await prisma.weeklyPlan.update({
+                where: { id: block.weeklyPlan.id },
+                data: { actualHours: completedMinutes / 60 },
+            })
+        }
+
+        return NextResponse.json({
+            success: true,
+            data: updatedBlock,
+        })
+    } catch (error) {
+        console.error('Error updating block:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to update block' },
+            { status: 500 }
+        )
+    }
+}

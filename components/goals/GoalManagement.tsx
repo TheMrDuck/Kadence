@@ -1,0 +1,215 @@
+'use client'
+
+import { useState } from 'react'
+import { Goal, GoalWithSubGoals } from '@/types'
+import GoalCard from './GoalCard'
+import GoalForm from './GoalForm'
+
+interface GoalManagementProps {
+    initialGoals: GoalWithSubGoals[]
+}
+
+type FilterType = 'all' | 'core' | 'satellite'
+type StatusFilter = 'active' | 'completed' | 'archived' | 'all'
+
+export default function GoalManagement({ initialGoals }: GoalManagementProps) {
+    const [goals, setGoals] = useState<GoalWithSubGoals[]>(initialGoals)
+    const [isAddingGoal, setIsAddingGoal] = useState(false)
+    const [editingGoal, setEditingGoal] = useState<Goal | null>(null)
+    const [typeFilter, setTypeFilter] = useState<FilterType>('all')
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>('active')
+
+    const fetchGoals = async () => {
+        try {
+            const response = await fetch('/api/goals?userId=default-user')
+            const data = await response.json()
+            if (data.success) {
+                setGoals(data.data)
+            }
+        } catch (error) {
+            console.error('Error fetching goals:', error)
+        }
+    }
+
+    const handleComplete = async (goalId: string) => {
+        if (!confirm('Mark this goal as completed?')) return
+
+        try {
+            const response = await fetch('/api/goals', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ goalId, action: 'complete' }),
+            })
+
+            if (response.ok) {
+                fetchGoals()
+            }
+        } catch (error) {
+            console.error('Error completing goal:', error)
+        }
+    }
+
+    const handleArchive = async (goalId: string) => {
+        if (!confirm('Archive this goal?')) return
+
+        try {
+            const response = await fetch('/api/goals', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ goalId, action: 'archive' }),
+            })
+
+            if (response.ok) {
+                fetchGoals()
+            }
+        } catch (error) {
+            console.error('Error archiving goal:', error)
+        }
+    }
+
+    const handleFormClose = () => {
+        setIsAddingGoal(false)
+        setEditingGoal(null)
+    }
+
+    const handleFormSubmit = () => {
+        handleFormClose()
+        fetchGoals()
+    }
+
+    // Filter goals
+    const filteredGoals = goals.filter(goal => {
+        if (typeFilter !== 'all' && goal.type.toLowerCase() !== typeFilter) return false
+        if (statusFilter !== 'all' && goal.status.toLowerCase() !== statusFilter) return false
+        return true
+    })
+
+    // Separate into core and satellite for display
+    const coreGoals = filteredGoals.filter(g => g.type === 'CORE')
+    const satelliteGoals = filteredGoals.filter(g => g.type === 'SATELLITE')
+
+    return (
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+                        <span className="text-3xl">🎯</span>
+                        Goals
+                    </h2>
+                    <p className="text-muted-foreground text-sm mt-1">
+                        {coreGoals.length} Core · {satelliteGoals.length} Satellite
+                    </p>
+                </div>
+
+                <button
+                    onClick={() => setIsAddingGoal(true)}
+                    className="bg-primary text-primary-foreground px-4 py-2 rounded-lg 
+                        hover:bg-primary/90 transition-colors font-medium flex items-center gap-2"
+                >
+                    <span>+</span> Add Goal
+                </button>
+            </div>
+
+            {/* Filters */}
+            <div className="flex flex-wrap gap-2">
+                <div className="flex bg-secondary rounded-lg p-1">
+                    {(['all', 'core', 'satellite'] as FilterType[]).map(filter => (
+                        <button
+                            key={filter}
+                            onClick={() => setTypeFilter(filter)}
+                            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+                                ${typeFilter === filter
+                                    ? 'bg-background text-foreground shadow-sm'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                        >
+                            {filter === 'all' ? 'All' : filter === 'core' ? '🎯 Core' : '🛰️ Satellite'}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="flex bg-secondary rounded-lg p-1">
+                    {(['active', 'completed', 'archived'] as StatusFilter[]).map(filter => (
+                        <button
+                            key={filter}
+                            onClick={() => setStatusFilter(filter)}
+                            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors capitalize
+                                ${statusFilter === filter
+                                    ? 'bg-background text-foreground shadow-sm'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                        >
+                            {filter}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* Goal Form Modal */}
+            {(isAddingGoal || editingGoal) && (
+                <GoalForm
+                    goal={editingGoal}
+                    onClose={handleFormClose}
+                    onSubmit={handleFormSubmit}
+                />
+            )}
+
+            {/* Goals Grid */}
+            {filteredGoals.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                    <p className="text-4xl mb-4">📭</p>
+                    <p>No goals found with current filters</p>
+                </div>
+            ) : (
+                <div className="space-y-6">
+                    {/* Core Goals Section */}
+                    {coreGoals.length > 0 && (
+                        <div>
+                            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                                🎯 Core Goals
+                                <span className="text-sm font-normal text-muted-foreground">
+                                    (High priority, focused effort)
+                                </span>
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {coreGoals.map(goal => (
+                                    <GoalCard
+                                        key={goal.id}
+                                        goal={goal}
+                                        onComplete={handleComplete}
+                                        onArchive={handleArchive}
+                                        onEdit={setEditingGoal}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Satellite Goals Section */}
+                    {satelliteGoals.length > 0 && (
+                        <div>
+                            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                                🛰️ Satellite Goals
+                                <span className="text-sm font-normal text-muted-foreground">
+                                    (Supporting your main journey)
+                                </span>
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {satelliteGoals.map(goal => (
+                                    <GoalCard
+                                        key={goal.id}
+                                        goal={goal}
+                                        onComplete={handleComplete}
+                                        onArchive={handleArchive}
+                                        onEdit={setEditingGoal}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    )
+}
