@@ -61,34 +61,42 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
     // Ambient sounds
     const [ambientSound, setAmbientSound] = useState('none')
     const audioContextRef = useRef<AudioContext | null>(null)
-    const ambientNodesRef = useRef<{ oscillators: OscillatorNode[], gains: GainNode[] } | null>(null)
+    const audioSourcesRef = useRef<AudioScheduledSourceNode[]>([])
 
     // Settings
     const [showSettings, setShowSettings] = useState(false)
 
+    // Function to stop all ambient sounds
+    const stopAmbientSounds = () => {
+        audioSourcesRef.current.forEach(source => {
+            try { source.stop() } catch { /* already stopped */ }
+        })
+        audioSourcesRef.current = []
+    }
+
     // Ambient sound management
     useEffect(() => {
-        // Stop any existing ambient sound
-        if (ambientNodesRef.current) {
-            ambientNodesRef.current.oscillators.forEach(osc => {
-                try { osc.stop() } catch { /* ignore */ }
-            })
-            ambientNodesRef.current = null
-        }
+        // Always stop existing sounds first
+        stopAmbientSounds()
 
-        // If none selected or timer not active, don't play
+        // If none selected or timer not active, don't start new sound
         if (ambientSound === 'none' || !isActive) {
             return
         }
 
-        // Create audio context
+        // Create audio context if needed
         if (!audioContextRef.current) {
             audioContextRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
         }
 
         const ctx = audioContextRef.current
-        const oscillators: OscillatorNode[] = []
-        const gains: GainNode[] = []
+
+        // Resume audio context if suspended (browser autoplay policy)
+        if (ctx.state === 'suspended') {
+            ctx.resume()
+        }
+
+        const sources: AudioScheduledSourceNode[] = []
 
         try {
             if (ambientSound === 'rain') {
@@ -103,9 +111,9 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                     lastOut = output[i]
                     output[i] *= 3.5
                 }
-                const whiteNoiseSource = ctx.createBufferSource()
-                whiteNoiseSource.buffer = noiseBuffer
-                whiteNoiseSource.loop = true
+                const noiseSource = ctx.createBufferSource()
+                noiseSource.buffer = noiseBuffer
+                noiseSource.loop = true
 
                 const filter = ctx.createBiquadFilter()
                 filter.type = 'lowpass'
@@ -114,12 +122,12 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 const gainNode = ctx.createGain()
                 gainNode.gain.value = 0.3
 
-                whiteNoiseSource.connect(filter)
+                noiseSource.connect(filter)
                 filter.connect(gainNode)
                 gainNode.connect(ctx.destination)
-                whiteNoiseSource.start()
+                noiseSource.start()
+                sources.push(noiseSource)
 
-                gains.push(gainNode)
             } else if (ambientSound === 'lofi') {
                 // Lo-fi: Soft chord progression
                 const frequencies = [196, 246.94, 293.66] // G3, B3, D4
@@ -132,9 +140,9 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                     osc.connect(gain)
                     gain.connect(ctx.destination)
                     osc.start()
-                    oscillators.push(osc)
-                    gains.push(gain)
+                    sources.push(osc)
                 })
+
             } else if (ambientSound === 'nature') {
                 // Nature: Soft wind-like sound
                 const bufferSize = 2 * ctx.sampleRate
@@ -159,8 +167,8 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 filter.connect(gainNode)
                 gainNode.connect(ctx.destination)
                 noiseSource.start()
+                sources.push(noiseSource)
 
-                gains.push(gainNode)
             } else if (ambientSound === 'cafe') {
                 // Café: Low frequency hum
                 const osc = ctx.createOscillator()
@@ -177,19 +185,19 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 filter.connect(gain)
                 gain.connect(ctx.destination)
                 osc.start()
-                oscillators.push(osc)
-                gains.push(gain)
+                sources.push(osc)
             }
 
-            ambientNodesRef.current = { oscillators, gains }
+            // Store sources for cleanup
+            audioSourcesRef.current = sources
+
         } catch (e) {
             console.log('Ambient sound failed:', e)
         }
 
+        // Cleanup when effect re-runs or component unmounts
         return () => {
-            oscillators.forEach(osc => {
-                try { osc.stop() } catch { /* ignore */ }
-            })
+            stopAmbientSounds()
         }
     }, [ambientSound, isActive])
 
