@@ -19,6 +19,8 @@ import TechnicalCoursesSection from '@/components/TechnicalCoursesSection'
 import TodoListSection from '@/components/TodoListSection'
 import LearningOSNav from '@/components/LearningOSNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
+import FocusTimer from '@/components/planner/FocusTimer'
+import ProgressInsights from '@/components/planner/ProgressInsights'
 import Link from 'next/link'
 
 export const dynamic = 'force-dynamic' // Ensured dynamic for dashboard/mutation logic
@@ -89,10 +91,13 @@ export default async function Home() {
             <div className="max-w-6xl mx-auto space-y-6">
                 {/* Header with Learning OS branding */}
                 <header className="text-center mb-4 animate-fade-in">
-                    <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
-                        Personal Learning OS
-                    </h1>
-                    <p className="text-muted-foreground text-sm md:text-base">
+                    <div className="flex items-center justify-center gap-4">
+                        <h1 className="text-3xl md:text-4xl font-bold text-foreground">
+                            Personal Learning OS
+                        </h1>
+                        <FocusTimer />
+                    </div>
+                    <p className="text-muted-foreground text-sm md:text-base mt-2">
                         {today} · {formattedDate}
                     </p>
                 </header>
@@ -102,6 +107,9 @@ export default async function Home() {
 
                 {/* Today's Focus - Interactive Component */}
                 <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
+
+                {/* Progress Insights */}
+                <ProgressInsights />
 
                 {/* Goals Overview */}
                 <div className="bg-secondary/30 rounded-2xl p-4 border border-border">

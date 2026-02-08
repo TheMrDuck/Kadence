@@ -14,7 +14,7 @@ interface KeyboardShortcut {
 
 interface UseKeyboardShortcutsOptions {
     enabled?: boolean
-    onComplete?: () => void // Callback for 'C' key completion
+    onComplete?: () => void
 }
 
 export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) {
@@ -23,7 +23,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
     const [showHelp, setShowHelp] = useState(false)
 
     const shortcuts: KeyboardShortcut[] = [
-        { key: '?', description: 'Show keyboard shortcuts', action: () => setShowHelp(prev => !prev) },
+        { key: '?', description: 'Show keyboard shortcuts', action: () => setShowHelp(prev => !prev), shift: true },
         { key: 'g', description: 'Go to Goals', action: () => router.push('/goals') },
         { key: 'w', description: 'Go to Week', action: () => router.push('/week') },
         { key: 'h', description: 'Go to Home', action: () => router.push('/') },
@@ -31,7 +31,6 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
         { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
     ]
 
-    // Add completion shortcut if handler provided
     if (onComplete) {
         shortcuts.push({ key: 'c', description: 'Complete focused block', action: onComplete })
     }
@@ -47,6 +46,10 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
         }
 
         const shortcut = shortcuts.find(s => {
+            // For ? key, check the actual character
+            if (s.key === '?') {
+                return event.key === '?'
+            }
             const keyMatch = s.key.toLowerCase() === event.key.toLowerCase()
             const ctrlMatch = s.ctrl ? event.ctrlKey || event.metaKey : !event.ctrlKey && !event.metaKey
             const shiftMatch = s.shift ? event.shiftKey : !event.shiftKey
@@ -83,51 +86,48 @@ export function KeyboardShortcutsHelp({
     if (!isOpen) return null
 
     return (
-        <div 
-            className= "fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-    onClick = { onClose }
+        <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={onClose}
         >
-        <div 
+            <div
                 className="bg-background border border-border rounded-2xl p-6 max-w-md w-full shadow-xl"
-    onClick = { e => e.stopPropagation() }
-        >
-        <div className="flex items-center justify-between mb-4" >
-            <h2 className="text-xl font-bold text-foreground flex items-center gap-2" >
+                onClick={e => e.stopPropagation()}
+            >
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
                         ⌨️ Keyboard Shortcuts
-        </h2>
-        < button
-    onClick = { onClose }
-    className = "text-muted-foreground hover:text-foreground text-xl"
-        >
+                    </h2>
+                    <button
+                        onClick={onClose}
+                        className="text-muted-foreground hover:text-foreground text-xl"
+                    >
                         ✕
-    </button>
-        </div>
-
-        < div className = "space-y-2" >
-        {
-            shortcuts.map(shortcut => (
-                <div 
-                            key= { shortcut.key }
-                            className = "flex items-center justify-between py-2 border-b border-border/50 last:border-0"
-                >
-                <span className="text-muted-foreground text-sm" >
-                { shortcut.description }
-                </span>
-            < kbd className = "px-2 py-1 bg-secondary rounded text-xs font-mono text-foreground" >
-            { shortcut.ctrl && 'Ctrl + ' }
-                                { shortcut.shift && 'Shift + ' }
-                                { shortcut.alt && 'Alt + ' }
-                                { shortcut.key.toUpperCase() }
-                </kbd>
+                    </button>
                 </div>
-            ))
-        }
-            </div>
 
-            < p className = "text-muted-foreground text-xs mt-4 text-center" >
-                Press < kbd className = "px-1 bg-secondary rounded" >? </kbd> to toggle this help
-                    </p>
-                    </div>
-                    </div>
+                <div className="space-y-2">
+                    {shortcuts.map(shortcut => (
+                        <div
+                            key={shortcut.key}
+                            className="flex items-center justify-between py-2 border-b border-border/50 last:border-0"
+                        >
+                            <span className="text-muted-foreground text-sm">
+                                {shortcut.description}
+                            </span>
+                            <kbd className="px-2 py-1 bg-secondary rounded text-xs font-mono text-foreground">
+                                {shortcut.ctrl && 'Ctrl + '}
+                                {shortcut.alt && 'Alt + '}
+                                {shortcut.key === '?' ? '?' : shortcut.key.toUpperCase()}
+                            </kbd>
+                        </div>
+                    ))}
+                </div>
+
+                <p className="text-muted-foreground text-xs mt-4 text-center">
+                    Press <kbd className="px-1 bg-secondary rounded">?</kbd> to toggle this help
+                </p>
+            </div>
+        </div>
     )
 }
