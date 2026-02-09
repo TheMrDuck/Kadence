@@ -117,6 +117,11 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
     let previousDayWasHeavy = false
     let totalPlannedMinutes = 0
 
+    // Track which goals have been scheduled
+    const scheduledGoalIds = new Set<string>()
+    const goalsByName = new Map(goals.map(g => [g.name, g]))
+    const goalsById = new Map(goals.map(g => [g.id, g]))
+
     for (const dayOfWeek of DAYS_OF_WEEK) {
         const dayTemplate = weekTemplate[dayOfWeek]
         const isRecoveryDay = shouldBeLightDay(dayOfWeek, consecutiveHeavyDays, recoveryAnalysis.completionRate)
@@ -153,11 +158,8 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
             availableMinutes: timeConfig.dailyMinutes,
         }
 
-        // Get prioritized goals
+        // Get prioritized goals (for fallback)
         const prioritizedGoals = getTopPriorityGoals(goals, priorityContext, timeConfig.maxBlocksPerDay)
-
-        // Match to template structure
-        const goalsByName = new Map(goals.map(g => [g.name, g]))
 
         // Primary block from template
         if (dayTemplate?.primary && !isRecoveryDay) {
@@ -171,6 +173,7 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
                     order: order++,
                 })
                 dayMinutes += goal.estimatedMinutes
+                scheduledGoalIds.add(goal.id)
                 previousDayWasHeavy = goal.cognitiveLoad === 'HEAVY'
                 if (goal.cognitiveLoad === 'HEAVY') {
                     consecutiveHeavyDays++
@@ -190,6 +193,7 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
                     order: order++,
                 })
                 dayMinutes += Math.min(goal.estimatedMinutes, timeConfig.dailyMinutes - dayMinutes)
+                scheduledGoalIds.add(goal.id)
             }
         }
 
@@ -205,8 +209,9 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
                     order: order++,
                 })
                 dayMinutes += 30
+                scheduledGoalIds.add(recoveryGoal.id)
             } else if (!recoveryGoal) {
-                // Static recovery activity (like "Weekly Review" or "Afternoon Off")
+                // Static recovery activity
                 blocks.push({
                     goalName: dayTemplate.recovery,
                     blockType: 'RECOVERY',
@@ -228,6 +233,7 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
                     order: order++,
                 })
                 dayMinutes += goal.estimatedMinutes
+                scheduledGoalIds.add(goal.id)
             }
         }
 
@@ -244,6 +250,37 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
         // Reset consecutive heavy days if this was a light day
         if (!previousDayWasHeavy) {
             consecutiveHeavyDays = 0
+        }
+    }
+
+    // IMPORTANT: Ensure all active goals are scheduled at least once per week
+    const unscheduledGoals = goals.filter(g =>
+        g.status === 'ACTIVE' && !scheduledGoalIds.has(g.id)
+    )
+
+    if (unscheduledGoals.length > 0) {
+        // Distribute unscheduled goals across days with lowest load (Mon-Sat only)
+        const workDays = days.filter(d => d.dayOfWeek !== 'Sunday')
+
+        for (const goal of unscheduledGoals) {
+            // Find day with minimum total minutes
+            const targetDay = workDays.reduce((min, day) =>
+                day.totalMinutes < min.totalMinutes ? day : min
+                , workDays[0])
+
+            if (targetDay) {
+                const blockType = targetDay.blocks.length === 0 ? 'PRIMARY' : 'SECONDARY'
+                targetDay.blocks.push({
+                    goalName: goal.name,
+                    goalId: goal.id,
+                    blockType,
+                    plannedMinutes: goal.estimatedMinutes,
+                    order: targetDay.blocks.length,
+                })
+                targetDay.totalMinutes += goal.estimatedMinutes
+                totalPlannedMinutes += goal.estimatedMinutes
+                scheduledGoalIds.add(goal.id)
+            }
         }
     }
 
