@@ -1,21 +1,17 @@
 import {
     getPrayerTimes,
     getExamsWithCountdown,
-    getTechnicalCoursesWithStreaks,
     getTodos,
     getHabits,
     getAllScheduleItems,
-    getLearningPathsWithStreaks
 } from '@/lib/data'
 import { maintainStreaks } from './actions'
-import { getActiveGoals, getWeekTemplate } from '@/lib/services/goals'
+import { getActiveGoals } from '@/lib/services/goals'
 import { prisma } from '@/lib/prisma'
 import HabitSection from '@/components/HabitSection'
 import ScheduleSection from '@/components/ScheduleSection'
 import PrayerTimesSection from '@/components/PrayerTimesSection'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
-import LanguageLearningSection from '@/components/LanguageLearningSection'
-import TechnicalCoursesSection from '@/components/TechnicalCoursesSection'
 import TodoListSection from '@/components/TodoListSection'
 import LearningOSNav from '@/components/LearningOSNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
@@ -31,9 +27,9 @@ async function getTodaysBlocks() {
 
     // Get current week's Monday
     const day = now.getDay()
-    const diff = now.getDate() - day + (day === 0 ? -6 : 1)
+    const daysToSubtract = day === 0 ? 6 : day - 1
     const weekStart = new Date(now)
-    weekStart.setDate(diff)
+    weekStart.setDate(now.getDate() - daysToSubtract)
     weekStart.setHours(0, 0, 0, 0)
 
     const plan = await prisma.weeklyPlan.findFirst({
@@ -61,8 +57,6 @@ export default async function Home() {
         scheduleItems,
         prayerTimes,
         examsData,
-        learningPaths,
-        technicalCourses,
         todos,
         habits,
         todaysBlocks,
@@ -71,8 +65,6 @@ export default async function Home() {
         getAllScheduleItems(),
         getPrayerTimes(),
         getExamsWithCountdown(),
-        getLearningPathsWithStreaks(),
-        getTechnicalCoursesWithStreaks(),
         getTodos(userId),
         getHabits(userId),
         getTodaysBlocks(),
@@ -150,14 +142,14 @@ export default async function Home() {
 
                     {/* Left Column */}
                     <div className="space-y-6">
-                        {/* Schedule */}
+                        {/* Schedule - For university classes when semester starts */}
                         <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
 
-                        {/* Technical Courses */}
-                        <TechnicalCoursesSection initialData={JSON.parse(JSON.stringify(technicalCourses))} />
+                        {/* Daily Habits */}
+                        <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
 
-                        {/* Language Learning */}
-                        <LanguageLearningSection initialData={JSON.parse(JSON.stringify(learningPaths))} />
+                        {/* To-Do List */}
+                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
                     </div>
 
                     {/* Right Column */}
@@ -165,14 +157,8 @@ export default async function Home() {
                         {/* Prayer Times */}
                         <PrayerTimesSection initialData={prayerTimes} />
 
-                        {/* Daily Habits */}
-                        <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
-
                         {/* Exams */}
                         <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
-
-                        {/* To-Do List */}
-                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
                     </div>
 
                 </div>
@@ -180,3 +166,4 @@ export default async function Home() {
         </main>
     )
 }
+
