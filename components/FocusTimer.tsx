@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { toast } from 'sonner'
 
 interface Goal {
@@ -66,23 +66,18 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
     // Settings
     const [showSettings, setShowSettings] = useState(false)
 
-    // Function to stop all ambient sounds
-    const stopAmbientSounds = () => {
-        audioSourcesRef.current.forEach(source => {
+    // Function to stop all ambient sounds - use useCallback for stable reference
+    const stopAmbientSounds = useCallback(() => {
+        const sources = audioSourcesRef.current
+        sources.forEach(source => {
             try { source.stop() } catch { /* already stopped */ }
         })
         audioSourcesRef.current = []
-    }
+    }, [])
 
-    // Ambient sound management
-    useEffect(() => {
-        // Always stop existing sounds first
-        stopAmbientSounds()
-
-        // If none selected or timer not active, don't start new sound
-        if (ambientSound === 'none' || !isActive) {
-            return
-        }
+    // Create ambient sound sources
+    const createAmbientSound = useCallback((soundType: string) => {
+        if (soundType === 'none') return
 
         // Create audio context if needed
         if (!audioContextRef.current) {
@@ -91,7 +86,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
 
         const ctx = audioContextRef.current
 
-        // Resume audio context if suspended (browser autoplay policy)
+        // Resume audio context if suspended
         if (ctx.state === 'suspended') {
             ctx.resume()
         }
@@ -99,8 +94,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         const sources: AudioScheduledSourceNode[] = []
 
         try {
-            if (ambientSound === 'rain') {
-                // Rain: Brown noise with filter
+            if (soundType === 'rain') {
                 const bufferSize = 2 * ctx.sampleRate
                 const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
                 const output = noiseBuffer.getChannelData(0)
@@ -114,23 +108,18 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 const noiseSource = ctx.createBufferSource()
                 noiseSource.buffer = noiseBuffer
                 noiseSource.loop = true
-
                 const filter = ctx.createBiquadFilter()
                 filter.type = 'lowpass'
                 filter.frequency.value = 400
-
                 const gainNode = ctx.createGain()
                 gainNode.gain.value = 0.3
-
                 noiseSource.connect(filter)
                 filter.connect(gainNode)
                 gainNode.connect(ctx.destination)
                 noiseSource.start()
                 sources.push(noiseSource)
-
-            } else if (ambientSound === 'lofi') {
-                // Lo-fi: Soft chord progression
-                const frequencies = [196, 246.94, 293.66] // G3, B3, D4
+            } else if (soundType === 'lofi') {
+                const frequencies = [196, 246.94, 293.66]
                 frequencies.forEach(freq => {
                     const osc = ctx.createOscillator()
                     const gain = ctx.createGain()
@@ -142,9 +131,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                     osc.start()
                     sources.push(osc)
                 })
-
-            } else if (ambientSound === 'nature') {
-                // Nature: Soft wind-like sound
+            } else if (soundType === 'nature') {
                 const bufferSize = 2 * ctx.sampleRate
                 const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
                 const output = noiseBuffer.getChannelData(0)
@@ -154,54 +141,66 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 const noiseSource = ctx.createBufferSource()
                 noiseSource.buffer = noiseBuffer
                 noiseSource.loop = true
-
                 const filter = ctx.createBiquadFilter()
                 filter.type = 'bandpass'
                 filter.frequency.value = 800
                 filter.Q.value = 0.5
-
                 const gainNode = ctx.createGain()
                 gainNode.gain.value = 0.15
-
                 noiseSource.connect(filter)
                 filter.connect(gainNode)
                 gainNode.connect(ctx.destination)
                 noiseSource.start()
                 sources.push(noiseSource)
-
-            } else if (ambientSound === 'cafe') {
-                // Café: Low frequency hum
+            } else if (soundType === 'cafe') {
                 const osc = ctx.createOscillator()
                 const gain = ctx.createGain()
                 osc.type = 'sawtooth'
                 osc.frequency.value = 60
                 gain.gain.value = 0.05
-
                 const filter = ctx.createBiquadFilter()
                 filter.type = 'lowpass'
                 filter.frequency.value = 200
-
                 osc.connect(filter)
                 filter.connect(gain)
                 gain.connect(ctx.destination)
                 osc.start()
                 sources.push(osc)
             }
-
-            // Store sources for cleanup
             audioSourcesRef.current = sources
-
         } catch (e) {
             console.log('Ambient sound failed:', e)
         }
+    }, [])
 
-        // Cleanup when effect re-runs or component unmounts
+    // Handle ambient sound selection - allows preview before timer starts
+    const handleAmbientSoundChange = useCallback((newSound: string) => {
+        stopAmbientSounds()
+        setAmbientSound(newSound)
+        if (newSound !== 'none') {
+            createAmbientSound(newSound)
+        }
+    }, [stopAmbientSounds, createAmbientSound])
+
+    // Stop sound when timer stops (but don't restart - let user control preview)
+    useEffect(() => {
+        if (!isActive && ambientSound !== 'none') {
+            stopAmbientSounds()
+        }
+        // When timer starts, start sound if one is selected
+        if (isActive && ambientSound !== 'none' && audioSourcesRef.current.length === 0) {
+            createAmbientSound(ambientSound)
+        }
+    }, [isActive, ambientSound, stopAmbientSounds, createAmbientSound])
+
+    // Cleanup on unmount
+    useEffect(() => {
         return () => {
             stopAmbientSounds()
         }
-    }, [ambientSound, isActive])
+    }, [stopAmbientSounds])
 
-    // Fetch goals and settings on mount
+    // Fetch goals and settings on mount ONLY (empty dependency array)
     useEffect(() => {
         // Fetch goals
         fetch('/api/goals?userId=default-user')
@@ -220,7 +219,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 if (data.success && data.data) {
                     if (data.data.pomodoroWork) {
                         setWorkDuration(data.data.pomodoroWork)
-                        if (!isActive) setTimeLeft(data.data.pomodoroWork * 60)
+                        setTimeLeft(data.data.pomodoroWork * 60)
                     }
                     if (data.data.pomodoroBreak) {
                         setBreakDuration(data.data.pomodoroBreak)
@@ -233,7 +232,8 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         if (savedSessions) {
             setSessions(JSON.parse(savedSessions).slice(0, 10))
         }
-    }, [isActive])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     // Timer logic
     useEffect(() => {
@@ -496,7 +496,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 {AMBIENT_SOUNDS.map(sound => (
                     <button
                         key={sound.id}
-                        onClick={() => setAmbientSound(sound.id)}
+                        onClick={() => handleAmbientSoundChange(sound.id)}
                         title={sound.name}
                         className={`p-2 rounded-lg transition-colors
                             ${ambientSound === sound.id

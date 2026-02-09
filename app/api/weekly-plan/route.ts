@@ -19,8 +19,9 @@ export async function GET(request: NextRequest) {
         // Get current week's start (Monday)
         const now = new Date()
         const day = now.getDay()
-        const diff = now.getDate() - day + (day === 0 ? -6 : 1)
-        const weekStart = new Date(now.setDate(diff))
+        const daysToSubtract = day === 0 ? 6 : day - 1
+        const weekStart = new Date(now)
+        weekStart.setDate(now.getDate() - daysToSubtract)
         weekStart.setHours(0, 0, 0, 0)
 
         // Find existing plan for this week

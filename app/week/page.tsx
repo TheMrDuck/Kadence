@@ -10,11 +10,13 @@ import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 
 async function getCurrentWeekPlan() {
+    // Calculate week start (Monday) correctly
     const now = new Date()
     const day = now.getDay()
-    const diff = now.getDate() - day + (day === 0 ? -6 : 1)
+    // If Sunday (0), go back 6 days. Otherwise, go back (day - 1) days to get Monday
+    const daysToSubtract = day === 0 ? 6 : day - 1
     const weekStart = new Date(now)
-    weekStart.setDate(diff)
+    weekStart.setDate(now.getDate() - daysToSubtract)
     weekStart.setHours(0, 0, 0, 0)
 
     const plan = await prisma.weeklyPlan.findFirst({
