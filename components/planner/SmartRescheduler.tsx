@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
 
 interface MissedBlock {
     id: string
-    goalId: string
+    goalId: string | null
     goalName: string
     dayOfWeek: string
     date: string
@@ -14,20 +14,15 @@ interface MissedBlock {
 
 interface SmartReschedulerProps {
     weeklyPlanId?: string
+    onReschedule?: () => void
 }
 
-export default function SmartRescheduler({ weeklyPlanId }: SmartReschedulerProps) {
+export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartReschedulerProps) {
     const [missedBlocks, setMissedBlocks] = useState<MissedBlock[]>([])
     const [loading, setLoading] = useState(false)
     const [rescheduling, setRescheduling] = useState<string | null>(null)
 
-    useEffect(() => {
-        if (weeklyPlanId) {
-            fetchMissedBlocks()
-        }
-    }, [weeklyPlanId])
-
-    const fetchMissedBlocks = async () => {
+    const fetchMissedBlocks = useCallback(async () => {
         setLoading(true)
         try {
             const response = await fetch(`/api/weekly-plan?userId=default-user`)
@@ -37,20 +32,25 @@ export default function SmartRescheduler({ weeklyPlanId }: SmartReschedulerProps
                 const today = new Date()
                 today.setHours(0, 0, 0, 0)
 
-                // Find incomplete blocks from past days
-                const missed = data.data.days
-                    .filter((block: { isCompleted: boolean; date: string }) => {
-                        const blockDate = new Date(block.date)
-                        return !block.isCompleted && blockDate < today
-                    })
-                    .map((block: { id: string; goalId: string; goal?: { name: string }; dayOfWeek: string; date: string; plannedMinutes: number }) => ({
-                        id: block.id,
-                        goalId: block.goalId,
-                        goalName: block.goal?.name || 'Unknown Goal',
-                        dayOfWeek: block.dayOfWeek,
-                        date: block.date,
-                        plannedMinutes: block.plannedMinutes,
-                    }))
+                // days is an array of DailyBlock objects
+                const blocks = data.data.days
+                const missed: MissedBlock[] = []
+
+                for (const block of blocks) {
+                    const blockDate = new Date(block.date)
+                    blockDate.setHours(0, 0, 0, 0)
+
+                    if (!block.isCompleted && blockDate < today) {
+                        missed.push({
+                            id: block.id,
+                            goalId: block.goalId,
+                            goalName: block.goal?.name || block.goalId || 'Unknown Goal',
+                            dayOfWeek: block.dayOfWeek,
+                            date: block.date,
+                            plannedMinutes: block.plannedMinutes,
+                        })
+                    }
+                }
 
                 setMissedBlocks(missed)
             }
@@ -59,25 +59,43 @@ export default function SmartRescheduler({ weeklyPlanId }: SmartReschedulerProps
         } finally {
             setLoading(false)
         }
-    }
+    }, [])
+
+    useEffect(() => {
+        if (weeklyPlanId) {
+            fetchMissedBlocks()
+        }
+    }, [weeklyPlanId, fetchMissedBlocks])
 
     const handleReschedule = async (block: MissedBlock, targetDay: 'today' | 'tomorrow') => {
         setRescheduling(block.id)
         try {
-            // Calculate target date
             const targetDate = new Date()
             if (targetDay === 'tomorrow') {
                 targetDate.setDate(targetDate.getDate() + 1)
             }
+            targetDate.setHours(0, 0, 0, 0)
 
-            // Create a new block for the target day
-            // For now, we'll just show a toast - in production, this would call an API
-            toast.success(`Rescheduled "${block.goalName}" to ${targetDay}!`, {
-                description: `${block.plannedMinutes} minutes added to your schedule`,
+            const response = await fetch('/api/blocks', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    blockId: block.id,
+                    targetDate: targetDate.toISOString(),
+                }),
             })
 
-            // Remove from missed list
-            setMissedBlocks(prev => prev.filter(b => b.id !== block.id))
+            const result = await response.json()
+
+            if (result.success) {
+                toast.success(`Rescheduled "${block.goalName}" to ${targetDay}!`, {
+                    description: `${block.plannedMinutes} minutes moved to your schedule`,
+                })
+                setMissedBlocks(prev => prev.filter(b => b.id !== block.id))
+                onReschedule?.()
+            } else {
+                toast.error(result.error || 'Failed to reschedule')
+            }
         } catch (error) {
             console.error('Error rescheduling:', error)
             toast.error('Failed to reschedule block')
@@ -86,9 +104,24 @@ export default function SmartRescheduler({ weeklyPlanId }: SmartReschedulerProps
         }
     }
 
-    const handleDismiss = (blockId: string) => {
-        setMissedBlocks(prev => prev.filter(b => b.id !== blockId))
-        toast.info('Block dismissed')
+    const handleDismiss = async (block: MissedBlock) => {
+        try {
+            await fetch('/api/blocks', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    blockId: block.id,
+                    isCompleted: true,
+                    actualMinutes: 0,
+                }),
+            })
+            setMissedBlocks(prev => prev.filter(b => b.id !== block.id))
+            toast.info(`Dismissed "${block.goalName}"`)
+            onReschedule?.()
+        } catch {
+            setMissedBlocks(prev => prev.filter(b => b.id !== block.id))
+            toast.info('Block dismissed')
+        }
     }
 
     if (!weeklyPlanId || missedBlocks.length === 0) {
@@ -109,7 +142,7 @@ export default function SmartRescheduler({ weeklyPlanId }: SmartReschedulerProps
                 <p className="text-muted-foreground text-sm">Checking for missed blocks...</p>
             ) : (
                 <div className="space-y-2">
-                    {missedBlocks.slice(0, 3).map(block => (
+                    {missedBlocks.slice(0, 5).map(block => (
                         <div
                             key={block.id}
                             className="bg-background/50 rounded-lg p-3 flex items-center justify-between gap-3"
@@ -141,7 +174,8 @@ export default function SmartRescheduler({ weeklyPlanId }: SmartReschedulerProps
                                     Tomorrow
                                 </button>
                                 <button
-                                    onClick={() => handleDismiss(block.id)}
+                                    onClick={() => handleDismiss(block)}
+                                    disabled={rescheduling === block.id}
                                     className="text-muted-foreground hover:text-foreground px-1 text-sm"
                                     title="Dismiss"
                                 >
@@ -151,9 +185,9 @@ export default function SmartRescheduler({ weeklyPlanId }: SmartReschedulerProps
                         </div>
                     ))}
 
-                    {missedBlocks.length > 3 && (
+                    {missedBlocks.length > 5 && (
                         <p className="text-muted-foreground text-xs text-center pt-1">
-                            +{missedBlocks.length - 3} more missed blocks
+                            +{missedBlocks.length - 5} more missed blocks
                         </p>
                     )}
                 </div>

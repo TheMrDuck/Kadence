@@ -104,3 +104,64 @@ export async function PATCH(request: NextRequest) {
         )
     }
 }
+
+// PUT - Reschedule a block to a different date
+export async function PUT(request: NextRequest) {
+    try {
+        const { blockId, targetDate } = await request.json()
+
+        if (!blockId || !targetDate) {
+            return NextResponse.json(
+                { success: false, error: 'blockId and targetDate are required' },
+                { status: 400 }
+            )
+        }
+
+        const block = await prisma.dailyBlock.findUnique({
+            where: { id: blockId },
+        })
+
+        if (!block) {
+            return NextResponse.json(
+                { success: false, error: 'Block not found' },
+                { status: 404 }
+            )
+        }
+
+        const newDate = new Date(targetDate)
+        newDate.setHours(0, 0, 0, 0)
+        const dayOfWeek = newDate.toLocaleDateString('en-US', { weekday: 'long' })
+
+        // Get current max order for the target day
+        const maxOrder = await prisma.dailyBlock.findFirst({
+            where: {
+                weeklyPlanId: block.weeklyPlanId,
+                date: newDate,
+            },
+            orderBy: { order: 'desc' },
+            select: { order: true },
+        })
+
+        const updatedBlock = await prisma.dailyBlock.update({
+            where: { id: blockId },
+            data: {
+                date: newDate,
+                dayOfWeek,
+                order: (maxOrder?.order ?? -1) + 1,
+            },
+            include: { goal: true },
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: updatedBlock,
+        })
+    } catch (error) {
+        console.error('Error rescheduling block:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to reschedule block' },
+            { status: 500 }
+        )
+    }
+}
+
