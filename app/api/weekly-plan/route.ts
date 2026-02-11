@@ -32,7 +32,11 @@ export async function GET(request: NextRequest) {
             },
             include: {
                 days: {
-                    include: { goal: true },
+                    include: {
+                        goal: {
+                            include: { subGoals: { orderBy: { order: 'asc' } } }
+                        }
+                    },
                     orderBy: [{ date: 'asc' }, { order: 'asc' }],
                 },
             },
@@ -166,7 +170,11 @@ export async function POST(request: NextRequest) {
             where: { id: savedPlan.id },
             include: {
                 days: {
-                    include: { goal: true },
+                    include: {
+                        goal: {
+                            include: { subGoals: { orderBy: { order: 'asc' } } }
+                        }
+                    },
                     orderBy: [{ date: 'asc' }, { order: 'asc' }],
                 },
             },

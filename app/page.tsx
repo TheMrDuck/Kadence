@@ -37,7 +37,11 @@ async function getTodaysBlocks() {
         include: {
             days: {
                 where: { dayOfWeek: today },
-                include: { goal: true },
+                include: {
+                    goal: {
+                        include: { subGoals: { orderBy: { order: 'asc' } } }
+                    }
+                },
                 orderBy: { order: 'asc' },
             },
         },
