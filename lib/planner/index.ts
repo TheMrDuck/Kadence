@@ -95,6 +95,13 @@ function getDateForDay(weekStart: Date, dayOfWeek: string): Date {
 
 /**
  * Generate a full weekly plan
+ * 
+ * Priority Logic:
+ * 1. CORE goals (technical courses for graduation) are scheduled as PRIMARY blocks first
+ * 2. SATELLITE goals (languages) are distributed as SECONDARY blocks
+ * 3. Each CORE goal appears at least 2-3 times per week
+ * 4. Each SATELLITE goal appears at least 1 time per week
+ * 5. Cognitive load is balanced across the week
  */
 export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
     const { goals, weekTemplate, lastWeekPlan, lastWeekBlocks, userPreferences } = input
@@ -106,31 +113,117 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
     // Analyze recovery needs
     const recoveryAnalysis = analyzeRecoveryNeeds(lastWeekPlan || null, lastWeekBlocks || [])
 
-    // Get time config based on user preference (adjusted for recovery)
+    // Get time config based on user preference
     let timeConfig = TIME_CONFIG[userPreferences.timeAvailable]
     if (userPreferences.energy === 'exhausted' || recoveryAnalysis.suggestedAction === 'full_rest') {
         timeConfig = TIME_CONFIG.light
     }
 
+    // Separate goals by type
+    const activeGoals = goals.filter(g => g.status === 'ACTIVE')
+    const coreGoals = activeGoals.filter(g => g.type === 'CORE')
+    const satelliteGoals = activeGoals.filter(g => g.type === 'SATELLITE')
+
+    // Sort by priority: deadline-bearing goals first, then by days since last worked
+    const sortByPriority = (a: Goal, b: Goal) => {
+        // Deadline urgency  
+        const aDays = a.deadline ? Math.max(0, Math.floor((new Date(a.deadline).getTime() - Date.now()) / 86400000)) : 999
+        const bDays = b.deadline ? Math.max(0, Math.floor((new Date(b.deadline).getTime() - Date.now()) / 86400000)) : 999
+        if (aDays !== bDays) return aDays - bDays
+
+        // Days since last worked (higher = more urgent)
+        const aLastWorked = a.lastWorkedAt ? Math.floor((Date.now() - new Date(a.lastWorkedAt).getTime()) / 86400000) : 999
+        const bLastWorked = b.lastWorkedAt ? Math.floor((Date.now() - new Date(b.lastWorkedAt).getTime()) / 86400000) : 999
+        return bLastWorked - aLastWorked
+    }
+
+    coreGoals.sort(sortByPriority)
+    satelliteGoals.sort(sortByPriority)
+
     const days: GeneratedDay[] = []
+    let totalPlannedMinutes = 0
+    const workDays = DAYS_OF_WEEK.filter(d => d !== 'Sunday')
+
+    // Track how many times each goal has been scheduled
+    const goalScheduleCount = new Map<string, number>()
+    activeGoals.forEach(g => goalScheduleCount.set(g.id, 0))
+
+    // === PHASE 1: Schedule CORE goals as PRIMARY blocks ===
+    // Distribute core goals across workdays using round-robin
+    const coreAssignments: Map<string, Goal[]> = new Map()
+    workDays.forEach(d => coreAssignments.set(d, []))
+
+    if (coreGoals.length > 0) {
+        // Each core goal should appear multiple times per week
+        // Target: at least ceil(6 / coreGoals.length) appearances per goal, min 2
+        const targetPerGoal = Math.max(2, Math.ceil(6 / coreGoals.length))
+
+        let dayIndex = 0
+        for (let round = 0; round < targetPerGoal; round++) {
+            for (const goal of coreGoals) {
+                const count = goalScheduleCount.get(goal.id) || 0
+                if (count >= targetPerGoal) continue
+
+                const day = workDays[dayIndex % workDays.length]
+                const dayGoals = coreAssignments.get(day) || []
+
+                // Don't put the same goal twice on one day
+                if (!dayGoals.find(g => g.id === goal.id)) {
+                    dayGoals.push(goal)
+                    coreAssignments.set(day, dayGoals)
+                    goalScheduleCount.set(goal.id, count + 1)
+                }
+                dayIndex++
+            }
+        }
+    }
+
+    // === PHASE 2: Schedule SATELLITE goals as SECONDARY blocks ===
+    const satelliteAssignments: Map<string, Goal[]> = new Map()
+    workDays.forEach(d => satelliteAssignments.set(d, []))
+
+    if (satelliteGoals.length > 0) {
+        // Each satellite goal should appear at least once per week
+        // Target: distribute evenly across days with lowest core load
+        const targetPerGoal = Math.max(1, Math.ceil(workDays.length / satelliteGoals.length))
+
+        // Sort workdays by core load (fewest core blocks first for satellite placement)
+        const daysByLoad = [...workDays].sort((a, b) => {
+            const aLoad = (coreAssignments.get(a) || []).reduce((s, g) => s + g.estimatedMinutes, 0)
+            const bLoad = (coreAssignments.get(b) || []).reduce((s, g) => s + g.estimatedMinutes, 0)
+            return aLoad - bLoad
+        })
+
+        let dayIndex = 0
+        for (let round = 0; round < targetPerGoal; round++) {
+            for (const goal of satelliteGoals) {
+                const count = goalScheduleCount.get(goal.id) || 0
+                if (count >= targetPerGoal) continue
+
+                const day = daysByLoad[dayIndex % daysByLoad.length]
+                const satGoals = satelliteAssignments.get(day) || []
+                const coreLoad = (coreAssignments.get(day) || []).reduce((s, g) => s + g.estimatedMinutes, 0)
+                const satLoad = satGoals.reduce((s, g) => s + g.estimatedMinutes, 0)
+
+                // Only add if it fits in the daily budget
+                if (coreLoad + satLoad + goal.estimatedMinutes <= timeConfig.dailyMinutes) {
+                    if (!satGoals.find(g => g.id === goal.id)) {
+                        satGoals.push(goal)
+                        satelliteAssignments.set(day, satGoals)
+                        goalScheduleCount.set(goal.id, count + 1)
+                    }
+                }
+                dayIndex++
+            }
+        }
+    }
+
+    // === PHASE 3: Build the daily plan from assignments ===
     let consecutiveHeavyDays = 0
     let previousDayWasHeavy = false
-    let totalPlannedMinutes = 0
-
-    // Track which goals have been scheduled
-    const scheduledGoalIds = new Set<string>()
-    const goalsByName = new Map(goals.map(g => [g.name, g]))
-    const goalsById = new Map(goals.map(g => [g.id, g]))
 
     for (const dayOfWeek of DAYS_OF_WEEK) {
-        const dayTemplate = weekTemplate[dayOfWeek]
-        const isRecoveryDay = shouldBeLightDay(dayOfWeek, consecutiveHeavyDays, recoveryAnalysis.completionRate)
-
-        const blocks: GeneratedDay['blocks'] = []
-        let dayMinutes = 0
-        let order = 0
-
-        // Skip Sunday primary tasks
+        // Sunday = rest
         if (dayOfWeek === 'Sunday') {
             days.push({
                 dayOfWeek,
@@ -150,57 +243,48 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
             continue
         }
 
-        // Priority context for this day
-        const priorityContext: PriorityContext = {
-            previousDayWasHeavy,
-            consecutiveHeavyDays,
-            dayOfWeek,
-            availableMinutes: timeConfig.dailyMinutes,
+        const isRecoveryDay = shouldBeLightDay(dayOfWeek, consecutiveHeavyDays, recoveryAnalysis.completionRate)
+        const blocks: GeneratedDay['blocks'] = []
+        let dayMinutes = 0
+        let order = 0
+
+        // Add CORE goals as PRIMARY blocks
+        const coreDayGoals = coreAssignments.get(dayOfWeek) || []
+        for (const goal of coreDayGoals) {
+            if (isRecoveryDay && goal.cognitiveLoad === 'HEAVY' && blocks.length > 0) continue
+
+            blocks.push({
+                goalName: goal.name,
+                goalId: goal.id,
+                blockType: blocks.length === 0 ? 'PRIMARY' : 'SECONDARY',
+                plannedMinutes: goal.estimatedMinutes,
+                order: order++,
+            })
+            dayMinutes += goal.estimatedMinutes
+            previousDayWasHeavy = goal.cognitiveLoad === 'HEAVY'
+            if (goal.cognitiveLoad === 'HEAVY') consecutiveHeavyDays++
         }
 
-        // Get prioritized goals (for fallback)
-        const prioritizedGoals = getTopPriorityGoals(goals, priorityContext, timeConfig.maxBlocksPerDay)
+        // Add SATELLITE goals as SECONDARY blocks
+        const satDayGoals = satelliteAssignments.get(dayOfWeek) || []
+        for (const goal of satDayGoals) {
+            if (dayMinutes + goal.estimatedMinutes > timeConfig.dailyMinutes) break
 
-        // Primary block from template
-        if (dayTemplate?.primary && !isRecoveryDay) {
-            const goal = goalsByName.get(dayTemplate.primary)
-            if (goal && goal.status === 'ACTIVE') {
-                blocks.push({
-                    goalName: goal.name,
-                    goalId: goal.id,
-                    blockType: 'PRIMARY',
-                    plannedMinutes: goal.estimatedMinutes,
-                    order: order++,
-                })
-                dayMinutes += goal.estimatedMinutes
-                scheduledGoalIds.add(goal.id)
-                previousDayWasHeavy = goal.cognitiveLoad === 'HEAVY'
-                if (goal.cognitiveLoad === 'HEAVY') {
-                    consecutiveHeavyDays++
-                }
-            }
+            blocks.push({
+                goalName: goal.name,
+                goalId: goal.id,
+                blockType: 'SECONDARY',
+                plannedMinutes: goal.estimatedMinutes,
+                order: order++,
+            })
+            dayMinutes += goal.estimatedMinutes
         }
 
-        // Secondary block from template
-        if (dayTemplate?.secondary && dayMinutes < timeConfig.dailyMinutes) {
-            const goal = goalsByName.get(dayTemplate.secondary)
-            if (goal && goal.status === 'ACTIVE') {
-                blocks.push({
-                    goalName: goal.name,
-                    goalId: goal.id,
-                    blockType: 'SECONDARY',
-                    plannedMinutes: Math.min(goal.estimatedMinutes, timeConfig.dailyMinutes - dayMinutes),
-                    order: order++,
-                })
-                dayMinutes += Math.min(goal.estimatedMinutes, timeConfig.dailyMinutes - dayMinutes)
-                scheduledGoalIds.add(goal.id)
-            }
-        }
-
-        // Recovery block (always light)
+        // Recovery block from template
+        const dayTemplate = weekTemplate[dayOfWeek]
         if (dayTemplate?.recovery && typeof dayTemplate.recovery === 'string') {
-            const recoveryGoal = goalsByName.get(dayTemplate.recovery)
-            if (recoveryGoal && recoveryGoal.status === 'ACTIVE' && dayMinutes < timeConfig.dailyMinutes) {
+            const recoveryGoal = activeGoals.find(g => g.name === dayTemplate.recovery)
+            if (recoveryGoal && dayMinutes < timeConfig.dailyMinutes) {
                 blocks.push({
                     goalName: recoveryGoal.name,
                     goalId: recoveryGoal.id,
@@ -209,31 +293,6 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
                     order: order++,
                 })
                 dayMinutes += 30
-                scheduledGoalIds.add(recoveryGoal.id)
-            } else if (!recoveryGoal) {
-                // Static recovery activity
-                blocks.push({
-                    goalName: dayTemplate.recovery,
-                    blockType: 'RECOVERY',
-                    plannedMinutes: 15,
-                    order: order++,
-                })
-                dayMinutes += 15
-            }
-        }
-
-        // If no blocks were added from template, use priority-based selection
-        if (blocks.length === 0 && prioritizedGoals.length > 0) {
-            for (const goal of prioritizedGoals.slice(0, 2)) {
-                blocks.push({
-                    goalName: goal.name,
-                    goalId: goal.id,
-                    blockType: blocks.length === 0 ? 'PRIMARY' : 'SECONDARY',
-                    plannedMinutes: goal.estimatedMinutes,
-                    order: order++,
-                })
-                dayMinutes += goal.estimatedMinutes
-                scheduledGoalIds.add(goal.id)
             }
         }
 
@@ -247,40 +306,8 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
 
         totalPlannedMinutes += dayMinutes
 
-        // Reset consecutive heavy days if this was a light day
         if (!previousDayWasHeavy) {
             consecutiveHeavyDays = 0
-        }
-    }
-
-    // IMPORTANT: Ensure all active goals are scheduled at least once per week
-    const unscheduledGoals = goals.filter(g =>
-        g.status === 'ACTIVE' && !scheduledGoalIds.has(g.id)
-    )
-
-    if (unscheduledGoals.length > 0) {
-        // Distribute unscheduled goals across days with lowest load (Mon-Sat only)
-        const workDays = days.filter(d => d.dayOfWeek !== 'Sunday')
-
-        for (const goal of unscheduledGoals) {
-            // Find day with minimum total minutes
-            const targetDay = workDays.reduce((min, day) =>
-                day.totalMinutes < min.totalMinutes ? day : min
-                , workDays[0])
-
-            if (targetDay) {
-                const blockType = targetDay.blocks.length === 0 ? 'PRIMARY' : 'SECONDARY'
-                targetDay.blocks.push({
-                    goalName: goal.name,
-                    goalId: goal.id,
-                    blockType,
-                    plannedMinutes: goal.estimatedMinutes,
-                    order: targetDay.blocks.length,
-                })
-                targetDay.totalMinutes += goal.estimatedMinutes
-                totalPlannedMinutes += goal.estimatedMinutes
-                scheduledGoalIds.add(goal.id)
-            }
         }
     }
 

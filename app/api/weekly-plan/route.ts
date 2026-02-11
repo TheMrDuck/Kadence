@@ -194,3 +194,36 @@ export async function POST(request: NextRequest) {
         )
     }
 }
+
+// DELETE /api/weekly-plan - Reset (delete) current week's plan
+export async function DELETE(request: NextRequest) {
+    try {
+        const userId = request.nextUrl.searchParams.get('userId') || 'default-user'
+
+        const now = new Date()
+        const day = now.getDay()
+        const daysToSubtract = day === 0 ? 6 : day - 1
+        const weekStart = new Date(now)
+        weekStart.setDate(now.getDate() - daysToSubtract)
+        weekStart.setHours(0, 0, 0, 0)
+
+        // Delete the current week's plan (cascade deletes daily blocks)
+        const deleted = await prisma.weeklyPlan.deleteMany({
+            where: { userId, weekStart },
+        })
+
+        return NextResponse.json({
+            success: true,
+            deletedCount: deleted.count,
+            message: deleted.count > 0
+                ? 'Weekly plan reset. Click Regenerate to create a new one.'
+                : 'No plan found for current week.',
+        })
+    } catch (error) {
+        console.error('Error deleting weekly plan:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to delete weekly plan' },
+            { status: 500 }
+        )
+    }
+}
