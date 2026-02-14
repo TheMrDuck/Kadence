@@ -7,6 +7,9 @@ import GoalManagement from '@/components/goals/GoalManagement'
 import { getGoals } from '@/lib/services/goals'
 import Link from 'next/link'
 
+// Force dynamic rendering to prevent build-time DB calls
+export const dynamic = 'force-dynamic'
+
 export default async function GoalsPage() {
     const goals = await getGoals('default-user')
 
