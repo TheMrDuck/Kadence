@@ -837,7 +837,7 @@ export function toLegacyFormat(adaptivePlan: AdaptiveWeekPlan) {
         recoveryAnalysis: {
             needsRecovery: adaptivePlan.metrics.burnoutRiskScore > 50,
             reason: adaptivePlan.explanation,
-            suggestedAction: adaptivePlan.burnoutRisk === 'high' ? 'full_rest' : 'normal',
+            suggestedAction: adaptivePlan.metrics.burnoutRiskScore > 70 ? 'full_rest' : 'normal',
             heavyDayCount: adaptivePlan.metrics.heavyDays,
             completionRate: adaptivePlan.metrics.completionRatePrediction
         }
