@@ -1,14 +1,83 @@
 /**
  * Weekly Plan API - Generate and manage weekly plans
+ * Now uses Adaptive Planning Engine v2.0
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { generateWeeklyPlan, generateMinimumViableWeek } from '@/lib/planner'
 import { getActiveGoals, getWeekTemplate } from '@/lib/services/goals'
+import { generateAdaptivePlan, createDefaultPerformanceContext, toLegacyFormat, PerformanceContext } from '@/lib/planner/adaptive-planner'
+import { generateWeeklyAdaptationAdvice } from '@/lib/services/goal-lifecycle'
 import { WeekTemplateStructure } from '@/types'
 
 const DEFAULT_USER_ID = 'default-user'
+
+/**
+ * Build PerformanceContext from last week's data
+ * This is how the system "learns" from your performance
+ */
+async function buildPerformanceContext(userId: string): Promise<PerformanceContext> {
+    const context = createDefaultPerformanceContext()
+
+    // Get last week's plan
+    const lastWeekStart = new Date()
+    lastWeekStart.setDate(lastWeekStart.getDate() - 7)
+    const day = lastWeekStart.getDay()
+    const diff = lastWeekStart.getDate() - day + (day === 0 ? -6 : 1)
+    lastWeekStart.setDate(diff)
+    lastWeekStart.setHours(0, 0, 0, 0)
+
+    const lastWeekPlan = await prisma.weeklyPlan.findFirst({
+        where: { userId, weekStart: lastWeekStart },
+    })
+
+    if (!lastWeekPlan) {
+        return context // Use defaults if no history
+    }
+
+    // Get last week's blocks
+    const lastWeekBlocks = await prisma.dailyBlock.findMany({
+        where: { weeklyPlanId: lastWeekPlan.id },
+        include: { goal: true }
+    })
+
+    context.lastWeekBlocks = lastWeekBlocks as any
+
+    // Calculate completion rate
+    const totalBlocks = lastWeekBlocks.length
+    const completedBlocks = lastWeekBlocks.filter(b => b.isCompleted).length
+    context.lastWeekCompletionRate = totalBlocks > 0 ? completedBlocks / totalBlocks : 0.75
+
+    // Find missed days (days with no completed blocks)
+    const daysWithBlocks = new Set(lastWeekBlocks.filter(b => b.isCompleted).map(b => b.dayOfWeek))
+    const allDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    context.missedDays = allDays.filter(d => !daysWithBlocks.has(d))
+
+    // Determine burnout risk based on completion
+    if (context.lastWeekCompletionRate < 0.4) {
+        context.burnoutRisk = 'high'
+    } else if (context.lastWeekCompletionRate < 0.6) {
+        context.burnoutRisk = 'medium'
+    } else {
+        context.burnoutRisk = 'low'
+    }
+
+    // Calculate average for last 4 weeks
+    // (simplified - in production would query more weeks)
+    context.averageCompletionLast4Weeks = context.lastWeekCompletionRate
+
+    // Determine energy level
+    // If completion was high and few missed days, user has high energy
+    if (context.lastWeekCompletionRate > 0.85 && context.missedDays.length <= 1) {
+        context.energyLevel = 'high'
+    } else if (context.lastWeekCompletionRate < 0.5 || context.missedDays.length >= 3) {
+        context.energyLevel = 'low'
+    } else {
+        context.energyLevel = 'normal'
+    }
+
+    return context
+}
 
 // GET /api/weekly-plan - Get current week's plan
 export async function GET(request: NextRequest) {
@@ -43,10 +112,19 @@ export async function GET(request: NextRequest) {
         })
 
         if (existingPlan) {
+            // Also get performance context for insights
+            const performance = await buildPerformanceContext(userId)
+
             return NextResponse.json({
                 success: true,
                 data: existingPlan,
                 generated: false,
+                performance: {
+                    lastWeekCompletionRate: performance.lastWeekCompletionRate,
+                    missedDays: performance.missedDays,
+                    burnoutRisk: performance.burnoutRisk,
+                    energyLevel: performance.energyLevel
+                }
             })
         }
 
@@ -65,22 +143,18 @@ export async function GET(request: NextRequest) {
     }
 }
 
-// POST /api/weekly-plan - Generate a new weekly plan
+// POST /api/weekly-plan - Generate a new weekly plan using Adaptive Engine
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json()
         const {
             userId = DEFAULT_USER_ID,
-            minimumViable = false,
             timeAvailable = 'normal',
             energy = 'normal',
-            hasDeadlines = false,
         } = body
 
-        // Get goals and template
+        // Get goals
         const goals = await getActiveGoals(userId)
-        const templateRecord = await getWeekTemplate(userId)
-        const weekTemplate = (templateRecord?.structure || {}) as WeekTemplateStructure
 
         if (goals.length === 0) {
             return NextResponse.json(
@@ -89,52 +163,38 @@ export async function POST(request: NextRequest) {
             )
         }
 
-        // Get last week's data for recovery analysis
-        const lastWeekStart = new Date()
-        lastWeekStart.setDate(lastWeekStart.getDate() - 7)
-        const day = lastWeekStart.getDay()
-        const diff = lastWeekStart.getDate() - day + (day === 0 ? -6 : 1)
-        lastWeekStart.setDate(diff)
-        lastWeekStart.setHours(0, 0, 0, 0)
+        // Build performance context from last week
+        const performance = await buildPerformanceContext(userId)
 
-        const lastWeekPlan = await prisma.weeklyPlan.findFirst({
-            where: { userId, weekStart: lastWeekStart },
+        // Generate adaptive plan
+        const adaptivePlan = generateAdaptivePlan(goals, performance, {
+            timeAvailable,
+            energy,
+            restDays: ['Sunday']
         })
 
-        const lastWeekBlocks = lastWeekPlan
-            ? await prisma.dailyBlock.findMany({ where: { weeklyPlanId: lastWeekPlan.id } })
-            : []
-
-        // Generate plan
-        const generatedPlan = minimumViable
-            ? generateMinimumViableWeek(goals)
-            : generateWeeklyPlan({
-                goals,
-                weekTemplate,
-                lastWeekPlan: lastWeekPlan as any,
-                lastWeekBlocks: lastWeekBlocks as any,
-                userPreferences: { timeAvailable, energy, hasDeadlines },
-            })
+        // Convert to legacy format for database compatibility
+        const generatedPlan = toLegacyFormat(adaptivePlan)
 
         // Save to database
         const savedPlan = await prisma.weeklyPlan.upsert({
             where: {
-                userId_weekStart: { userId, weekStart: generatedPlan.weekStart },
+                userId_weekStart: { userId, weekStart: adaptivePlan.weekStart },
             },
             update: {
-                isMinimumViable: generatedPlan.isMinimumViable,
-                plannedHours: generatedPlan.plannedHours,
+                isMinimumViable: adaptivePlan.adjustments.some(a => a.type === 'minimum_viable'),
+                plannedHours: adaptivePlan.metrics.totalPlannedMinutes / 60,
                 status: 'ACTIVE',
                 userTimeAvailable: timeAvailable,
                 userEnergy: energy,
             },
             create: {
                 userId,
-                weekStart: generatedPlan.weekStart,
-                weekNumber: generatedPlan.weekNumber,
-                year: generatedPlan.year,
-                isMinimumViable: generatedPlan.isMinimumViable,
-                plannedHours: generatedPlan.plannedHours,
+                weekStart: adaptivePlan.weekStart,
+                weekNumber: adaptivePlan.weekNumber,
+                year: adaptivePlan.year,
+                isMinimumViable: adaptivePlan.adjustments.some(a => a.type === 'minimum_viable'),
+                plannedHours: adaptivePlan.metrics.totalPlannedMinutes / 60,
                 status: 'ACTIVE',
                 userTimeAvailable: timeAvailable,
                 userEnergy: energy,
@@ -146,14 +206,14 @@ export async function POST(request: NextRequest) {
             where: { weeklyPlanId: savedPlan.id },
         })
 
-        // Create daily blocks
-        for (const day of generatedPlan.days) {
+        // Create daily blocks from adaptive plan
+        for (const day of adaptivePlan.days) {
             for (const block of day.blocks) {
-                if (block.goalId) {
+                if (block.goal.id) {
                     await prisma.dailyBlock.create({
                         data: {
                             weeklyPlanId: savedPlan.id,
-                            goalId: block.goalId,
+                            goalId: block.goal.id,
                             date: day.date,
                             dayOfWeek: day.dayOfWeek,
                             order: block.order,
@@ -184,7 +244,18 @@ export async function POST(request: NextRequest) {
             success: true,
             data: completePlan,
             generated: true,
-            recoveryAnalysis: generatedPlan.recoveryAnalysis,
+            // Return adaptive-specific data
+            adaptive: {
+                metrics: adaptivePlan.metrics,
+                adjustments: adaptivePlan.adjustments,
+                explanation: adaptivePlan.explanation,
+                performanceContext: {
+                    lastWeekCompletionRate: performance.lastWeekCompletionRate,
+                    missedDays: performance.missedDays,
+                    burnoutRisk: performance.burnoutRisk,
+                    energyLevel: performance.energyLevel
+                }
+            }
         })
     } catch (error) {
         console.error('Error generating weekly plan:', error)

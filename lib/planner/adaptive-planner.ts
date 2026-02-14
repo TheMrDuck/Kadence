@@ -1,0 +1,845 @@
+/**
+ * Adaptive Planning Engine v2.0
+ *
+ * A cognitive-load-aware, performance-adaptive weekly plan generator.
+ * No paid APIs - runs entirely locally using weighted scoring algorithms.
+ *
+ * Architecture:
+ * 1. Scoring Engine - Calculates task weights using multiple factors
+ * 2. Load Balancer - Ensures cognitive variety across days
+ * 3. Burnout Detector - Monitors fatigue and adjusts intensity
+ * 4. Plan Generator - Creates the actual schedule
+ */
+
+import { Goal, DailyBlock, WeekTemplateStructure, BlockType } from '@/types'
+
+// ============================================================================
+// DATA STRUCTURES
+// ============================================================================
+
+/** Performance context from previous weeks */
+export interface PerformanceContext {
+    lastWeekCompletionRate: number    // 0-1, completion rate of last week
+    lastWeekBlocks: DailyBlock[]      // Actual blocks from last week
+    missedDays: string[]              // Days user didn't complete (e.g., ["Monday", "Thursday"])
+    averageCompletionLast4Weeks: number // Rolling average
+    burnoutRisk: 'low' | 'medium' | 'high'
+    energyLevel: 'low' | 'normal' | 'high'
+}
+
+/** Goal with computed scores */
+export interface ScoredGoal {
+    goal: Goal
+    priorityScore: number           // 0-100 based on deadline, type, importance
+    cognitiveLoadScore: number     // 1-10 effective load (may be adjusted)
+    momentumScore: number          // 0-100 based on recent progress
+    stagnationRiskScore: number    // 0-100 based on days since last worked
+    finalWeight: number            // Computed weighted score
+    shouldScheduleThisWeek: boolean
+}
+
+/** Daily plan with cognitive analysis */
+export interface AdaptiveDay {
+    dayOfWeek: string
+    date: Date
+    blocks: AdaptiveBlock[]
+    totalMinutes: number
+    cognitiveLoadSum: number       // Sum of cognitive loads (1-10 scale)
+    cognitiveLoadLabel: 'light' | 'moderate' | 'heavy'
+    isRecoveryDay: boolean
+    primaryFocus: ScoredGoal | null
+}
+
+/** Block within a day */
+export interface AdaptiveBlock {
+    goal: Goal
+    blockType: BlockType
+    plannedMinutes: number
+    cognitiveLoad: number          // 1-10 scale
+    order: number
+    reasoning: string              // Why this was placed here
+}
+
+/** Final generated week */
+export interface AdaptiveWeekPlan {
+    weekStart: Date
+    weekNumber: number
+    year: number
+    days: AdaptiveDay[]
+    metrics: WeekMetrics
+    adjustments: PlanAdjustment[]
+    explanation: string
+}
+
+/** Week-level metrics */
+export interface WeekMetrics {
+    totalPlannedMinutes: number
+    totalCognitiveLoad: number
+    heavyDays: number
+    lightDays: number
+    coreGoalDays: number
+    satelliteGoalDays: number
+    completionRatePrediction: number    // Expected completion based on load
+    burnoutRiskScore: number            // 0-100
+}
+
+/** Adjustments made based on performance */
+export interface PlanAdjustment {
+    type: 'reduced_intensity' | 'increased_challenge' | 'minimum_viable' | 'catch_up' | 'maintenance'
+    reason: string
+    affectedGoals: string[]
+}
+
+// ============================================================================
+// CONSTANTS
+// ============================================================================
+
+const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+const COGNITIVE_LOAD_MAP: Record<string, number> = {
+    'LIGHT': 2,
+    'MEDIUM': 5,
+    'HEAVY': 8
+}
+
+const TIME_CONFIG = {
+    light: { dailyMinutes: 90, maxCognitiveLoad: 12 },
+    normal: { dailyMinutes: 180, maxCognitiveLoad: 20 },
+    intense: { dailyMinutes: 270, maxCognitiveLoad: 28 },
+}
+
+// Scoring weights (tunable)
+const SCORING_WEIGHTS = {
+    priority: 0.30,
+    stagnation: 0.25,
+    momentum: 0.25,
+    cognitiveBalance: 0.20,
+}
+
+// High-priority keywords for automatic boost
+const GRADUATION_KEYWORDS = ['ibm', 'python', 'capstone', 'full stack', 'coursera', 'certification']
+const JAPAN_KEYWORDS = ['japanese', 'japan', 'renshuu', 'shinobi', 'gaijin']
+
+// ============================================================================
+// SCORING ENGINE
+// ============================================================================
+
+/**
+ * Calculate all scores for a goal
+ */
+function scoreGoal(
+    goal: Goal,
+    performance: PerformanceContext,
+    allGoals: Goal[]
+): ScoredGoal {
+    const priorityScore = calculatePriorityScore(goal, performance, allGoals)
+    const cognitiveLoadScore = calculateCognitiveLoadScore(goal, performance)
+    const momentumScore = calculateMomentumScore(goal)
+    const stagnationRiskScore = calculateStagnationScore(goal)
+
+    // Cognitive balance: prioritize opposite of yesterday's load
+    const cognitiveBalanceScore = calculateCognitiveBalanceScore(goal, performance)
+
+    // Final weighted score
+    const finalWeight =
+        (priorityScore * SCORING_WEIGHTS.priority) +
+        (stagnationRiskScore * SCORING_WEIGHTS.stagnation) +
+        (momentumScore * SCORING_WEIGHTS.momentum) +
+        (cognitiveBalanceScore * SCORING_WEIGHTS.cognitiveBalance)
+
+    // Decide if should schedule this week
+    // Skip if: completed recently AND no deadline AND low stagnation
+    const shouldScheduleThisWeek =
+        stagnationRiskScore > 20 ||
+        priorityScore > 50 ||
+        goal.deadline !== null
+
+    return {
+        goal,
+        priorityScore,
+        cognitiveLoadScore,
+        momentumScore,
+        stagnationRiskScore,
+        finalWeight,
+        shouldScheduleThisWeek
+    }
+}
+
+/**
+ * Priority Score (0-100)
+ * Factors: deadline urgency, goal type, deadline proximity
+ */
+function calculatePriorityScore(
+    goal: Goal,
+    performance: PerformanceContext,
+    allGoals: Goal[]
+): number {
+    let score = 50 // Base score
+
+    // Type bonus: CORE goals are higher priority
+    if (goal.type === 'CORE') score += 20
+
+    // 🎓 GRADUATION BOOST: Goals related to your July 2026 graduation
+    // IBM Full Stack, Python Capstone - these are critical for your career
+    const goalNameLower = goal.name.toLowerCase()
+    const isGraduationGoal = GRADUATION_KEYWORDS.some(k => goalNameLower.includes(k))
+    if (isGraduationGoal) {
+        score += 25 // Major boost for graduation-critical goals
+    }
+
+    // 🗾 JAPAN BOOST: Japanese language for your post-graduation trip
+    const isJapanGoal = JAPAN_KEYWORDS.some(k => goalNameLower.includes(k))
+    if (isJapanGoal) {
+        score += 15 // Strong boost for Japanese
+    }
+
+    // Deadline urgency (more urgent = higher score)
+    if (goal.deadline) {
+        const daysUntil = Math.floor((new Date(goal.deadline).getTime() - Date.now()) / 86400000)
+        if (daysUntil < 0) score += 30 // Overdue!
+        else if (daysUntil < 7) score += 20
+        else if (daysUntil < 30) score += 10
+        else if (daysUntil < 90) score += 5 // Graduation is ~5 months away
+    }
+
+    // If other goals have deadlines, this goal's relative priority decreases
+    const goalsWithDeadlines = allGoals.filter(g => g.deadline && g.id !== goal.id)
+    if (goalsWithDeadlines.length > 0) {
+        score -= goalsWithDeadlines.length * 3
+    }
+
+    return Math.max(0, Math.min(100, score))
+}
+
+/**
+ * Effective Cognitive Load Score (1-10)
+ * Adjusted based on user performance
+ */
+function calculateCognitiveLoadScore(
+    goal: Goal,
+    performance: PerformanceContext
+): number {
+    const baseLoad = COGNITIVE_LOAD_MAP[goal.cognitiveLoad] || 5
+
+    // If user is struggling (low completion), reduce load
+    if (performance.lastWeekCompletionRate < 0.6) {
+        return Math.max(1, baseLoad - 2)
+    }
+
+    // If user is high performing, allow more challenge
+    if (performance.lastWeekCompletionRate > 0.85 && performance.energyLevel === 'high') {
+        return Math.min(10, baseLoad + 1)
+    }
+
+    return baseLoad
+}
+
+/**
+ * Momentum Score (0-100)
+ * Based on recent progress - higher = more momentum
+ */
+function calculateMomentumScore(goal: Goal): number {
+    if (!goal.lastWorkedAt) return 30 // Never worked
+
+    const daysSince = Math.floor((Date.now() - new Date(goal.lastWorkedAt).getTime()) / 86400000)
+
+    // Good momentum: worked within last 3 days
+    if (daysSince <= 3) return 80 + (20 - daysSince * 5)
+
+    // Decaying momentum: 4-7 days
+    if (daysSince <= 7) return 60 - (daysSince - 3) * 10
+
+    // Stagnating: 8-14 days
+    if (daysSince <= 14) return 40 - (daysSince - 7) * 5
+
+    // Dead: haven't worked in 2+ weeks
+    return Math.max(0, 20 - (daysSince - 14) * 2)
+}
+
+/**
+ * Stagnation Risk Score (0-100)
+ * Higher = more risk of giving up
+ */
+function calculateStagnationScore(goal: Goal): number {
+    if (!goal.lastWorkedAt) return 80 // Never started = high risk
+
+    const daysSince = Math.floor((Date.now() - new Date(goal.lastWorkedAt).getTime()) / 86400000)
+
+    // Fresh: worked today/yesterday
+    if (daysSince <= 1) return 0
+
+    // Building: 2-3 days
+    if (daysSince <= 3) return 20
+
+    // Warning: 4-7 days
+    if (daysSince <= 7) return 40 + (daysSince - 3) * 10
+
+    // Danger: 1-2 weeks
+    if (daysSince <= 14) return 80 + (daysSince - 7) * 3
+
+    // Critical: 2+ weeks
+    return 100
+}
+
+/**
+ * Cognitive Balance Score (0-100)
+ * Prefer goals that balance yesterday's cognitive load
+ */
+function calculateCognitiveBalanceScore(
+    goal: Goal,
+    performance: PerformanceContext
+): number {
+    // If no history, use neutral score
+    if (!performance.lastWeekBlocks || performance.lastWeekBlocks.length === 0) {
+        return 50
+    }
+
+    // Get yesterday's cognitive load from last week's data
+    const today = new Date().getDay()
+    const yesterday = today === 0 ? 6 : today - 1 // Monday=0, so Sunday=6
+
+    const yesterdayBlocks = performance.lastWeekBlocks.filter(b => {
+        const blockDay = new Date(b.date).getDay()
+        return blockDay === yesterday
+    })
+
+    if (yesterdayBlocks.length === 0) return 50
+
+    const yesterdayLoad = yesterdayBlocks.reduce((sum, b) => {
+        const goal = b.goal
+        return sum + (goal ? COGNITIVE_LOAD_MAP[goal.cognitiveLoad] || 5 : 5)
+    }, 0)
+
+    // If yesterday was heavy, prefer light today
+    const goalLoad = COGNITIVE_LOAD_MAP[goal.cognitiveLoad] || 5
+
+    if (yesterdayLoad >= 15 && goalLoad <= 5) return 80 // Good recovery
+    if (yesterdayLoad >= 15 && goalLoad >= 7) return 20 // Don't stack heavy
+
+    if (yesterdayLoad <= 8 && goalLoad >= 7) return 70 // Can handle heavy after light
+
+    return 50 // Neutral
+}
+
+// ============================================================================
+// BURNOUT DETECTION
+// ============================================================================
+
+/**
+ * Detect burnout risk and determine adjustments
+ */
+function detectBurnoutAndAdjust(
+    performance: PerformanceContext,
+    allGoals: Goal[]
+): { burnoutRisk: 'low' | 'medium' | 'high', adjustments: PlanAdjustment[] } {
+    const adjustments: PlanAdjustment[] = []
+
+    let burnoutRisk: 'low' | 'medium' | 'high' = 'low'
+
+    // Factor 1: Completion rate
+    if (performance.lastWeekCompletionRate < 0.4) {
+        burnoutRisk = 'high'
+        adjustments.push({
+            type: 'minimum_viable',
+            reason: 'Completion rate below 40% - generating minimum viable week',
+            affectedGoals: allGoals.map(g => g.name)
+        })
+    } else if (performance.lastWeekCompletionRate < 0.6) {
+        burnoutRisk = 'medium'
+        adjustments.push({
+            type: 'reduced_intensity',
+            reason: 'Completion rate below 60% - reducing intensity',
+            affectedGoals: allGoals.filter(g => g.cognitiveLoad === 'HEAVY').map(g => g.name)
+        })
+    }
+
+    // Factor 2: Missed days
+    const missedDays = performance.missedDays.length
+    if (missedDays >= 3) {
+        burnoutRisk = burnoutRisk === 'high' ? 'high' : 'medium'
+        adjustments.push({
+            type: 'maintenance',
+            reason: `${missedDays} days missed - focusing on consistency over volume`,
+            affectedGoals: allGoals.map(g => g.name)
+        })
+    }
+
+    // Factor 3: High performance - can handle more
+    if (performance.lastWeekCompletionRate > 0.9 && performance.energyLevel === 'high') {
+        adjustments.push({
+            type: 'increased_challenge',
+            reason: 'High performance - adding extra challenge',
+            affectedGoals: allGoals.filter(g => g.type === 'CORE').map(g => g.name)
+        })
+    }
+
+    // Factor 4: No catch-up punishment
+    if (missedDays > 0 && burnoutRisk !== 'high') {
+        adjustments.push({
+            type: 'catch_up',
+            reason: 'Missed days detected - NOT doubling tasks (prevents burnout)',
+            affectedGoals: []
+        })
+    }
+
+    return { burnoutRisk, adjustments }
+}
+
+// ============================================================================
+// PLAN GENERATION
+// ============================================================================
+
+/**
+ * Generate an adaptive weekly plan
+ */
+export function generateAdaptivePlan(
+    goals: Goal[],
+    performance: PerformanceContext,
+    userPreferences: {
+        timeAvailable: 'light' | 'normal' | 'intense'
+        energy: 'low' | 'normal' | 'high'
+        restDays?: string[]
+    }
+): AdaptiveWeekPlan {
+    const now = new Date()
+    const weekStart = getMonday(now)
+    const weekNumber = getWeekNumber(now)
+    const year = now.getFullYear()
+
+    // 1. Detect burnout and get adjustments
+    const { burnoutRisk, adjustments } = detectBurnoutAndAdjust(performance, goals)
+
+    // 2. Score all goals
+    const scoredGoals = goals
+        .filter(g => g.status === 'ACTIVE')
+        .map(g => scoreGoal(g, performance, goals))
+        .sort((a, b) => b.finalWeight - a.finalWeight)
+
+    const goalsToSchedule = scoredGoals.filter(g => g.shouldScheduleThisWeek)
+
+    // 3. Determine intensity based on burnout risk
+    let intensity: 'light' | 'normal' | 'intense' = userPreferences.timeAvailable
+    if (burnoutRisk === 'high') intensity = 'light'
+    else if (burnoutRisk === 'medium' && intensity === 'intense') intensity = 'normal'
+
+    const config = TIME_CONFIG[intensity]
+
+    // 4. Generate daily plans
+    const days: AdaptiveDay[] = []
+    const restDays = userPreferences.restDays || ['Sunday']
+
+    // Track what's been scheduled to avoid duplicates
+    const scheduledGoals = new Map<string, number>() // goalId -> times scheduled
+
+    // Track cognitive load by day type
+    const dayLoads: Record<string, number> = {}
+    DAYS_OF_WEEK.forEach(d => dayLoads[d] = 0)
+
+    // Get previous day load for balancing
+    let previousDayLoad = 0
+
+    for (const dayOfWeek of DAYS_OF_WEEK) {
+        const isRestDay = restDays.includes(dayOfWeek)
+        const date = getDateForDay(weekStart, dayOfWeek)
+
+        // Determine if this should be a recovery day
+        const isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads)
+
+        if (isRestDay || isRecoveryDay) {
+            days.push({
+                dayOfWeek,
+                date,
+                blocks: [],
+                totalMinutes: 0,
+                cognitiveLoadSum: 0,
+                cognitiveLoadLabel: 'light',
+                isRecoveryDay: true,
+                primaryFocus: null
+            })
+            dayLoads[dayOfWeek] = 0
+            previousDayLoad = 0
+            continue
+        }
+
+        const dayBlocks: AdaptiveBlock[] = []
+        let dayMinutes = 0
+        let dayLoad = 0
+        let order = 0
+
+        // Get available goals for this day (prefer goals that like this day)
+        // Special handling: prioritize Japanese as it's your 2nd priority
+        let availableGoals = goalsToSchedule.filter(sg => {
+            const timesScheduled = scheduledGoals.get(sg.goal.id) || 0
+            const prefersDay = sg.goal.preferredDays?.includes(dayOfWeek) ?? true
+            const maxTimes = getMaxScheduledTimes(sg.goal.type, goalsToSchedule.length, intensity)
+            return timesScheduled < maxTimes && (prefersDay || timesScheduled < maxTimes - 1)
+        })
+
+        // Your priority: Graduation (CORE) > Japanese > other satellites
+        // Sort available goals: Japanese first if not scheduled enough
+        const japaneseScheduled = scheduledGoals.get(availableGoals.find(g => isJapaneseGoal(g.goal))?.goal.id || '') || 0
+
+        if (japaneseScheduled < 3) {
+            // Sort: Japanese first, then by weight
+            availableGoals.sort((a, b) => {
+                const aIsJapan = isJapaneseGoal(a.goal)
+                const bIsJapan = isJapaneseGoal(b.goal)
+                if (aIsJapan && !bIsJapan) return -1
+                if (!aIsJapan && bIsJapan) return 1
+                return b.finalWeight - a.finalWeight
+            })
+        }
+
+        // PRIMARY BLOCK: Highest weighted goal
+        if (availableGoals.length > 0 && dayMinutes < config.dailyMinutes) {
+            const primary = availableGoals[0]
+            const load = primary.cognitiveLoadScore
+            const isJapanese = isJapaneseGoal(primary.goal)
+
+            // Smart load management: Don't stack 2 HEAVY goals on same day
+            // Leave room for Japanese (your 2nd priority)
+            const alreadyHasHeavy = dayBlocks.some(b => b.cognitiveLoad >= 7)
+            if (alreadyHasHeavy && primary.cognitiveLoadScore >= 7 && !isJapanese) {
+                // Skip this heavy goal, try to fit Japanese instead
+                // Move Japanese to primary if available
+                const japaneseIdx = availableGoals.findIndex(g => isJapaneseGoal(g.goal))
+                if (japaneseIdx > 0) {
+                    // Swap Japanese to primary
+                    const temp = availableGoals[0]
+                    availableGoals[0] = availableGoals[japaneseIdx]
+                    availableGoals[japaneseIdx] = temp
+                }
+            }
+
+            const finalPrimary = availableGoals[0]
+            const finalLoad = finalPrimary.cognitiveLoadScore
+
+            // Check if adding this would overload the day
+            if (dayLoad + finalLoad <= config.maxCognitiveLoad) {
+                const reasoning = generateBlockReasoning(primary, dayOfWeek, scheduledGoals, 'primary')
+                dayBlocks.push({
+                    goal: primary.goal,
+                    blockType: 'PRIMARY',
+                    plannedMinutes: primary.goal.estimatedMinutes || 60,
+                    cognitiveLoad: load,
+                    order: order++,
+                    reasoning
+                })
+                dayMinutes += primary.goal.estimatedMinutes || 60
+                dayLoad += load
+                scheduledGoals.set(primary.goal.id, (scheduledGoals.get(primary.goal.id) || 0) + 1)
+            }
+        }
+
+        // SECONDARY BLOCKS: Fill remaining time with lighter tasks
+        // Allow Japanese even on heavy days since it's your 2nd priority
+        for (let i = 1; i < availableGoals.length && i < 5; i++) {
+            const sg = availableGoals[i]
+            const load = sg.cognitiveLoadScore
+
+            // Allow Japanese (MEDIUM load) even on heavy days
+            const isJapanese = isJapaneseGoal(sg.goal)
+            const maxLoadToday = isJapanese ? config.maxCognitiveLoad + 3 : config.maxCognitiveLoad
+
+            if (dayMinutes + (sg.goal.estimatedMinutes || 30) > config.dailyMinutes) break
+            if (dayLoad + load > maxLoadToday) break
+
+            const reasoning = generateBlockReasoning(sg, dayOfWeek, scheduledGoals, 'secondary')
+            dayBlocks.push({
+                goal: sg.goal,
+                blockType: 'SECONDARY',
+                plannedMinutes: sg.goal.estimatedMinutes || 30,
+                cognitiveLoad: load,
+                order: order++,
+                reasoning
+            })
+            dayMinutes += sg.goal.estimatedMinutes || 30
+            dayLoad += load
+            scheduledGoals.set(sg.goal.id, (scheduledGoals.get(sg.goal.id) || 0) + 1)
+        }
+
+        // Determine cognitive load label
+        let loadLabel: 'light' | 'moderate' | 'heavy' = 'light'
+        if (dayLoad >= 15) loadLabel = 'heavy'
+        else if (dayLoad >= 8) loadLabel = 'moderate'
+
+        days.push({
+            dayOfWeek,
+            date,
+            blocks: dayBlocks,
+            totalMinutes: dayMinutes,
+            cognitiveLoadSum: dayLoad,
+            cognitiveLoadLabel: loadLabel,
+            isRecoveryDay: false,
+            primaryFocus: dayBlocks[0] ? availableGoals[0] : null
+        })
+
+        dayLoads[dayOfWeek] = dayLoad
+        previousDayLoad = dayLoad
+    }
+
+    // 5. Calculate metrics
+    const metrics = calculateWeekMetrics(days, adjustments, burnoutRisk)
+
+    // 6. Generate explanation
+    const explanation = generateExplanation(days, metrics, adjustments, burnoutRisk)
+
+    return {
+        weekStart,
+        weekNumber,
+        year,
+        days,
+        metrics,
+        adjustments,
+        explanation
+    }
+}
+
+// ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
+
+function getMonday(date: Date): Date {
+    const d = new Date(date)
+    const day = d.getDay()
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1)
+    d.setDate(diff)
+    d.setHours(0, 0, 0, 0)
+    return d
+}
+
+function getWeekNumber(date: Date): number {
+    const d = new Date(date)
+    d.setHours(0, 0, 0, 0)
+    d.setDate(d.getDate() + 4 - (d.getDay() || 7))
+    const yearStart = new Date(d.getFullYear(), 0, 1)
+    return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7)
+}
+
+function getDateForDay(weekStart: Date, dayOfWeek: string): Date {
+    const dayIndex = DAYS_OF_WEEK.indexOf(dayOfWeek)
+    const date = new Date(weekStart)
+    date.setDate(date.getDate() + dayIndex)
+    return date
+}
+
+function getMaxScheduledTimes(
+    goalType: 'CORE' | 'SATELLITE',
+    totalGoals: number,
+    intensity: 'light' | 'normal' | 'intense'
+): number {
+    // Your priorities: CORE (graduation) > Japanese > other satellites
+    // Ensure Japanese gets at least 2-3 slots per week
+
+    if (goalType === 'CORE') {
+        return intensity === 'light' ? 2 : intensity === 'normal' ? 3 : 4
+    }
+
+    // Satellite: normal = 2, intense = 3, light = 1
+    // But we'll boost this in the actual scheduling logic for Japanese
+    return intensity === 'light' ? 1 : intensity === 'normal' ? 2 : 3
+}
+
+/**
+ * Check if goal is Japanese (your 2nd priority after graduation)
+ */
+function isJapaneseGoal(goal: Goal): boolean {
+    const name = goal.name.toLowerCase()
+    return name.includes('japanese') || name.includes('japan')
+}
+
+function shouldBeRecoveryDay(
+    dayOfWeek: string,
+    previousDayLoad: number,
+    allDayLoads: Record<string, number>
+): boolean {
+    // After heavy days, suggest recovery
+    if (previousDayLoad >= 15) return true
+
+    // Check recent trend
+    const dayIndex = DAYS_OF_WEEK.indexOf(dayOfWeek)
+    if (dayIndex > 1) {
+        const prevDay = DAYS_OF_WEEK[dayIndex - 1]
+        const prevLoad = allDayLoads[prevDay] || 0
+        if (prevLoad >= 20) return true
+    }
+
+    return false
+}
+
+function generateBlockReasoning(
+    scoredGoal: ScoredGoal,
+    dayOfWeek: string,
+    scheduledGoals: Map<string, number>,
+    blockType: 'primary' | 'secondary'
+): string {
+    const timesScheduled = scheduledGoals.get(scoredGoal.goal.id) || 0
+    const reasons: string[] = []
+
+    if (timesScheduled === 0) {
+        reasons.push('first session this week')
+    } else {
+        reasons.push(`session ${timesScheduled + 1} this week`)
+    }
+
+    if (scoredGoal.stagnationRiskScore > 60) {
+        reasons.push('preventing stagnation')
+    }
+
+    if (scoredGoal.priorityScore > 70) {
+        reasons.push('high priority due to deadline')
+    }
+
+    if (scoredGoal.goal.preferredDays?.includes(dayOfWeek)) {
+        reasons.push('matches preferred day')
+    }
+
+    return reasons.join(', ')
+}
+
+function calculateWeekMetrics(
+    days: AdaptiveDay[],
+    adjustments: PlanAdjustment[],
+    burnoutRisk: 'low' | 'medium' | 'high'
+): WeekMetrics {
+    const totalPlannedMinutes = days.reduce((sum, d) => sum + d.totalMinutes, 0)
+    const totalCognitiveLoad = days.reduce((sum, d) => sum + d.cognitiveLoadSum, 0)
+
+    const heavyDays = days.filter(d => d.cognitiveLoadLabel === 'heavy').length
+    const lightDays = days.filter(d => d.cognitiveLoadLabel === 'light' || d.isRecoveryDay).length
+
+    const coreGoalDays = days.reduce((sum, d) =>
+        sum + d.blocks.filter(b => b.goal.type === 'CORE').length, 0
+    )
+    const satelliteGoalDays = days.reduce((sum, d) =>
+        sum + d.blocks.filter(b => b.goal.type === 'SATELLITE').length, 0
+    )
+
+    // Predict completion based on load distribution
+    let completionPrediction = 0.85 // Base
+    if (heavyDays > 3) completionPrediction -= 0.15
+    if (lightDays < 2) completionPrediction -= 0.1
+    if (burnoutRisk === 'high') completionPrediction -= 0.2
+    if (burnoutRisk === 'low' && heavyDays <= 2) completionPrediction += 0.1
+
+    const burnoutScore =
+        (burnoutRisk === 'high' ? 80 : burnoutRisk === 'medium' ? 50 : 20) +
+        (heavyDays > 3 ? 15 : 0) +
+        (lightDays < 2 ? 10 : 0)
+
+    return {
+        totalPlannedMinutes,
+        totalCognitiveLoad,
+        heavyDays,
+        lightDays,
+        coreGoalDays,
+        satelliteGoalDays,
+        completionRatePrediction: Math.max(0.3, Math.min(1, completionPrediction)),
+        burnoutRiskScore: Math.min(100, burnoutScore)
+    }
+}
+
+function generateExplanation(
+    days: AdaptiveDay[],
+    metrics: WeekMetrics,
+    adjustments: PlanAdjustment[],
+    burnoutRisk: 'low' | 'medium' | 'high'
+): string {
+    const lines: string[] = []
+
+    // Opening
+    lines.push(`📅 **Weekly Plan Generated**`)
+    lines.push('')
+
+    // Intensity note
+    if (burnoutRisk === 'high') {
+        lines.push('⚠️ **Reduced Intensity Mode**: Previous week showed signs of burnout.')
+        lines.push('   Generating lighter schedule to aid recovery.')
+    } else if (burnoutRisk === 'medium') {
+        lines.push('⚡ **Moderate Intensity**: Balancing productivity with recovery.')
+    } else {
+        lines.push('🎯 **Full Intensity Mode**: Ready for productive week!')
+    }
+
+    lines.push('')
+
+    // Load distribution
+    lines.push(`📊 **Cognitive Load Distribution**:`)
+    lines.push(`   • Heavy days: ${metrics.heavyDays}`)
+    lines.push(`   • Light/recovery days: ${metrics.lightDays}`)
+    lines.push(`   • Predicted completion rate: ${Math.round(metrics.completionRatePrediction * 100)}%`)
+
+    lines.push('')
+
+    // Adjustments made
+    if (adjustments.length > 0) {
+        lines.push('🔧 **Adjustments Made**:')
+        for (const adj of adjustments) {
+            lines.push(`   • ${adj.type.replace('_', ' ')}: ${adj.reason}`)
+        }
+        lines.push('')
+    }
+
+    // Key insight
+    if (metrics.heavyDays > 3) {
+        lines.push('💡 **Note**: Several heavy days scheduled. Consider taking breaks between them.')
+    }
+
+    if (metrics.lightDays >= 3) {
+        lines.push('💡 **Note**: Plenty of recovery time built in for sustainable learning.')
+    }
+
+    return lines.join('\n')
+}
+
+// ============================================================================
+// DEFAULT PERFORMANCE CONTEXT
+// ============================================================================
+
+export function createDefaultPerformanceContext(): PerformanceContext {
+    return {
+        lastWeekCompletionRate: 0.75,
+        lastWeekBlocks: [],
+        missedDays: [],
+        averageCompletionLast4Weeks: 0.75,
+        burnoutRisk: 'low',
+        energyLevel: 'normal'
+    }
+}
+
+// ============================================================================
+// LEGACY API COMPATIBILITY
+// ============================================================================
+
+/**
+ * Convert AdaptiveWeekPlan to legacy format for compatibility
+ */
+export function toLegacyFormat(adaptivePlan: AdaptiveWeekPlan) {
+    return {
+        weekStart: adaptivePlan.weekStart,
+        weekNumber: adaptivePlan.weekNumber,
+        year: adaptivePlan.year,
+        days: adaptivePlan.days.map(day => ({
+            dayOfWeek: day.dayOfWeek,
+            date: day.date,
+            blocks: day.blocks.map(block => ({
+                goalName: block.goal.name,
+                goalId: block.goal.id,
+                blockType: block.blockType,
+                plannedMinutes: block.plannedMinutes,
+                order: block.order
+            })),
+            isRecoveryDay: day.isRecoveryDay,
+            totalMinutes: day.totalMinutes
+        })),
+        isMinimumViable: adaptivePlan.adjustments.some(a => a.type === 'minimum_viable'),
+        plannedHours: adaptivePlan.metrics.totalPlannedMinutes / 60,
+        recoveryAnalysis: {
+            needsRecovery: adaptivePlan.metrics.burnoutRiskScore > 50,
+            reason: adaptivePlan.explanation,
+            suggestedAction: adaptivePlan.burnoutRisk === 'high' ? 'full_rest' : 'normal',
+            heavyDayCount: adaptivePlan.metrics.heavyDays,
+            completionRate: adaptivePlan.metrics.completionRatePrediction
+        }
+    }
+}
