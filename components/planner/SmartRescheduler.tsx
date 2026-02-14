@@ -77,12 +77,16 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
             }
             targetDate.setHours(0, 0, 0, 0)
 
+            // Calculate day of week from user's local timezone
+            const dayOfWeek = targetDate.toLocaleDateString('en-US', { weekday: 'long' })
+
             const response = await fetch('/api/blocks', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     blockId: block.id,
                     targetDate: targetDate.toISOString(),
+                    dayOfWeek: dayOfWeek,
                 }),
             })
 

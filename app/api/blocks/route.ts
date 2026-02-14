@@ -108,7 +108,7 @@ export async function PATCH(request: NextRequest) {
 // PUT - Reschedule a block to a different date
 export async function PUT(request: NextRequest) {
     try {
-        const { blockId, targetDate } = await request.json()
+        const { blockId, targetDate, dayOfWeek: clientDayOfWeek } = await request.json()
 
         if (!blockId || !targetDate) {
             return NextResponse.json(
@@ -130,7 +130,9 @@ export async function PUT(request: NextRequest) {
 
         const newDate = new Date(targetDate)
         newDate.setHours(0, 0, 0, 0)
-        const dayOfWeek = newDate.toLocaleDateString('en-US', { weekday: 'long' })
+
+        // Use client-provided dayOfWeek if available, otherwise calculate from server
+        const dayOfWeek = clientDayOfWeek || newDate.toLocaleDateString('en-US', { weekday: 'long' })
 
         // Get current max order for the target day
         console.log('Rescheduling block:', blockId, 'to date:', newDate, 'day:', dayOfWeek)
