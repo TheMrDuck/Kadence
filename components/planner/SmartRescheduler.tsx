@@ -68,6 +68,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
     }, [weeklyPlanId, fetchMissedBlocks])
 
     const handleReschedule = async (block: MissedBlock, targetDay: 'today' | 'tomorrow') => {
+        console.log('Rescheduling block:', block.id, 'to', targetDay)
         setRescheduling(block.id)
         try {
             const targetDate = new Date()
@@ -85,7 +86,16 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
                 }),
             })
 
+            console.log('Response status:', response.status, response.statusText)
+
+            if (!response.ok) {
+                toast.error(`Server error: ${response.status}`)
+                setRescheduling(null)
+                return
+            }
+
             const result = await response.json()
+            console.log('Reschedule response:', result)
 
             if (result.success) {
                 toast.success(`Rescheduled "${block.goalName}" to ${targetDay}!`, {

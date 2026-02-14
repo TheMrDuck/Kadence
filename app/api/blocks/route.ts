@@ -133,6 +133,8 @@ export async function PUT(request: NextRequest) {
         const dayOfWeek = newDate.toLocaleDateString('en-US', { weekday: 'long' })
 
         // Get current max order for the target day
+        console.log('Rescheduling block:', blockId, 'to date:', newDate, 'day:', dayOfWeek)
+
         const maxOrder = await prisma.dailyBlock.findFirst({
             where: {
                 weeklyPlanId: block.weeklyPlanId,
@@ -141,6 +143,8 @@ export async function PUT(request: NextRequest) {
             orderBy: { order: 'desc' },
             select: { order: true },
         })
+
+        console.log('Max order for target day:', maxOrder)
 
         const updatedBlock = await prisma.dailyBlock.update({
             where: { id: blockId },
