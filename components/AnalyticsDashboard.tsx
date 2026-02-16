@@ -50,9 +50,6 @@ export default function AnalyticsDashboard() {
         return sessions.filter(s => new Date(s.completedAt) >= cutoff)
     }
 
-    // Date range filter
-    const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('7d')
-
     useEffect(() => {
         // Fetch all data in parallel
         Promise.all([

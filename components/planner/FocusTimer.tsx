@@ -7,6 +7,7 @@ interface Goal {
     id: string
     name: string
     type: string
+    status?: string
 }
 
 interface FocusTimerProps {

@@ -50,3 +50,8 @@
 
 \- Tech Path: IBM Full Stack Software Developer curriculum.
 
+## Interaction Rules
+- **Incremental Edits**: After modifying a single core file (e.g., a React component or an Express route), stop and ask for a review.
+- **Verification**: Explain the logic of the change briefly before asking to proceed to the next file.
+- **Manual Sync**: If I mention making a manual edit in my IDE, immediately re-read the affected file to update your internal state.
+
