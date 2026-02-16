@@ -29,6 +29,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [newTodoTitle, setNewTodoTitle] = useState('')
     const [newTodoDescription, setNewTodoDescription] = useState('')
     const [newTodoPriority, setNewTodoPriority] = useState('medium')
+    const [newTodoDueDate, setNewTodoDueDate] = useState('')
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
 
     // DnD Hooks MUST be at the top level, before any early returns.
@@ -111,6 +112,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     title: newTodoTitle,
                     description: newTodoDescription || undefined,
                     priority: newTodoPriority,
+                    dueDate: newTodoDueDate || undefined,
                     order: todos.length + 1 // Newest on top
                 }),
             })
@@ -119,6 +121,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 setNewTodoTitle('')
                 setNewTodoDescription('')
                 setNewTodoPriority('medium')
+                setNewTodoDueDate('')
                 // Helper to refresh current view
                 fetchTodos()
             }
@@ -253,6 +256,13 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 <option value="medium">Medium</option>
                                 <option value="high">High</option>
                             </select>
+                            <input
+                                type="date"
+                                aria-label="Due date"
+                                value={newTodoDueDate}
+                                onChange={(e) => setNewTodoDueDate(e.target.value)}
+                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
                             <button
                                 type="submit"
                                 className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"

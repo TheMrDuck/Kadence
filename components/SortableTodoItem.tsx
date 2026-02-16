@@ -91,6 +91,20 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                             Completed: {new Date(todo.completedAt).toLocaleDateString()}
                         </p>
                     )}
+                    {/* Due Date */}
+                    {todo.dueDate && !todo.isCompleted && (
+                        <p className={`text-xs mt-2 flex items-center gap-1 ${
+                            new Date(todo.dueDate) < new Date()
+                                ? 'text-red-600 dark:text-red-400 font-semibold'
+                                : new Date(todo.dueDate) <= new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
+                                    ? 'text-orange-500 dark:text-orange-400'
+                                : 'text-muted-foreground'
+                        }`}>
+                            <span>📅</span>
+                            Due: {new Date(todo.dueDate).toLocaleDateString()}
+                            {new Date(todo.dueDate) < new Date() && <span className="ml-1">(Overdue!)</span>}
+                        </p>
+                    )}
                 </div>
                 <button
                     onClick={() => onDelete(todo.id)}
