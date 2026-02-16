@@ -48,11 +48,26 @@ export default function SettingsPage() {
             })
             .finally(() => setLoading(false))
 
-        // Load archived goals from localStorage
-        const archived = localStorage.getItem('archivedGoals')
-        if (archived) {
-            setArchivedGoals(JSON.parse(archived))
-        }
+        // Load archived goals from database
+        fetch('/api/goals?userId=default-user&status=ARCHIVED')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    setArchivedGoals(data.data.map((g: any) => ({
+                        id: g.id,
+                        name: g.name,
+                        type: g.type,
+                        archivedAt: g.updatedAt
+                    })))
+                }
+            })
+            .catch(() => {
+                // Fallback to localStorage if API fails
+                const archived = localStorage.getItem('archivedGoals')
+                if (archived) {
+                    setArchivedGoals(JSON.parse(archived))
+                }
+            })
     }, [])
 
     const handleSave = async () => {

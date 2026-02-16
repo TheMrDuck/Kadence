@@ -39,6 +39,20 @@ export default function AnalyticsDashboard() {
     const [bestDayData, setBestDayData] = useState<{ day: string, productivity: number }[]>([])
     const [loading, setLoading] = useState(true)
 
+    // Date range filter
+    const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d')
+
+    // Filter sessions by date range
+    const getFilteredSessions = (sessions: FocusSession[]) => {
+        const now = new Date()
+        const days = dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : 90
+        const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
+        return sessions.filter(s => new Date(s.completedAt) >= cutoff)
+    }
+
+    // Date range filter
+    const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('7d')
+
     useEffect(() => {
         // Fetch all data in parallel
         Promise.all([
@@ -91,7 +105,8 @@ export default function AnalyticsDashboard() {
     }))
 
     // Focus time by goal
-    const focusTimeByGoal = focusSessions.reduce((acc, session) => {
+    const filteredSessions = getFilteredSessions(focusSessions)
+    const focusTimeByGoal = filteredSessions.reduce((acc, session) => {
         const name = session.goalName || 'General'
         acc[name] = (acc[name] || 0) + session.duration
         return acc
@@ -104,12 +119,31 @@ export default function AnalyticsDashboard() {
     }))
 
     // Total focus time
-    const totalFocusMinutes = focusSessions.reduce((sum, s) => sum + s.duration, 0)
+    const totalFocusMinutes = filteredSessions.reduce((sum, s) => sum + s.duration, 0)
     const totalFocusHours = (totalFocusMinutes / 60).toFixed(1)
 
     return (
         <div className="space-y-8 p-4 md:p-6">
-            <h1 className="text-3xl font-bold">Productivity Analytics</h1>
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <h1 className="text-3xl font-bold">Productivity Analytics</h1>
+
+                {/* Date Range Filter */}
+                <div className="flex gap-2">
+                    {(['7d', '30d', '90d'] as const).map(range => (
+                        <button
+                            key={range}
+                            onClick={() => setDateRange(range)}
+                            className={`px-3 py-1.5 rounded-lg text-sm transition-colors
+                                ${dateRange === range
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-secondary text-foreground hover:bg-secondary/80'
+                                }`}
+                        >
+                            {range === '7d' ? '7 Days' : range === '30d' ? '30 Days' : '90 Days'}
+                        </button>
+                    ))}
+                </div>
+            </div>
 
             {/* Top Stats Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

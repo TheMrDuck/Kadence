@@ -6,19 +6,28 @@
 import WeeklyPlanner from '@/components/planner/WeeklyPlanner'
 import WeeklyReview from '@/components/planner/WeeklyReview'
 import SmartRescheduler from '@/components/planner/SmartRescheduler'
+import WeekNavigation from '@/components/planner/WeekNavigation'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 
-async function getCurrentWeekPlan() {
-    // Calculate week start (Monday) correctly
-    const now = new Date()
-    const day = now.getDay()
-    // If Sunday (0), go back 6 days. Otherwise, go back (day - 1) days to get Monday
+function getWeekStart(date: Date): Date {
+    const day = date.getDay()
     const daysToSubtract = day === 0 ? 6 : day - 1
-    const weekStart = new Date(now)
-    weekStart.setDate(now.getDate() - daysToSubtract)
+    const weekStart = new Date(date)
+    weekStart.setDate(date.getDate() - daysToSubtract)
     weekStart.setHours(0, 0, 0, 0)
+    return weekStart
+}
 
+function getWeekNumber(date: Date): number {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+    const dayNum = d.getUTCDay() || 7
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum)
+    const yearStart = new UTCDate(Date.UTC(d.getUTCFullYear(), 0, 1))
+    return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7)
+}
+
+async function getWeekPlan(weekStart: Date) {
     const plan = await prisma.weeklyPlan.findFirst({
         where: {
             userId: 'default-user',
@@ -35,8 +44,25 @@ async function getCurrentWeekPlan() {
     return plan
 }
 
-export default async function WeekPage() {
-    const plan = await getCurrentWeekPlan()
+export default async function WeekPage({
+    searchParams,
+}: {
+    searchParams: { week?: string }
+}) {
+    // Get the week from URL or use current week
+    const now = new Date()
+    let currentWeekStart: Date
+
+    if (searchParams.week) {
+        currentWeekStart = getWeekStart(new Date(searchParams.week))
+    } else {
+        currentWeekStart = getWeekStart(now)
+    }
+
+    const weekNumber = getWeekNumber(currentWeekStart)
+    const year = currentWeekStart.getFullYear()
+
+    const plan = await getWeekPlan(currentWeekStart)
 
     return (
         <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
@@ -53,6 +79,15 @@ export default async function WeekPage() {
                         </span>
                     </div>
                 </nav>
+
+                {/* Week Navigation */}
+                <div className="flex justify-center">
+                    <WeekNavigation
+                        currentWeekStart={currentWeekStart}
+                        weekNumber={weekNumber}
+                        year={year}
+                    />
+                </div>
 
                 {/* Smart Rescheduler - Shows missed blocks */}
                 {plan && <SmartRescheduler weeklyPlanId={plan.id} />}

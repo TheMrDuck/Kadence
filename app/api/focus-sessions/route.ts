@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json()
-        const { userId = 'default-user', duration, goalId, goalName, completed = true } = body
+        const { userId = 'default-user', duration, goalId, goalName, completed = true, note } = body
 
         if (!duration || duration < 1) {
             return NextResponse.json({ success: false, error: 'Invalid duration' }, { status: 400 })
@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
                 durationMinutes: duration,
                 completed,
                 tag: goalId || (goalName ? goalName : null),
+                note: note || null,
             }
         })
 
@@ -75,6 +76,18 @@ export async function POST(request: NextRequest) {
                 const isConsecutiveDay = lastWorked &&
                     (now.getTime() - lastWorked.getTime()) < 48 * 60 * 60 * 1000
 
+                // Calculate new total minutes
+                const currentTotalMinutes = goal.totalMinutes || 0
+                const newTotalMinutes = currentTotalMinutes + duration
+
+                // Calculate progress from totalMinutes
+                // If targetValue is set and represents total minutes needed
+                let progressValue = goal.progressValue
+                if (goal.targetValue && goal.targetValue > 0) {
+                    const newProgress = Math.min((newTotalMinutes / goal.targetValue) * 100, 100)
+                    progressValue = newProgress
+                }
+
                 await prisma.goal.update({
                     where: { id: goalId },
                     data: {
@@ -84,6 +97,8 @@ export async function POST(request: NextRequest) {
                             goal.longestStreak,
                             isConsecutiveDay ? goal.currentStreak + 1 : 1
                         ),
+                        totalMinutes: newTotalMinutes,
+                        progressValue,
                     }
                 })
             }

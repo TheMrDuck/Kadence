@@ -3,24 +3,54 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { toast } from 'sonner'
 
+interface Goal {
+    id: string
+    name: string
+    type: string
+}
+
 interface FocusTimerProps {
     defaultMinutes?: number
     onComplete?: () => void
     goalName?: string
+    initialGoalId?: string | null
 }
 
 export default function FocusTimer({
     defaultMinutes = 25,
     onComplete,
-    goalName
+    goalName,
+    initialGoalId
 }: FocusTimerProps) {
     const [isOpen, setIsOpen] = useState(false)
     const [minutes, setMinutes] = useState(defaultMinutes)
     const [seconds, setSeconds] = useState(0)
     const [isRunning, setIsRunning] = useState(false)
     const [isPaused, setIsPaused] = useState(false)
+    const [goals, setGoals] = useState<Goal[]>([])
+    const [selectedGoalId, setSelectedGoalId] = useState<string | null>(initialGoalId || null)
+    const [sessionNote, setSessionNote] = useState('')
+    const [showNoteInput, setShowNoteInput] = useState(false)
     const audioRef = useRef<HTMLAudioElement | null>(null)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
+
+    // Fetch active goals
+    useEffect(() => {
+        if (isOpen) {
+            fetch('/api/goals?userId=default-user')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        setGoals(data.data.filter((g: Goal) => g.status === 'ACTIVE'))
+                    }
+                })
+                .catch(console.error)
+        }
+    }, [isOpen])
+
+    // Get selected goal name
+    const currentGoal = goals.find(g => g.id === selectedGoalId)
+    const displayGoalName = goalName || currentGoal?.name
 
     // Calculate progress percentage
     const totalSeconds = defaultMinutes * 60
@@ -37,8 +67,10 @@ export default function FocusTimer({
                             // Timer complete!
                             setIsRunning(false)
                             playNotification()
+                            // Show note input after completion
+                            setShowNoteInput(true)
                             toast.success(`🎉 Focus session complete!`, {
-                                description: goalName ? `Great work on ${goalName}!` : 'Time for a break!',
+                                description: displayGoalName ? `Great work on ${displayGoalName}!` : 'Time for a break!',
                             })
                             onComplete?.()
                             return 0
@@ -110,6 +142,28 @@ export default function FocusTimer({
         }
     }
 
+    // Save focus session to API
+    const saveSession = async () => {
+        const duration = defaultMinutes - minutes - (seconds > 0 ? 0 : 1)
+        if (duration < 1) return
+
+        try {
+            await fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    duration,
+                    goalId: selectedGoalId,
+                    goalName: currentGoal?.name,
+                    completed: true,
+                    note: sessionNote || undefined
+                })
+            })
+        } catch (e) {
+            console.error('Failed to save session', e)
+        }
+    }
+
     const formatTime = (m: number, s: number) => {
         return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
     }
@@ -157,10 +211,30 @@ export default function FocusTimer({
                             </button>
                         </div>
 
-                        {/* Goal Name */}
-                        {goalName && (
+                        {/* Goal Selector */}
+                        {goals.length > 0 && (
+                            <div className="mb-4">
+                                <label className="block text-sm text-muted-foreground mb-1 text-left">Select Goal</label>
+                                <select
+                                    value={selectedGoalId || ''}
+                                    onChange={(e) => setSelectedGoalId(e.target.value || null)}
+                                    disabled={isRunning}
+                                    className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm"
+                                >
+                                    <option value="">No goal (general focus)</option>
+                                    {goals.map(goal => (
+                                        <option key={goal.id} value={goal.id}>
+                                            {goal.type === 'CORE' ? '🎯' : '🛰️'} {goal.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
+
+                        {/* Goal Name Display */}
+                        {displayGoalName && (
                             <p className="text-muted-foreground text-sm mb-4">
-                                Focusing on: <span className="text-foreground font-medium">{goalName}</span>
+                                Focusing on: <span className="text-foreground font-medium">{displayGoalName}</span>
                             </p>
                         )}
 
@@ -255,6 +329,31 @@ export default function FocusTimer({
                             <p className="text-muted-foreground text-sm mt-4">
                                 {isPaused ? '⏸ Paused' : '🎯 Stay focused!'}
                             </p>
+                        )}
+
+                        {/* Session Note Input (after completion) */}
+                        {showNoteInput && (
+                            <div className="mt-4 p-3 bg-secondary/50 rounded-lg">
+                                <label className="block text-sm text-muted-foreground mb-1 text-left">
+                                    Add a note about this session
+                                </label>
+                                <textarea
+                                    value={sessionNote}
+                                    onChange={(e) => setSessionNote(e.target.value)}
+                                    placeholder="What did you accomplish? Any blockers?"
+                                    className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm resize-none"
+                                    rows={2}
+                                />
+                                <button
+                                    onClick={() => {
+                                        setShowNoteInput(false)
+                                        setSessionNote('')
+                                    }}
+                                    className="mt-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm"
+                                >
+                                    Save Note
+                                </button>
+                            </div>
                         )}
                     </div>
                 </div>

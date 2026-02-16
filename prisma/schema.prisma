@@ -235,9 +235,12 @@ model FocusSession {
   endTime         DateTime?
   durationMinutes Int
   completed       Boolean  @default(false)
-  
+
   // Potential for linking to specific Todo/Category later
   tag             String?  // "Study", "Work", "Code", etc.
+
+  // Session reflection
+  note            String?  // User notes about what they worked on
 
   createdAt       DateTime @default(now())
 }

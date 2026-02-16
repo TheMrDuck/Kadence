@@ -234,6 +234,12 @@ export interface Goal {
     progressType: ProgressType
     progressValue: number
     targetValue?: number | null
+
+    // New fields
+    milestones?: Record<string, boolean> | null
+    totalModules?: number
+    totalMinutes?: number
+
     preferredDays: string[]
     estimatedMinutes: number
     currentStreak: number

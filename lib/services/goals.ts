@@ -10,9 +10,9 @@ const DEFAULT_USER_ID = 'default-user'
 /**
  * Get all goals for a user
  */
-export async function getGoals(userId: string = DEFAULT_USER_ID): Promise<GoalWithSubGoals[]> {
+export async function getGoals(userId: string = DEFAULT_USER_ID, status?: GoalStatus): Promise<GoalWithSubGoals[]> {
     const goals = await prisma.goal.findMany({
-        where: { userId },
+        where: { userId, ...(status && { status }) },
         include: { subGoals: { orderBy: { order: 'asc' } } },
         orderBy: [
             { type: 'asc' }, // Core first
@@ -55,6 +55,7 @@ export async function createGoal(data: {
     cognitiveLoad: CognitiveLoad
     progressType?: ProgressType
     targetValue?: number
+    totalModules?: number
     preferredDays?: string[]
     estimatedMinutes?: number
     deadline?: Date
@@ -71,6 +72,7 @@ export async function createGoal(data: {
             cognitiveLoad: data.cognitiveLoad,
             progressType: data.progressType || 'COMPLETION',
             targetValue: data.targetValue,
+            totalModules: data.totalModules || 0,
             preferredDays: data.preferredDays || [],
             estimatedMinutes: data.estimatedMinutes || 60,
             deadline: data.deadline,
@@ -93,6 +95,7 @@ export async function updateGoal(
         progressType: ProgressType
         progressValue: number
         targetValue: number
+        totalModules: number
         preferredDays: string[]
         estimatedMinutes: number
         deadline: Date | null

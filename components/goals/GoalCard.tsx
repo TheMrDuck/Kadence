@@ -93,25 +93,57 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
             </div>
 
             {/* Progress Bar (if tracking percentage or artifacts) */}
-            {goal.targetValue && goal.targetValue > 0 && (
+            {(goal.targetValue && goal.targetValue > 0) || (goal.totalModules && goal.totalModules > 0) ? (
                 <div className="mb-4">
-                    <div className="flex justify-between text-sm text-muted-foreground mb-1">
-                        <span>Progress</span>
-                        <span>
-                            {goal.progressType === 'ARTIFACTS'
-                                ? `${Math.round(goal.progressValue)} / ${goal.targetValue}`
-                                : `${Math.round(progress)}%`
-                            }
-                        </span>
-                    </div>
-                    <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden">
-                        <div
-                            className="bg-primary h-full rounded-full transition-all duration-500"
-                            style={{ width: `${Math.min(progress, 100)}%` }}
-                        />
+                    {/* Module Progress (if totalModules is set) */}
+                    {goal.totalModules && goal.totalModules > 0 && goal.progressType === 'PERCENTAGE' ? (
+                        <>
+                            <div className="flex justify-between text-sm text-muted-foreground mb-1">
+                                <span>Modules</span>
+                                <span>{Math.round((goal.progressValue / 100) * goal.totalModules)} / {goal.totalModules}</span>
+                            </div>
+                            <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden mb-1">
+                                <div
+                                    className="bg-primary h-full rounded-full transition-all duration-500"
+                                    style={{ width: `${Math.min(progress, 100)}%` }}
+                                />
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex justify-between text-sm text-muted-foreground mb-1">
+                                <span>Progress</span>
+                                <span>
+                                    {goal.progressType === 'ARTIFACTS'
+                                        ? `${Math.round(goal.progressValue)} / ${goal.targetValue}`
+                                        : `${Math.round(progress)}%`
+                                    }
+                                </span>
+                            </div>
+                            <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden">
+                                <div
+                                    className="bg-primary h-full rounded-full transition-all duration-500"
+                                    style={{ width: `${Math.min(progress, 100)}%` }}
+                                />
+                            </div>
+                        </>
+                    )}
+                    {/* Milestone markers */}
+                    <div className="flex justify-between mt-1">
+                        {[25, 50, 75, 100].map(milestone => {
+                            const achieved = progress >= milestone
+                            return (
+                                <div
+                                    key={milestone}
+                                    className={`text-[10px] ${achieved ? 'text-primary font-bold' : 'text-muted-foreground/50'}`}
+                                >
+                                    {milestone}%
+                                </div>
+                            )
+                        })}
                     </div>
                 </div>
-            )}
+            ) : null}
 
             {/* Time estimate */}
             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">

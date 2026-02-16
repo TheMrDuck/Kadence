@@ -11,14 +11,16 @@ import {
     completeGoal,
     deleteGoal
 } from '@/lib/services/goals'
+import { GoalStatus } from '@/types'
 
 // GET /api/goals - Get all goals
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url)
         const userId = searchParams.get('userId') || 'default-user'
+        const status = searchParams.get('status') as GoalStatus | null
 
-        const goals = await getGoals(userId)
+        const goals = await getGoals(userId, status || undefined)
 
         return NextResponse.json({
             success: true,
@@ -38,7 +40,7 @@ export async function POST(request: NextRequest) {
     try {
         const body = await request.json()
 
-        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, estimatedMinutes, deadline, userId } = body
+        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, estimatedMinutes, deadline, userId, totalModules } = body
 
         if (!name || !type || !cognitiveLoad) {
             return NextResponse.json(
@@ -56,6 +58,7 @@ export async function POST(request: NextRequest) {
             cognitiveLoad,
             progressType,
             targetValue,
+            totalModules,
             preferredDays,
             estimatedMinutes,
             deadline: deadline ? new Date(deadline) : undefined,

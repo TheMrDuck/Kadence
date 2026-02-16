@@ -20,6 +20,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
     const [cognitiveLoad, setCognitiveLoad] = useState<CognitiveLoad>(goal?.cognitiveLoad || 'MEDIUM')
     const [progressType, setProgressType] = useState<ProgressType>(goal?.progressType || 'COMPLETION')
     const [targetValue, setTargetValue] = useState<number>(goal?.targetValue || 100)
+    const [totalModules, setTotalModules] = useState<number>(goal?.totalModules || 0)
     const [estimatedMinutes, setEstimatedMinutes] = useState(goal?.estimatedMinutes || 60)
     const [preferredDays, setPreferredDays] = useState<string[]>(goal?.preferredDays || [])
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -51,6 +52,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     progressType,
                     targetValue: progressType !== 'COMPLETION' ? targetValue : null,
                     estimatedMinutes,
+                    totalModules,
                     preferredDays,
                 }
                 : {
@@ -62,6 +64,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     progressType,
                     targetValue: progressType !== 'COMPLETION' ? targetValue : null,
                     estimatedMinutes,
+                    totalModules,
                     preferredDays,
                 }
 
@@ -227,11 +230,32 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     min={15}
                                     max={240}
                                     step={15}
-                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
+                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5
                                         focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
                                 />
                             </div>
                         </div>
+
+                        {/* Total Modules (for course goals) */}
+                        {(progressType === 'PERCENTAGE' || category === 'Technical') && (
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-1.5">
+                                    Total Modules/Courses
+                                </label>
+                                <input
+                                    type="number"
+                                    value={totalModules}
+                                    onChange={(e) => setTotalModules(Number(e.target.value))}
+                                    min={0}
+                                    placeholder="0 = manual entry"
+                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5
+                                        focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                />
+                                <p className="text-xs text-muted-foreground mt-1">
+                                    Leave at 0 to manually enter progress. Set to auto-calculate from modules.
+                                </p>
+                            </div>
+                        )}
 
                         {/* Progress Type */}
                         <div>
