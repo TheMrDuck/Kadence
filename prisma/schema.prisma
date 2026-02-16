@@ -126,6 +126,12 @@ model TechnicalCourse {
   name        String   // "Python Capstone (Coursera)", "IBM Full-Stack Cloud Developer"
   platform    String   // "Coursera", "IBM"
   progress    Float    @default(0) // 0-100
+  totalModules Int     @default(0) // Total modules in the course (0 = unknown/manual)
+  completedModules Int @default(0) // Auto-detected or manually set
+
+  // Link to course URL for auto-detection
+  courseUrl   String?
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -208,8 +214,15 @@ model TodoItem {
   dueDate     DateTime? @db.Date
   priority    String    @default("medium") // "low", "medium", "high"
   order       Int       @default(0)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+
+  // Recurring task fields
+  isRecurring      Boolean   @default(false)
+  recurrenceType   String?   // "daily", "weekly"
+  recurrenceDays   String[]  // ["monday", "wednesday"] for weekly
+  lastRecurrence  DateTime? // When task was last generated
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([userId])
   @@index([userId, isCompleted])
@@ -317,28 +330,37 @@ model Goal {
   id              String       @id @default(cuid())
   userId          String
   user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
   // Core identity
   name            String
   description     String?
   category        String?      // "Technical", "Language", "Volunteering"
-  
+
   // Classification
   type            GoalType     @default(SATELLITE)
   cognitiveLoad   CognitiveLoad @default(MEDIUM)
-  
+
   // Status
   status          GoalStatus   @default(ACTIVE)
-  
+
   // Progress tracking
   progressType    ProgressType @default(COMPLETION)
   progressValue   Float        @default(0)
   targetValue     Float?       // e.g., 100% for courses, 500 sentences for translation
-  
+
+  // Milestones (for percentage-based goals)
+  milestones      Json?        // { "25": false, "50": false, "75": false, "100": true }
+
+  // Total modules for course goals (0 = unknown/manual)
+  totalModules    Int          @default(0)
+
+  // Total time spent on this goal (in minutes)
+  totalMinutes    Int          @default(0)
+
   // Scheduling hints
   preferredDays   String[]     // ["Monday", "Wednesday"]
   estimatedMinutes Int         @default(60)
-  
+
   // Streak & consistency
   currentStreak   Int          @default(0)
   longestStreak   Int          @default(0)

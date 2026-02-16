@@ -150,6 +150,14 @@ export interface TodoItem {
     completedAt?: Date | null
     dueDate?: Date | null
     priority: string
+    order: number
+
+    // Recurring fields
+    isRecurring?: boolean
+    recurrenceType?: 'daily' | 'weekly' | null
+    recurrenceDays?: string[]
+    lastRecurrence?: Date | null
+
     createdAt: Date
     updatedAt: Date
 }

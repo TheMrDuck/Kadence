@@ -64,6 +64,12 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                             }`}>
                             {todo.priority}
                         </span>
+                        {/* Recurring Badge */}
+                        {todo.isRecurring && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                                🔄 {todo.recurrenceType}
+                            </span>
+                        )}
                     </div>
 
                     {todo.description && (

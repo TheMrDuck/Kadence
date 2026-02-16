@@ -30,6 +30,9 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [newTodoDescription, setNewTodoDescription] = useState('')
     const [newTodoPriority, setNewTodoPriority] = useState('medium')
     const [newTodoDueDate, setNewTodoDueDate] = useState('')
+    const [newTodoRecurring, setNewTodoRecurring] = useState(false)
+    const [newTodoRecurrenceType, setNewTodoRecurrenceType] = useState<'daily' | 'weekly'>('daily')
+    const [newTodoRecurrenceDays, setNewTodoRecurrenceDays] = useState<string[]>([])
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
 
     // DnD Hooks MUST be at the top level, before any early returns.
@@ -113,6 +116,9 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     description: newTodoDescription || undefined,
                     priority: newTodoPriority,
                     dueDate: newTodoDueDate || undefined,
+                    isRecurring: newTodoRecurring,
+                    recurrenceType: newTodoRecurring ? newTodoRecurrenceType : undefined,
+                    recurrenceDays: newTodoRecurring ? newTodoRecurrenceDays : undefined,
                     order: todos.length + 1 // Newest on top
                 }),
             })
@@ -122,6 +128,9 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 setNewTodoDescription('')
                 setNewTodoPriority('medium')
                 setNewTodoDueDate('')
+                setNewTodoRecurring(false)
+                setNewTodoRecurrenceType('daily')
+                setNewTodoRecurrenceDays([])
                 // Helper to refresh current view
                 fetchTodos()
             }
@@ -263,6 +272,19 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 onChange={(e) => setNewTodoDueDate(e.target.value)}
                                 className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                             />
+                            {/* Recurring Toggle */}
+                            <button
+                                type="button"
+                                onClick={() => setNewTodoRecurring(!newTodoRecurring)}
+                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                    newTodoRecurring
+                                        ? 'bg-blue-500 text-white'
+                                        : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
+                                }`}
+                                title="Recurring task"
+                            >
+                                🔄
+                            </button>
                             <button
                                 type="submit"
                                 className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
