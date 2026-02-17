@@ -249,12 +249,7 @@ async function main() {
             progressType: 'COMPLETION' as const,
             preferredDays: ['Monday', 'Wednesday', 'Thursday'],
             estimatedMinutes: 60,
-            subGoals: [
-                { name: 'Renshuu', description: 'Vocabulary and grammar practice', order: 0 },
-                { name: 'Gaijin Mode', description: 'Speaking practice', order: 1 },
-                { name: 'Shinobi', description: 'Reading practice', order: 2 },
-                { name: 'YouTube Listening', description: 'Listening comprehension', order: 3 },
-            ],
+            // Note: Specific subtasks (Renshuu - Vocab/Grammar/Kanji, Shinobi - Reading, etc.) are created by seed-subgoals.ts
         },
         {
             name: 'Chinese',
