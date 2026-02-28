@@ -302,7 +302,7 @@ async function main() {
         })
 
         // Create subgoals (upsert to handle duplicates)
-        for (const subGoal of subGoals) {
+        for (const subGoal of subGoals || []) {
             await prisma.subGoal.upsert({
                 where: { goalId_name: { goalId: goal.id, name: subGoal.name } },
                 update: { description: subGoal.description, order: subGoal.order },
