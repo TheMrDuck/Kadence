@@ -38,7 +38,7 @@ export default function FocusTimer({
     // Fetch active goals
     useEffect(() => {
         if (isOpen) {
-            fetch('/api/goals?userId=default-user')
+            fetch('/api/goals')
                 .then(res => res.json())
                 .then(data => {
                     if (data.success && data.data) {

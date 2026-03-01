@@ -1,5 +1,12 @@
-import AnalyticsDashboard from '@/components/AnalyticsDashboard'
-import AIInsights from '@/components/AIInsights'
+import dynamic from 'next/dynamic'
+
+const AnalyticsDashboard = dynamic(() => import('@/components/AnalyticsDashboard'), {
+    loading: () => <div className="animate-pulse h-96 bg-secondary rounded-xl" />,
+})
+
+const AIInsights = dynamic(() => import('@/components/AIInsights'), {
+    loading: () => <div className="animate-pulse h-48 bg-secondary rounded-xl" />,
+})
 
 export default function StatsPage() {
     return (

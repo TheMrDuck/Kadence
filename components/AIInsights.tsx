@@ -39,7 +39,7 @@ export default function AIInsights() {
         try {
             // Fetch data for analysis
             const [goalsRes, sessionsData] = await Promise.all([
-                fetch('/api/goals?userId=default-user').then(r => r.json()),
+                fetch('/api/goals').then(r => r.json()),
                 Promise.resolve(JSON.parse(localStorage.getItem('focusSessions') || '[]')),
             ])
 

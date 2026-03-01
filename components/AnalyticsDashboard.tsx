@@ -55,7 +55,7 @@ export default function AnalyticsDashboard() {
         Promise.all([
             fetch('/api/stats').then(res => res.json()),
             fetch('/api/stats?activity=true').then(res => res.json()),
-            fetch('/api/goals?userId=default-user').then(res => res.json()),
+            fetch('/api/goals').then(res => res.json()),
         ]).then(([statsData, activityData, goalsData]) => {
             if (statsData.success) {
                 setChartData(statsData.chartData || [])

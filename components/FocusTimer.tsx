@@ -204,7 +204,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
     // Fetch goals and settings on mount ONLY (empty dependency array)
     useEffect(() => {
         // Fetch goals
-        fetch('/api/goals?userId=default-user')
+        fetch('/api/goals')
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.data) {

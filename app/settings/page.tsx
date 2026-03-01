@@ -49,7 +49,7 @@ export default function SettingsPage() {
             .finally(() => setLoading(false))
 
         // Load archived goals from database
-        fetch('/api/goals?userId=default-user&status=ARCHIVED')
+        fetch('/api/goals?status=ARCHIVED')
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.data) {
@@ -102,8 +102,8 @@ export default function SettingsPage() {
         try {
             // Gather all data
             const [goalsRes, weeklyPlanRes, statsRes] = await Promise.all([
-                fetch('/api/goals?userId=default-user'),
-                fetch('/api/weekly-plan?userId=default-user'),
+                fetch('/api/goals'),
+                fetch('/api/weekly-plan'),
                 fetch('/api/stats'),
             ])
 
@@ -370,7 +370,7 @@ export default function SettingsPage() {
                     <button
                         onClick={async () => {
                             try {
-                                const res = await fetch('/api/goals?userId=default-user')
+                                const res = await fetch('/api/goals')
                                 const data = await res.json()
                                 if (data.success) {
                                     const csv = exportGoalsToCSV(data.data)

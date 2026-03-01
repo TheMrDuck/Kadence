@@ -13,7 +13,7 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
 
     const fetchCourses = async () => {
         try {
-            const response = await fetch('/api/technical-courses?userId=default-user')
+            const response = await fetch('/api/technical-courses')
             const data = await response.json()
             if (data.success) {
                 setCourses(data.data)

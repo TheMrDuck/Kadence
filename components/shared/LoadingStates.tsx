@@ -1,6 +1,6 @@
 'use client'
 
-import { Skeleton } from '@/components/ui'
+import { Skeleton } from '@/components/ui/Skeleton'
 
 // Generic section skeleton that can be used by any section
 interface SectionSkeletonProps {

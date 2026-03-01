@@ -74,7 +74,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     // Fetch latest blocks from server
     const fetchBlocks = useCallback(async () => {
         try {
-            const response = await fetch('/api/weekly-plan?userId=default-user')
+            const response = await fetch('/api/weekly-plan')
             const data = await response.json()
             if (data.success && data.data?.days) {
                 const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })

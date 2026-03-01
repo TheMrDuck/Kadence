@@ -31,7 +31,7 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
 
     const fetchPlan = async () => {
         try {
-            const response = await fetch('/api/weekly-plan?userId=default-user')
+            const response = await fetch('/api/weekly-plan')
             const data = await response.json()
             if (data.success && data.data) {
                 setPlan(data.data)

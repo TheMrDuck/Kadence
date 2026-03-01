@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+import useSWR from 'swr'
 import { TodoItem } from '@/types'
 import {
     DndContext,
@@ -19,13 +20,14 @@ import {
 import { SortableTodoItem } from './SortableTodoItem'
 import ClientOnly from './ClientOnly'
 
+const fetcher = (url: string) => fetch(url).then(res => res.json())
+
 interface TodoListSectionProps {
     initialData: TodoItem[]
 }
 
 export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [todos, setTodos] = useState<TodoItem[]>(initialData || [])
-    const [loading, setLoading] = useState(false)
     const [newTodoTitle, setNewTodoTitle] = useState('')
     const [newTodoDescription, setNewTodoDescription] = useState('')
     const [newTodoPriority, setNewTodoPriority] = useState('medium')
@@ -34,6 +36,24 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [newTodoRecurrenceType, setNewTodoRecurrenceType] = useState<'daily' | 'weekly'>('daily')
     const [newTodoRecurrenceDays, setNewTodoRecurrenceDays] = useState<string[]>([])
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
+
+    const { data: swrData, error, isLoading, mutate } = useSWR(
+        () => `/api/todos?filter=${filter}`,
+        fetcher,
+        {
+            revalidateOnFocus: false,
+            dedupingInterval: 5000,
+        }
+    )
+
+    const loading = isLoading
+
+    // Update local state when SWR data changes
+    useEffect(() => {
+        if (swrData?.success && swrData.data) {
+            setTodos(swrData.data)
+        }
+    }, [swrData])
 
     // DnD Hooks MUST be at the top level, before any early returns.
     const sensors = useSensors(
@@ -76,30 +96,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
         }
     }
 
-    const fetchTodos = useCallback(async () => {
-        setLoading(true)
-        try {
-            const response = await fetch(`/api/todos?userId=default-user&filter=${filter}`)
-            const data = await response.json()
-            if (data.success) {
-                setTodos(data.data)
-            }
-        } catch (error) {
-            console.error('Error fetching todos:', error)
-        } finally {
-            setLoading(false)
-        }
-    }, [filter])
-
-    useEffect(() => {
-        // If we have initialData and haven't changed filter yet, we might want to skip.
-        // However, simpler is just to allow fetching when filter changes.
-        // Let's rely on the user interaction to trigger fetches for non-default filters.
-        if (filter !== 'all') { // Assuming initial load is 'all'
-            fetchTodos()
-        }
-    }, [filter, fetchTodos])
-
     const handleAddTodo = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!newTodoTitle.trim()) return
@@ -132,7 +128,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 setNewTodoRecurrenceType('daily')
                 setNewTodoRecurrenceDays([])
                 // Helper to refresh current view
-                fetchTodos()
+                mutate(`/api/todos?filter=${filter}`)
             }
         } catch (error) {
             console.error('Error adding todo:', error)
@@ -153,7 +149,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             })
             const data = await response.json()
             if (data.success) {
-                fetchTodos()
+                mutate(`/api/todos?filter=${filter}`)
             }
         } catch (error) {
             console.error('Error toggling todo:', error)
@@ -167,7 +163,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             })
             const data = await response.json()
             if (data.success) {
-                fetchTodos()
+                mutate(`/api/todos?filter=${filter}`)
             }
         } catch (error) {
             console.error('Error deleting todo:', error)

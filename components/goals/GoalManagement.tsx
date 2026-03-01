@@ -21,7 +21,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
 
     const fetchGoals = async () => {
         try {
-            const response = await fetch('/api/goals?userId=default-user')
+            const response = await fetch('/api/goals')
             const data = await response.json()
             if (data.success) {
                 setGoals(data.data)

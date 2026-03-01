@@ -13,7 +13,7 @@ export default function LanguageLearningSection({ initialData }: LanguageLearnin
 
     const fetchLearningPaths = async () => {
         try {
-            const response = await fetch('/api/learning-paths?userId=default-user')
+            const response = await fetch('/api/learning-paths')
             const data = await response.json()
             if (data.success) {
                 setLearningPaths(data.data)

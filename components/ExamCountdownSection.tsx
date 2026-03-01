@@ -24,7 +24,7 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
 
     const fetchExams = async () => {
         try {
-            const response = await fetch('/api/exams?userId=default-user')
+            const response = await fetch('/api/exams')
             const data = await response.json()
             if (data.success) {
                 setExams(data.data.exams || [])

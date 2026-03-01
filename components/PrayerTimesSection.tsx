@@ -22,7 +22,7 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
     const handleRefresh = async () => {
         setRefreshing(true)
         try {
-            const response = await fetch('/api/prayer-times?userId=default-user', {
+            const response = await fetch('/api/prayer-times', {
                 method: 'POST',
             })
             const data = await response.json()

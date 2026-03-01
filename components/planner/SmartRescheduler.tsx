@@ -25,7 +25,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
     const fetchMissedBlocks = useCallback(async () => {
         setLoading(true)
         try {
-            const response = await fetch(`/api/weekly-plan?userId=default-user`)
+            const response = await fetch('/api/weekly-plan')
             const data = await response.json()
 
             if (data.success && data.data?.days) {
