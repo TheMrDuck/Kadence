@@ -16,14 +16,12 @@ import {
     generateWeeklyAdaptationAdvice,
     runLifecycleAnalysis
 } from '@/lib/services/goal-lifecycle'
-
-const DEFAULT_USER_ID = 'default-user'
+import { requireAuth } from '@/lib/auth'
 
 // GET /api/lifecycle - Get lifecycle analysis
 export async function GET(request: NextRequest) {
     try {
-        const { searchParams } = new URL(request.url)
-        const userId = searchParams.get('userId') || DEFAULT_USER_ID
+        const userId = await requireAuth(request)
 
         const report = await analyzeAndSuggest(userId)
         const adaptation = await generateWeeklyAdaptationAdvice(userId)
@@ -47,8 +45,9 @@ export async function GET(request: NextRequest) {
 // POST /api/lifecycle - Perform lifecycle actions
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { action, userId = DEFAULT_USER_ID } = body
+        const { action } = body
 
         switch (action) {
             case 'archive': {

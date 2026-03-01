@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
         const filter = searchParams.get('filter') // 'all', 'active', 'completed'
 
         const where: { userId: string; isCompleted?: boolean } = { userId }
@@ -43,8 +44,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', title, description, dueDate, priority = 'medium' } = body
+        const { title, description, dueDate, priority = 'medium' } = body
 
         if (!title) {
             return NextResponse.json(
@@ -84,6 +86,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
         const { todoId, title, description, isCompleted, dueDate, priority, order, updates } = body
 
@@ -141,7 +144,6 @@ export async function PATCH(request: NextRequest) {
 
         // Log activity when todo is completed
         if (isCompleted === true) {
-            const userId = 'default-user'
             await prisma.activityLog.create({
                 data: {
                     userId,
@@ -170,6 +172,7 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
         const todoId = searchParams.get('todoId')
 
@@ -180,6 +183,21 @@ export async function DELETE(request: NextRequest) {
                     error: 'Todo ID is required',
                 },
                 { status: 400 }
+            )
+        }
+
+        // Verify the todo belongs to the user
+        const todo = await prisma.todoItem.findUnique({
+            where: { id: todoId },
+        })
+
+        if (!todo || todo.userId !== userId) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Unauthorized',
+                },
+                { status: 403 }
             )
         }
 

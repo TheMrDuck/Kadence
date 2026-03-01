@@ -12,12 +12,14 @@ import {
     deleteGoal
 } from '@/lib/services/goals'
 import { GoalStatus } from '@/types'
+import { requireAuth } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
 
 // GET /api/goals - Get all goals
 export async function GET(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { searchParams } = new URL(request.url)
-        const userId = searchParams.get('userId') || 'default-user'
         const status = searchParams.get('status') as GoalStatus | null
 
         const goals = await getGoals(userId, status || undefined)
@@ -38,9 +40,10 @@ export async function GET(request: NextRequest) {
 // POST /api/goals - Create a new goal
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
 
-        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, estimatedMinutes, deadline, userId, totalModules } = body
+        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, estimatedMinutes, deadline, totalModules } = body
 
         if (!name || !type || !cognitiveLoad) {
             return NextResponse.json(
@@ -50,7 +53,7 @@ export async function POST(request: NextRequest) {
         }
 
         const goal = await createGoal({
-            userId: userId || 'default-user',
+            userId,
             name,
             description,
             category,
@@ -80,6 +83,7 @@ export async function POST(request: NextRequest) {
 // PATCH /api/goals - Update a goal
 export async function PATCH(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
         const { goalId, action, ...updateData } = body
 
@@ -87,6 +91,18 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json(
                 { success: false, error: 'Missing goalId' },
                 { status: 400 }
+            )
+        }
+
+        // Verify ownership
+        const existingGoal = await prisma?.goal?.findUnique?.({
+            where: { id: goalId },
+        })
+        
+        if (existingGoal && existingGoal.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 
@@ -119,6 +135,7 @@ export async function PATCH(request: NextRequest) {
 // DELETE /api/goals - Delete a goal
 export async function DELETE(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { searchParams } = new URL(request.url)
         const goalId = searchParams.get('goalId')
 
@@ -126,6 +143,18 @@ export async function DELETE(request: NextRequest) {
             return NextResponse.json(
                 { success: false, error: 'Missing goalId' },
                 { status: 400 }
+            )
+        }
+
+        // Verify ownership
+        const existingGoal = await prisma.goal.findUnique({
+            where: { id: goalId },
+        })
+        
+        if (existingGoal && existingGoal.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 

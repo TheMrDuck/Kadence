@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
+import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
         const includeActivity = searchParams.get('activity') === 'true'
 
         // Get activity history if requested

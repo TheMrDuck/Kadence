@@ -8,6 +8,7 @@ import {
 import { maintainStreaks } from './actions'
 import { getActiveGoals } from '@/lib/services/goals'
 import { prisma } from '@/lib/prisma'
+import { getUserIdFromCookies } from '@/lib/auth'
 import HabitSection from '@/components/HabitSection'
 import ScheduleSection from '@/components/ScheduleSection'
 import PrayerTimesSection from '@/components/PrayerTimesSection'
@@ -19,9 +20,9 @@ import FocusTimer from '@/components/planner/FocusTimer'
 import ProgressInsights from '@/components/planner/ProgressInsights'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic' // Ensured dynamic for dashboard/mutation logic
+export const dynamic = 'force-dynamic'
 
-async function getTodaysBlocks() {
+async function getTodaysBlocks(userId: string) {
     const now = new Date()
     const today = now.toLocaleDateString('en-US', { weekday: 'long' })
 
@@ -33,7 +34,7 @@ async function getTodaysBlocks() {
     weekStart.setHours(0, 0, 0, 0)
 
     const plan = await prisma.weeklyPlan.findFirst({
-        where: { userId: 'default-user', weekStart },
+        where: { userId, weekStart },
         include: {
             days: {
                 where: { dayOfWeek: today },
@@ -51,7 +52,7 @@ async function getTodaysBlocks() {
 }
 
 export default async function Home() {
-    const userId = 'default-user'
+    const { userId } = await getUserIdFromCookies()
 
     // 1. Maintain Data Integrity (Reset streaks if needed)
     await maintainStreaks(userId)
@@ -71,7 +72,7 @@ export default async function Home() {
         getExamsWithCountdown(),
         getTodos(userId),
         getHabits(userId),
-        getTodaysBlocks(),
+        getTodaysBlocks(userId),
         getActiveGoals(userId),
     ])
 

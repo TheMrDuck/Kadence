@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 
 interface FocusSessionData {
     durationMinutes: number
@@ -8,8 +9,8 @@ interface FocusSessionData {
 
 // GET - Retrieve focus sessions
 export async function GET(request: NextRequest) {
+    const userId = await requireAuth(request)
     const { searchParams } = new URL(request.url)
-    const userId = searchParams.get('userId') || 'default-user'
     const limit = parseInt(searchParams.get('limit') || '20')
     const goalId = searchParams.get('goalId')
 
@@ -48,8 +49,9 @@ export async function GET(request: NextRequest) {
 // POST - Create a new focus session
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', duration, goalId, goalName, completed = true, note } = body
+        const { duration, goalId, goalName, completed = true, note } = body
 
         if (!duration || duration < 1) {
             return NextResponse.json({ success: false, error: 'Invalid duration' }, { status: 400 })

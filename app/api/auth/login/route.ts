@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { SignJWT } from 'jose'
 
-const ACCESS_PIN = process.env.ACCESS_PIN || '1234' // Default PIN for dev if not set
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-change-this'
+const ACCESS_PIN = process.env.ACCESS_PIN
+if (!ACCESS_PIN) {
+    throw new Error('ACCESS_PIN environment variable is required')
+}
+const JWT_SECRET = process.env.JWT_SECRET
+if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET environment variable is required')
+}
 
 export async function POST(req: NextRequest) {
     try {

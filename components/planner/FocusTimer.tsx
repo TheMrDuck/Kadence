@@ -58,6 +58,35 @@ export default function FocusTimer({
     const remainingSeconds = minutes * 60 + seconds
     const progress = ((totalSeconds - remainingSeconds) / totalSeconds) * 100
 
+    const playNotification = useCallback(() => {
+        // Use Web Audio API for notification sound
+        try {
+            const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+            const oscillator = audioContext.createOscillator()
+            const gainNode = audioContext.createGain()
+
+            oscillator.connect(gainNode)
+            gainNode.connect(audioContext.destination)
+
+            oscillator.frequency.value = 800
+            oscillator.type = 'sine'
+            gainNode.gain.value = 0.3
+
+            oscillator.start()
+            setTimeout(() => oscillator.stop(), 200)
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator()
+                osc2.connect(gainNode)
+                osc2.frequency.value = 1000
+                osc2.type = 'sine'
+                osc2.start()
+                setTimeout(() => osc2.stop(), 200)
+            }, 300)
+        } catch (e) {
+            console.log('Audio notification failed', e)
+        }
+    }, [])
+
     // Timer tick
     useEffect(() => {
         if (isRunning && !isPaused) {
@@ -89,36 +118,7 @@ export default function FocusTimer({
                 clearInterval(intervalRef.current)
             }
         }
-    }, [isRunning, isPaused, minutes, goalName, onComplete])
-
-    const playNotification = useCallback(() => {
-        // Use Web Audio API for notification sound
-        try {
-            const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
-            const oscillator = audioContext.createOscillator()
-            const gainNode = audioContext.createGain()
-
-            oscillator.connect(gainNode)
-            gainNode.connect(audioContext.destination)
-
-            oscillator.frequency.value = 800
-            oscillator.type = 'sine'
-            gainNode.gain.value = 0.3
-
-            oscillator.start()
-            setTimeout(() => oscillator.stop(), 200)
-            setTimeout(() => {
-                const osc2 = audioContext.createOscillator()
-                osc2.connect(gainNode)
-                osc2.frequency.value = 1000
-                osc2.type = 'sine'
-                osc2.start()
-                setTimeout(() => osc2.stop(), 200)
-            }, 300)
-        } catch (e) {
-            console.log('Audio notification failed', e)
-        }
-    }, [])
+    }, [isRunning, isPaused, minutes, goalName, displayGoalName, onComplete, playNotification])
 
     const handleStart = () => {
         setIsRunning(true)

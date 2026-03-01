@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 
 export async function GET(request: NextRequest) {
-    const userId = request.nextUrl.searchParams.get('userId') || 'default-user'
+    const userId = await requireAuth(request)
 
     const settings = await prisma.userSettings.findUnique({
         where: { userId }
@@ -16,8 +17,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', pin, pomodoroWork, pomodoroBreak } = body
+        const { pin, pomodoroWork, pomodoroBreak } = body
 
         const settings = await prisma.userSettings.upsert({
             where: { userId },

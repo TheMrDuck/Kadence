@@ -9,8 +9,7 @@ import { getActiveGoals, getWeekTemplate } from '@/lib/services/goals'
 import { generateAdaptivePlan, createDefaultPerformanceContext, toLegacyFormat, PerformanceContext } from '@/lib/planner/adaptive-planner'
 import { generateWeeklyAdaptationAdvice } from '@/lib/services/goal-lifecycle'
 import { WeekTemplateStructure } from '@/types'
-
-const DEFAULT_USER_ID = 'default-user'
+import { requireAuth } from '@/lib/auth'
 
 /**
  * Build PerformanceContext from last week's data
@@ -82,8 +81,7 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
 // GET /api/weekly-plan - Get current week's plan
 export async function GET(request: NextRequest) {
     try {
-        const { searchParams } = new URL(request.url)
-        const userId = searchParams.get('userId') || DEFAULT_USER_ID
+        const userId = await requireAuth(request)
 
         // Get current week's start (Monday)
         const now = new Date()
@@ -146,9 +144,9 @@ export async function GET(request: NextRequest) {
 // POST /api/weekly-plan - Generate a new weekly plan using Adaptive Engine
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
         const {
-            userId = DEFAULT_USER_ID,
             timeAvailable = 'normal',
             energy = 'normal',
         } = body
@@ -269,7 +267,7 @@ export async function POST(request: NextRequest) {
 // DELETE /api/weekly-plan - Reset (delete) current week's plan
 export async function DELETE(request: NextRequest) {
     try {
-        const userId = request.nextUrl.searchParams.get('userId') || 'default-user'
+        const userId = await requireAuth(request)
 
         const now = new Date()
         const day = now.getDay()

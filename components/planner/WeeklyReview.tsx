@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
 
 interface WeeklyStats {
@@ -35,11 +35,11 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
         nextWeekFocus: '',
     })
 
-    const fetchStats = async () => {
+    const fetchStats = useCallback(async () => {
         if (!weeklyPlanId) return
         setLoading(true)
         try {
-            const response = await fetch(`/api/weekly-plan?userId=default-user`)
+            const response = await fetch(`/api/weekly-plan`)
             const data = await response.json()
 
             if (data.success && data.data?.days) {
@@ -82,13 +82,13 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
         } finally {
             setLoading(false)
         }
-    }
+    }, [weeklyPlanId])
 
     useEffect(() => {
         if (isOpen && weeklyPlanId) {
             fetchStats()
         }
-    }, [isOpen, weeklyPlanId])
+    }, [isOpen, weeklyPlanId, fetchStats])
 
     const handleSaveReflection = () => {
         // Save to localStorage for now

@@ -8,6 +8,7 @@ interface Goal {
     name: string
     type: string
     estimatedMinutes: number
+    currentStreak?: number
 }
 
 interface FocusSession {
@@ -235,6 +236,54 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    const saveSession = useCallback(async () => {
+        if (!sessionStartTime) return
+
+        const selectedGoal = goals.find(g => g.id === selectedGoalId)
+        const session: FocusSession = {
+            id: Date.now().toString(),
+            goalId: selectedGoalId,
+            goalName: selectedGoal?.name || null,
+            duration: workDuration,
+            completedAt: new Date().toISOString(),
+        }
+
+        // Save to localStorage first (quick)
+        const newSessions = [session, ...sessions].slice(0, 10)
+        setSessions(newSessions)
+        localStorage.setItem('focusSessions', JSON.stringify(newSessions))
+
+        // Then persist to database
+        try {
+            const response = await fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    duration: workDuration,
+                    goalId: selectedGoalId,
+                    goalName: selectedGoal?.name,
+                    completed: true,
+                }),
+            })
+
+            // Check if this triggered a milestone (streak increase)
+            if (response.ok && selectedGoalId) {
+                // Refetch the goal to get updated streak
+                const goalRes = await fetch(`/api/goals`)
+                const goalData = await goalRes.json()
+                if (goalData.success) {
+                    const updatedGoal = goalData.data.find((g: Goal) => g.id === selectedGoalId)
+                    if (updatedGoal && updatedGoal.currentStreak > (selectedGoal?.currentStreak || 0)) {
+                        toast.success(`🔥 Streak milestone! ${updatedGoal.currentStreak} days!`)
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Failed to save session to DB:', error)
+            // Session is still saved locally
+        }
+    }, [sessionStartTime, goals, selectedGoalId, workDuration, sessions])
+
     // Timer logic
     useEffect(() => {
         if (isActive && timeLeft > 0) {
@@ -274,7 +323,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         return () => {
             if (timerRef.current) clearInterval(timerRef.current)
         }
-    }, [isActive, timeLeft, isBreak, workDuration, breakDuration, goals, selectedGoalId])
+    }, [isActive, timeLeft, isBreak, workDuration, breakDuration, goals, selectedGoalId, saveSession])
 
     const playNotificationSound = () => {
         try {
@@ -301,61 +350,6 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             }, 300)
         } catch (e) {
             console.log('Audio notification failed', e)
-        }
-    }
-
-    const saveSession = async () => {
-        if (!sessionStartTime) return
-
-        const selectedGoal = goals.find(g => g.id === selectedGoalId)
-        const session: FocusSession = {
-            id: Date.now().toString(),
-            goalId: selectedGoalId,
-            goalName: selectedGoal?.name || null,
-            duration: workDuration,
-            completedAt: new Date().toISOString(),
-        }
-
-        // Save to localStorage first (quick)
-        const newSessions = [session, ...sessions].slice(0, 10)
-        setSessions(newSessions)
-        localStorage.setItem('focusSessions', JSON.stringify(newSessions))
-
-        // Then persist to database
-        try {
-            const response = await fetch('/api/focus-sessions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: 'default-user',
-                    duration: workDuration,
-                    goalId: selectedGoalId,
-                    goalName: selectedGoal?.name,
-                    completed: true,
-                }),
-            })
-
-            // Check if this triggered a milestone (streak increase)
-            if (response.ok && selectedGoalId) {
-                // Refetch the goal to get updated streak
-                const goalRes = await fetch(`/api/goals?userId=default-user`)
-                const goalData = await goalRes.json()
-                if (goalData.success) {
-                    const updatedGoal = goalData.data.find((g: Goal) => g.id === selectedGoalId)
-                    if (updatedGoal) {
-                        // Check milestone thresholds
-                        const milestoneThresholds = [7, 10, 21, 30, 50, 75, 100, 150, 200, 365]
-                        if (milestoneThresholds.includes(updatedGoal.currentStreak)) {
-                            toast.success(`🎉 ${updatedGoal.currentStreak} Day Streak!`, {
-                                description: `Amazing progress on ${selectedGoal?.name}!`,
-                            })
-                        }
-                    }
-                }
-            }
-        } catch (error) {
-            console.error('Failed to save session to DB:', error)
-            // Session is still saved locally
         }
     }
 

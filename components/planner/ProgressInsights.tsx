@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 interface GoalInsight {
     goalId: string
@@ -23,11 +23,7 @@ export default function ProgressInsights({ userId = 'default-user' }: ProgressIn
     const [loading, setLoading] = useState(true)
     const [period, setPeriod] = useState<'week' | 'month'>('month')
 
-    useEffect(() => {
-        fetchInsights()
-    }, [period])
-
-    const fetchInsights = async () => {
+    const fetchInsights = useCallback(async () => {
         setLoading(true)
         try {
             const response = await fetch(`/api/goals?userId=${userId}`)
@@ -68,7 +64,11 @@ export default function ProgressInsights({ userId = 'default-user' }: ProgressIn
         } finally {
             setLoading(false)
         }
-    }
+    }, [userId])
+
+    useEffect(() => {
+        fetchInsights()
+    }, [fetchInsights])
 
     const getTrendIcon = (trend: 'up' | 'down' | 'stable') => {
         switch (trend) {
