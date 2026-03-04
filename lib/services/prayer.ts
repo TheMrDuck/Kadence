@@ -17,28 +17,41 @@ export async function getPrayerTimes(userId: string = 'default-user') {
 
         // Refresh from API if needed
         if (!prayerTime || shouldRefreshPrayerTimes(prayerTime.updatedAt)) {
-            const times = await fetchPrayerTimes()
+            const result = await fetchPrayerTimes()
+            if (!result.success || !result.prayerTimes) {
+                if (!prayerTime) return null
+                // Return transformed existing data
+                return {
+                    fajr: prayerTime.fajr,
+                    dhuhr: prayerTime.dhuhr,
+                    asr: prayerTime.asr,
+                    maghrib: prayerTime.maghrib,
+                    isha: prayerTime.isha,
+                    lastUpdated: prayerTime.updatedAt,
+                }
+            }
+            const times = result.prayerTimes
 
             prayerTime = await prisma.prayerTime.upsert({
                 where: {
                     userId_date: { userId, date: today },
                 },
                 update: {
-                    fajr: times.fajr,
-                    dhuhr: times.dhuhr,
-                    asr: times.asr,
-                    maghrib: times.maghrib,
-                    isha: times.isha,
+                    fajr: times.Fajr,
+                    dhuhr: times.Dhuhr,
+                    asr: times.Asr,
+                    maghrib: times.Maghrib,
+                    isha: times.Isha,
                     updatedAt: new Date(),
                 },
                 create: {
                     userId,
                     date: today,
-                    fajr: times.fajr,
-                    dhuhr: times.dhuhr,
-                    asr: times.asr,
-                    maghrib: times.maghrib,
-                    isha: times.isha,
+                    fajr: times.Fajr,
+                    dhuhr: times.Dhuhr,
+                    asr: times.Asr,
+                    maghrib: times.Maghrib,
+                    isha: times.Isha,
                 },
             })
         }

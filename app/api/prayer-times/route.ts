@@ -24,7 +24,14 @@ export async function GET(request: NextRequest) {
 
         // If no cached data or needs refresh, fetch from API
         if (!prayerTime || shouldRefreshPrayerTimes(prayerTime.updatedAt)) {
-            const times = await fetchPrayerTimes()
+            const result = await fetchPrayerTimes()
+            if (!result.success || !result.prayerTimes) {
+                return NextResponse.json(
+                    { success: false, error: result.error || 'Failed to fetch prayer times' },
+                    { status: 500 }
+                )
+            }
+            const times = result.prayerTimes
 
             prayerTime = await prisma.prayerTime.upsert({
                 where: {
@@ -34,21 +41,21 @@ export async function GET(request: NextRequest) {
                     },
                 },
                 update: {
-                    fajr: times.fajr,
-                    dhuhr: times.dhuhr,
-                    asr: times.asr,
-                    maghrib: times.maghrib,
-                    isha: times.isha,
+                    fajr: times.Fajr,
+                    dhuhr: times.Dhuhr,
+                    asr: times.Asr,
+                    maghrib: times.Maghrib,
+                    isha: times.Isha,
                     updatedAt: new Date(),
                 },
                 create: {
                     userId,
                     date: today,
-                    fajr: times.fajr,
-                    dhuhr: times.dhuhr,
-                    asr: times.asr,
-                    maghrib: times.maghrib,
-                    isha: times.isha,
+                    fajr: times.Fajr,
+                    dhuhr: times.Dhuhr,
+                    asr: times.Asr,
+                    maghrib: times.Maghrib,
+                    isha: times.Isha,
                 },
             })
         }
@@ -84,7 +91,14 @@ export async function POST(request: NextRequest) {
         const today = startOfDay(new Date())
 
         // Force refresh prayer times
-        const times = await fetchPrayerTimes()
+        const result = await fetchPrayerTimes()
+        if (!result.success || !result.prayerTimes) {
+            return NextResponse.json(
+                { success: false, error: result.error || 'Failed to fetch prayer times' },
+                { status: 500 }
+            )
+        }
+        const times = result.prayerTimes
 
         const prayerTime = await prisma.prayerTime.upsert({
             where: {
@@ -94,21 +108,21 @@ export async function POST(request: NextRequest) {
                 },
             },
             update: {
-                fajr: times.fajr,
-                dhuhr: times.dhuhr,
-                asr: times.asr,
-                maghrib: times.maghrib,
-                isha: times.isha,
+                fajr: times.Fajr,
+                dhuhr: times.Dhuhr,
+                asr: times.Asr,
+                maghrib: times.Maghrib,
+                isha: times.Isha,
                 updatedAt: new Date(),
             },
             create: {
                 userId,
                 date: today,
-                fajr: times.fajr,
-                dhuhr: times.dhuhr,
-                asr: times.asr,
-                maghrib: times.maghrib,
-                isha: times.isha,
+                fajr: times.Fajr,
+                dhuhr: times.Dhuhr,
+                asr: times.Asr,
+                maghrib: times.Maghrib,
+                isha: times.Isha,
             },
         })
 

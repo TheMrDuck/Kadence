@@ -111,3 +111,10 @@ export function validatePrayerTime(time: string): boolean {
     const match = time.trim().match(/^([0-1]?[0-9]|2[0-3]):([0-5][0-9])$/)
     return match !== null
 }
+
+export function shouldRefreshPrayerTimes(updatedAt: Date | null): boolean {
+    if (!updatedAt) return true
+    const now = new Date()
+    const hoursSinceUpdate = (now.getTime() - updatedAt.getTime()) / (1000 * 60 * 60)
+    return hoursSinceUpdate >= 24
+}
