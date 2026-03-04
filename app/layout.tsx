@@ -17,6 +17,10 @@ export const metadata: Metadata = {
     title: 'Daily Schedule & Student Dashboard',
     description: 'A comprehensive dashboard for students.',
     manifest: '/manifest.json',
+    icons: {
+        icon: '/icon.svg',
+        apple: '/icon.svg',
+    },
     themeColor: '#6366f1',
     viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
     appleWebApp: {
