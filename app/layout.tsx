@@ -18,8 +18,8 @@ export const metadata: Metadata = {
     description: 'A comprehensive dashboard for students.',
     manifest: '/manifest.json',
     icons: {
-        icon: '/icon.svg',
-        apple: '/icon.svg',
+        icon: '/icon-192.png',
+        apple: '/icon-192.png',
     },
     themeColor: '#6366f1',
     viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
