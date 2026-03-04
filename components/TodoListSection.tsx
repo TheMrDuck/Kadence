@@ -107,7 +107,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    userId: 'default-user',
                     title: newTodoTitle,
                     description: newTodoDescription || undefined,
                     priority: newTodoPriority,
@@ -242,20 +241,20 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             placeholder="Add a new task..."
                             className="w-full px-4 py-3 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                         />
-                        <div className="flex flex-col md:flex-row gap-2">
+                        <div className="flex flex-col sm:flex-row gap-2 flex-wrap sm:flex-nowrap items-stretch sm:items-center">
                             <input
                                 type="text"
                                 aria-label="Task description"
                                 value={newTodoDescription}
                                 onChange={(e) => setNewTodoDescription(e.target.value)}
                                 placeholder="Description (optional)"
-                                className="flex-1 px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+                                className="min-w-0 flex-1 px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
                             />
                             <select
                                 aria-label="Task priority"
                                 value={newTodoPriority}
                                 onChange={(e) => setNewTodoPriority(e.target.value)}
-                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring whitespace-nowrap"
                             >
                                 <option value="low">Low</option>
                                 <option value="medium">Medium</option>
@@ -266,13 +265,13 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 aria-label="Due date"
                                 value={newTodoDueDate}
                                 onChange={(e) => setNewTodoDueDate(e.target.value)}
-                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring whitespace-nowrap"
                             />
                             {/* Recurring Toggle */}
                             <button
                                 type="button"
                                 onClick={() => setNewTodoRecurring(!newTodoRecurring)}
-                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors shrink-0 ${
                                     newTodoRecurring
                                         ? 'bg-blue-500 text-white'
                                         : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
@@ -283,7 +282,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             </button>
                             <button
                                 type="submit"
-                                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold"
+                                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold shrink-0"
                             >
                                 Add
                             </button>
