@@ -65,12 +65,12 @@ export default async function WeekPage({
     const plan = await getWeekPlan(currentWeekStart)
 
     return (
-        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
-            <div className="max-w-6xl mx-auto space-y-6">
+        <main className="min-h-screen bg-background text-foreground p-3 md:p-8">
+            <div className="max-w-6xl mx-auto space-y-4 md:space-y-6">
                 {/* Navigation */}
                 <nav className="flex items-center justify-between">
-                    <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">
-                        ← Back to Dashboard
+                    <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base">
+                        ← <span className="hidden md:inline">Back to Dashboard</span><span className="md:hidden">Home</span>
                     </Link>
                     <div className="flex items-center gap-2">
                         {plan && <WeeklyReview weeklyPlanId={plan.id} />}

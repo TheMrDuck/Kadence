@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import ThemeToggle from '@/components/ThemeToggle'
 import NavigationBar from '@/components/NavigationBar'
+import BottomNav from '@/components/BottomNav'
 import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
 import OnboardingFlow from '@/components/OnboardingFlow'
 import PageTransition from '@/components/PageTransition'
@@ -32,10 +33,18 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={`${outfit.className} min-h-screen bg-background text-foreground transition-colors duration-300`}>
+            <body className={`${outfit.className} min-h-screen bg-background text-foreground transition-colors duration-300 pb-20 md:pb-0`}>
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                     <div className="flex flex-col min-h-screen">
-                        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                        <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden">
+                            <div className="flex h-14 items-center justify-between px-4">
+                                <a className="font-bold flex items-center space-x-2" href="/">
+                                    🎓 <span>EduDash</span>
+                                </a>
+                                <ThemeToggle />
+                            </div>
+                        </header>
+                        <header className="hidden md:flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                             <div className="container flex h-14 items-center justify-between">
                                 <div className="flex items-center gap-4 md:gap-6">
                                     <a className="font-bold flex items-center space-x-2" href="/">
@@ -49,12 +58,13 @@ export default function RootLayout({
                             </div>
                         </header>
                         <KeyboardShortcutsProvider>
-                            <main className="flex-1 container py-6">
+                            <main className="flex-1 container py-4 md:py-6 px-3 md:px-4">
                                 <PageTransition>
                                     {children}
                                 </PageTransition>
                             </main>
                         </KeyboardShortcutsProvider>
+                        <BottomNav />
                     </div>
                     <OnboardingFlow />
                     <ServiceWorkerRegistration />

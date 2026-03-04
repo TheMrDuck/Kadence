@@ -90,6 +90,20 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Mobile-first responsive adjustments */
+  @media (max-width: 768px) {
+    .container {
+      @apply px-3;
+    }
+  }
+}
+
+/* Safe area for bottom navigation on notched devices */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 /* Toast slide-in animation */

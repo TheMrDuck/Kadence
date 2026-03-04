@@ -142,23 +142,23 @@ export default async function Home() {
                     </div>
                 </div>
 
-                {/* Main Grid - Clean 2-column layout */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Main Grid - Mobile single column, tablet/desktop 2-column */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
 
-                    {/* Left Column */}
-                    <div className="space-y-6">
+                    {/* Left Column - Mobile order: 1 */}
+                    <div className="space-y-4 md:space-y-6 order-1">
+                        {/* To-Do List - First on mobile */}
+                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+
                         {/* Schedule - For university classes when semester starts */}
                         <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
 
                         {/* Daily Habits */}
                         <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
-
-                        {/* To-Do List */}
-                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
                     </div>
 
-                    {/* Right Column */}
-                    <div className="space-y-6">
+                    {/* Right Column - Mobile order: 2 */}
+                    <div className="space-y-4 md:space-y-6 order-2">
                         {/* Prayer Times */}
                         <PrayerTimesSection initialData={prayerTimes} />
 

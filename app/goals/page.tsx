@@ -14,12 +14,12 @@ export default async function GoalsPage() {
     const goals = await getGoals('default-user')
 
     return (
-        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
+        <main className="min-h-screen bg-background text-foreground p-3 md:p-8">
             <div className="max-w-6xl mx-auto">
                 {/* Navigation */}
-                <nav className="mb-8 flex items-center justify-between">
-                    <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">
-                        ← Back to Dashboard
+                <nav className="mb-4 md:mb-8 flex items-center justify-between">
+                    <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base">
+                        ← <span className="hidden md:inline">Back to Dashboard</span><span className="md:hidden">Home</span>
                     </Link>
                 </nav>
 
