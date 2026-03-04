@@ -1,4 +1,4 @@
-const CACHE_NAME = 'learning-os-v1';
+const CACHE_NAME = 'learning-os-v2';
 const STATIC_ASSETS = [
     '/',
     '/focus',
@@ -7,6 +7,8 @@ const STATIC_ASSETS = [
     '/stats',
     '/settings',
     '/manifest.json',
+    '/icon-192.png',
+    '/icon-512.png',
 ];
 
 // Install event - cache static assets
@@ -88,6 +90,9 @@ self.addEventListener('fetch', (event) => {
                     });
                 }
                 return response;
+            }).catch(() => {
+                // Return empty response for failed icon requests
+                return new Response('', { status: 404 });
             });
         })
     );
@@ -100,8 +105,8 @@ self.addEventListener('push', (event) => {
     const data = event.data.json();
     const options = {
         body: data.body,
-        icon: '/icon-192x192.png',
-        badge: '/icon-192x192.png',
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
         vibrate: [100, 50, 100],
         data: {
             url: data.url || '/',
