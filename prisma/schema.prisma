@@ -36,6 +36,27 @@ model User {
   goals               Goal[]
   weeklyPlans         WeeklyPlan[]
   weekTemplates       WeekTemplate[]
+  
+  // Snapshots for backup/restore
+  snapshots           Snapshot[]
+}
+
+// Snapshot - Save/restore goals and progress state
+model Snapshot {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label       String?  // Optional label for the snapshot
+  createdAt   DateTime @default(now())
+  
+  // Full state data
+  goals       Json     // All goals with their current state
+  subGoals    Json     // All subgoals
+  learningPaths Json   // Learning paths state
+  technicalCourses Json // Technical courses state
+  globalStreak Json    // Global streak state
+  
+  @@index([userId])
 }
 
 model ScheduleItem {

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import ThemeScheduler from '@/components/ThemeScheduler'
 import { restartOnboarding } from '@/components/OnboardingFlow'
 import { exportGoalsToCSV, exportSessionsToCSV, downloadFile } from '@/lib/export'
+import SnapshotManager from '@/components/SnapshotManager'
 
 interface ArchivedGoal {
     id: string
@@ -458,6 +459,11 @@ export default function SettingsPage() {
                     </div>
                 </div>
             )}
+
+            {/* Snapshots */}
+            <div className="bg-card p-4 md:p-6 rounded-xl border border-border">
+                <SnapshotManager />
+            </div>
 
             {/* Save Button */}
             <button
