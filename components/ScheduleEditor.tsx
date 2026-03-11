@@ -3,112 +3,217 @@
 import { useState } from 'react'
 import { ScheduleItem } from '@/types'
 import { upsertScheduleItem, deleteScheduleItem } from '@/app/actions/schedule'
+import { toast } from 'sonner'
 
 interface ScheduleEditorProps {
     items: ScheduleItem[]
     onClose: () => void
 }
 
+const ALL_DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+const DAY_FULL: Record<string, string> = {
+    'Sat': 'Saturday',
+    'Sun': 'Sunday',
+    'Mon': 'Monday',
+    'Tue': 'Tuesday',
+    'Wed': 'Wednesday',
+    'Thu': 'Thursday',
+    'Fri': 'Friday',
+}
+
 export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) {
     const [editingItem, setEditingItem] = useState<Partial<ScheduleItem> | null>(null)
+    const [selectedDays, setSelectedDays] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
+
+    const toggleDay = (dayShort: string) => {
+        const fullDay = DAY_FULL[dayShort]
+        setSelectedDays(prev =>
+            prev.includes(fullDay)
+                ? prev.filter(d => d !== fullDay)
+                : [...prev, fullDay]
+        )
+    }
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!editingItem) return
 
         setLoading(true)
-        const result = await upsertScheduleItem({
-            id: editingItem.id,
-            title: editingItem.title!,
-            dayOfWeek: editingItem.dayOfWeek || 'Sunday',
-            startTime: editingItem.startTime!,
-            endTime: editingItem.endTime!,
-            type: editingItem.type || 'lecture'
-        })
-        setLoading(false)
-        if (result.success) {
-            setEditingItem(null)
+
+        if (editingItem.id) {
+            // Editing existing: update single item
+            const result = await upsertScheduleItem({
+                id: editingItem.id,
+                title: editingItem.title!,
+                dayOfWeek: editingItem.dayOfWeek || 'Sunday',
+                startTime: editingItem.startTime!,
+                endTime: editingItem.endTime!,
+                type: editingItem.type || 'lecture'
+            })
+            if (result.success) {
+                toast.success('Class updated')
+                setEditingItem(null)
+                setSelectedDays([])
+            }
+        } else {
+            // Creating new: one item per selected day
+            const daysToCreate = selectedDays.length > 0 ? selectedDays : ['Sunday']
+
+            let successCount = 0
+            for (const day of daysToCreate) {
+                const result = await upsertScheduleItem({
+                    title: editingItem.title!,
+                    dayOfWeek: day,
+                    startTime: editingItem.startTime!,
+                    endTime: editingItem.endTime!,
+                    type: editingItem.type || 'lecture'
+                })
+                if (result.success) successCount++
+            }
+
+            if (successCount > 0) {
+                toast.success(`Added to ${successCount} day${successCount > 1 ? 's' : ''}`)
+                setEditingItem(null)
+                setSelectedDays([])
+            }
         }
+
+        setLoading(false)
     }
 
     const handleDelete = async (id: string) => {
         if (!confirm('Are you sure you want to delete this?')) return
         setLoading(true)
         await deleteScheduleItem(id)
+        toast.info('Class deleted')
         setLoading(false)
     }
+
+    const handleEdit = (item: ScheduleItem) => {
+        setEditingItem(item)
+        setSelectedDays([item.dayOfWeek])
+    }
+
+    const handleStartNew = () => {
+        setEditingItem({})
+        setSelectedDays([])
+    }
+
+    // Group items by title + time for display
+    const groupedItems = items.reduce((acc, item) => {
+        const key = `${item.title}|${item.startTime}|${item.endTime}`
+        if (!acc[key]) {
+            acc[key] = { ...item, days: [item.dayOfWeek] }
+        } else {
+            acc[key].days.push(item.dayOfWeek)
+        }
+        return acc
+    }, {} as Record<string, ScheduleItem & { days: string[] }>)
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in p-4">
             <div className="bg-card w-full max-w-2xl rounded-2xl shadow-2xl border border-border flex flex-col max-h-[90vh]">
                 <div className="p-6 border-b border-border flex justify-between items-center">
                     <h2 className="text-2xl font-bold text-foreground">Manage Schedule</h2>
-                    <button onClick={onClose} className="text-muted-foreground hover:text-foreground">✕</button>
+                    <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl">✕</button>
                 </div>
 
                 <div className="p-6 overflow-y-auto flex-1">
                     {/* Form for Adding/Editing */}
-                    <div className="bg-secondary/50 p-4 rounded-xl mb-8 border border-border">
+                    <div className="bg-secondary/50 p-5 rounded-xl mb-8 border border-border">
                         <h3 className="font-semibold text-foreground mb-4">
                             {editingItem?.id ? 'Edit Class' : 'Add New Class'}
                         </h3>
-                        <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <input
-                                className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
-                                placeholder="Title (e.g., AI Lecture)"
-                                value={editingItem?.title || ''}
-                                onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
-                                required
-                            />
-                            <select
-                                className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
-                                value={editingItem?.dayOfWeek || 'Sunday'}
-                                onChange={e => setEditingItem({ ...editingItem, dayOfWeek: e.target.value })}
-                            >
-                                {['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(day => (
-                                    <option key={day} value={day}>{day}</option>
-                                ))}
-                            </select>
-                            <input
-                                type="time"
-                                className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
-                                value={editingItem?.startTime || ''}
-                                onChange={e => setEditingItem({ ...editingItem, startTime: e.target.value })}
-                                required
-                            />
-                            <input
-                                type="time"
-                                className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
-                                value={editingItem?.endTime || ''}
-                                onChange={e => setEditingItem({ ...editingItem, endTime: e.target.value })}
-                                required
-                            />
-                            <select
-                                className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
-                                value={editingItem?.type || 'lecture'}
-                                onChange={e => setEditingItem({ ...editingItem, type: e.target.value })}
-                            >
-                                <option value="lecture">📚 Lecture</option>
-                                <option value="transportation">🚗 Transportation</option>
-                                <option value="lab">💻 Lab</option>
-                            </select>
-                            <div className="md:col-span-2 flex justify-end gap-2">
+                        <form onSubmit={handleSave} className="space-y-4">
+                            {/* Title and Type row */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <input
+                                    className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
+                                    placeholder="Title (e.g., AI Lecture)"
+                                    value={editingItem?.title || ''}
+                                    onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
+                                    required
+                                />
+                                <select
+                                    className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
+                                    value={editingItem?.type || 'lecture'}
+                                    onChange={e => setEditingItem({ ...editingItem, type: e.target.value })}
+                                >
+                                    <option value="lecture">📚 Lecture</option>
+                                    <option value="transportation">🚗 Transportation</option>
+                                    <option value="lab">💻 Lab</option>
+                                </select>
+                            </div>
+
+                            {/* Day selector circles */}
+                            <div>
+                                <label className="text-xs text-muted-foreground mb-2 block">
+                                    {editingItem?.id ? 'Day' : 'Select days'}
+                                </label>
+                                <div className="flex gap-2 justify-center">
+                                    {ALL_DAYS.map(dayShort => {
+                                        const fullDay = DAY_FULL[dayShort]
+                                        const isSelected = selectedDays.includes(fullDay)
+                                        return (
+                                            <button
+                                                key={dayShort}
+                                                type="button"
+                                                onClick={() => toggleDay(dayShort)}
+                                                className={`w-10 h-10 rounded-full text-xs font-semibold transition-all duration-200
+                                                    ${isSelected
+                                                        ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 scale-110'
+                                                        : 'bg-secondary/80 text-muted-foreground hover:bg-secondary hover:text-foreground hover:scale-105'
+                                                    }`}
+                                            >
+                                                {dayShort}
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Time inputs */}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-xs text-muted-foreground mb-1 block">Start time</label>
+                                    <input
+                                        type="time"
+                                        className="bg-input border border-input rounded-lg px-4 py-2 text-foreground w-full"
+                                        value={editingItem?.startTime || ''}
+                                        onChange={e => setEditingItem({ ...editingItem, startTime: e.target.value })}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs text-muted-foreground mb-1 block">End time</label>
+                                    <input
+                                        type="time"
+                                        className="bg-input border border-input rounded-lg px-4 py-2 text-foreground w-full"
+                                        value={editingItem?.endTime || ''}
+                                        onChange={e => setEditingItem({ ...editingItem, endTime: e.target.value })}
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex justify-end gap-2 pt-2">
                                 {editingItem?.id && (
                                     <button
                                         type="button"
-                                        onClick={() => setEditingItem(null)}
-                                        className="px-4 py-2 text-muted-foreground hover:text-foreground"
+                                        onClick={() => { setEditingItem(null); setSelectedDays([]) }}
+                                        className="px-4 py-2 text-muted-foreground hover:text-foreground rounded-lg"
                                     >
                                         Cancel
                                     </button>
                                 )}
                                 <button
                                     type="submit"
-                                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50"
-                                    disabled={loading}
+                                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50 transition-all"
+                                    disabled={loading || (!editingItem?.id && selectedDays.length === 0)}
                                 >
-                                    {loading ? 'Saving...' : (editingItem?.id ? 'Update' : 'Add Class')}
+                                    {loading ? 'Saving...' : (editingItem?.id ? 'Update' : `Add Class${selectedDays.length > 1 ? ` (${selectedDays.length} days)` : ''}`)}
                                 </button>
                             </div>
                         </form>
@@ -116,17 +221,20 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
 
                     {/* List of Existing Items */}
                     <div className="space-y-2">
-                        {items.map(item => (
+                        {Object.values(groupedItems).map(item => (
                             <div key={item.id} className="flex items-center justify-between p-3 bg-card border border-border rounded-lg group">
                                 <div>
                                     <div className="font-semibold text-foreground">{item.title}</div>
                                     <div className="text-xs text-muted-foreground">
-                                        {item.dayOfWeek} • {item.startTime} - {item.endTime}
+                                        {item.days.length > 1
+                                            ? item.days.map(d => d.slice(0, 3)).join(', ')
+                                            : item.dayOfWeek
+                                        } • {item.startTime} - {item.endTime}
                                     </div>
                                 </div>
                                 <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
-                                        onClick={() => setEditingItem(item)}
+                                        onClick={() => handleEdit(item)}
                                         className="p-2 text-blue-400 hover:bg-blue-400/10 rounded"
                                     >
                                         ✎

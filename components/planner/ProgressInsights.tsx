@@ -40,19 +40,15 @@ export default function ProgressInsights({ userId = 'default-user' }: ProgressIn
                     progressValue: number
                     estimatedMinutes: number
                 }) => {
-                    // Simulate insights calculation (in production, this would come from the API)
-                    const daysWorked = Math.floor(Math.random() * 20) + 5
-                    const avgMinutes = goal.estimatedMinutes || 60
-
                     return {
                         goalId: goal.id,
                         goalName: goal.name,
                         goalType: goal.type,
-                        daysWorked,
-                        totalMinutes: daysWorked * avgMinutes,
+                        daysWorked: 0,
+                        totalMinutes: 0,
                         currentStreak: goal.currentStreak,
                         longestStreak: goal.longestStreak,
-                        avgMinutesPerSession: avgMinutes,
+                        avgMinutesPerSession: goal.estimatedMinutes || 60,
                         trend: goal.currentStreak > 3 ? 'up' : goal.currentStreak === 0 ? 'down' : 'stable',
                     }
                 })
