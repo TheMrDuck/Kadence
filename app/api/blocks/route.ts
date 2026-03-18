@@ -108,11 +108,11 @@ export async function PATCH(request: NextRequest) {
 // PUT - Reschedule a block to a different date
 export async function PUT(request: NextRequest) {
     try {
-        const { blockId, targetDate, dayOfWeek: clientDayOfWeek } = await request.json()
+        const { blockId, targetDate, dateString, dayOfWeek: clientDayOfWeek } = await request.json()
 
-        if (!blockId || !targetDate) {
+        if (!blockId || (!targetDate && !dateString)) {
             return NextResponse.json(
-                { success: false, error: 'blockId and targetDate are required' },
+                { success: false, error: 'blockId and targetDate/dateString are required' },
                 { status: 400 }
             )
         }
@@ -128,25 +128,37 @@ export async function PUT(request: NextRequest) {
             )
         }
 
-        const newDate = new Date(targetDate)
-        newDate.setHours(0, 0, 0, 0)
+        // Construct date in UTC to avoid server timezone issues
+        // Prefer explicit dateString (YYYY-MM-DD) from client
+        let newDate: Date
+        if (dateString) {
+            // Parse "2026-03-18" as UTC midnight
+            const [year, month, day] = dateString.split('-').map(Number)
+            newDate = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0))
+        } else {
+            // Fallback: parse ISO string but keep its UTC date
+            const parsed = new Date(targetDate)
+            newDate = new Date(Date.UTC(
+                parsed.getUTCFullYear(),
+                parsed.getUTCMonth(),
+                parsed.getUTCDate(),
+                0, 0, 0, 0
+            ))
+        }
 
-        // Use client-provided dayOfWeek if available, otherwise calculate from server
-        const dayOfWeek = clientDayOfWeek || newDate.toLocaleDateString('en-US', { weekday: 'long' })
+        // Use client-provided dayOfWeek (reliable) or compute from UTC date
+        const dayOfWeek = clientDayOfWeek ||
+            newDate.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
 
         // Get current max order for the target day
-        console.log('Rescheduling block:', blockId, 'to date:', newDate, 'day:', dayOfWeek)
-
         const maxOrder = await prisma.dailyBlock.findFirst({
             where: {
                 weeklyPlanId: block.weeklyPlanId,
-                date: newDate,
+                dayOfWeek: dayOfWeek,
             },
             orderBy: { order: 'desc' },
             select: { order: true },
         })
-
-        console.log('Max order for target day:', maxOrder)
 
         const updatedBlock = await prisma.dailyBlock.update({
             where: { id: blockId },
