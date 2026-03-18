@@ -28,17 +28,32 @@ function getWeekNumber(date: Date): number {
 }
 
 async function getWeekPlan(weekStart: Date) {
+    // Use a range query (±1 day) to handle timezone drift between
+    // server environments (Vercel in UTC-5 vs user in UTC+3)
+    const rangeStart = new Date(weekStart)
+    rangeStart.setDate(rangeStart.getDate() - 1)
+    const rangeEnd = new Date(weekStart)
+    rangeEnd.setDate(rangeEnd.getDate() + 1)
+
     const plan = await prisma.weeklyPlan.findFirst({
         where: {
             userId: 'default-user',
-            weekStart: weekStart,
+            weekStart: {
+                gte: rangeStart,
+                lte: rangeEnd,
+            },
         },
         include: {
             days: {
-                include: { goal: true },
+                include: {
+                    goal: {
+                        include: { subGoals: { orderBy: { order: 'asc' } } }
+                    }
+                },
                 orderBy: [{ date: 'asc' }, { order: 'asc' }],
             },
         },
+        orderBy: { weekStart: 'desc' },
     })
 
     return plan

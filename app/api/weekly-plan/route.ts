@@ -62,11 +62,9 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
     }
 
     // Calculate average for last 4 weeks
-    // (simplified - in production would query more weeks)
     context.averageCompletionLast4Weeks = context.lastWeekCompletionRate
 
     // Determine energy level
-    // If completion was high and few missed days, user has high energy
     if (context.lastWeekCompletionRate > 0.85 && context.missedDays.length <= 1) {
         context.energyLevel = 'high'
     } else if (context.lastWeekCompletionRate < 0.5 || context.missedDays.length >= 3) {
@@ -91,11 +89,21 @@ export async function GET(request: NextRequest) {
         weekStart.setDate(now.getDate() - daysToSubtract)
         weekStart.setHours(0, 0, 0, 0)
 
+        // Use a range query (±1 day) to handle timezone drift between
+        // server environments (Vercel in UTC-5 vs user in UTC+3)
+        const rangeStart = new Date(weekStart)
+        rangeStart.setDate(rangeStart.getDate() - 1)
+        const rangeEnd = new Date(weekStart)
+        rangeEnd.setDate(rangeEnd.getDate() + 1)
+
         // Find existing plan for this week
         const existingPlan = await prisma.weeklyPlan.findFirst({
             where: {
                 userId,
-                weekStart: weekStart,
+                weekStart: {
+                    gte: rangeStart,
+                    lte: rangeEnd,
+                },
             },
             include: {
                 days: {
@@ -107,6 +115,7 @@ export async function GET(request: NextRequest) {
                     orderBy: [{ date: 'asc' }, { order: 'asc' }],
                 },
             },
+            orderBy: { weekStart: 'desc' },
         })
 
         if (existingPlan) {
@@ -276,9 +285,21 @@ export async function DELETE(request: NextRequest) {
         weekStart.setDate(now.getDate() - daysToSubtract)
         weekStart.setHours(0, 0, 0, 0)
 
+        // Use range to handle timezone drift
+        const rangeStart = new Date(weekStart)
+        rangeStart.setDate(rangeStart.getDate() - 1)
+        const rangeEnd = new Date(weekStart)
+        rangeEnd.setDate(rangeEnd.getDate() + 1)
+
         // Delete the current week's plan (cascade deletes daily blocks)
         const deleted = await prisma.weeklyPlan.deleteMany({
-            where: { userId, weekStart },
+            where: {
+                userId,
+                weekStart: {
+                    gte: rangeStart,
+                    lte: rangeEnd,
+                },
+            },
         })
 
         return NextResponse.json({
