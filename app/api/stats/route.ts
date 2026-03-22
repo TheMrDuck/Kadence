@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { format } from 'date-fns'
+import { format, subDays, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns'
 import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
         const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
         const includeActivity = searchParams.get('activity') === 'true'
+        const includeWeekly = searchParams.get('weekly') === 'true'
 
         // Get activity history if requested
         let activityHistory: { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }[] = []
@@ -74,11 +75,91 @@ export async function GET(request: NextRequest) {
         const streakBonus = streak?.currentStreak || 0
         const totalXp = (allCompletedCount * 20) + (streakBonus * 100)
 
+        // Weekly comparison data
+        let weeklyData: {
+            daily: { name: string; thisWeek: number; lastWeek: number; productivity: number }[]
+            totalThisWeek: number
+            totalLastWeek: number
+            improvement: number
+        } | null = null
+        if (includeWeekly) {
+            const today = new Date()
+            
+            // This week
+            const thisWeekStart = startOfWeek(today, { weekStartsOn: 1 })
+            const thisWeekEnd = endOfWeek(today, { weekStartsOn: 1 })
+            
+            // Last week
+            const lastWeekStart = subDays(thisWeekStart, 7)
+            const lastWeekEnd = subDays(thisWeekEnd, 7)
+
+            // Get todos completed this week
+            const thisWeekTodos = await prisma.todoItem.findMany({
+                where: {
+                    userId,
+                    isCompleted: true,
+                    completedAt: {
+                        gte: thisWeekStart,
+                        lte: thisWeekEnd
+                    }
+                }
+            })
+
+            // Get todos completed last week
+            const lastWeekTodos = await prisma.todoItem.findMany({
+                where: {
+                    userId,
+                    isCompleted: true,
+                    completedAt: {
+                        gte: lastWeekStart,
+                        lte: lastWeekEnd
+                    }
+                }
+            })
+
+            // Group by day
+            const thisWeekByDay = new Map<string, number>()
+            const lastWeekByDay = new Map<string, number>()
+
+            thisWeekTodos.forEach(todo => {
+                if (todo.completedAt) {
+                    const dayName = days[todo.completedAt.getDay()]
+                    thisWeekByDay.set(dayName, (thisWeekByDay.get(dayName) || 0) + 1)
+                }
+            })
+
+            lastWeekTodos.forEach(todo => {
+                if (todo.completedAt) {
+                    const dayName = days[todo.completedAt.getDay()]
+                    lastWeekByDay.set(dayName, (lastWeekByDay.get(dayName) || 0) + 1)
+                }
+            })
+
+            const thisWeekTotal = thisWeekTodos.length
+            const lastWeekTotal = lastWeekTodos.length
+            const improvement = lastWeekTotal > 0 
+                ? Math.round(((thisWeekTotal - lastWeekTotal) / lastWeekTotal) * 100) 
+                : thisWeekTotal > 0 ? 100 : 0
+
+            weeklyData = {
+                daily: days.map(day => ({
+                    name: day,
+                    thisWeek: thisWeekByDay.get(day) || 0,
+                    lastWeek: lastWeekByDay.get(day) || 0,
+                    productivity: thisWeekByDay.get(day) || 0
+                })),
+                totalThisWeek: thisWeekTotal,
+                totalLastWeek: lastWeekTotal,
+                improvement
+            }
+        }
+
         return NextResponse.json({
             success: true,
             chartData,
             totalXp,
-            ...(includeActivity && { activityHistory })
+            ...(includeActivity && { activityHistory }),
+            ...(includeWeekly && { weeklyData })
         })
 
     } catch (error) {

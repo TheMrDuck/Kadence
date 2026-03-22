@@ -55,8 +55,9 @@ export default function AnalyticsDashboard() {
         Promise.all([
             fetch('/api/stats').then(res => res.json()),
             fetch('/api/stats?activity=true').then(res => res.json()),
+            fetch('/api/stats?weekly=true').then(res => res.json()),
             fetch('/api/goals').then(res => res.json()),
-        ]).then(([statsData, activityData, goalsData]) => {
+        ]).then(([statsData, activityData, weeklyData, goalsData]) => {
             if (statsData.success) {
                 setChartData(statsData.chartData || [])
                 setXp(statsData.totalXp || 0)
@@ -64,23 +65,28 @@ export default function AnalyticsDashboard() {
             if (activityData.activityHistory) {
                 setActivityHistory(activityData.activityHistory)
             }
+            if (weeklyData.success && weeklyData.weeklyData) {
+                setWeekComparison(weeklyData.weeklyData.daily)
+                setBestDayData(weeklyData.weeklyData.daily.map((d: { name: string; productivity: number }) => ({
+                    day: d.name,
+                    productivity: d.productivity
+                })))
+            } else {
+                // Fallback: generate from chartData if weekly data not available
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                setWeekComparison(days.map(day => ({
+                    name: day,
+                    thisWeek: 0,
+                    lastWeek: 0,
+                })))
+                setBestDayData(days.map((day: string) => ({
+                    day,
+                    productivity: 0,
+                })))
+            }
             if (goalsData.success && goalsData.data) {
                 setGoals(goalsData.data)
             }
-
-            // Generate week comparison data (simulated for now)
-            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-            setWeekComparison(days.map(day => ({
-                name: day,
-                thisWeek: Math.floor(Math.random() * 10) + 5,
-                lastWeek: Math.floor(Math.random() * 10) + 3,
-            })))
-
-            // Generate best day data
-            setBestDayData(days.map(day => ({
-                day,
-                productivity: Math.floor(Math.random() * 50) + 50,
-            })))
         }).catch(err => {
             console.error('Error fetching data:', err)
         }).finally(() => {

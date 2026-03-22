@@ -3,36 +3,48 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 
 interface OnboardingStep {
-    target: string  // CSS selector
+    target: string
     title: string
     content: string
     position: 'top' | 'bottom' | 'left' | 'right'
+    icon?: string
 }
 
 const ONBOARDING_STEPS: OnboardingStep[] = [
     {
         target: '[data-onboarding="today-focus"]',
-        title: 'Welcome to Learning OS! 👋',
-        content: "This is your Today's Focus - your daily tasks for achieving your goals.",
+        title: "Today's Focus",
+        content: "Your daily tasks for achieving your goals. Complete them one by one to build momentum!",
         position: 'bottom',
+        icon: '🎯',
     },
     {
         target: '[data-onboarding="nav"]',
         title: 'Navigation',
-        content: 'Switch between Today, Week planning, and Goals management.',
+        content: 'Switch between Today, Week planning, Goals management, and Stats. Use keyboard shortcuts for quick access!',
         position: 'bottom',
+        icon: '🧭',
     },
     {
         target: '[data-onboarding="focus-timer"]',
-        title: 'Focus Timer ⏱️',
-        content: 'Start a Pomodoro session! Link it to a goal to track your focus time.',
+        title: 'Focus Timer',
+        content: 'Start a Pomodoro session to stay focused. Link it to a goal to track your productive time.',
         position: 'bottom',
+        icon: '⏱️',
+    },
+    {
+        target: '[data-onboarding="habits"]',
+        title: 'Daily Habits',
+        content: 'Build consistent habits with streak tracking. Complete them daily to maintain your streak!',
+        position: 'top',
+        icon: '✨',
     },
     {
         target: '[data-onboarding="keyboard"]',
         title: 'Keyboard Shortcuts',
-        content: 'Press "?" anytime to see all available keyboard shortcuts.',
-        position: 'bottom',
+        content: 'Press "?" anytime to see all available keyboard shortcuts. Navigate faster!',
+        position: 'left',
+        icon: '⌨️',
     },
 ]
 
@@ -43,32 +55,33 @@ interface TooltipPosition {
 
 export default function OnboardingFlow() {
     const [isActive, setIsActive] = useState(false)
+    const [showWelcome, setShowWelcome] = useState(false)
     const [currentStep, setCurrentStep] = useState(0)
     const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition>({ top: 0, left: 0 })
     const tooltipRef = useRef<HTMLDivElement>(null)
 
-    // Check if onboarding has been completed
     useEffect(() => {
         const completed = localStorage.getItem('onboardingCompleted')
         const firstVisit = !localStorage.getItem('hasVisited')
 
         if (firstVisit) {
             localStorage.setItem('hasVisited', 'true')
-            // Delay to allow page to render
-            setTimeout(() => setIsActive(true), 1000)
-        } else if (!completed) {
-            // Offer to restart onboarding
+            setTimeout(() => setShowWelcome(true), 1500)
         }
     }, [])
 
-    // Position tooltip near target element
+    const startOnboarding = () => {
+        setShowWelcome(false)
+        setIsActive(true)
+        setCurrentStep(0)
+    }
+
     const positionTooltip = useCallback(() => {
         const step = ONBOARDING_STEPS[currentStep]
         if (!step) return
 
         const target = document.querySelector(step.target)
         if (!target) {
-            // Skip to next step if target not found
             if (currentStep < ONBOARDING_STEPS.length - 1) {
                 setCurrentStep(prev => prev + 1)
             }
@@ -77,7 +90,7 @@ export default function OnboardingFlow() {
 
         const rect = target.getBoundingClientRect()
         const tooltip = tooltipRef.current
-        const tooltipHeight = tooltip?.offsetHeight || 150
+        const tooltipHeight = tooltip?.offsetHeight || 180
         const tooltipWidth = tooltip?.offsetWidth || 320
 
         let top = 0
@@ -85,31 +98,28 @@ export default function OnboardingFlow() {
 
         switch (step.position) {
             case 'bottom':
-                top = rect.bottom + 16
+                top = rect.bottom + 20
                 left = rect.left + rect.width / 2 - tooltipWidth / 2
                 break
             case 'top':
-                top = rect.top - tooltipHeight - 16
+                top = rect.top - tooltipHeight - 20
                 left = rect.left + rect.width / 2 - tooltipWidth / 2
                 break
             case 'left':
                 top = rect.top + rect.height / 2 - tooltipHeight / 2
-                left = rect.left - tooltipWidth - 16
+                left = rect.left - tooltipWidth - 20
                 break
             case 'right':
                 top = rect.top + rect.height / 2 - tooltipHeight / 2
-                left = rect.right + 16
+                left = rect.right + 20
                 break
         }
 
-        // Keep within viewport
         left = Math.max(16, Math.min(window.innerWidth - tooltipWidth - 16, left))
         top = Math.max(16, Math.min(window.innerHeight - tooltipHeight - 16, top))
 
         setTooltipPosition({ top, left })
-
-        // Highlight target
-        target.classList.add('ring-2', 'ring-primary', 'ring-offset-2', 'z-50', 'relative')
+        target.classList.add('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
     }, [currentStep])
 
     useEffect(() => {
@@ -121,10 +131,9 @@ export default function OnboardingFlow() {
     }, [isActive, currentStep, positionTooltip])
 
     const handleNext = () => {
-        // Remove highlight from current target
         const step = ONBOARDING_STEPS[currentStep]
         const target = document.querySelector(step?.target || '')
-        target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-2', 'z-50', 'relative')
+        target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
 
         if (currentStep < ONBOARDING_STEPS.length - 1) {
             setCurrentStep(prev => prev + 1)
@@ -133,11 +142,20 @@ export default function OnboardingFlow() {
         }
     }
 
+    const handlePrevious = () => {
+        const step = ONBOARDING_STEPS[currentStep]
+        const target = document.querySelector(step?.target || '')
+        target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
+
+        if (currentStep > 0) {
+            setCurrentStep(prev => prev - 1)
+        }
+    }
+
     const handleSkip = () => {
-        // Remove all highlights
         ONBOARDING_STEPS.forEach(step => {
             const target = document.querySelector(step.target)
-            target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-2', 'z-50', 'relative')
+            target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
         })
         completeOnboarding()
     }
@@ -147,42 +165,100 @@ export default function OnboardingFlow() {
         setIsActive(false)
     }
 
+    if (showWelcome) {
+        return (
+            <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+                <div className="max-w-md w-full text-center animate-scale-in">
+                    <div className="text-6xl mb-6 animate-float">🎓</div>
+                    <h1 className="text-3xl font-bold text-foreground mb-3">
+                        Welcome to Learning OS!
+                    </h1>
+                    <p className="text-muted-foreground mb-8">
+                        Your personal dashboard for academic success. Let&apos;s take a quick tour to help you get started.
+                    </p>
+                    <div className="flex flex-col gap-3">
+                        <button
+                            onClick={startOnboarding}
+                            className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl 
+                                hover:bg-primary/90 transition-all duration-300 font-semibold text-lg
+                                hover:scale-105 shadow-lg shadow-primary/25"
+                        >
+                            Start Tour
+                        </button>
+                        <button
+                            onClick={() => setShowWelcome(false)}
+                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            Skip for now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
     if (!isActive) return null
 
     const step = ONBOARDING_STEPS[currentStep]
 
     return (
         <>
-            {/* Overlay */}
-            <div className="fixed inset-0 bg-black/50 z-40" onClick={handleSkip} />
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 animate-fade-in" onClick={handleSkip} />
 
-            {/* Tooltip */}
             <div
                 ref={tooltipRef}
-                className="fixed z-50 bg-background border border-border rounded-xl p-4 shadow-xl max-w-xs
-                    animate-fade-in"
+                className="fixed z-50 bg-card border border-border rounded-2xl p-5 shadow-2xl max-w-sm
+                    animate-scale-in"
                 style={{ top: tooltipPosition.top, left: tooltipPosition.left }}
             >
-                <h3 className="font-semibold text-lg mb-2">{step?.title}</h3>
-                <p className="text-muted-foreground text-sm mb-4">{step?.content}</p>
+                <div className="flex items-start gap-3 mb-3">
+                    {step?.icon && (
+                        <span className="text-2xl">{step.icon}</span>
+                    )}
+                    <h3 className="font-bold text-lg text-foreground flex-1">{step?.title}</h3>
+                </div>
+                <p className="text-muted-foreground text-sm mb-5 leading-relaxed">{step?.content}</p>
 
                 <div className="flex items-center justify-between">
                     <button
                         onClick={handleSkip}
-                        className="text-sm text-muted-foreground hover:text-foreground"
+                        className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                     >
-                        Skip
+                        Skip tour
                     </button>
-                    <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">
-                            {currentStep + 1} / {ONBOARDING_STEPS.length}
-                        </span>
+                    
+                    <div className="flex items-center gap-3">
+                        {currentStep > 0 && (
+                            <button
+                                onClick={handlePrevious}
+                                className="px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                ← Back
+                            </button>
+                        )}
+                        
+                        <div className="flex gap-1.5">
+                            {ONBOARDING_STEPS.map((_, i) => (
+                                <div
+                                    key={i}
+                                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                                        i === currentStep 
+                                            ? 'bg-primary w-4' 
+                                            : i < currentStep 
+                                                ? 'bg-primary/50' 
+                                                : 'bg-muted'
+                                    }`}
+                                />
+                            ))}
+                        </div>
+                        
                         <button
                             onClick={handleNext}
                             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg 
-                                hover:bg-primary/90 transition text-sm font-medium"
+                                hover:bg-primary/90 transition-all duration-300 text-sm font-medium
+                                hover:scale-105"
                         >
-                            {currentStep === ONBOARDING_STEPS.length - 1 ? 'Finish' : 'Next'}
+                            {currentStep === ONBOARDING_STEPS.length - 1 ? 'Done!' : 'Next'}
                         </button>
                     </div>
                 </div>
@@ -191,7 +267,6 @@ export default function OnboardingFlow() {
     )
 }
 
-// Re-run onboarding utility function
 export function restartOnboarding() {
     localStorage.removeItem('onboardingCompleted')
     window.location.reload()

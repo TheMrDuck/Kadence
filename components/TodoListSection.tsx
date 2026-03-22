@@ -19,6 +19,7 @@ import {
 } from '@dnd-kit/sortable'
 import { SortableTodoItem } from './SortableTodoItem'
 import ClientOnly from './ClientOnly'
+import EmptyState from './EmptyState'
 
 const fetcher = (url: string) => fetch(url).then(res => res.json())
 
@@ -324,8 +325,30 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 {/* Todo List */}
                 <div className="space-y-2">
                     {displayTodos.length === 0 ? (
-                        <div className="text-center py-8 text-gray-400">
-                            {filter === 'completed' ? 'No completed tasks yet' : 'No tasks yet. Add one above!'}
+                        <div className="py-8">
+                            {filter === 'all' ? (
+                                <EmptyState
+                                    icon="📝"
+                                    title="No tasks yet"
+                                    description="Add your first task to get started!"
+                                    action={{
+                                        label: 'Add Task',
+                                        onClick: () => document.querySelector<HTMLInputElement>('input[aria-label="New task title"]')?.focus()
+                                    }}
+                                />
+                            ) : filter === 'active' ? (
+                                <EmptyState
+                                    icon="🎉"
+                                    title="All done!"
+                                    description="You've completed all your tasks. Great job!"
+                                />
+                            ) : (
+                                <EmptyState
+                                    icon="📋"
+                                    title="No completed tasks"
+                                    description="Complete some tasks to see them here!"
+                                />
+                            )}
                         </div>
                     ) : (
                         <DndContext

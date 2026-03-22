@@ -2,15 +2,18 @@
 
 import { useState } from 'react'
 import { ExamWithCountdown } from '@/types'
+import EmptyState from './EmptyState'
+import { GridSkeleton } from './Skeleton'
 
 interface ExamCountdownSectionProps {
     initialData: {
         exams: ExamWithCountdown[]
         hideSection: boolean
     } | null
+    isLoading?: boolean
 }
 
-export default function ExamCountdownSection({ initialData }: ExamCountdownSectionProps) {
+export default function ExamCountdownSection({ initialData, isLoading = false }: ExamCountdownSectionProps) {
     const [exams, setExams] = useState<ExamWithCountdown[]>(initialData?.exams || [])
     const [hideSection, setHideSection] = useState(initialData?.hideSection || false)
     const [manuallyShown, setManuallyShown] = useState(false)
@@ -200,10 +203,18 @@ export default function ExamCountdownSection({ initialData }: ExamCountdownSecti
             )}
 
             {/* Exams Grid */}
-            {exams.length === 0 ? (
-                <div className="text-center py-8 text-gray-400">
-                    No exams scheduled. Add one above!
-                </div>
+            {isLoading ? (
+                <GridSkeleton items={3} />
+            ) : exams.length === 0 ? (
+                <EmptyState
+                    icon="📝"
+                    title="No exams scheduled"
+                    description="Add your first exam to start the countdown!"
+                    action={{
+                        label: 'Add Exam',
+                        onClick: () => setShowForm(true)
+                    }}
+                />
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {exams.map((exam) => {

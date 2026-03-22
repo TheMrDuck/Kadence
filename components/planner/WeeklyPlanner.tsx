@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { WeeklyPlanWithBlocks, DailyBlockWithGoal } from '@/types'
 import PlanningWizard from './PlanningWizard'
+import confetti from 'canvas-confetti'
 
 interface WeeklyPlannerProps {
     initialPlan: WeeklyPlanWithBlocks | null
@@ -20,11 +21,28 @@ const DAY_STYLES: Record<string, string> = {
     Sunday: 'border-slate-500/30',
 }
 
+const DAY_COLORS: Record<string, string> = {
+    Monday: 'from-blue-500/10 to-indigo-500/10',
+    Tuesday: 'from-indigo-500/10 to-purple-500/10',
+    Wednesday: 'from-purple-500/10 to-pink-500/10',
+    Thursday: 'from-pink-500/10 to-rose-500/10',
+    Friday: 'from-amber-500/10 to-orange-500/10',
+    Saturday: 'from-emerald-500/10 to-teal-500/10',
+    Sunday: 'from-slate-500/10 to-gray-500/10',
+}
+
+const BLOCK_TYPE_STYLES: Record<string, { bg: string; border: string; icon: string }> = {
+    PRIMARY: { bg: 'bg-primary/10', border: 'border-primary/30', icon: '⭐' },
+    SECONDARY: { bg: 'bg-secondary/50', border: 'border-border', icon: '📌' },
+    RECOVERY: { bg: 'bg-green-500/10', border: 'border-green-500/30', icon: '🌿' },
+}
+
 export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
     const [plan, setPlan] = useState<WeeklyPlanWithBlocks | null>(initialPlan)
     const [isGenerating, setIsGenerating] = useState(false)
     const [showWizard, setShowWizard] = useState(false)
     const [markingComplete, setMarkingComplete] = useState<string | null>(null)
+    const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
 
     // Get today's day name
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
@@ -76,6 +94,14 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
                         b.id === blockId ? { ...b, isCompleted: true } : b
                     ) || [],
                 }
+            })
+
+            // Celebration!
+            confetti({
+                particleCount: 50,
+                spread: 60,
+                origin: { y: 0.7 },
+                colors: ['#6366f1', '#10b981', '#f59e0b'],
             })
 
             // Use blocks API for proper completion
@@ -153,20 +179,26 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
 
             {/* Weekly Stats */}
             {plan && (
-                <div className="bg-secondary/50 rounded-xl p-4 border border-border">
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-muted-foreground text-sm">Weekly Progress</span>
-                        <span className="text-foreground font-medium">{completionRate}%</span>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl p-4 border border-primary/20">
+                        <div className="text-2xl mb-1">⚡</div>
+                        <p className="text-2xl font-bold text-primary">{completionRate}%</p>
+                        <p className="text-xs text-muted-foreground">Completion Rate</p>
                     </div>
-                    <div className="w-full bg-muted-foreground/20 rounded-full h-3 overflow-hidden">
-                        <div
-                            className="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full rounded-full transition-all duration-500"
-                            style={{ width: `${completionRate}%` }}
-                        />
+                    <div className="bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 rounded-xl p-4 border border-emerald-500/20">
+                        <div className="text-2xl mb-1">✅</div>
+                        <p className="text-2xl font-bold text-emerald-500">{plan.days?.filter(b => b.isCompleted).length || 0}</p>
+                        <p className="text-xs text-muted-foreground">Tasks Done</p>
                     </div>
-                    <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                        <span>{Math.round(completedMinutes / 60)}h completed</span>
-                        <span>{Math.round(totalPlannedMinutes / 60)}h total</span>
+                    <div className="bg-gradient-to-br from-amber-500/20 to-amber-500/5 rounded-xl p-4 border border-amber-500/20">
+                        <div className="text-2xl mb-1">⏱️</div>
+                        <p className="text-2xl font-bold text-amber-500">{Math.round(completedMinutes / 60)}h</p>
+                        <p className="text-xs text-muted-foreground">Time Spent</p>
+                    </div>
+                    <div className="bg-gradient-to-br from-blue-500/20 to-blue-500/5 rounded-xl p-4 border border-blue-500/20">
+                        <div className="text-2xl mb-1">🎯</div>
+                        <p className="text-2xl font-bold text-blue-500">{plan.plannedHours.toFixed(0)}h</p>
+                        <p className="text-xs text-muted-foreground">Planned</p>
                     </div>
                 </div>
             )}
@@ -203,8 +235,7 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
                         return (
                             <div
                                 key={day}
-                                className={`rounded-xl p-3 border-2 transition-all
-                                    ${isToday
+                                className={`rounded-xl p-3 border-2 transition-all bg-gradient-to-br ${isToday
                                         ? 'bg-primary/10 border-primary/50 ring-2 ring-primary/20'
                                         : `bg-secondary/30 ${DAY_STYLES[day]}`
                                     }`}
@@ -212,64 +243,103 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
                                 {/* Day Header */}
                                 <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-2">
-                                        <span className={`font-semibold text-sm 
+                                        <span className={`font-bold text-sm 
                                             ${isToday ? 'text-primary' : 'text-foreground'}`}
                                         >
                                             {day.slice(0, 3)}
                                         </span>
                                         {isToday && (
-                                            <span className="text-xs bg-primary text-primary-foreground px-1.5 py-0.5 rounded">
+                                            <span className="text-xs bg-primary text-primary-foreground px-1.5 py-0.5 rounded animate-pulse">
                                                 Today
                                             </span>
                                         )}
                                     </div>
-                                    <span className="text-xs text-muted-foreground">
-                                        {Math.round(dayMinutes / 60)}h
-                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs text-muted-foreground">
+                                            {Math.round(dayMinutes / 60)}h
+                                        </span>
+                                    </div>
                                 </div>
+
+                                {/* Day Progress Bar */}
+                                {blocks.length > 0 && (
+                                    <div className="mb-2">
+                                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                                            <div 
+                                                className={`h-full rounded-full transition-all duration-500 ${
+                                                    dayCompleted === blocks.length 
+                                                        ? 'bg-emerald-500' 
+                                                        : dayCompleted > 0 
+                                                            ? 'bg-primary' 
+                                                            : 'bg-muted-foreground/30'
+                                                }`}
+                                                style={{ width: `${(dayCompleted / blocks.length) * 100}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Day Blocks */}
                                 <div className="space-y-2">
                                     {blocks.length === 0 ? (
-                                        <div className="text-center py-4 text-muted-foreground text-xs">
-                                            Rest day 🌿
+                                        <div className="text-center py-4 text-emerald-400 text-xs">
+                                            <span className="text-lg">🌿</span>
+                                            <p className="mt-1">Rest day</p>
                                         </div>
                                     ) : (
                                         blocks.map(block => (
                                             <div
                                                 key={block.id}
-                                                className={`p-2 rounded-lg text-sm transition-all
+                                                onMouseEnter={() => setHoveredBlock(block.id)}
+                                                onMouseLeave={() => setHoveredBlock(null)}
+                                                className={`relative p-2 rounded-lg text-sm transition-all cursor-pointer
                                                     ${block.isCompleted
-                                                        ? 'bg-emerald-500/20 text-emerald-400 line-through opacity-70'
+                                                        ? 'bg-emerald-500/20 text-emerald-400 opacity-80'
                                                         : block.blockType === 'PRIMARY'
-                                                            ? 'bg-background border border-primary/30'
-                                                            : block.blockType === 'RECOVERY'
-                                                                ? 'bg-background/50 border border-border'
-                                                                : 'bg-background border border-border'
+                                                            ? 'bg-primary/10 border border-primary/30 hover:bg-primary/20'
+                                                            : 'bg-background/80 border border-border hover:bg-background hover:border-primary/30'
                                                     }`}
                                             >
+                                                {/* Block Type Badge */}
+                                                <div className="absolute -top-1 -right-1">
+                                                    <span className="text-xs">
+                                                        {BLOCK_TYPE_STYLES[block.blockType || 'SECONDARY']?.icon || '📌'}
+                                                    </span>
+                                                </div>
+
                                                 <div className="flex items-start justify-between gap-1">
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="font-medium truncate text-xs">
+                                                        <p className={`font-medium truncate text-xs ${block.isCompleted ? 'line-through' : ''}`}>
                                                             {block.goal?.name || 'Task'}
                                                         </p>
-                                                        <p className="text-muted-foreground text-xs mt-0.5">
-                                                            {block.plannedMinutes}m
-                                                            {block.blockType === 'PRIMARY' && ' · Primary'}
-                                                        </p>
+                                                        <div className="flex items-center gap-1 mt-0.5">
+                                                            <span className="text-muted-foreground text-[10px]">
+                                                                {block.plannedMinutes}m
+                                                            </span>
+                                                            {block.blockType === 'PRIMARY' && (
+                                                                <span className="text-[10px] text-primary font-medium">⭐</span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                     {!block.isCompleted && (
                                                         <button
                                                             onClick={() => handleCompleteBlock(block.id)}
                                                             disabled={markingComplete === block.id}
-                                                            className="p-1 text-muted-foreground hover:text-emerald-400 
-                                                                transition-colors shrink-0"
+                                                            className={`p-1 rounded transition-all shrink-0
+                                                                ${hoveredBlock === block.id 
+                                                                    ? 'bg-primary/20 text-emerald-400' 
+                                                                    : 'text-muted-foreground'
+                                                                }`}
                                                         >
-                                                            {markingComplete === block.id ? '⏳' : '○'}
+                                                            {markingComplete === block.id ? (
+                                                                <span className="animate-spin">⏳</span>
+                                                            ) : (
+                                                                <span className="text-lg">○</span>
+                                                            )}
                                                         </button>
                                                     )}
                                                     {block.isCompleted && (
-                                                        <span className="text-emerald-400">✓</span>
+                                                        <span className="text-emerald-400 text-lg">✓</span>
                                                     )}
                                                 </div>
                                             </div>
@@ -277,10 +347,19 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
                                     )}
                                 </div>
 
-                                {/* Day Progress */}
+                                {/* Day Completion Status */}
                                 {blocks.length > 0 && (
-                                    <div className="mt-2 text-xs text-muted-foreground text-center">
-                                        {dayCompleted}/{blocks.length} done
+                                    <div className="mt-2 pt-2 border-t border-border/50 text-center">
+                                        <span className={`text-xs font-medium ${
+                                            dayCompleted === blocks.length 
+                                                ? 'text-emerald-400' 
+                                                : 'text-muted-foreground'
+                                        }`}>
+                                            {dayCompleted === blocks.length 
+                                                ? '🎉 All done!' 
+                                                : `${dayCompleted}/${blocks.length} completed`
+                                            }
+                                        </span>
                                     </div>
                                 )}
                             </div>

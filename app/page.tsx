@@ -1,5 +1,4 @@
-import {
-    getPrayerTimes,
+import { getPrayerTimes,
     getExamsWithCountdown,
     getTodos,
     getHabits,
@@ -19,6 +18,10 @@ import TodaysFocus from '@/components/planner/TodaysFocus'
 import FocusTimer from '@/components/planner/FocusTimer'
 import ProgressInsights from '@/components/planner/ProgressInsights'
 import Link from 'next/link'
+import SectionWrapper from '@/components/SectionWrapper'
+import MotivationalQuote from '@/components/MotivationalQuote'
+import DailyCheckIn from '@/components/DailyCheckIn'
+import DailyAchievements from '@/components/DailyAchievements'
 
 export const dynamic = 'force-dynamic'
 
@@ -100,13 +103,21 @@ export default async function Home() {
                 </header>
 
                 {/* Learning OS Navigation */}
-                <LearningOSNav />
+                <div data-onboarding="nav">
+                    <LearningOSNav />
+                </div>
 
                 {/* Today's Focus - Interactive Component */}
-                <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
+                <SectionWrapper title="Today's Focus">
+                    <div data-onboarding="today-focus">
+                        <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
+                    </div>
+                </SectionWrapper>
 
                 {/* Progress Insights */}
-                <ProgressInsights />
+                <SectionWrapper title="Progress Insights">
+                    <ProgressInsights />
+                </SectionWrapper>
 
                 {/* Goals Overview */}
                 <div className="bg-secondary/30 rounded-2xl p-4 border border-border">
@@ -147,23 +158,36 @@ export default async function Home() {
 
                     {/* Left Column - Mobile order: 1 */}
                     <div className="space-y-4 md:space-y-6 order-1">
-                        {/* To-Do List - First on mobile */}
-                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                        <SectionWrapper title="To-Do List">
+                            <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                        </SectionWrapper>
 
-                        {/* Schedule - For university classes when semester starts */}
-                        <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
+                        <SectionWrapper title="Schedule">
+                            <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
+                        </SectionWrapper>
 
-                        {/* Daily Habits */}
-                        <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
+                        <SectionWrapper title="Daily Habits">
+                            <div data-onboarding="habits">
+                                <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
+                            </div>
+                        </SectionWrapper>
                     </div>
 
                     {/* Right Column - Mobile order: 2 */}
                     <div className="space-y-4 md:space-y-6 order-2">
-                        {/* Prayer Times */}
-                        <PrayerTimesSection initialData={prayerTimes} />
+                        <MotivationalQuote />
 
-                        {/* Exams */}
-                        <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
+                        <DailyCheckIn />
+
+                        <DailyAchievements />
+
+                        <SectionWrapper title="Prayer Times">
+                            <PrayerTimesSection initialData={prayerTimes} />
+                        </SectionWrapper>
+
+                        <SectionWrapper title="Exams">
+                            <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
+                        </SectionWrapper>
                     </div>
 
                 </div>

@@ -3,14 +3,17 @@
 import { ScheduleItem } from '@/types'
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
+import EmptyState from './EmptyState'
+import { Skeleton } from './Skeleton'
 
 const ScheduleEditor = dynamic(() => import('./ScheduleEditor'), { ssr: false })
 
 interface ScheduleSectionProps {
     items: ScheduleItem[]
+    isLoading?: boolean
 }
 
-export default function ScheduleSection({ items }: ScheduleSectionProps) {
+export default function ScheduleSection({ items, isLoading = false }: ScheduleSectionProps) {
     const [showEditor, setShowEditor] = useState(false)
     const [view, setView] = useState<'day' | 'week'>('day')
 
@@ -56,12 +59,23 @@ export default function ScheduleSection({ items }: ScheduleSectionProps) {
                     </div>
                 </div>
 
-                {view === 'day' ? (
+                {isLoading ? (
+                    <div className="space-y-3">
+                        <Skeleton className="h-20 w-full" />
+                        <Skeleton className="h-20 w-full" />
+                        <Skeleton className="h-20 w-full" />
+                    </div>
+                ) : view === 'day' ? (
                     todayItems.length === 0 ? (
-                        <div className="text-center py-8">
-                            <p className="text-muted-foreground text-lg">No classes today - Enjoy your day off! 🎉</p>
-                            <p className="text-muted-foreground text-sm mt-2">{today}</p>
-                        </div>
+                        <EmptyState
+                            icon="📅"
+                            title="No classes today"
+                            description={`Enjoy your day off! - ${today}`}
+                            action={{
+                                label: 'Manage Schedule',
+                                onClick: () => setShowEditor(true)
+                            }}
+                        />
                     ) : (
                         <div className="space-y-3">
                             {todayItems.map((item) => (

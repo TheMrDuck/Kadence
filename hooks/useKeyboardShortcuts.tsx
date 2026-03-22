@@ -87,46 +87,51 @@ export function KeyboardShortcutsHelp({
 
     return (
         <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
             onClick={onClose}
         >
             <div
-                className="bg-background border border-border rounded-2xl p-6 max-w-md w-full shadow-xl"
+                className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-2xl animate-scale-in"
                 onClick={e => e.stopPropagation()}
             >
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-                        ⌨️ Keyboard Shortcuts
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
+                        <span className="text-2xl">⌨️</span>
+                        Keyboard Shortcuts
                     </h2>
                     <button
                         onClick={onClose}
-                        className="text-muted-foreground hover:text-foreground text-xl"
+                        className="w-8 h-8 rounded-lg bg-secondary hover:bg-secondary/80 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                     >
                         ✕
                     </button>
                 </div>
 
-                <div className="space-y-2">
-                    {shortcuts.map(shortcut => (
+                <div className="space-y-1">
+                    {shortcuts.map((shortcut, index) => (
                         <div
                             key={shortcut.key}
-                            className="flex items-center justify-between py-2 border-b border-border/50 last:border-0"
+                            className="flex items-center justify-between py-3 px-2 rounded-lg hover:bg-secondary/50 transition-colors"
+                            style={{ animationDelay: `${index * 50}ms` }}
                         >
-                            <span className="text-muted-foreground text-sm">
+                            <span className="text-muted-foreground">
                                 {shortcut.description}
                             </span>
-                            <kbd className="px-2 py-1 bg-secondary rounded text-xs font-mono text-foreground">
-                                {shortcut.ctrl && 'Ctrl + '}
-                                {shortcut.alt && 'Alt + '}
+                            <kbd className="px-3 py-1.5 bg-secondary rounded-lg text-sm font-mono text-foreground border border-border shadow-sm">
+                                {shortcut.shift && (
+                                    <span className="text-muted-foreground mr-1">Shift</span>
+                                )}
                                 {shortcut.key === '?' ? '?' : shortcut.key.toUpperCase()}
                             </kbd>
                         </div>
                     ))}
                 </div>
 
-                <p className="text-muted-foreground text-xs mt-4 text-center">
-                    Press <kbd className="px-1 bg-secondary rounded">?</kbd> to toggle this help
-                </p>
+                <div className="mt-6 pt-4 border-t border-border">
+                    <p className="text-muted-foreground text-sm text-center">
+                        Press <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">?</kbd> anywhere to toggle this help
+                    </p>
+                </div>
             </div>
         </div>
     )

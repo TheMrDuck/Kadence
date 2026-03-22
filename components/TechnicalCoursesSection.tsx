@@ -3,12 +3,15 @@
 import { useState } from 'react'
 import { TechnicalCourseWithStreak } from '@/types'
 import { isCompletedToday } from '@/lib/streak-calculator'
+import EmptyState from './EmptyState'
+import { GridSkeleton } from './Skeleton'
 
 interface TechnicalCoursesSectionProps {
     initialData: TechnicalCourseWithStreak[]
+    isLoading?: boolean
 }
 
-export default function TechnicalCoursesSection({ initialData }: TechnicalCoursesSectionProps) {
+export default function TechnicalCoursesSection({ initialData, isLoading = false }: TechnicalCoursesSectionProps) {
     const [courses, setCourses] = useState<TechnicalCourseWithStreak[]>(initialData || [])
 
     const fetchCourses = async () => {
@@ -59,8 +62,21 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
                 <span className="text-3xl">💻</span>
                 Technical Courses
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {courses.map((course) => {
+            {isLoading ? (
+                <GridSkeleton items={2} />
+            ) : courses.length === 0 ? (
+                <EmptyState
+                    icon="💻"
+                    title="No technical courses"
+                    description="Add courses from IBM or Coursera to track your progress"
+                    action={{
+                        label: 'Go to Settings',
+                        onClick: () => window.location.href = '/settings'
+                    }}
+                />
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {courses.map((course) => {
                     const streak = course.streaks?.[0]
                     return (
                         <div
@@ -118,7 +134,8 @@ export default function TechnicalCoursesSection({ initialData }: TechnicalCourse
                         </div>
                     )
                 })}
-            </div>
+                </div>
+            )}
         </div>
     )
 }

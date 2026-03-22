@@ -1,0 +1,226 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import confetti from 'canvas-confetti'
+
+interface CheckInDay {
+    date: string
+    checked: boolean
+}
+
+export default function DailyCheckIn() {
+    const [checkIns, setCheckIns] = useState<CheckInDay[]>([])
+    const [todayChecked, setTodayChecked] = useState(false)
+    const [streak, setStreak] = useState(0)
+    const [showReward, setShowReward] = useState(false)
+
+    useEffect(() => {
+        loadCheckIns()
+    }, [])
+
+    const loadCheckIns = () => {
+        const stored = localStorage.getItem('dailyCheckIns')
+        const checkIns: CheckInDay[] = stored ? JSON.parse(stored) : []
+        const todayDate = getDateString(new Date())
+        
+        const todayCheckIn = checkIns.find(c => c.date === todayDate)
+        setTodayChecked(!!todayCheckIn?.checked)
+        setCheckIns(checkIns)
+        
+        // Calculate streak
+        calculateStreak(checkIns)
+    }
+
+    const getDateString = (date: Date) => {
+        return date.toISOString().split('T')[0]
+    }
+
+    const calculateStreak = (checkIns: CheckInDay[]) => {
+        const sorted = [...checkIns]
+            .filter(c => c.checked)
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+        
+        let currentStreak = 0
+        const today = getDateString(new Date())
+        const yesterday = getDateString(new Date(Date.now() - 86400000))
+        
+        for (let i = 0; i < sorted.length; i++) {
+            const checkDate = sorted[i].date
+            if (i === 0 && (checkDate === today || checkDate === yesterday)) {
+                currentStreak++
+            } else if (i > 0) {
+                const prevDate = new Date(sorted[i - 1].date)
+                const currDate = new Date(checkDate)
+                const diffDays = (prevDate.getTime() - currDate.getTime()) / 86400000
+                
+                if (diffDays === 1) {
+                    currentStreak++
+                } else {
+                    break
+                }
+            }
+        }
+        
+        setStreak(currentStreak)
+    }
+
+    const handleCheckIn = () => {
+        if (todayChecked) return
+
+        const todayDateStr = getDateString(new Date())
+        const newCheckIns = [...checkIns]
+        const existingIndex = newCheckIns.findIndex(c => c.date === todayDateStr)
+        
+        if (existingIndex >= 0) {
+            newCheckIns[existingIndex].checked = true
+        } else {
+            newCheckIns.push({ date: todayDateStr, checked: true })
+        }
+
+        localStorage.setItem('dailyCheckIns', JSON.stringify(newCheckIns))
+        setCheckIns(newCheckIns)
+        setTodayChecked(true)
+
+        // Check if this extends the streak
+        const newStreak = streak + 1
+        setStreak(newStreak)
+        setShowReward(true)
+
+        // Mini celebration
+        confetti({
+            particleCount: 50,
+            spread: 60,
+            origin: { y: 0.7 },
+        })
+
+        // Save check-in celebration
+        const lastCelebration = localStorage.getItem('lastCheckInCelebration')
+        
+        if (!lastCelebration || lastCelebration !== todayDateStr) {
+            localStorage.setItem('lastCheckInCelebration', todayDateStr)
+            
+            setTimeout(() => {
+                confetti({
+                    particleCount: 80,
+                    spread: 100,
+                    origin: { y: 0.6 },
+                })
+            }, 500)
+        }
+    }
+
+    const closeReward = () => {
+        setShowReward(false)
+    }
+
+    // Get last 7 days for display
+    const last7Days = Array.from({ length: 7 }, (_, i) => {
+        const date = new Date()
+        date.setDate(date.getDate() - (6 - i))
+        return {
+            date: getDateString(date),
+            dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
+            dayNum: date.getDate(),
+            checked: checkIns.some(c => c.date === getDateString(date) && c.checked),
+            isToday: i === 6,
+        }
+    })
+
+    const getMotivationalMessage = () => {
+        if (streak === 0) return "Start your daily check-in streak today!"
+        if (streak === 1) return "Great start! Keep it going tomorrow!"
+        if (streak < 7) return `${streak} days strong! You're building a habit!`
+        if (streak < 30) return `Amazing! ${streak} days of consistency!`
+        return `Incredible ${streak}-day streak! You're unstoppable!`
+    }
+
+    return (
+        <>
+            <div className="bg-card rounded-2xl p-5 border border-border">
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-bold text-lg flex items-center gap-2">
+                        <span>📅</span> Daily Check-in
+                    </h3>
+                    <div className="flex items-center gap-2">
+                        <span className="text-2xl">🔥</span>
+                        <span className="font-bold text-lg">{streak}</span>
+                    </div>
+                </div>
+
+                {/* 7-day calendar */}
+                <div className="grid grid-cols-7 gap-1 mb-4">
+                    {last7Days.map((day) => (
+                        <div
+                            key={day.date}
+                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs
+                                ${day.checked 
+                                    ? 'bg-green-500 text-white' 
+                                    : day.isToday 
+                                        ? 'bg-primary/20 border-2 border-primary' 
+                                        : 'bg-secondary/50 text-muted-foreground'
+                                }`}
+                        >
+                            <span className="text-[10px]">{day.dayName}</span>
+                            <span className="font-bold">{day.dayNum}</span>
+                            {day.checked && <span className="text-sm">✓</span>}
+                        </div>
+                    ))}
+                </div>
+
+                {/* Motivational message */}
+                <p className="text-sm text-muted-foreground mb-4 text-center">
+                    {getMotivationalMessage()}
+                </p>
+
+                {/* Check-in button */}
+                <button
+                    onClick={handleCheckIn}
+                    disabled={todayChecked}
+                    className={`w-full py-3 px-6 rounded-xl font-bold text-lg transition-all duration-300 ${
+                        todayChecked
+                            ? 'bg-green-500/20 text-green-400 cursor-default'
+                            : 'bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:scale-105 shadow-lg hover:shadow-green-500/25'
+                    }`}
+                >
+                    {todayChecked ? '✓ Checked In Today!' : '✅ Check In Today'}
+                </button>
+
+                {!todayChecked && (
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
+                        Check in daily to maintain your streak!
+                    </p>
+                )}
+            </div>
+
+            {/* Check-in celebration */}
+            {showReward && (
+                <div 
+                    className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+                    onClick={closeReward}
+                >
+                    <div 
+                        className="bg-card border border-green-500/50 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl animate-scale-in"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div className="text-7xl mb-4 animate-bounce">🎉</div>
+                        <h2 className="text-2xl font-bold mb-2">Daily Check-in!</h2>
+                        <p className="text-muted-foreground mb-4">
+                            You&apos;ve checked in for today. Keep the streak alive!
+                        </p>
+                        <div className="flex items-center justify-center gap-2 text-3xl font-bold text-green-400 mb-6">
+                            <span>🔥</span>
+                            <span>{streak} Day{streak !== 1 ? 's' : ''}</span>
+                        </div>
+                        <button
+                            onClick={closeReward}
+                            className="w-full py-3 px-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl 
+                                font-bold text-lg hover:scale-105 transition-transform shadow-lg"
+                        >
+                            Thanks! 💪
+                        </button>
+                    </div>
+                </div>
+            )}
+        </>
+    )
+}
