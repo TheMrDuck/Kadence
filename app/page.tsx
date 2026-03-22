@@ -36,8 +36,20 @@ async function getTodaysBlocks(userId: string) {
     weekStart.setDate(now.getDate() - daysToSubtract)
     weekStart.setHours(0, 0, 0, 0)
 
+    // Use range query to handle timezone drift between server and client
+    const rangeStart = new Date(weekStart)
+    rangeStart.setDate(rangeStart.getDate() - 1)
+    const rangeEnd = new Date(weekStart)
+    rangeEnd.setDate(rangeEnd.getDate() + 1)
+
     const plan = await prisma.weeklyPlan.findFirst({
-        where: { userId, weekStart },
+        where: {
+            userId,
+            weekStart: {
+                gte: rangeStart,
+                lte: rangeEnd,
+            },
+        },
         include: {
             days: {
                 where: { dayOfWeek: today },
