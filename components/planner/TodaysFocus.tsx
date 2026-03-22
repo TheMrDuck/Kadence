@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
+import EmptyState from '../EmptyState'
 import confetti from 'canvas-confetti'
 import { toast } from 'sonner'
 import { useAutoRefresh } from '@/hooks/useAutoRefresh'
@@ -457,9 +458,16 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                     })}
                 </div>
             ) : (
-                <div className="text-center py-6 text-muted-foreground">
-                    <p className="text-3xl mb-2">📝</p>
-                    <p>No plan for today. <Link href="/week" className="text-primary hover:underline">Create a weekly plan</Link> to get started!</p>
+                <div className="text-center py-6">
+                    <EmptyState
+                        icon="📅"
+                        title="No plan for today"
+                        description="Create a weekly plan to get started, or regenerate this week."
+                        action={{
+                            label: 'Go to Week',
+                            onClick: () => window.location.href = '/week'
+                        }}
+                    />
                 </div>
             )}
 

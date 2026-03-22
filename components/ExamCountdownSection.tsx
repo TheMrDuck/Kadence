@@ -222,7 +222,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                         return (
                             <div
                                 key={exam.id}
-                                className={`p-5 rounded-xl border transition-all duration-300 hover:scale-[1.02] ${exam.isCompleted
+                                className={`p-5 rounded-xl border transition-all duration-300 overflow-hidden hover:scale-[1.02] ${exam.isCompleted
                                     ? 'bg-muted/50 border-input opacity-70'
                                     : 'bg-card border-border shadow-sm'
                                     } hover:shadow-lg`}

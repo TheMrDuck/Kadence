@@ -29,18 +29,21 @@ async function getTodaysBlocks(userId: string) {
     const now = new Date()
     const today = now.toLocaleDateString('en-US', { weekday: 'long' })
 
-    // Get current week's Monday
-    const day = now.getDay()
+    // Get current week's Monday (using UTC to match database storage)
+    const day = now.getUTCDay()
     const daysToSubtract = day === 0 ? 6 : day - 1
-    const weekStart = new Date(now)
-    weekStart.setDate(now.getDate() - daysToSubtract)
-    weekStart.setHours(0, 0, 0, 0)
+    const weekStart = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() - daysToSubtract,
+        0, 0, 0, 0
+    ))
 
     // Use range query to handle timezone drift between server and client
     const rangeStart = new Date(weekStart)
-    rangeStart.setDate(rangeStart.getDate() - 1)
+    rangeStart.setUTCDate(rangeStart.getUTCDate() - 1)
     const rangeEnd = new Date(weekStart)
-    rangeEnd.setDate(rangeEnd.getDate() + 1)
+    rangeEnd.setUTCDate(rangeEnd.getUTCDate() + 1)
 
     const plan = await prisma.weeklyPlan.findFirst({
         where: {
