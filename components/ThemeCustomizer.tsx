@@ -3,18 +3,29 @@
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 
-// Colors defined with HSL channels (H S% L%) to match Tailwind's hsl(var(--primary)) format
-// Each color has light and dark variants for proper theming
-const ACCENT_COLORS = [
+// Primary accent colors with light/dark HSL channel values
+const PRIMARY_COLORS = [
     { id: 'default', name: 'Default', preview: '#6366f1', lightHsl: '221.2 83.2% 53.3%', darkHsl: '243 75% 59%' },
-    { id: 'blue', name: 'Ocean Blue', preview: '#3B82F6', lightHsl: '217 91% 60%', darkHsl: '217 91% 60%' },
-    { id: 'green', name: 'Forest Green', preview: '#10B981', lightHsl: '160 84% 39%', darkHsl: '160 84% 45%' },
+    { id: 'blue', name: 'Ocean', preview: '#3B82F6', lightHsl: '217 91% 60%', darkHsl: '217 91% 60%' },
+    { id: 'green', name: 'Forest', preview: '#10B981', lightHsl: '160 84% 39%', darkHsl: '160 84% 45%' },
     { id: 'purple', name: 'Violet', preview: '#8B5CF6', lightHsl: '258 90% 66%', darkHsl: '258 90% 66%' },
     { id: 'orange', name: 'Sunset', preview: '#F97316', lightHsl: '25 95% 53%', darkHsl: '25 95% 53%' },
-    { id: 'pink', name: 'Rose Pink', preview: '#EC4899', lightHsl: '330 81% 60%', darkHsl: '330 81% 60%' },
+    { id: 'pink', name: 'Rose', preview: '#EC4899', lightHsl: '330 81% 60%', darkHsl: '330 81% 60%' },
     { id: 'teal', name: 'Teal', preview: '#14B8A6', lightHsl: '173 80% 40%', darkHsl: '173 80% 45%' },
     { id: 'red', name: 'Crimson', preview: '#EF4444', lightHsl: '0 84% 60%', darkHsl: '0 84% 60%' },
     { id: 'amber', name: 'Amber', preview: '#F59E0B', lightHsl: '43 96% 50%', darkHsl: '43 96% 56%' },
+]
+
+// Secondary colors - these affect cards, inputs, and subtle backgrounds
+const SECONDARY_COLORS = [
+    { id: 'default', name: 'Default', preview: '#e2e8f0', lightHsl: '210 40% 96.1%', darkHsl: '217 33% 17%' },
+    { id: 'slate', name: 'Slate', preview: '#cbd5e1', lightHsl: '213 27% 84%', darkHsl: '217 33% 15%' },
+    { id: 'warm', name: 'Warm', preview: '#e8e0d8', lightHsl: '30 25% 90%', darkHsl: '30 15% 15%' },
+    { id: 'cool', name: 'Cool Blue', preview: '#dbeafe', lightHsl: '214 95% 93%', darkHsl: '217 50% 14%' },
+    { id: 'rose', name: 'Rose', preview: '#ffe4e6', lightHsl: '356 100% 95%', darkHsl: '350 30% 14%' },
+    { id: 'mint', name: 'Mint', preview: '#d1fae5', lightHsl: '152 76% 90%', darkHsl: '160 30% 13%' },
+    { id: 'purple', name: 'Lavender', preview: '#ede9fe', lightHsl: '250 100% 95%', darkHsl: '250 30% 15%' },
+    { id: 'amber', name: 'Sand', preview: '#fef3c7', lightHsl: '48 96% 89%', darkHsl: '40 25% 14%' },
 ]
 
 interface ThemeCustomizerProps {
@@ -22,110 +33,138 @@ interface ThemeCustomizerProps {
 }
 
 /**
- * Injects or updates a <style> tag with CSS custom properties for the selected accent.
- * Uses :root and .dark selectors so it layers correctly with the theme toggle.
+ * Builds and injects the full accent <style> tag with both primary + secondary overrides.
  */
-function injectThemeStyle(lightHsl: string, darkHsl: string) {
+function injectThemeStyle(
+    primaryLight: string | null, primaryDark: string | null,
+    secondaryLight: string | null, secondaryDark: string | null,
+) {
     let styleEl = document.getElementById('accent-theme-style') as HTMLStyleElement | null
     if (!styleEl) {
         styleEl = document.createElement('style')
         styleEl.id = 'accent-theme-style'
         document.head.appendChild(styleEl)
     }
-    styleEl.textContent = `
-        :root {
-            --primary: ${lightHsl} !important;
-            --ring: ${lightHsl} !important;
-        }
-        .dark {
-            --primary: ${darkHsl} !important;
-            --ring: ${darkHsl} !important;
-        }
-    `
-}
 
-function removeThemeStyle() {
-    const styleEl = document.getElementById('accent-theme-style')
-    if (styleEl) styleEl.remove()
-}
+    const rootRules: string[] = []
+    const darkRules: string[] = []
 
-function applyTheme(colorId: string, customHue?: number) {
-    if (colorId === 'default') {
-        removeThemeStyle()
-        localStorage.removeItem('theme-accent')
-        localStorage.removeItem('theme-use-custom')
+    if (primaryLight) {
+        rootRules.push(`--primary: ${primaryLight} !important;`)
+        rootRules.push(`--ring: ${primaryLight} !important;`)
+    }
+    if (primaryDark) {
+        darkRules.push(`--primary: ${primaryDark} !important;`)
+        darkRules.push(`--ring: ${primaryDark} !important;`)
+    }
+    if (secondaryLight) {
+        rootRules.push(`--secondary: ${secondaryLight} !important;`)
+        rootRules.push(`--muted: ${secondaryLight} !important;`)
+        rootRules.push(`--accent: ${secondaryLight} !important;`)
+    }
+    if (secondaryDark) {
+        darkRules.push(`--secondary: ${secondaryDark} !important;`)
+        darkRules.push(`--muted: ${secondaryDark} !important;`)
+        darkRules.push(`--accent: ${secondaryDark} !important;`)
+    }
+
+    if (rootRules.length === 0 && darkRules.length === 0) {
+        styleEl.remove()
         return
     }
 
-    if (colorId === 'custom' && customHue !== undefined) {
-        injectThemeStyle(`${customHue} 70% 50%`, `${customHue} 70% 55%`)
-        localStorage.setItem('theme-accent', 'custom')
+    styleEl.textContent = `
+        ${rootRules.length ? `:root { ${rootRules.join('\n            ')} }` : ''}
+        ${darkRules.length ? `.dark { ${darkRules.join('\n            ')} }` : ''}
+    `
+}
+
+function applyFullTheme(primaryId: string, secondaryId: string, customHue?: number) {
+    const primary = primaryId === 'custom' && customHue !== undefined
+        ? { lightHsl: `${customHue} 70% 50%`, darkHsl: `${customHue} 70% 55%` }
+        : PRIMARY_COLORS.find(c => c.id === primaryId)
+
+    const secondary = SECONDARY_COLORS.find(c => c.id === secondaryId)
+
+    const pLight = primaryId !== 'default' ? primary?.lightHsl || null : null
+    const pDark = primaryId !== 'default' ? primary?.darkHsl || null : null
+    const sLight = secondaryId !== 'default' ? secondary?.lightHsl || null : null
+    const sDark = secondaryId !== 'default' ? secondary?.darkHsl || null : null
+
+    injectThemeStyle(pLight, pDark, sLight, sDark)
+
+    // Persist
+    localStorage.setItem('theme-primary', primaryId)
+    localStorage.setItem('theme-secondary', secondaryId)
+    if (primaryId === 'custom' && customHue !== undefined) {
         localStorage.setItem('theme-use-custom', 'true')
         localStorage.setItem('theme-custom-hue', customHue.toString())
     } else {
-        const color = ACCENT_COLORS.find(c => c.id === colorId)
-        if (color) {
-            injectThemeStyle(color.lightHsl, color.darkHsl)
-            localStorage.setItem('theme-accent', colorId)
-            localStorage.setItem('theme-use-custom', 'false')
-        }
+        localStorage.setItem('theme-use-custom', 'false')
     }
+    // Keep legacy key for backward compatibility
+    localStorage.setItem('theme-accent', primaryId)
 }
 
 /** Re-apply saved accent on page load. Called from ThemeInitializer. */
 export function initTheme() {
     if (typeof window === 'undefined') return
-    const savedColor = localStorage.getItem('theme-accent')
-    if (!savedColor || savedColor === 'default') return
+    const primaryId = localStorage.getItem('theme-primary') || localStorage.getItem('theme-accent') || 'default'
+    const secondaryId = localStorage.getItem('theme-secondary') || 'default'
+    if (primaryId === 'default' && secondaryId === 'default') return
 
     const isCustom = localStorage.getItem('theme-use-custom') === 'true'
-    if (isCustom) {
-        const hue = parseInt(localStorage.getItem('theme-custom-hue') || '220')
-        applyTheme('custom', hue)
-    } else {
-        applyTheme(savedColor)
-    }
+    const hue = parseInt(localStorage.getItem('theme-custom-hue') || '220')
+    applyFullTheme(isCustom ? 'custom' : primaryId, secondaryId, isCustom ? hue : undefined)
 }
 
 export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProps) {
-    const [selectedColor, setSelectedColor] = useState('default')
+    const [selectedPrimary, setSelectedPrimary] = useState('default')
+    const [selectedSecondary, setSelectedSecondary] = useState('default')
     const [customHue, setCustomHue] = useState(220)
     const [customEnabled, setCustomEnabled] = useState(false)
 
     useEffect(() => {
-        const savedColor = localStorage.getItem('theme-accent') || 'default'
-        const savedCustom = localStorage.getItem('theme-use-custom') === 'true'
-        const savedHue = parseInt(localStorage.getItem('theme-custom-hue') || '220')
+        const primary = localStorage.getItem('theme-primary') || localStorage.getItem('theme-accent') || 'default'
+        const secondary = localStorage.getItem('theme-secondary') || 'default'
+        const isCustom = localStorage.getItem('theme-use-custom') === 'true'
+        const hue = parseInt(localStorage.getItem('theme-custom-hue') || '220')
 
-        setSelectedColor(savedCustom ? 'custom' : savedColor)
-        setCustomEnabled(savedCustom)
-        setCustomHue(savedHue)
+        setSelectedPrimary(isCustom ? 'custom' : primary)
+        setSelectedSecondary(secondary)
+        setCustomEnabled(isCustom)
+        setCustomHue(hue)
     }, [])
 
-    const handlePresetClick = (colorId: string) => {
+    const handlePrimaryClick = (id: string) => {
         setCustomEnabled(false)
-        setSelectedColor(colorId)
-        applyTheme(colorId)
-        const name = ACCENT_COLORS.find(c => c.id === colorId)?.name || 'Default'
-        toast.success(`${name} theme applied!`)
+        setSelectedPrimary(id)
+        applyFullTheme(id, selectedSecondary)
+        toast.success(`${PRIMARY_COLORS.find(c => c.id === id)?.name || 'Default'} primary applied!`)
+    }
+
+    const handleSecondaryClick = (id: string) => {
+        setSelectedSecondary(id)
+        applyFullTheme(customEnabled ? 'custom' : selectedPrimary, id, customEnabled ? customHue : undefined)
+        toast.success(`${SECONDARY_COLORS.find(c => c.id === id)?.name || 'Default'} secondary applied!`)
     }
 
     const handleCustomHueChange = (hue: number) => {
         setCustomHue(hue)
         setCustomEnabled(true)
-        setSelectedColor('custom')
-        applyTheme('custom', hue)
+        setSelectedPrimary('custom')
+        applyFullTheme('custom', selectedSecondary, hue)
     }
 
     if (compact) {
         return (
             <div className="flex gap-2">
-                {ACCENT_COLORS.slice(0, 4).map(color => (
+                {PRIMARY_COLORS.slice(0, 4).map(color => (
                     <button
                         key={color.id}
-                        onClick={() => handlePresetClick(color.id)}
+                        onClick={() => handlePrimaryClick(color.id)}
                         className={`w-7 h-7 rounded-full border-2 transition-all ${
-                            selectedColor === color.id ? 'border-foreground scale-125' : 'border-transparent hover:scale-110'
+                            selectedPrimary === color.id ? 'border-foreground scale-125' : 'border-transparent hover:scale-110'
                         }`}
                         style={{ backgroundColor: color.preview }}
                         title={color.name}
@@ -141,23 +180,23 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                 <span>🎨</span> Theme Customizer
             </h3>
 
-            {/* Preset Colors */}
-            <div className="mb-6">
-                <p className="text-sm text-muted-foreground mb-3">Accent Colors</p>
-                <div className="grid grid-cols-3 gap-3">
-                    {ACCENT_COLORS.map(color => (
+            {/* Primary Colors */}
+            <div className="mb-5">
+                <p className="text-sm text-muted-foreground mb-2 font-medium">Primary Color</p>
+                <div className="grid grid-cols-3 gap-2">
+                    {PRIMARY_COLORS.map(color => (
                         <button
                             key={color.id}
-                            onClick={() => handlePresetClick(color.id)}
-                            className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl transition-all ${
-                                selectedColor === color.id && !customEnabled
+                            onClick={() => handlePrimaryClick(color.id)}
+                            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
+                                selectedPrimary === color.id && !customEnabled
                                     ? 'bg-muted ring-2 ring-primary' 
                                     : 'bg-muted/50 hover:bg-muted'
                             }`}
                             title={color.name}
                         >
                             <div 
-                                className={`w-8 h-8 rounded-full shadow-md ${color.id === 'default' ? 'bg-gradient-to-br from-indigo-500 to-purple-600' : ''}`}
+                                className={`w-7 h-7 rounded-full shadow-md ${color.id === 'default' ? 'bg-gradient-to-br from-indigo-500 to-purple-600' : ''}`}
                                 style={color.id !== 'default' ? { backgroundColor: color.preview } : undefined} 
                             />
                             <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
@@ -166,19 +205,44 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                 </div>
             </div>
 
+            {/* Secondary Colors */}
+            <div className="mb-5">
+                <p className="text-sm text-muted-foreground mb-2 font-medium">Secondary Color</p>
+                <div className="grid grid-cols-4 gap-2">
+                    {SECONDARY_COLORS.map(color => (
+                        <button
+                            key={color.id}
+                            onClick={() => handleSecondaryClick(color.id)}
+                            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
+                                selectedSecondary === color.id
+                                    ? 'ring-2 ring-primary bg-muted' 
+                                    : 'hover:bg-muted/50'
+                            }`}
+                            title={color.name}
+                        >
+                            <div 
+                                className="w-7 h-7 rounded-full shadow-md border border-border"
+                                style={{ backgroundColor: color.preview }} 
+                            />
+                            <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
+                        </button>
+                    ))}
+                </div>
+            </div>
+
             {/* Custom Hue Slider */}
-            <div className="mb-6">
-                <div className="flex items-center justify-between mb-3">
-                    <p className="text-sm text-muted-foreground">Custom Color</p>
+            <div className="mb-5">
+                <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm text-muted-foreground font-medium">Custom Primary</p>
                     <button
                         onClick={() => {
                             if (!customEnabled) {
                                 setCustomEnabled(true)
-                                setSelectedColor('custom')
-                                applyTheme('custom', customHue)
+                                setSelectedPrimary('custom')
+                                applyFullTheme('custom', selectedSecondary, customHue)
                             } else {
                                 setCustomEnabled(false)
-                                handlePresetClick('default')
+                                handlePrimaryClick('default')
                             }
                         }}
                         className={`text-xs px-3 py-1.5 rounded-full transition-colors ${
@@ -187,12 +251,12 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                                 : 'bg-secondary hover:bg-secondary/80'
                         }`}
                     >
-                        {customEnabled ? 'Custom Active ✓' : 'Enable Custom'}
+                        {customEnabled ? 'Active ✓' : 'Enable'}
                     </button>
                 </div>
                 
                 {customEnabled && (
-                    <div className="space-y-3 animate-fade-in">
+                    <div className="space-y-2 animate-fade-in">
                         <input
                             type="range"
                             min="0"
@@ -207,27 +271,27 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                                     hsl(240, 70%, 50%), hsl(300, 70%, 50%), hsl(360, 70%, 50%))`,
                             }}
                         />
-                        <div className="flex justify-between text-[10px] text-muted-foreground px-1">
-                            <span>Red</span><span>Green</span><span>Blue</span><span>Purple</span><span>Red</span>
-                        </div>
                         <div 
-                            className="h-10 rounded-lg shadow-inner"
+                            className="h-8 rounded-lg shadow-inner"
                             style={{ backgroundColor: `hsl(${customHue}, 70%, 50%)` }}
                         />
                     </div>
                 )}
             </div>
 
-            {/* Preview */}
+            {/* Live Preview */}
             <div className="border-t border-border pt-4">
-                <p className="text-sm text-muted-foreground mb-3">Preview</p>
-                <div className="grid grid-cols-2 gap-2">
-                    <button className="py-3 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold shadow-md">
+                <p className="text-sm text-muted-foreground mb-2 font-medium">Live Preview</p>
+                <div className="flex gap-2">
+                    <div className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold text-center shadow-md">
                         Primary
-                    </button>
-                    <button className="py-3 px-4 rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold shadow-md border border-border">
+                    </div>
+                    <div className="flex-1 py-2.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold text-center border border-border">
                         Secondary
-                    </button>
+                    </div>
+                    <div className="flex-1 py-2.5 rounded-lg bg-muted text-muted-foreground text-sm font-semibold text-center">
+                        Muted
+                    </div>
                 </div>
             </div>
         </div>
