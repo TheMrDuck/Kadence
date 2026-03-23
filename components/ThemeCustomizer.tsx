@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 
 const ACCENT_COLORS = [
@@ -18,6 +18,38 @@ interface ThemeCustomizerProps {
     compact?: boolean
 }
 
+function applyThemeToDOM(colorId: string, hue?: number) {
+    const html = document.documentElement
+    
+    // Remove all existing theme classes
+    ACCENT_COLORS.forEach(c => html.classList.remove(c.class))
+    html.classList.remove('theme-custom')
+    
+    if (colorId === 'custom' && hue !== undefined) {
+        html.style.setProperty('--primary', `hsl(${hue}, 70%, 50%)`)
+        html.style.setProperty('--primary-foreground', `hsl(${hue}, 70%, 95%)`)
+        html.style.setProperty('--ring', `hsl(${hue}, 70%, 50%)`)
+        html.style.setProperty('--accent', `hsl(${hue}, 70%, 50%)`)
+        html.style.setProperty('--accent-foreground', `hsl(${hue}, 70%, 95%)`)
+        html.classList.add('theme-custom')
+        localStorage.setItem('theme-use-custom', 'true')
+        localStorage.setItem('theme-custom-hue', hue.toString())
+        localStorage.setItem('theme-accent', 'custom')
+    } else {
+        const color = ACCENT_COLORS.find(c => c.id === colorId)
+        if (color) {
+            html.style.setProperty('--primary', color.primary)
+            html.style.setProperty('--primary-foreground', '#ffffff')
+            html.style.setProperty('--ring', color.primary)
+            html.style.setProperty('--accent', color.primary)
+            html.style.setProperty('--accent-foreground', '#ffffff')
+            html.classList.add(color.class)
+            localStorage.setItem('theme-accent', colorId)
+            localStorage.setItem('theme-use-custom', 'false')
+        }
+    }
+}
+
 export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProps) {
     const [selectedColor, setSelectedColor] = useState('blue')
     const [customHue, setCustomHue] = useState(220)
@@ -32,53 +64,18 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
         setCustomEnabled(savedCustom)
         setCustomHue(savedHue)
         
-        // Apply saved theme on load
-        applyTheme(savedColor, savedCustom ? savedHue : undefined)
-    }, [])
-
-    const applyTheme = useCallback((colorId: string, hue?: number) => {
-        const html = document.documentElement
-        
-        // Remove all existing theme classes
-        ACCENT_COLORS.forEach(c => html.classList.remove(c.class))
-        html.classList.remove('theme-custom')
-        
-        if (colorId === 'custom' && hue !== undefined) {
-            // Apply custom HSL color
-            html.style.setProperty('--primary', `hsl(${hue}, 70%, 50%)`)
-            html.style.setProperty('--primary-foreground', `hsl(${hue}, 70%, 95%)`)
-            html.style.setProperty('--ring', `hsl(${hue}, 70%, 50%)`)
-            html.style.setProperty('--accent', `hsl(${hue}, 70%, 50%)`)
-            html.style.setProperty('--accent-foreground', `hsl(${hue}, 70%, 95%)`)
-            html.classList.add('theme-custom')
-            localStorage.setItem('theme-use-custom', 'true')
-            localStorage.setItem('theme-custom-hue', hue.toString())
-            localStorage.setItem('theme-accent', 'custom')
-        } else {
-            const color = ACCENT_COLORS.find(c => c.id === colorId)
-            if (color) {
-                html.style.setProperty('--primary', color.primary)
-                html.style.setProperty('--primary-foreground', '#ffffff')
-                html.style.setProperty('--ring', color.primary)
-                html.style.setProperty('--accent', color.primary)
-                html.style.setProperty('--accent-foreground', '#ffffff')
-                html.classList.add(color.class)
-                localStorage.setItem('theme-accent', colorId)
-                localStorage.setItem('theme-use-custom', 'false')
-            }
-        }
-        
-        setSelectedColor(colorId)
+        applyThemeToDOM(savedColor, savedCustom ? savedHue : undefined)
     }, [])
 
     const handleCustomHueChange = (hue: number) => {
         setCustomHue(hue)
-        applyTheme('custom', hue)
+        applyThemeToDOM('custom', hue)
         toast.success('Custom color applied!')
     }
 
     const handlePresetClick = (colorId: string) => {
-        applyTheme(colorId)
+        applyThemeToDOM(colorId)
+        setSelectedColor(colorId)
         toast.success(`${ACCENT_COLORS.find(c => c.id === colorId)?.name} theme applied!`)
     }
 
@@ -139,10 +136,10 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                         onClick={() => {
                             if (!customEnabled) {
                                 setCustomEnabled(true)
-                                applyTheme('custom', customHue)
+                                applyThemeToDOM('custom', customHue)
                             } else {
                                 setCustomEnabled(false)
-                                applyTheme('blue')
+                                applyThemeToDOM('blue')
                             }
                         }}
                         className={`text-xs px-3 py-1.5 rounded-full transition-colors ${

@@ -181,6 +181,7 @@ User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, Focu
 /auth/login, /blocks, /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals, /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- fix: UI improvements for theme, exams, and digest
 - fix: Add force-dynamic to week page to prevent prerendering
 - feat: Implement all remaining features (Quests, Habit Templates, Goal Sharing, Calendar Export, Email Digest, Theme Customizer)
 - feat: Add Mood Tracking with 5 emoji moods, energy levels, and AI insights integration
@@ -209,15 +210,25 @@ All core features functional:
 - Daily/Mastery Quests with XP rewards
 - Habit Templates Library (15+ templates)
 - Goal Sharing via social media
-- Calendar Integration (iCal export)
-- Email Digest (weekly summary)
+- Calendar Integration (iCal export with sync)
+- Email Digest (weekly summary with improved UX)
 - Quick-Add Modal for fast task entry
-- Theme Customizer (8 colors + custom)
+- Theme Customizer (8 preset colors + custom hue slider)
 - Data export/import (JSON + CSV)
 - PWA installable as mobile app
-- Theme auto-scheduling
-- Accessibility improvements
+- Theme auto-scheduling (uses device local time)
+- Accessibility improvements (skip link, ARIA, focus management)
+- Exam countdown with clear action buttons
+- Onboarding tour with auth check and page-ready detection
 - 84+ unit tests passing
+
+## Recent Fixes
+- Exam section: Clearer cards with "Mark Done" and "Delete" buttons
+- Theme Customizer: Grid layout, live preview, toast notifications
+- Email Digest: Added instruction box explaining copy/paste workflow
+- Theme Scheduler: Shows "Uses your device's local time" indicator
+- Onboarding Flow: Won't show before login, waits for DOM to be ready
+- Skip Link: Fixed CSS issue causing it to stay visible
 
 ## Next Steps / Potential Improvements
 

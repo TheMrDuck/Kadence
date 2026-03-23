@@ -5,6 +5,55 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+// GET - Fetch blocks for a date range
+export async function GET(request: NextRequest) {
+    try {
+        const searchParams = request.nextUrl.searchParams
+        const userId = searchParams.get('userId') || 'default-user'
+        const startDate = searchParams.get('startDate')
+        const endDate = searchParams.get('endDate')
+
+        // Build where clause
+        const where: any = {}
+        
+        if (startDate && endDate) {
+            where.date = {
+                gte: new Date(startDate),
+                lte: new Date(endDate),
+            }
+        } else if (startDate) {
+            where.date = {
+                gte: new Date(startDate),
+            }
+        }
+
+        const blocks = await prisma.dailyBlock.findMany({
+            where,
+            include: {
+                goal: {
+                    select: { id: true, name: true, type: true }
+                }
+            },
+            orderBy: [
+                { date: 'asc' },
+                { order: 'asc' }
+            ]
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: blocks,
+        })
+    } catch (error) {
+        console.error('Error fetching blocks:', error)
+        return NextResponse.json({
+            success: false,
+            error: 'Failed to fetch blocks',
+            data: []
+        }, { status: 500 })
+    }
+}
+
 // PATCH - Mark a block as completed
 export async function PATCH(request: NextRequest) {
     try {

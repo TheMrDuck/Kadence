@@ -32,11 +32,17 @@ export default function EmailDigest() {
 
             // Get blocks from API
             const blocksRes = await fetch('/api/blocks')
-            const blocksData = await blocksRes.json()
+            let blocksData = { success: false, data: [] }
+            if (blocksRes.ok) {
+                try { blocksData = await blocksRes.json() } catch { blocksData = { success: false, data: [] } }
+            }
 
             // Get goals from API
             const goalsRes = await fetch('/api/goals')
-            const goalsData = await goalsRes.json()
+            let goalsData = { success: false, data: [] }
+            if (goalsRes.ok) {
+                try { goalsData = await goalsRes.json() } catch { goalsData = { success: false, data: [] } }
+            }
 
             // Calculate week stats
             const weekAgo = new Date()
@@ -47,8 +53,8 @@ export default function EmailDigest() {
             )
 
             const totalFocusMinutes = weekSessions.reduce((sum: number, s: { duration: number }) => sum + s.duration, 0)
-            const blocks = blocksData.success ? blocksData.data : []
-            const goals = goalsData.success ? goalsData.data : []
+            const blocks = blocksData.success ? (blocksData.data || []) : []
+            const goals = goalsData.success ? (goalsData.data || []) : []
 
             const weekBlocks = blocks.filter((b: { date: string }) => {
                 const blockDate = new Date(b.date)
@@ -59,7 +65,10 @@ export default function EmailDigest() {
 
             // Get mood data
             const moodRes = await fetch('/api/moods?days=7')
-            const moodData = await moodRes.json()
+            let moodData = { success: false, data: null }
+            if (moodRes.ok) {
+                try { moodData = await moodRes.json() } catch { moodData = { success: false, data: null } }
+            }
 
             setStats({
                 totalFocusMinutes,
@@ -72,7 +81,7 @@ export default function EmailDigest() {
                     name: g.name,
                     progress: g.progressValue || 0,
                 })),
-                moodData: moodData.success ? {
+                moodData: moodData.success && moodData.data ? {
                     average: moodData.data.averageMood,
                     entries: moodData.data.totalEntries,
                 } : undefined,
@@ -90,7 +99,7 @@ export default function EmailDigest() {
                     name: g.name,
                     progress: g.progressValue || 0,
                 })),
-                moodData: moodData.success ? {
+                moodData: moodData.success && moodData.data ? {
                     average: moodData.data.averageMood,
                     entries: moodData.data.totalEntries,
                 } : undefined,

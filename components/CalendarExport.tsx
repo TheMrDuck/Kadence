@@ -24,19 +24,33 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
         try {
             // Fetch weekly blocks
             const blocksRes = await fetch('/api/blocks')
-            const blocksData = await blocksRes.json()
+            let blocksData = { success: false, data: [] }
+            if (blocksRes.ok) {
+                try {
+                    blocksData = await blocksRes.json()
+                } catch {
+                    blocksData = { success: false, data: [] }
+                }
+            }
 
             // Fetch schedule items
             const scheduleRes = await fetch('/api/schedule')
-            const scheduleData = await scheduleRes.json()
+            let scheduleData = { success: false, data: [] }
+            if (scheduleRes.ok) {
+                try {
+                    scheduleData = await scheduleRes.json()
+                } catch {
+                    scheduleData = { success: false, data: [] }
+                }
+            }
 
             // Count focus sessions from localStorage
             const stored = localStorage.getItem('focusSessions')
             const sessions = stored ? JSON.parse(stored) : []
 
             setStats({
-                studyBlocks: blocksData.success ? blocksData.data.length : 0,
-                scheduleItems: scheduleData.success ? scheduleData.data.length : 0,
+                studyBlocks: blocksData.success ? (blocksData.data?.length || 0) : 0,
+                scheduleItems: scheduleData.success ? (scheduleData.data?.length || 0) : 0,
                 focusSessions: sessions.length,
             })
 
@@ -60,14 +74,22 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
                 fetch('/api/schedule'),
             ])
 
-            const blocksData = await blocksRes.json()
-            const scheduleData = await scheduleRes.json()
+            let blocksData = { success: false, data: [] }
+            let scheduleData = { success: false, data: [] }
 
-            const blocks = blocksData.success ? blocksData.data : []
-            const scheduleItems = scheduleData.success ? scheduleData.data : []
+            if (blocksRes.ok) {
+                try { blocksData = await blocksRes.json() } catch { blocksData = { success: false, data: [] } }
+            }
+            if (scheduleRes.ok) {
+                try { scheduleData = await scheduleRes.json() } catch { scheduleData = { success: false, data: [] } }
+            }
+
+            const blocks = blocksData.success ? (blocksData.data || []) : []
+            const scheduleItems = scheduleData.success ? (scheduleData.data || []) : []
 
             if (blocks.length === 0 && scheduleItems.length === 0) {
                 toast.error('No schedule data to export. Add some blocks or schedule items first!')
+                setLoading(null)
                 return
             }
 
@@ -97,12 +119,14 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
         setLoading('blocks')
         try {
             const response = await fetch('/api/blocks')
-            const data = await response.json()
+            let data = { success: false, data: [] }
+            if (response.ok) {
+                try { data = await response.json() } catch { data = { success: false, data: [] } }
+            }
 
-            if (data.success && data.data.length > 0) {
+            if (data.success && data.data && data.data.length > 0) {
                 const blocks = data.data
                 const events = generateWeeklyBlocksICal(blocks)
-                const icalContent = generateICalFromEvents(events)
                 downloadICalFile(events, 'weekly-study-blocks.ics')
                 toast.success(`Exported ${blocks.length} study blocks!`)
             } else {
@@ -120,9 +144,12 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
         setLoading('university')
         try {
             const response = await fetch('/api/schedule')
-            const data = await response.json()
+            let data = { success: false, data: [] }
+            if (response.ok) {
+                try { data = await response.json() } catch { data = { success: false, data: [] } }
+            }
 
-            if (data.success && data.data.length > 0) {
+            if (data.success && data.data && data.data.length > 0) {
                 const events = generateScheduleItemsICal(data.data)
                 downloadICalFile(events, 'university-schedule.ics')
                 toast.success(`Exported ${data.data.length} university classes!`)
