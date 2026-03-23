@@ -323,5 +323,7 @@ export default function OnboardingFlow() {
 
 export function restartOnboarding() {
     localStorage.removeItem('onboardingCompleted')
-    window.location.reload()
+    // Navigate to dashboard where the tour actually runs
+    // (onboarding only triggers on /, /home, /dashboard)
+    window.location.href = '/'
 }

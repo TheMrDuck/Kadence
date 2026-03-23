@@ -3,15 +3,16 @@
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 
+// Colors defined with HSL channels (H S% L%) to match Tailwind's hsl(var(--primary)) format
 const ACCENT_COLORS = [
-    { id: 'blue', name: 'Ocean Blue', primary: '#3B82F6', class: 'theme-ocean' },
-    { id: 'green', name: 'Forest Green', primary: '#10B981', class: 'theme-forest' },
-    { id: 'purple', name: 'Violet Purple', primary: '#8B5CF6', class: 'theme-violet' },
-    { id: 'orange', name: 'Sunset Orange', primary: '#F97316', class: 'theme-sunset' },
-    { id: 'pink', name: 'Rose Pink', primary: '#EC4899', class: 'theme-rose' },
-    { id: 'teal', name: 'Teal', primary: '#14B8A6', class: 'theme-teal' },
-    { id: 'red', name: 'Crimson Red', primary: '#EF4444', class: 'theme-crimson' },
-    { id: 'amber', name: 'Amber', primary: '#F59E0B', class: 'theme-amber' },
+    { id: 'blue', name: 'Ocean Blue', hsl: '217 91% 60%', preview: '#3B82F6' },
+    { id: 'green', name: 'Forest Green', hsl: '160 84% 39%', preview: '#10B981' },
+    { id: 'purple', name: 'Violet Purple', hsl: '258 90% 66%', preview: '#8B5CF6' },
+    { id: 'orange', name: 'Sunset Orange', hsl: '25 95% 53%', preview: '#F97316' },
+    { id: 'pink', name: 'Rose Pink', hsl: '330 81% 60%', preview: '#EC4899' },
+    { id: 'teal', name: 'Teal', hsl: '173 80% 40%', preview: '#14B8A6' },
+    { id: 'red', name: 'Crimson Red', hsl: '0 84% 60%', preview: '#EF4444' },
+    { id: 'amber', name: 'Amber', hsl: '43 96% 56%', preview: '#F59E0B' },
 ]
 
 interface ThemeCustomizerProps {
@@ -22,15 +23,14 @@ function applyThemeToDOM(colorId: string, hue?: number) {
     const html = document.documentElement
     
     // Remove all existing theme classes
-    ACCENT_COLORS.forEach(c => html.classList.remove(c.class))
+    ACCENT_COLORS.forEach(c => html.classList.remove(`theme-${c.id}`))
     html.classList.remove('theme-custom')
     
     if (colorId === 'custom' && hue !== undefined) {
-        html.style.setProperty('--primary', `hsl(${hue}, 70%, 50%)`)
-        html.style.setProperty('--primary-foreground', `hsl(${hue}, 70%, 95%)`)
-        html.style.setProperty('--ring', `hsl(${hue}, 70%, 50%)`)
-        html.style.setProperty('--accent', `hsl(${hue}, 70%, 50%)`)
-        html.style.setProperty('--accent-foreground', `hsl(${hue}, 70%, 95%)`)
+        // Set HSL channels (without the hsl() wrapper) so Tailwind's hsl(var(--primary)) works
+        html.style.setProperty('--primary', `${hue} 70% 50%`)
+        html.style.setProperty('--primary-foreground', `${hue} 70% 95%`)
+        html.style.setProperty('--ring', `${hue} 70% 50%`)
         html.classList.add('theme-custom')
         localStorage.setItem('theme-use-custom', 'true')
         localStorage.setItem('theme-custom-hue', hue.toString())
@@ -38,16 +38,25 @@ function applyThemeToDOM(colorId: string, hue?: number) {
     } else {
         const color = ACCENT_COLORS.find(c => c.id === colorId)
         if (color) {
-            html.style.setProperty('--primary', color.primary)
-            html.style.setProperty('--primary-foreground', '#ffffff')
-            html.style.setProperty('--ring', color.primary)
-            html.style.setProperty('--accent', color.primary)
-            html.style.setProperty('--accent-foreground', '#ffffff')
-            html.classList.add(color.class)
+            html.style.setProperty('--primary', color.hsl)
+            html.style.setProperty('--primary-foreground', '210 40% 98%')
+            html.style.setProperty('--ring', color.hsl)
+            html.classList.add(`theme-${color.id}`)
             localStorage.setItem('theme-accent', colorId)
             localStorage.setItem('theme-use-custom', 'false')
         }
     }
+}
+
+// Re-apply saved theme on page load (called from layout or _app)
+export function initTheme() {
+    if (typeof window === 'undefined') return
+    const savedColor = localStorage.getItem('theme-accent')
+    if (!savedColor || savedColor === 'blue') return // default, no override needed
+    
+    const savedCustom = localStorage.getItem('theme-use-custom') === 'true'
+    const savedHue = parseInt(localStorage.getItem('theme-custom-hue') || '220')
+    applyThemeToDOM(savedColor, savedCustom ? savedHue : undefined)
 }
 
 export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProps) {
@@ -69,11 +78,12 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
 
     const handleCustomHueChange = (hue: number) => {
         setCustomHue(hue)
+        setCustomEnabled(true)
         applyThemeToDOM('custom', hue)
-        toast.success('Custom color applied!')
     }
 
     const handlePresetClick = (colorId: string) => {
+        setCustomEnabled(false)
         applyThemeToDOM(colorId)
         setSelectedColor(colorId)
         toast.success(`${ACCENT_COLORS.find(c => c.id === colorId)?.name} theme applied!`)
@@ -89,7 +99,7 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                         className={`w-7 h-7 rounded-full border-2 transition-all ${
                             selectedColor === color.id ? 'border-foreground scale-125' : 'border-transparent hover:scale-110'
                         }`}
-                        style={{ backgroundColor: color.primary }}
+                        style={{ backgroundColor: color.preview }}
                         title={color.name}
                     />
                 ))}
@@ -112,7 +122,7 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                             key={color.id}
                             onClick={() => handlePresetClick(color.id)}
                             className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
-                                selectedColor === color.id 
+                                selectedColor === color.id && !customEnabled
                                     ? 'bg-muted border-2 border-primary' 
                                     : 'bg-muted/50 border-2 border-transparent hover:border-primary/50'
                             }`}
@@ -120,7 +130,7 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                         >
                             <div 
                                 className="w-8 h-8 rounded-full shadow-md"
-                                style={{ backgroundColor: color.primary }} 
+                                style={{ backgroundColor: color.preview }} 
                             />
                             <span className="text-[10px] text-muted-foreground">{color.name.split(' ')[0]}</span>
                         </button>
@@ -139,7 +149,7 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                                 applyThemeToDOM('custom', customHue)
                             } else {
                                 setCustomEnabled(false)
-                                applyThemeToDOM('blue')
+                                handlePresetClick(selectedColor === 'custom' ? 'blue' : selectedColor)
                             }
                         }}
                         className={`text-xs px-3 py-1.5 rounded-full transition-colors ${
@@ -200,9 +210,9 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                         Primary Button
                     </button>
                     <button 
-                        className="py-3 px-4 rounded-lg bg-accent text-accent-foreground text-sm font-semibold shadow-md"
+                        className="py-3 px-4 rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold shadow-md border border-border"
                     >
-                        Accent Button
+                        Secondary
                     </button>
                 </div>
             </div>

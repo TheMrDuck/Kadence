@@ -14,6 +14,7 @@ import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
 import { OfflineIndicator } from '@/hooks/useOfflineQueue'
 import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
 import { XPDisplay, DailyXPCounter } from '@/hooks/useXP'
+import ThemeInitializer from '@/components/ThemeInitializer'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
@@ -81,6 +82,7 @@ export default function RootLayout({
                     </div>
                     <QuickAddFloatingBar />
                     <OnboardingFlow />
+                    <ThemeInitializer />
                     <ServiceWorkerRegistration />
                     <Toaster />
                 </ThemeProvider>
