@@ -227,23 +227,24 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                     : 'bg-card border-border shadow-sm'
                                     } hover:shadow-lg`}
                             >
-                                <div className="flex justify-between items-start mb-3">
-                                    <div className="flex-1">
-                                        <h3 className="font-semibold text-foreground text-lg">{exam.subject}</h3>
+                                <div className="flex justify-between items-start gap-2 mb-3">
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="font-semibold text-foreground text-lg truncate">{exam.subject}</h3>
                                         <span className={`inline-block mt-1 px-2 py-1 rounded text-xs font-semibold border ${badge.color}`}>
                                             {badge.text}
                                         </span>
                                     </div>
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-1 shrink-0">
                                         <button
                                             onClick={() => handleToggleComplete(exam.id, exam.isCompleted)}
-                                            className="text-2xl hover:scale-125 transition-transform"
+                                            className="text-xl hover:scale-110 transition-transform p-1 rounded hover:bg-muted"
+                                            title={exam.isCompleted ? 'Mark incomplete' : 'Mark complete'}
                                         >
                                             {exam.isCompleted ? '✅' : '⭕'}
                                         </button>
                                         <button
                                             onClick={() => handleDeleteExam(exam.id)}
-                                            className="text-xl hover:scale-125 transition-transform text-red-400 hover:text-red-300"
+                                            className="text-lg hover:scale-110 transition-transform text-red-400 hover:text-red-300 p-1 rounded hover:bg-muted"
                                             title="Delete exam"
                                         >
                                             🗑️
