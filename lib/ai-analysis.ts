@@ -836,7 +836,7 @@ function generateMoodBasedSuggestions(moods: MoodEntry[]): Suggestion[] {
         })
         
         const problemDay = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0]
-        if (problemDay && parseInt(problemDay[1]) >= 2) {
+        if (problemDay && problemDay[1] >= 2) {
             suggestions.push({
                 category: 'scheduling',
                 title: `${dayNames[parseInt(problemDay[0])]}s are tough`,
