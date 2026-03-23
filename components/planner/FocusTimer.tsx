@@ -136,6 +136,59 @@ export default function FocusTimer({
         setSeconds(0)
     }
 
+    // Stop the timer early and calculate the actual time spent
+    const handleStop = async () => {
+        if (!isRunning) return
+        
+        // Calculate time spent (total time - remaining time)
+        const totalConfiguredSeconds = defaultMinutes * 60
+        const remainingSeconds = minutes * 60 + seconds
+        const timeSpentSeconds = totalConfiguredSeconds - remainingSeconds
+        
+        // Minimum 1 minute to save
+        if (timeSpentSeconds < 60) {
+            toast.info('Focus session too short (less than 1 minute). Not saved.')
+            handleReset()
+            setIsOpen(false)
+            return
+        }
+
+        const timeSpentMinutes = Math.round(timeSpentSeconds / 60)
+        
+        // Stop the timer
+        setIsRunning(false)
+        setIsPaused(false)
+
+        // Save the session
+        try {
+            await fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    duration: timeSpentMinutes,
+                    goalId: selectedGoalId,
+                    goalName: currentGoal?.name,
+                    completed: true,
+                    note: sessionNote || undefined
+                })
+            })
+            
+            toast.success(`🎉 ${timeSpentMinutes} min focus session saved!`, {
+                description: displayGoalName ? `Great work on ${displayGoalName}!` : 'Keep it up!',
+            })
+            
+            onComplete?.()
+        } catch (e) {
+            console.error('Failed to save session', e)
+            toast.error('Failed to save session')
+        }
+
+        // Reset timer
+        setMinutes(defaultMinutes)
+        setSeconds(0)
+        setIsOpen(false)
+    }
+
     const handleSetTime = (mins: number) => {
         if (!isRunning) {
             setMinutes(mins)
@@ -315,6 +368,13 @@ export default function FocusTimer({
                                         {isPaused ? '▶ Resume' : '⏸ Pause'}
                                     </button>
                                     <button
+                                        onClick={handleStop}
+                                        className="bg-amber-500/20 text-amber-500 px-4 py-2 rounded-lg 
+                                            hover:bg-amber-500/30 transition-colors font-medium"
+                                    >
+                                        ⏹ Stop & Save
+                                    </button>
+                                    <button
                                         onClick={handleReset}
                                         className="bg-destructive/20 text-destructive px-4 py-2 rounded-lg 
                                             hover:bg-destructive/30 transition-colors font-medium"
@@ -327,9 +387,14 @@ export default function FocusTimer({
 
                         {/* Status */}
                         {isRunning && (
-                            <p className="text-muted-foreground text-sm mt-4">
-                                {isPaused ? '⏸ Paused' : '🎯 Stay focused!'}
-                            </p>
+                            <div className="mt-4">
+                                <p className="text-muted-foreground text-sm">
+                                    {isPaused ? '⏸ Paused' : '🎯 Stay focused!'}
+                                </p>
+                                <p className="text-muted-foreground text-xs mt-1">
+                                    💡 Timer works while this page is open. Switch tabs carefully on mobile.
+                                </p>
+                            </div>
                         )}
 
                         {/* Session Note Input (after completion) */}
