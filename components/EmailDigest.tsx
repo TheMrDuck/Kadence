@@ -32,14 +32,14 @@ export default function EmailDigest() {
 
             // Get blocks from API
             const blocksRes = await fetch('/api/blocks')
-            let blocksData = { success: false, data: [] }
+            let blocksData: { success: boolean; data: any[] } = { success: false, data: [] }
             if (blocksRes.ok) {
                 try { blocksData = await blocksRes.json() } catch { blocksData = { success: false, data: [] } }
             }
 
             // Get goals from API
             const goalsRes = await fetch('/api/goals')
-            let goalsData = { success: false, data: [] }
+            let goalsData: { success: boolean; data: any[] } = { success: false, data: [] }
             if (goalsRes.ok) {
                 try { goalsData = await goalsRes.json() } catch { goalsData = { success: false, data: [] } }
             }
@@ -65,7 +65,7 @@ export default function EmailDigest() {
 
             // Get mood data
             const moodRes = await fetch('/api/moods?days=7')
-            let moodData = { success: false, data: null }
+            let moodData: { success: boolean; data: any } = { success: false, data: null }
             if (moodRes.ok) {
                 try { moodData = await moodRes.json() } catch { moodData = { success: false, data: null } }
             }
@@ -75,7 +75,7 @@ export default function EmailDigest() {
                 sessionsCompleted: weekSessions.length,
                 blocksCompleted,
                 blocksPlanned: weekBlocks.length,
-                checkIns: weekSessions.length > 0 ? 1 : 0, // Simplified
+                checkIns: weekSessions.length > 0 ? 1 : 0,
                 currentStreak: goals[0]?.currentStreak || 0,
                 topGoals: goals.slice(0, 3).map((g: { name: string; progressValue: number }) => ({
                     name: g.name,
