@@ -6,6 +6,7 @@ import ThemeScheduler from '@/components/ThemeScheduler'
 import { restartOnboarding } from '@/components/OnboardingFlow'
 import { exportGoalsToCSV, exportSessionsToCSV, downloadFile } from '@/lib/export'
 import SnapshotManager from '@/components/SnapshotManager'
+import { enableNotifications, sendNotification } from '@/hooks/usePWA'
 
 interface ArchivedGoal {
     id: string
@@ -15,28 +16,24 @@ interface ArchivedGoal {
 }
 
 export default function SettingsPage() {
-    // Security
     const [pin, setPin] = useState('')
-
-    // Timer settings
     const [pomodoroWork, setPomodoroWork] = useState(25)
     const [pomodoroBreak, setPomodoroBreak] = useState(5)
-
-    // Sync settings
     const [syncInterval, setSyncInterval] = useState(30)
-
-    // Notification settings
     const [notificationSound, setNotificationSound] = useState('bell')
 
-    // Data
+    const [notificationsEnabled, setNotificationsEnabled] = useState(false)
+    const [dailyReminder, setDailyReminder] = useState(true)
+    const [reminderTime, setReminderTime] = useState('09:00')
+    const [streakReminder, setStreakReminder] = useState(true)
+    const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default')
+
     const [archivedGoals, setArchivedGoals] = useState<ArchivedGoal[]>([])
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [exporting, setExporting] = useState(false)
 
-    // Load settings
     useEffect(() => {
-        // Settings
         fetch('/api/settings')
             .then(res => res.json())
             .then(data => {
@@ -49,7 +46,6 @@ export default function SettingsPage() {
             })
             .finally(() => setLoading(false))
 
-        // Load archived goals from database
         fetch('/api/goals?status=ARCHIVED')
             .then(res => res.json())
             .then(data => {
@@ -63,12 +59,24 @@ export default function SettingsPage() {
                 }
             })
             .catch(() => {
-                // Fallback to localStorage if API fails
                 const archived = localStorage.getItem('archivedGoals')
                 if (archived) {
                     setArchivedGoals(JSON.parse(archived))
                 }
             })
+
+        if ('Notification' in window) {
+            setNotificationPermission(Notification.permission)
+        }
+
+        const savedSettings = localStorage.getItem('notificationSettings')
+        if (savedSettings) {
+            const settings = JSON.parse(savedSettings)
+            setNotificationsEnabled(settings.enabled)
+            setDailyReminder(settings.dailyReminder)
+            setReminderTime(settings.reminderTime)
+            setStreakReminder(settings.streakReminder)
+        }
     }, [])
 
     const handleSave = async () => {
@@ -86,6 +94,20 @@ export default function SettingsPage() {
                 })
             })
             if (res.ok) {
+                localStorage.setItem('notificationSettings', JSON.stringify({
+                    enabled: notificationsEnabled,
+                    dailyReminder,
+                    reminderTime,
+                    streakReminder,
+                }))
+
+                if (navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({
+                        type: notificationsEnabled && dailyReminder ? 'SCHEDULE_REMINDER' : 'CANCEL_REMINDER',
+                        time: reminderTime,
+                    })
+                }
+
                 toast.success('Settings saved successfully!')
             } else {
                 throw new Error('Failed to save')
@@ -96,6 +118,19 @@ export default function SettingsPage() {
         } finally {
             setSaving(false)
         }
+    }
+
+    const handleEnableNotifications = async () => {
+        const granted = await enableNotifications()
+        if (granted) {
+            setNotificationPermission('granted')
+            setNotificationsEnabled(true)
+            toast.success('Push notifications enabled!')
+        }
+    }
+
+    const testNotification = () => {
+        sendNotification('Test Notification', 'Notifications are working!', '/settings')
     }
 
     const handleExport = async () => {
@@ -317,27 +352,110 @@ export default function SettingsPage() {
                 <h2 className="text-xl font-semibold flex items-center gap-2">
                     🔔 Notifications
                 </h2>
-                <div>
-                    <label className="block text-sm font-medium mb-1">Timer Complete Sound</label>
-                    <div className="flex gap-2">
-                        <select
-                            value={notificationSound}
-                            onChange={(e) => setNotificationSound(e.target.value)}
-                            className="flex-1 p-2 rounded-lg bg-secondary border border-border"
-                        >
-                            <option value="bell">🔔 Bell</option>
-                            <option value="chime">🎵 Chime</option>
-                            <option value="tone">🎶 Tone</option>
-                            <option value="none">🔇 None</option>
-                        </select>
+
+                {notificationPermission !== 'granted' ? (
+                    <div className="space-y-3">
+                        <p className="text-sm text-muted-foreground">
+                            Enable push notifications to receive reminders and updates.
+                        </p>
                         <button
-                            onClick={playTestSound}
-                            className="px-4 py-2 bg-secondary rounded-lg hover:bg-secondary/80 transition"
+                            onClick={handleEnableNotifications}
+                            className="w-full px-4 py-3 bg-primary text-primary-foreground rounded-lg 
+                                hover:bg-primary/90 transition font-medium"
                         >
-                            Test
+                            🔔 Enable Push Notifications
                         </button>
                     </div>
-                </div>
+                ) : (
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium">Push Notifications</span>
+                            <button
+                                onClick={() => setNotificationsEnabled(!notificationsEnabled)}
+                                className={`relative w-12 h-6 rounded-full transition-colors ${
+                                    notificationsEnabled ? 'bg-primary' : 'bg-muted'
+                                }`}
+                            >
+                                <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                                    notificationsEnabled ? 'translate-x-6' : ''
+                                }`} />
+                            </button>
+                        </div>
+
+                        {notificationsEnabled && (
+                            <>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-medium">Daily Reminder</span>
+                                    <button
+                                        onClick={() => setDailyReminder(!dailyReminder)}
+                                        className={`relative w-12 h-6 rounded-full transition-colors ${
+                                            dailyReminder ? 'bg-primary' : 'bg-muted'
+                                        }`}
+                                    >
+                                        <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                                            dailyReminder ? 'translate-x-6' : ''
+                                        }`} />
+                                    </button>
+                                </div>
+
+                                {dailyReminder && (
+                                    <div>
+                                        <label className="block text-sm font-medium mb-1">Reminder Time</label>
+                                        <input
+                                            type="time"
+                                            value={reminderTime}
+                                            onChange={(e) => setReminderTime(e.target.value)}
+                                            className="w-full p-2 rounded-lg bg-secondary border border-border"
+                                        />
+                                    </div>
+                                )}
+
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-medium">Streak Reminders</span>
+                                    <button
+                                        onClick={() => setStreakReminder(!streakReminder)}
+                                        className={`relative w-12 h-6 rounded-full transition-colors ${
+                                            streakReminder ? 'bg-primary' : 'bg-muted'
+                                        }`}
+                                    >
+                                        <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                                            streakReminder ? 'translate-x-6' : ''
+                                        }`} />
+                                    </button>
+                                </div>
+
+                                <button
+                                    onClick={testNotification}
+                                    className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition"
+                                >
+                                    🧪 Test Notification
+                                </button>
+                            </>
+                        )}
+
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Timer Complete Sound</label>
+                            <div className="flex gap-2">
+                                <select
+                                    value={notificationSound}
+                                    onChange={(e) => setNotificationSound(e.target.value)}
+                                    className="flex-1 p-2 rounded-lg bg-secondary border border-border"
+                                >
+                                    <option value="bell">🔔 Bell</option>
+                                    <option value="chime">🎵 Chime</option>
+                                    <option value="tone">🎶 Tone</option>
+                                    <option value="none">🔇 None</option>
+                                </select>
+                                <button
+                                    onClick={playTestSound}
+                                    className="px-4 py-2 bg-secondary rounded-lg hover:bg-secondary/80 transition"
+                                >
+                                    Test
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Data Management */}

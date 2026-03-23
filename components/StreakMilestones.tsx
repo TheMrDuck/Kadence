@@ -122,25 +122,37 @@ export default function StreakMilestones({ currentStreak, type = 'habit' }: Stre
                     </div>
                 )}
 
+                {/* Streak Display */}
+                {currentStreak >= 7 && (
+                    <div className="mb-4 text-center">
+                        <span className="text-4xl fire-glow inline-block">
+                            🔥
+                        </span>
+                        <p className="text-amber-400 font-bold mt-1">
+                            {currentStreak} Day Streak!
+                        </p>
+                    </div>
+                )}
+
                 {/* Milestone badges */}
                 <div className="grid grid-cols-3 gap-3">
                     {milestoneData.map((milestone) => (
                         <div
                             key={milestone.days}
-                            className={`relative p-3 rounded-xl text-center transition-all duration-300 ${
+                            className={`relative p-3 rounded-xl text-center transition-all duration-300 hover-lift cursor-pointer ${
                                 milestone.unlocked 
                                     ? 'bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30' 
                                     : 'bg-secondary/30 border border-border opacity-50'
                             }`}
                         >
-                            <div className={`text-3xl mb-1 ${milestone.unlocked ? '' : 'grayscale opacity-50'}`}>
+                            <div className={`text-3xl mb-1 transition-transform ${milestone.unlocked ? 'hover:scale-110' : 'grayscale opacity-50'}`}>
                                 {milestone.icon}
                             </div>
                             <div className={`text-xs font-medium ${milestone.unlocked ? 'text-amber-400' : 'text-muted-foreground'}`}>
                                 {milestone.days} days
                             </div>
                             {milestone.unlocked && (
-                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-xs">
+                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-xs bounce-in">
                                     ✓
                                 </div>
                             )}

@@ -21,6 +21,9 @@ export default defineConfig({
     globals: true,
     testTimeout: 10000,
     hookTimeout: 10000,
+    clearMocks: true,
+    restoreMocks: true,
+    mockReset: true,
   },
   resolve: {
     alias: {
@@ -29,7 +32,4 @@ export default defineConfig({
       '@/app': fileURLToPath(new URL('../app', import.meta.url)),
     },
   },
-  clearMocks: true,
-  restoreMocks: true,
-  mockReset: true,
 });

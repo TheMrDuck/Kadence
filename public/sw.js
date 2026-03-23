@@ -11,6 +11,8 @@ const STATIC_ASSETS = [
     '/icon-512.png',
 ];
 
+let reminderInterval = null;
+
 // Install event - cache static assets
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -40,10 +42,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
 
-    // Skip non-GET requests
     if (request.method !== 'GET') return;
 
-    // Skip API requests (always go to network)
     if (request.url.includes('/api/')) {
         event.respondWith(
             fetch(request).catch(() => {
@@ -56,7 +56,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // For pages, use network-first strategy
     if (request.mode === 'navigate') {
         event.respondWith(
             fetch(request)
@@ -76,7 +75,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // For other assets, use cache-first strategy
     event.respondWith(
         caches.match(request).then((response) => {
             if (response) {
@@ -91,42 +89,85 @@ self.addEventListener('fetch', (event) => {
                 }
                 return response;
             }).catch(() => {
-                // Return empty response for failed icon requests
                 return new Response('', { status: 404 });
             });
         })
     );
 });
 
+// Message handler for scheduled notifications
+self.addEventListener('message', (event) => {
+    if (event.data.type === 'SCHEDULE_REMINDER') {
+        scheduleDailyReminder(event.data.time);
+    } else if (event.data.type === 'CANCEL_REMINDER') {
+        cancelReminder();
+    } else if (event.data.type === 'SHOW_NOTIFICATION') {
+        showLocalNotification(event.data.title, event.data.body, event.data.url);
+    }
+});
+
+function scheduleDailyReminder(timeString) {
+    cancelReminder();
+
+    const checkAndNotify = () => {
+        const now = new Date();
+        const [hours, minutes] = timeString.split(':').map(Number);
+        const reminderTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
+
+        if (Math.abs(now.getTime() - reminderTime.getTime()) < 60000) {
+            showLocalNotification(
+                'Daily Planning Reminder',
+                'Time to review your goals and plan your day!',
+                '/'
+            );
+        }
+    };
+
+    reminderInterval = setInterval(checkAndNotify, 60000);
+    checkAndNotify();
+}
+
+function cancelReminder() {
+    if (reminderInterval) {
+        clearInterval(reminderInterval);
+        reminderInterval = null;
+    }
+}
+
+function showLocalNotification(title, body, url = '/') {
+    self.registration.showNotification(title, {
+        body,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        vibrate: [100, 50, 100],
+        data: { url },
+        actions: [
+            { action: 'open', title: 'Open App' },
+            { action: 'dismiss', title: 'Dismiss' },
+        ],
+    });
+}
+
 // Push notifications
 self.addEventListener('push', (event) => {
     if (!event.data) return;
 
     const data = event.data.json();
-    const options = {
-        body: data.body,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
-        vibrate: [100, 50, 100],
-        data: {
-            url: data.url || '/',
-        },
-    };
-
-    event.waitUntil(
-        self.registration.showNotification(data.title, options)
-    );
+    showLocalNotification(data.title, data.body, data.url);
 });
 
 // Notification click handler
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
+
+    if (event.action === 'dismiss') return;
+
     const url = event.notification.data?.url || '/';
 
     event.waitUntil(
         self.clients.matchAll({ type: 'window' }).then((clients) => {
             for (const client of clients) {
-                if (client.url === url && 'focus' in client) {
+                if (client.url.includes(url) && 'focus' in client) {
                     return client.focus();
                 }
             }

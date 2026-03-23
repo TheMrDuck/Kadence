@@ -1,60 +1,89 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { toast } from 'sonner'
 
-/**
- * Hook to register the service worker and handle PWA features
- */
+interface NotificationSettings {
+    enabled: boolean
+    dailyReminder: boolean
+    reminderTime: string
+    streakReminder: boolean
+    goalDeadlineReminder: boolean
+}
+
+const DEFAULT_SETTINGS: NotificationSettings = {
+    enabled: false,
+    dailyReminder: true,
+    reminderTime: '09:00',
+    streakReminder: true,
+    goalDeadlineReminder: true,
+}
+
 export function usePWA() {
+    const [settings, setSettings] = useState<NotificationSettings>(DEFAULT_SETTINGS)
+    const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null)
+
     useEffect(() => {
         if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
             registerServiceWorker()
-            requestNotificationPermission()
+            loadSettings()
         }
     }, [])
-}
 
-async function registerServiceWorker() {
-    try {
-        const registration = await navigator.serviceWorker.register('/sw.js')
-        console.log('Service Worker registered:', registration.scope)
-
-        // Handle updates
-        registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing
-            if (newWorker) {
-                newWorker.addEventListener('statechange', () => {
-                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                        // New content available
-                        toast.info('New version available!', {
-                            description: 'Refresh to update.',
-                            action: {
-                                label: 'Refresh',
-                                onClick: () => window.location.reload(),
-                            },
-                        })
-                    }
-                })
-            }
-        })
-    } catch (error) {
-        console.log('Service Worker registration failed:', error)
+    const loadSettings = () => {
+        const saved = localStorage.getItem('notificationSettings')
+        if (saved) {
+            setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(saved) })
+        }
     }
-}
 
-async function requestNotificationPermission() {
-    if (!('Notification' in window)) return
-
-    if (Notification.permission === 'default') {
-        // Don't ask immediately, wait for user action
-        return
+    const saveSettings = (newSettings: NotificationSettings) => {
+        setSettings(newSettings)
+        localStorage.setItem('notificationSettings', JSON.stringify(newSettings))
+        scheduleNotifications(newSettings)
     }
+
+    const scheduleNotifications = useCallback((notifSettings: NotificationSettings) => {
+        if (!swRegistration || !notifSettings.enabled) return
+
+        if (notifSettings.dailyReminder) {
+            swRegistration.active?.postMessage({
+                type: 'SCHEDULE_REMINDER',
+                time: notifSettings.reminderTime,
+            })
+        }
+    }, [swRegistration])
+
+    async function registerServiceWorker() {
+        try {
+            const registration = await navigator.serviceWorker.register('/sw.js')
+            console.log('Service Worker registered:', registration.scope)
+            setSwRegistration(registration)
+
+            registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing
+                if (newWorker) {
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            toast.info('New version available!', {
+                                description: 'Refresh to update.',
+                                action: {
+                                    label: 'Refresh',
+                                    onClick: () => window.location.reload(),
+                                },
+                            })
+                        }
+                    })
+                }
+            })
+        } catch (error) {
+            console.log('Service Worker registration failed:', error)
+        }
+    }
+
+    return { settings, saveSettings, swRegistration }
 }
 
-/**
- * Request notification permission (call from user action)
- */
 export async function enableNotifications(): Promise<boolean> {
     if (!('Notification' in window)) {
         toast.error('Notifications not supported')
@@ -72,40 +101,46 @@ export async function enableNotifications(): Promise<boolean> {
     }
 }
 
-/**
- * Send a local notification
- */
-export function sendNotification(title: string, body: string) {
+export function sendNotification(title: string, body: string, url?: string) {
     if (Notification.permission === 'granted') {
         new Notification(title, {
             body,
             icon: '/icon-192.png',
             badge: '/icon-192.png',
+            data: { url: url || '/' },
         })
     }
 }
 
-/**
- * Check if app is running as PWA
- */
 export function isPWA(): boolean {
     if (typeof window === 'undefined') return false
-
     return window.matchMedia('(display-mode: standalone)').matches ||
         (window.navigator as Navigator & { standalone?: boolean }).standalone === true
 }
 
-/**
- * Check network status
- */
 export function useOnlineStatus() {
-    if (typeof window === 'undefined') return true
-    return navigator.onLine
+    const [online, setOnline] = useState(true)
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+
+        setOnline(navigator.onLine)
+
+        const handleOnline = () => setOnline(true)
+        const handleOffline = () => setOnline(false)
+
+        window.addEventListener('online', handleOnline)
+        window.addEventListener('offline', handleOffline)
+
+        return () => {
+            window.removeEventListener('online', handleOnline)
+            window.removeEventListener('offline', handleOffline)
+        }
+    }, [])
+
+    return online
 }
 
-/**
- * Service Worker component to register SW
- */
 export default function ServiceWorkerRegistration() {
     usePWA()
     return null

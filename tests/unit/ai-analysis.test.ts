@@ -1,0 +1,181 @@
+import { describe, it, expect } from 'vitest';
+import { analyzeProductivity, FocusSession, Goal, DailyCheckIn } from '../../lib/ai-analysis';
+
+describe('AI Analysis', () => {
+    describe('analyzeProductivity', () => {
+        it('should return structured results for no data', () => {
+            const result = analyzeProductivity([], [], []);
+            expect(result).toBeDefined();
+            expect(result).toHaveProperty('insights');
+            expect(result).toHaveProperty('predictions');
+            expect(result).toHaveProperty('suggestions');
+            expect(result).toHaveProperty('healthScores');
+        });
+
+        it('should generate suggestions for minimal data', () => {
+            const sessions: FocusSession[] = [
+                { duration: 25, completedAt: new Date().toISOString() },
+            ];
+
+            const result = analyzeProductivity(sessions, [], []);
+
+            expect(result.suggestions.length).toBeGreaterThan(0);
+            expect(result.suggestions[0].title).toBeDefined();
+        });
+
+        it('should detect peak hours from sessions', () => {
+            const now = new Date();
+            const sessions: FocusSession[] = [
+                { duration: 25, completedAt: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0).toISOString() },
+                { duration: 30, completedAt: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 30).toISOString() },
+                { duration: 30, completedAt: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 45).toISOString() },
+                { duration: 25, completedAt: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0).toISOString() },
+            ];
+
+            const result = analyzeProductivity(sessions, [], []);
+
+            const peakHourInsight = result.insights.find(i => i.type === 'pattern' && i.title.includes('Peak productivity'));
+            expect(peakHourInsight).toBeDefined();
+        });
+
+        it('should predict streak loss for neglected goals', () => {
+            const goals: Goal[] = [
+                {
+                    id: '1',
+                    name: 'Test Goal',
+                    type: 'HABIT',
+                    currentStreak: 5,
+                    longestStreak: 10,
+                    lastWorkedAt: null,
+                    deadline: null,
+                    status: 'ACTIVE',
+                },
+            ];
+
+            const result = analyzeProductivity([], goals, []);
+
+            const streakLossPred = result.predictions.find(p => p.type === 'streak-loss');
+            expect(streakLossPred).toBeDefined();
+            expect(streakLossPred?.target).toBe('Test Goal');
+        });
+
+        it('should calculate goal health scores', () => {
+            const goals: Goal[] = [
+                {
+                    id: '1',
+                    name: 'Healthy Goal',
+                    type: 'HABIT',
+                    currentStreak: 14,
+                    longestStreak: 14,
+                    lastWorkedAt: new Date().toISOString(),
+                    deadline: null,
+                    status: 'ACTIVE',
+                },
+            ];
+
+            const result = analyzeProductivity([], goals, []);
+
+            expect(result.healthScores.length).toBe(1);
+            expect(result.healthScores[0].goalName).toBe('Healthy Goal');
+            expect(result.healthScores[0].score).toBeGreaterThan(50);
+        });
+
+        it('should detect goals at risk', () => {
+            const oldDate = new Date();
+            oldDate.setDate(oldDate.getDate() - 10);
+
+            const goals: Goal[] = [
+                {
+                    id: '1',
+                    name: 'Stale Goal',
+                    type: 'COURSE',
+                    currentStreak: 5,
+                    longestStreak: 10,
+                    lastWorkedAt: oldDate.toISOString(),
+                    deadline: null,
+                    status: 'ACTIVE',
+                },
+            ];
+
+            const result = analyzeProductivity([], goals, []);
+
+            const staleGoalScore = result.healthScores.find(s => s.goalName === 'Stale Goal');
+            expect(staleGoalScore?.score).toBeLessThan(80);
+        });
+
+        it('should suggest scheduling based on patterns', () => {
+            const now = new Date();
+            const sessions: FocusSession[] = Array.from({ length: 10 }, (_, i) => ({
+                duration: 25 + Math.random() * 10,
+                completedAt: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, i * 30).toISOString(),
+            }));
+
+            const result = analyzeProductivity(sessions, [], []);
+
+            const schedulingSuggestion = result.suggestions.find(s => s.category === 'scheduling');
+            expect(schedulingSuggestion).toBeDefined();
+        });
+
+        it('should generate recovery suggestions for high volume', () => {
+            const now = new Date();
+            const sessions: FocusSession[] = Array.from({ length: 40 }, (_, i) => ({
+                duration: 25,
+                completedAt: new Date(now.getTime() - i * 60 * 60 * 1000).toISOString(),
+            }));
+
+            const result = analyzeProductivity(sessions, [], []);
+
+            const recoverySuggestion = result.suggestions.find(s => s.category === 'recovery');
+            expect(recoverySuggestion).toBeDefined();
+        });
+
+        it('should detect burnout risk', () => {
+            const now = new Date();
+            const sessions: FocusSession[] = [];
+
+            for (let i = 0; i < 50; i++) {
+                const date = new Date(now.getTime() - i * 2 * 60 * 60 * 1000);
+                sessions.push({
+                    duration: 90,
+                    completedAt: date.toISOString(),
+                });
+            }
+
+            const checkIns: DailyCheckIn[] = Array.from({ length: 14 }, (_, i) => ({
+                date: new Date(now.getTime() - i * 24 * 60 * 60 * 1000).toISOString(),
+                completed: Math.random() > 0.6,
+            }));
+
+            const result = analyzeProductivity(sessions, [], checkIns);
+
+            const burnoutPred = result.predictions.find(p => p.type === 'burnout');
+            expect(burnoutPred).toBeDefined();
+        });
+
+        it('should predict weekly completion', () => {
+            const now = new Date();
+            const sessions: FocusSession[] = Array.from({ length: 20 }, (_, i) => ({
+                duration: 25,
+                completedAt: new Date(now.getTime() - i * 3 * 60 * 60 * 1000).toISOString(),
+            }));
+
+            const result = analyzeProductivity(sessions, [], []);
+
+            const completionPred = result.predictions.find(p => p.type === 'completion');
+            expect(completionPred).toBeDefined();
+            expect(completionPred?.probability).toBeGreaterThan(0);
+        });
+
+        it('should analyze session quality', () => {
+            const sessions: FocusSession[] = Array.from({ length: 10 }, () => ({
+                duration: 25 + Math.random() * 5,
+                completedAt: new Date().toISOString(),
+            }));
+
+            const result = analyzeProductivity(sessions, [], []);
+
+            const qualityInsight = result.insights.find(i => i.type === 'pattern' || i.type === 'achievement');
+            expect(qualityInsight).toBeDefined();
+        });
+    });
+});

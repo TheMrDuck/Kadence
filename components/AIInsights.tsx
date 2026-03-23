@@ -1,291 +1,262 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { analyzeProductivity, FocusSession, Goal, DailyCheckIn, AnalysisResult } from '@/lib/ai-analysis'
+import { toast } from 'sonner'
 
-interface ProductivityInsight {
-    type: 'best-time' | 'best-day' | 'streak-tip' | 'goal-suggestion' | 'focus-pattern' | 'prediction' | 'motivation'
-    title: string
-    description: string
-    icon: string
-    color: string
-    priority: number
-    action?: {
-        label: string
-        onClick: () => void
+interface InsightCardProps {
+    insight: {
+        type: 'pattern' | 'warning' | 'achievement' | 'trend'
+        title: string
+        description: string
+        icon: string
+        confidence: number
     }
 }
 
-interface FocusSession {
-    goalName: string | null
-    duration: number
-    completedAt: string
+function InsightCard({ insight }: InsightCardProps) {
+    const borderColors: Record<string, string> = {
+        pattern: 'border-blue-500/30',
+        warning: 'border-amber-500/30',
+        achievement: 'border-emerald-500/30',
+        trend: 'border-purple-500/30',
+    }
+
+    const bgColors: Record<string, string> = {
+        pattern: 'from-blue-500/5',
+        warning: 'from-amber-500/5',
+        achievement: 'from-emerald-500/5',
+        trend: 'from-purple-500/5',
+    }
+
+    return (
+        <div className={`bg-gradient-to-r ${bgColors[insight.type]} to-transparent rounded-lg p-3 border ${borderColors[insight.type]} transition-all hover:scale-[1.01]`}>
+            <div className="flex items-start gap-3">
+                <span className="text-2xl">{insight.icon}</span>
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                        <p className="font-semibold text-sm">{insight.title}</p>
+                        <span className="text-[10px] px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
+                            {Math.round(insight.confidence * 100)}% confidence
+                        </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{insight.description}</p>
+                </div>
+            </div>
+        </div>
+    )
 }
 
-interface Goal {
-    id: string
-    name: string
-    type: string
-    currentStreak: number
-    longestStreak: number
-    lastWorkedAt: string | null
-    deadline: string | null
-    status: string
+interface PredictionCardProps {
+    prediction: {
+        type: 'success' | 'failure' | 'streak-loss' | 'burnout' | 'completion'
+        target: string
+        probability: number
+        timeframe: string
+        description: string
+    }
+    onAction?: () => void
 }
 
-interface WeeklyPlan {
-    days: Array<{
-        isCompleted: boolean
-        plannedMinutes: number
-        actualMinutes: number
-    }>
+function PredictionCard({ prediction, onAction }: PredictionCardProps) {
+    const colors: Record<string, { bg: string; text: string; border: string }> = {
+        success: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/30' },
+        failure: { bg: 'bg-red-500/10', text: 'text-red-400', border: 'border-red-500/30' },
+        'streak-loss': { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/30' },
+        burnout: { bg: 'bg-orange-500/10', text: 'text-orange-400', border: 'border-orange-500/30' },
+        completion: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/30' },
+    }
+
+    const icons: Record<string, string> = {
+        success: '🎯',
+        failure: '⚠️',
+        'streak-loss': '🔥',
+        burnout: '😴',
+        completion: '📊',
+    }
+
+    const color = colors[prediction.type] || colors.completion
+    const probabilityPercent = Math.round(prediction.probability * 100)
+
+    return (
+        <div className={`${color.bg} rounded-lg p-3 border ${color.border}`}>
+            <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                    <span className="text-xl">{icons[prediction.type]}</span>
+                    <div>
+                        <p className={`font-semibold text-sm ${color.text}`}>{prediction.target}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{prediction.description}</p>
+                    </div>
+                </div>
+                <div className="text-right shrink-0">
+                    <span className={`text-lg font-bold ${color.text}`}>{probabilityPercent}%</span>
+                    <p className="text-[10px] text-muted-foreground">{prediction.timeframe}</p>
+                </div>
+            </div>
+            {onAction && (
+                <button
+                    onClick={onAction}
+                    className="mt-2 w-full py-1.5 bg-background/50 hover:bg-background rounded text-xs transition-colors"
+                >
+                    Take action
+                </button>
+            )}
+        </div>
+    )
+}
+
+interface SuggestionCardProps {
+    suggestion: {
+        category: 'scheduling' | 'habit' | 'energy' | 'recovery' | 'focus'
+        title: string
+        description: string
+        priority: number
+        actionLabel?: string
+    }
+}
+
+function SuggestionCard({ suggestion }: SuggestionCardProps) {
+    const icons: Record<string, string> = {
+        scheduling: '📅',
+        habit: '🔗',
+        energy: '⚡',
+        recovery: '🌿',
+        focus: '🎯',
+    }
+
+    return (
+        <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+            <div className="flex items-start gap-2">
+                <span className="text-xl">{icons[suggestion.category] || '💡'}</span>
+                <div className="flex-1">
+                    <p className="font-semibold text-sm text-primary">{suggestion.title}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{suggestion.description}</p>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+interface HealthScoreCardProps {
+    score: {
+        goalName: string
+        score: number
+        factors: { name: string; impact: number; description: string }[]
+        recommendation: string
+    }
+}
+
+function HealthScoreCard({ score }: HealthScoreCardProps) {
+    const getScoreColor = (s: number) => {
+        if (s >= 80) return 'text-emerald-400'
+        if (s >= 50) return 'text-amber-400'
+        return 'text-red-400'
+    }
+
+    const getScoreBg = (s: number) => {
+        if (s >= 80) return 'bg-emerald-500'
+        if (s >= 50) return 'bg-amber-500'
+        return 'bg-red-500'
+    }
+
+    return (
+        <div className="bg-card rounded-lg p-4 border border-border">
+            <div className="flex items-center justify-between mb-3">
+                <p className="font-semibold text-sm truncate flex-1 mr-2">{score.goalName}</p>
+                <div className="flex items-center gap-2">
+                    <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
+                        <div
+                            className={`h-full ${getScoreBg(score.score)} transition-all`}
+                            style={{ width: `${score.score}%` }}
+                        />
+                    </div>
+                    <span className={`font-bold text-sm ${getScoreColor(score.score)}`}>
+                        {score.score}
+                    </span>
+                </div>
+            </div>
+
+            <div className="space-y-1.5 mb-3">
+                {score.factors.slice(0, 3).map((factor, i) => (
+                    <div key={i} className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">{factor.name}</span>
+                        <span className={factor.impact > 0 ? 'text-emerald-400' : 'text-red-400'}>
+                            {factor.impact > 0 ? '+' : ''}{factor.impact}
+                        </span>
+                    </div>
+                ))}
+            </div>
+
+            <p className="text-xs text-muted-foreground italic">{score.recommendation}</p>
+        </div>
+    )
 }
 
 export default function AIInsights() {
-    const [insights, setInsights] = useState<ProductivityInsight[]>([])
+    const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
     const [loading, setLoading] = useState(true)
-    const [activeTab, setActiveTab] = useState<'today' | 'week' | 'goals'>('today')
+    const [activeTab, setActiveTab] = useState<'insights' | 'predictions' | 'health'>('insights')
+    const [loadingMessage, setLoadingMessage] = useState('Analyzing your patterns...')
 
     useEffect(() => {
         analyzeData()
     }, [])
 
     const analyzeData = async () => {
+        setLoading(true)
+        setLoadingMessage('Gathering data...')
+
         try {
-            const [goalsRes, weeklyPlanRes, sessionsData] = await Promise.all([
+            await new Promise(r => setTimeout(r, 300))
+            setLoadingMessage('Processing focus sessions...')
+
+            const [goalsRes, sessionsData, checkInsData] = await Promise.all([
                 fetch('/api/goals').then(r => r.json()),
-                fetch('/api/weekly-plan').then(r => r.json()),
-                Promise.resolve(JSON.parse(localStorage.getItem('focusSessions') || '[]')),
+                Promise.resolve(JSON.parse(localStorage.getItem('focusSessions') || '[]') as FocusSession[]),
+                Promise.resolve(JSON.parse(localStorage.getItem('dailyCheckIns') || '[]') as DailyCheckIn[]),
             ])
 
+            await new Promise(r => setTimeout(r, 200))
+            setLoadingMessage('Analyzing patterns...')
+
             const goals: Goal[] = goalsRes.data || []
-            const weeklyPlan: WeeklyPlan | null = weeklyPlanRes.data
             const sessions: FocusSession[] = sessionsData
 
-            const generatedInsights: ProductivityInsight[] = []
+            const result = analyzeProductivity(sessions, goals, checkInsData)
 
-            // ========== TODAY INSIGHTS ==========
+            await new Promise(r => setTimeout(r, 200))
+            setLoadingMessage('Generating insights...')
 
-            // Analyze best time of day
-            const hourCounts: Record<number, { count: number; totalDuration: number }> = {}
-            sessions.forEach((s: FocusSession) => {
-                const hour = new Date(s.completedAt).getHours()
-                if (!hourCounts[hour]) hourCounts[hour] = { count: 0, totalDuration: 0 }
-                hourCounts[hour].count++
-                hourCounts[hour].totalDuration += s.duration
-            })
-
-            const bestHourEntry = Object.entries(hourCounts)
-                .sort(([, a], [, b]) => b.totalDuration - a.totalDuration)[0]
-
-            if (bestHourEntry) {
-                const hour = parseInt(bestHourEntry[0])
-                const period = hour < 9 ? 'morning' : hour < 14 ? 'midday' : hour < 18 ? 'afternoon' : 'evening'
-                const hourStr = hour > 12 ? `${hour - 12}` : hour === 0 ? '12' : `${hour}`
-                const ampm = hour >= 12 ? 'PM' : 'AM'
-                
-                generatedInsights.push({
-                    type: 'best-time',
-                    title: `${period.charAt(0).toUpperCase() + period.slice(1)} is your power time!`,
-                    description: `${hourStr}:00 ${ampm} - You complete ${bestHourEntry[1].count} sessions with highest focus.`,
-                    icon: period === 'morning' ? '🌅' : period === 'midday' ? '☀️' : period === 'afternoon' ? '🌤️' : '🌙',
-                    color: 'text-amber-500',
-                    priority: 1,
-                })
-            }
-
-            // Analyze best day of week
-            const dayCounts: Record<string, number> = {}
-            sessions.forEach((s: FocusSession) => {
-                const day = new Date(s.completedAt).toLocaleDateString('en-US', { weekday: 'short' })
-                dayCounts[day] = (dayCounts[day] || 0) + 1
-            })
-
-            const bestDayEntry = Object.entries(dayCounts)
-                .sort(([, a], [, b]) => b - a)[0]
-
-            if (bestDayEntry) {
-                generatedInsights.push({
-                    type: 'best-day',
-                    title: `${bestDayEntry[0]}s are your power days!`,
-                    description: `${bestDayEntry[1]} focus sessions completed. Schedule important tasks for ${bestDayEntry[0]}s.`,
-                    icon: '📅',
-                    color: 'text-primary',
-                    priority: 2,
-                })
-            }
-
-            // Current streak highlight
-            const activeGoals = goals.filter(g => g.status === 'ACTIVE')
-            const goalsWithStreaks = activeGoals
-                .filter(g => g.currentStreak > 0)
-                .sort((a, b) => b.currentStreak - a.currentStreak)
-
-            if (goalsWithStreaks.length > 0) {
-                const topGoal = goalsWithStreaks[0]
-                const emoji = topGoal.currentStreak >= 30 ? '🏆' : topGoal.currentStreak >= 7 ? '🔥' : '⭐'
-                generatedInsights.push({
-                    type: 'streak-tip',
-                    title: `${emoji} ${topGoal.currentStreak}-day streak on ${topGoal.name}!`,
-                    description: topGoal.currentStreak >= 7 
-                        ? 'Incredible consistency! Keep the momentum going.'
-                        : 'Great start! Every day adds up.',
-                    icon: emoji,
-                    color: 'text-orange-500',
-                    priority: 1,
-                })
-            }
-
-            // ========== WEEK INSIGHTS ==========
-
-            // Weekly completion prediction
-            if (weeklyPlan?.days) {
-                const completedDays = weeklyPlan.days.filter(d => d.isCompleted).length
-                const totalDays = weeklyPlan.days.length
-                const weekProgress = Math.round((completedDays / totalDays) * 100)
-
-                let prediction: ProductivityInsight = {
-                    type: 'prediction',
-                    title: 'This week is going...',
-                    description: `${weekProgress}% completion rate predicted based on current pace.`,
-                    icon: weekProgress >= 80 ? '🚀' : weekProgress >= 50 ? '💪' : '🎯',
-                    color: weekProgress >= 80 ? 'text-emerald-500' : weekProgress >= 50 ? 'text-blue-500' : 'text-amber-500',
-                    priority: 3,
-                }
-
-                if (weekProgress >= 80) {
-                    prediction.description = 'Excellent! You\'re on track to crush your goals this week!'
-                } else if (weekProgress >= 50) {
-                    prediction.description = 'Solid progress! A bit more effort and you\'ll hit your target.'
-                } else {
-                    prediction.description = 'Focus mode needed! Consider rescheduling missed blocks.'
-                }
-
-                generatedInsights.push(prediction)
-            }
-
-            // ========== GOAL INSIGHTS ==========
-
-            // Goals at risk
-            const now = new Date()
-            const atRiskGoals = activeGoals.filter(g => {
-                if (!g.lastWorkedAt) return g.status === 'ACTIVE'
-                const daysSince = (now.getTime() - new Date(g.lastWorkedAt).getTime()) / (1000 * 60 * 60 * 24)
-                return daysSince > 2 && g.currentStreak > 0
-            })
-
-            if (atRiskGoals.length > 0) {
-                const mostAtRisk = atRiskGoals.sort((a, b) => {
-                    const aDays = a.lastWorkedAt ? (now.getTime() - new Date(a.lastWorkedAt).getTime()) / 86400000 : 999
-                    const bDays = b.lastWorkedAt ? (now.getTime() - new Date(b.lastWorkedAt).getTime()) / 86400000 : 999
-                    return bDays - aDays
-                })[0]
-
-                const daysSince = mostAtRisk.lastWorkedAt 
-                    ? Math.floor((now.getTime() - new Date(mostAtRisk.lastWorkedAt).getTime()) / 86400000)
-                    : 'never'
-
-                generatedInsights.push({
-                    type: 'goal-suggestion',
-                    title: `⚠️ "${mostAtRisk.name}" needs attention!`,
-                    description: `Last worked ${daysSince === 'never' ? 'never' : `${daysSince} days ago`}. Your ${mostAtRisk.currentStreak}-day streak is at risk!`,
-                    icon: '⚠️',
-                    color: 'text-red-500',
-                    priority: 1,
-                })
-            }
-
-            // Deadline awareness
-            const upcomingDeadlines = activeGoals
-                .filter(g => g.deadline)
-                .map(g => ({
-                    ...g,
-                    daysUntil: Math.floor((new Date(g.deadline!).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-                }))
-                .filter(g => g.daysUntil >= 0 && g.daysUntil <= 30)
-                .sort((a, b) => a.daysUntil - b.daysUntil)
-
-            if (upcomingDeadlines.length > 0) {
-                const nearest = upcomingDeadlines[0]
-                const urgency = nearest.daysUntil <= 7 ? '🔴' : nearest.daysUntil <= 14 ? '🟡' : '🟢'
-                generatedInsights.push({
-                    type: 'goal-suggestion',
-                    title: `${urgency} "${nearest.name}" - ${nearest.daysUntil === 0 ? 'Due today!' : `${nearest.daysUntil} days left`}`,
-                    description: nearest.daysUntil === 0 
-                        ? 'This goal is due today! Prioritize it immediately.'
-                        : nearest.daysUntil <= 7 
-                            ? 'Final stretch! Focus on this goal this week.'
-                            : `Keep making progress - deadline is approaching.`,
-                    icon: '📌',
-                    color: nearest.daysUntil <= 7 ? 'text-red-500' : 'text-amber-500',
-                    priority: 1,
-                })
-            }
-
-            // Focus pattern analysis
-            if (sessions.length >= 3) {
-                const avgDuration = sessions.reduce((sum: number, s: FocusSession) => sum + s.duration, 0) / sessions.length
-                const durationInsight = avgDuration < 25 
-                    ? 'Short sessions work well for you. Try breaking tasks into 25-min chunks.'
-                    : avgDuration < 40 
-                        ? 'Your sweet spot is the classic Pomodoro length. Perfect!'
-                        : 'Long focus sessions are your strength. Great for deep work!'
-
-                generatedInsights.push({
-                    type: 'focus-pattern',
-                    title: `Your sweet spot: ${Math.round(avgDuration)} minutes`,
-                    description: durationInsight,
-                    icon: '⏱️',
-                    color: 'text-cyan-500',
-                    priority: 4,
-                })
-            }
-
-            // Motivational insight
-            if (sessions.length >= 10) {
-                const totalHours = sessions.reduce((sum: number, s: FocusSession) => sum + s.duration, 0) / 60
-                generatedInsights.push({
-                    type: 'motivation',
-                    title: `🎉 ${totalHours.toFixed(1)} hours of deep work!`,
-                    description: 'You\'ve accomplished incredible focus. Every minute counts toward your goals.',
-                    icon: '🎉',
-                    color: 'text-emerald-500',
-                    priority: 5,
-                })
-            }
-
-            // Sort by priority and set
-            generatedInsights.sort((a, b) => a.priority - b.priority)
-            setInsights(generatedInsights.slice(0, 6))
+            setAnalysis(result)
+            toast.success('Analysis complete!')
 
         } catch (error) {
             console.error('Failed to analyze data:', error)
+            toast.error('Failed to analyze data')
         } finally {
             setLoading(false)
         }
     }
 
-    const getInsightsByTab = () => {
-        switch (activeTab) {
-            case 'today':
-                return insights.filter(i => ['best-time', 'best-day', 'streak-tip', 'motivation'].includes(i.type))
-            case 'week':
-                return insights.filter(i => ['prediction'].includes(i.type))
-            case 'goals':
-                return insights.filter(i => ['goal-suggestion', 'focus-pattern'].includes(i.type))
-            default:
-                return insights
-        }
-    }
-
-    const filteredInsights = getInsightsByTab()
+    const tabs = [
+        { id: 'insights', label: '💡 Insights', count: analysis?.insights.length || 0 },
+        { id: 'predictions', label: '🔮 Predictions', count: analysis?.predictions.length || 0 },
+        { id: 'health', label: '❤️ Health', count: analysis?.healthScores.length || 0 },
+    ]
 
     if (loading) {
         return (
-            <div className="bg-card rounded-xl border border-border p-6">
-                <div className="animate-pulse space-y-3">
-                    <div className="h-5 bg-secondary rounded w-1/3"></div>
-                    <div className="h-4 bg-secondary rounded w-2/3"></div>
-                    <div className="h-4 bg-secondary rounded w-1/2"></div>
+            <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 rounded-xl border border-indigo-500/20 p-6">
+                <div className="flex items-center justify-center py-12">
+                    <div className="text-center">
+                        <div className="text-4xl mb-4 animate-bounce">🤖</div>
+                        <p className="text-muted-foreground animate-pulse">{loadingMessage}</p>
+                        <div className="mt-4 flex justify-center gap-1">
+                            <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '100ms' }} />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '200ms' }} />
+                        </div>
+                    </div>
                 </div>
             </div>
         )
@@ -298,70 +269,118 @@ export default function AIInsights() {
                     <span className="text-2xl">🤖</span>
                     AI Insights
                 </h2>
-                
-                {/* Tab Filter */}
-                <div className="flex gap-1 bg-background/50 rounded-lg p-1">
-                    {(['today', 'week', 'goals'] as const).map(tab => (
-                        <button
-                            key={tab}
-                            onClick={() => setActiveTab(tab)}
-                            className={`px-3 py-1 text-xs rounded-md transition-all ${
-                                activeTab === tab
-                                    ? 'bg-primary text-primary-foreground font-medium'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        >
-                            {tab === 'today' ? '📈 Today' : tab === 'week' ? '📅 Week' : '🎯 Goals'}
-                        </button>
-                    ))}
-                </div>
+
+                <button
+                    onClick={analyzeData}
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                >
+                    🔄 Refresh
+                </button>
             </div>
 
-            <div className="space-y-3">
-                {filteredInsights.length === 0 ? (
-                    <div className="text-center py-8">
-                        <p className="text-4xl mb-3">📊</p>
-                        <p className="text-muted-foreground">Not enough data yet</p>
-                        <p className="text-sm text-muted-foreground mt-1">
-                            Complete some tasks and focus sessions to unlock insights.
-                        </p>
-                    </div>
-                ) : (
-                    filteredInsights.map((insight, index) => (
-                        <div
-                            key={index}
-                            className="bg-background/70 backdrop-blur-sm rounded-lg p-4 flex items-start gap-3
-                                hover:bg-background transition-colors border border-transparent hover:border-primary/20"
-                            style={{ animationDelay: `${index * 100}ms` }}
-                        >
-                            <span className="text-2xl">{insight.icon}</span>
-                            <div className="flex-1">
-                                <p className={`font-semibold ${insight.color}`}>{insight.title}</p>
-                                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                                    {insight.description}
-                                </p>
-                            </div>
-                            {insight.action && (
-                                <button
-                                    onClick={insight.action.onClick}
-                                    className="px-3 py-1 bg-primary/10 text-primary rounded-lg text-sm hover:bg-primary/20 transition-colors"
-                                >
-                                    {insight.action.label}
-                                </button>
-                            )}
-                        </div>
-                    ))
-                )}
-            </div>
-
-            {insights.length > 0 && (
-                <div className="mt-4 pt-4 border-t border-indigo-500/20">
+            {/* Tab Navigation */}
+            <div className="flex gap-1 bg-background/50 rounded-lg p-1 mb-4">
+                {tabs.map(tab => (
                     <button
-                        onClick={analyzeData}
-                        className="w-full text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                        className={`flex-1 px-3 py-2 text-xs rounded-md transition-all flex items-center justify-center gap-1.5 ${
+                            activeTab === tab.id
+                                ? 'bg-primary text-primary-foreground font-medium'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
                     >
-                        🔄 Refresh insights
+                        <span>{tab.label}</span>
+                        {tab.count > 0 && (
+                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                                activeTab === tab.id ? 'bg-primary-foreground/20' : 'bg-muted'
+                            }`}>
+                                {tab.count}
+                            </span>
+                        )}
                     </button>
+                ))}
+            </div>
+
+            {/* Insights Tab */}
+            {activeTab === 'insights' && (
+                <div className="space-y-4">
+                    {/* Suggestions */}
+                    {analysis?.suggestions && analysis.suggestions.length > 0 && (
+                        <div>
+                            <h3 className="text-sm font-medium mb-2 text-muted-foreground">Smart Suggestions</h3>
+                            <div className="space-y-2">
+                                {analysis.suggestions.slice(0, 3).map((s, i) => (
+                                    <SuggestionCard key={i} suggestion={s} />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Insights */}
+                    {analysis?.insights && analysis.insights.length > 0 ? (
+                        <div>
+                            <h3 className="text-sm font-medium mb-2 text-muted-foreground">Pattern Insights</h3>
+                            <div className="space-y-2">
+                                {analysis.insights.slice(0, 6).map((insight, i) => (
+                                    <InsightCard key={i} insight={insight} />
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                            <p className="text-3xl mb-2">📊</p>
+                            <p className="text-sm">Not enough data yet</p>
+                            <p className="text-xs mt-1">Complete more tasks to unlock insights</p>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Predictions Tab */}
+            {activeTab === 'predictions' && (
+                <div className="space-y-3">
+                    {analysis?.predictions && analysis.predictions.length > 0 ? (
+                        analysis.predictions.map((pred, i) => (
+                            <PredictionCard
+                                key={i}
+                                prediction={pred}
+                                onAction={pred.type !== 'completion' ? () => toast.info('Action modal coming soon!') : undefined}
+                            />
+                        ))
+                    ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                            <p className="text-3xl mb-2">🔮</p>
+                            <p className="text-sm">No predictions yet</p>
+                            <p className="text-xs mt-1">Keep building habits to see predictions</p>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Health Tab */}
+            {activeTab === 'health' && (
+                <div className="space-y-3">
+                    {analysis?.healthScores && analysis.healthScores.length > 0 ? (
+                        analysis.healthScores.map((score, i) => (
+                            <HealthScoreCard key={i} score={score} />
+                        ))
+                    ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                            <p className="text-3xl mb-2">❤️</p>
+                            <p className="text-sm">No goal health data</p>
+                            <p className="text-xs mt-1">Add active goals to see health scores</p>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Data Info */}
+            {analysis && (
+                <div className="mt-4 pt-4 border-t border-indigo-500/20">
+                    <p className="text-[10px] text-muted-foreground text-center">
+                        Based on {analysis.insights.length} insights, {analysis.predictions.length} predictions, {analysis.healthScores.length} goal health scores
+                    </p>
                 </div>
             )}
         </div>

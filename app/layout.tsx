@@ -10,6 +10,8 @@ import OnboardingFlow from '@/components/OnboardingFlow'
 import PageTransition from '@/components/PageTransition'
 import ServiceWorkerRegistration from '@/hooks/usePWA'
 import { Toaster } from 'sonner'
+import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
+import { OfflineIndicator } from '@/hooks/useOfflineQueue'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
@@ -39,19 +41,22 @@ export default function RootLayout({
         <html lang="en" suppressHydrationWarning>
             <body className={`${outfit.className} min-h-screen bg-background text-foreground transition-colors duration-300 pb-20 md:pb-0`}>
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                    <SkipLink />
+                    <AccessibilityAnnouncer />
+                    <OfflineIndicator />
                     <div className="flex flex-col min-h-screen">
-                        <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden">
+                        <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden" role="banner">
                             <div className="flex h-14 items-center justify-between px-4">
-                                <a className="font-bold flex items-center space-x-2" href="/">
+                                <a className="font-bold flex items-center space-x-2" href="/" aria-label="EduDash Home">
                                     🎓 <span>EduDash</span>
                                 </a>
                                 <ThemeToggle />
                             </div>
                         </header>
-                        <header className="hidden md:flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                        <header className="hidden md:flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" role="banner">
                             <div className="container flex h-14 items-center justify-between">
                                 <div className="flex items-center gap-4 md:gap-6">
-                                    <a className="font-bold flex items-center space-x-2" href="/">
+                                    <a className="font-bold flex items-center space-x-2" href="/" aria-label="EduDash Home">
                                         🎓 <span className="hidden md:inline">EduDash</span>
                                     </a>
                                     <NavigationBar />
@@ -62,7 +67,7 @@ export default function RootLayout({
                             </div>
                         </header>
                         <KeyboardShortcutsProvider>
-                            <main className="flex-1 container py-4 md:py-6 px-3 md:px-4">
+                            <main id="main-content" className="flex-1 container py-4 md:py-6 px-3 md:px-4" role="main" tabIndex={-1}>
                                 <PageTransition>
                                     {children}
                                 </PageTransition>
