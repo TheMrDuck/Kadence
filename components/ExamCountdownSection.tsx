@@ -229,27 +229,35 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                             >
                                 <div className="flex justify-between items-start gap-2 mb-3">
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="font-semibold text-foreground text-lg truncate">{exam.subject}</h3>
-                                        <span className={`inline-block mt-1 px-2 py-1 rounded text-xs font-semibold border ${badge.color}`}>
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-2xl">📝</span>
+                                            <h3 className="font-bold text-foreground text-xl">{exam.subject}</h3>
+                                        </div>
+                                        <span className={`inline-block mt-2 px-2 py-1 rounded text-xs font-semibold border ${badge.color}`}>
                                             {badge.text}
                                         </span>
                                     </div>
-                                    <div className="flex gap-1 shrink-0">
-                                        <button
-                                            onClick={() => handleToggleComplete(exam.id, exam.isCompleted)}
-                                            className="text-xl hover:scale-110 transition-transform p-1 rounded hover:bg-muted"
-                                            title={exam.isCompleted ? 'Mark incomplete' : 'Mark complete'}
-                                        >
-                                            {exam.isCompleted ? '✅' : '⭕'}
-                                        </button>
-                                        <button
-                                            onClick={() => handleDeleteExam(exam.id)}
-                                            className="text-lg hover:scale-110 transition-transform text-red-400 hover:text-red-300 p-1 rounded hover:bg-muted"
-                                            title="Delete exam"
-                                        >
-                                            🗑️
-                                        </button>
-                                    </div>
+                                </div>
+                                
+                                {/* Action buttons - moved below title */}
+                                <div className="flex gap-2 mt-2">
+                                    <button
+                                        onClick={() => handleToggleComplete(exam.id, exam.isCompleted)}
+                                        className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+                                            exam.isCompleted 
+                                                ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
+                                                : 'bg-blue-500/20 text-blue-400 hover:bg-blue-500/30'
+                                        }`}
+                                    >
+                                        {exam.isCompleted ? '✓ Completed' : '○ Mark Done'}
+                                    </button>
+                                    <button
+                                        onClick={() => handleDeleteExam(exam.id)}
+                                        className="py-2 px-3 rounded-lg text-sm font-medium bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all"
+                                        title="Delete exam"
+                                    >
+                                        🗑️ Delete
+                                    </button>
                                 </div>
                                 <p className="text-gray-300 text-sm mb-2">
                                     <span suppressHydrationWarning>

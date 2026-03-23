@@ -69,7 +69,10 @@ export default function ThemeScheduler() {
             </h2>
 
             <div className="flex items-center justify-between">
-                <span className="text-sm">Schedule theme changes</span>
+                <div>
+                    <span className="text-sm">Schedule theme changes</span>
+                    <p className="text-xs text-muted-foreground">Uses your device&apos;s local time</p>
+                </div>
                 <button
                     onClick={toggleAutoSchedule}
                     className={`relative w-12 h-6 rounded-full transition-colors ${autoSchedule ? 'bg-primary' : 'bg-muted'
