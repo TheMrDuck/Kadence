@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
 
 interface OnboardingStep {
     target: string
@@ -54,21 +55,61 @@ interface TooltipPosition {
 }
 
 export default function OnboardingFlow() {
+    const router = useRouter()
     const [isActive, setIsActive] = useState(false)
     const [showWelcome, setShowWelcome] = useState(false)
     const [currentStep, setCurrentStep] = useState(0)
     const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition>({ top: 0, left: 0 })
+    const [isAuthenticated, setIsAuthenticated] = useState(false)
+    const [isPageReady, setIsPageReady] = useState(false)
     const tooltipRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        const completed = localStorage.getItem('onboardingCompleted')
-        const firstVisit = !localStorage.getItem('hasVisited')
+        // Check authentication status
+        const user = localStorage.getItem('user') || localStorage.getItem('isLoggedIn')
+        setIsAuthenticated(!!user)
 
-        if (firstVisit) {
-            localStorage.setItem('hasVisited', 'true')
-            setTimeout(() => setShowWelcome(true), 1500)
+        // Wait for page to be fully loaded and DOM to be ready
+        const checkPageReady = () => {
+            const todayFocus = document.querySelector('[data-onboarding="today-focus"]')
+            const nav = document.querySelector('[data-onboarding="nav"]')
+            const focusTimer = document.querySelector('[data-onboarding="focus-timer"]')
+            const habits = document.querySelector('[data-onboarding="habits"]')
+            
+            // Check if all main elements are present
+            if (todayFocus && nav && focusTimer && habits) {
+                setIsPageReady(true)
+            }
+        }
+
+        // Check immediately and then poll
+        checkPageReady()
+        const interval = setInterval(checkPageReady, 500)
+        
+        // Also listen for route changes
+        const handleLoad = () => checkPageReady()
+        window.addEventListener('load', handleLoad)
+        
+        return () => {
+            clearInterval(interval)
+            window.removeEventListener('load', handleLoad)
         }
     }, [])
+
+    useEffect(() => {
+        // Only show onboarding for authenticated users on main pages
+        const isOnMainPage = typeof window !== 'undefined' && 
+            (window.location.pathname === '/' || 
+             window.location.pathname === '/home' ||
+             window.location.pathname === '/dashboard')
+
+        const completed = localStorage.getItem('onboardingCompleted')
+        const firstVisit = !completed // Use onboardingCompleted, not hasVisited
+
+        if (isAuthenticated && isPageReady && isOnMainPage && firstVisit) {
+            setTimeout(() => setShowWelcome(true), 1000)
+        }
+    }, [isAuthenticated, isPageReady])
 
     const startOnboarding = () => {
         setShowWelcome(false)
@@ -77,14 +118,24 @@ export default function OnboardingFlow() {
     }
 
     const positionTooltip = useCallback(() => {
+        if (!isActive || !isPageReady) return
+        
         const step = ONBOARDING_STEPS[currentStep]
         if (!step) return
 
         const target = document.querySelector(step.target)
+        
+        // Only advance if target doesn't exist AND we're not at the last step
         if (!target) {
-            if (currentStep < ONBOARDING_STEPS.length - 1) {
-                setCurrentStep(prev => prev + 1)
+            // Find the next step that has a valid target
+            for (let i = currentStep + 1; i < ONBOARDING_STEPS.length; i++) {
+                const nextTarget = document.querySelector(ONBOARDING_STEPS[i].target)
+                if (nextTarget) {
+                    setCurrentStep(i)
+                    return
+                }
             }
+            // If no target found, don't advance (stay on current step)
             return
         }
 
@@ -120,20 +171,24 @@ export default function OnboardingFlow() {
 
         setTooltipPosition({ top, left })
         target.classList.add('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
-    }, [currentStep])
+    }, [currentStep, isActive, isPageReady])
 
     useEffect(() => {
-        if (isActive) {
+        if (isActive && isPageReady) {
             positionTooltip()
             window.addEventListener('resize', positionTooltip)
             return () => window.removeEventListener('resize', positionTooltip)
         }
-    }, [isActive, currentStep, positionTooltip])
+    }, [isActive, currentStep, positionTooltip, isPageReady])
+
+    const clearHighlight = (step: OnboardingStep) => {
+        const target = document.querySelector(step.target)
+        target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
+    }
 
     const handleNext = () => {
         const step = ONBOARDING_STEPS[currentStep]
-        const target = document.querySelector(step?.target || '')
-        target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
+        if (step) clearHighlight(step)
 
         if (currentStep < ONBOARDING_STEPS.length - 1) {
             setCurrentStep(prev => prev + 1)
@@ -144,8 +199,7 @@ export default function OnboardingFlow() {
 
     const handlePrevious = () => {
         const step = ONBOARDING_STEPS[currentStep]
-        const target = document.querySelector(step?.target || '')
-        target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
+        if (step) clearHighlight(step)
 
         if (currentStep > 0) {
             setCurrentStep(prev => prev - 1)
@@ -153,10 +207,7 @@ export default function OnboardingFlow() {
     }
 
     const handleSkip = () => {
-        ONBOARDING_STEPS.forEach(step => {
-            const target = document.querySelector(step.target)
-            target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
-        })
+        ONBOARDING_STEPS.forEach(step => clearHighlight(step))
         completeOnboarding()
     }
 
@@ -164,6 +215,9 @@ export default function OnboardingFlow() {
         localStorage.setItem('onboardingCompleted', 'true')
         setIsActive(false)
     }
+
+    // Don't render anything if not authenticated or not on main page
+    if (!isAuthenticated || !isPageReady) return null
 
     if (showWelcome) {
         return (
