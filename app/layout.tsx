@@ -12,6 +12,8 @@ import ServiceWorkerRegistration from '@/hooks/usePWA'
 import { Toaster } from 'sonner'
 import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
 import { OfflineIndicator } from '@/hooks/useOfflineQueue'
+import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
+import { XPDisplay, DailyXPCounter } from '@/hooks/useXP'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
@@ -61,7 +63,9 @@ export default function RootLayout({
                                     </a>
                                     <NavigationBar />
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-4">
+                                    <DailyXPCounter />
+                                    <XPDisplay />
                                     <ThemeToggle />
                                 </div>
                             </div>
@@ -75,6 +79,7 @@ export default function RootLayout({
                         </KeyboardShortcutsProvider>
                         <BottomNav />
                     </div>
+                    <QuickAddFloatingBar />
                     <OnboardingFlow />
                     <ServiceWorkerRegistration />
                     <Toaster />

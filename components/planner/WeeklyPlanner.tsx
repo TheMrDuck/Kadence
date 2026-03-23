@@ -7,6 +7,8 @@ import { CSS } from '@dnd-kit/utilities'
 import { WeeklyPlanWithBlocks, DailyBlockWithGoal } from '@/types'
 import PlanningWizard from './PlanningWizard'
 import confetti from 'canvas-confetti'
+import { useXP } from '@/hooks/useXP'
+import { toast } from 'sonner'
 
 interface WeeklyPlannerProps {
     initialPlan: WeeklyPlanWithBlocks | null
@@ -153,6 +155,7 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
     const [markingComplete, setMarkingComplete] = useState<string | null>(null)
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
+    const { addXP, celebrateLevelUp, XP_REWARDS, levelInfo } = useXP()
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -249,6 +252,8 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
 
     const handleCompleteBlock = async (blockId: string) => {
         setMarkingComplete(blockId)
+        const block = plan?.days?.find(b => b.id === blockId)
+        
         try {
             // Optimistic update
             setPlan(prev => {
@@ -268,6 +273,19 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
                 origin: { y: 0.7 },
                 colors: ['#6366f1', '#10b981', '#f59e0b'],
             })
+
+            // Award XP!
+            const xpAmount = block?.blockType === 'PRIMARY' 
+                ? XP_REWARDS.COMPLETE_TASK + 5 
+                : XP_REWARDS.COMPLETE_TASK
+            const { leveledUp, newLevel } = addXP(xpAmount, `Completed: ${block?.goal?.name || 'Task'}`)
+            
+            if (leveledUp) {
+                const title = celebrateLevelUp(newLevel)
+                toast.success(`🎉 Level Up! You reached ${title}!`, {
+                    duration: 5000,
+                })
+            }
 
             // Use blocks API for proper completion
             const response = await fetch('/api/blocks', {

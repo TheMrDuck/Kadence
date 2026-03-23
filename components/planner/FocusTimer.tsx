@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { toast } from 'sonner'
+import { useXP } from '@/hooks/useXP'
 
 interface Goal {
     id: string
@@ -40,6 +41,7 @@ export default function FocusTimer({
     const audioRef = useRef<HTMLAudioElement | null>(null)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
     const startTimeRef = useRef<number | null>(null)
+    const { addXP, celebrateLevelUp, XP_REWARDS } = useXP()
 
     // Calculate elapsed time from localStorage (works even when app was in background)
     const calculateElapsedTime = useCallback(() => {
@@ -308,6 +310,19 @@ export default function FocusTimer({
                     note: sessionNote || undefined
                 })
             })
+
+            // Award XP for focus session
+            const xpAmount = XP_REWARDS.COMPLETE_FOCUS_SESSION
+            const { leveledUp, newLevel } = addXP(xpAmount, `Focus session: ${duration} min`)
+            
+            toast.success(`⏱️ ${duration} min session saved! +${xpAmount} XP`)
+            
+            if (leveledUp) {
+                const title = celebrateLevelUp(newLevel)
+                toast.success(`🎉 Level Up! You reached ${title}!`, {
+                    duration: 5000,
+                })
+            }
         } catch (e) {
             console.error('Failed to save session', e)
         }
