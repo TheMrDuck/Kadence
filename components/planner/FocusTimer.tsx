@@ -17,6 +17,11 @@ interface FocusTimerProps {
     initialGoalId?: string | null
 }
 
+// Storage keys
+const TIMER_START_KEY = 'focusTimerStartTime'
+const TIMER_DURATION_KEY = 'focusTimerDuration'
+const TIMER_GOAL_KEY = 'focusTimerGoalId'
+
 export default function FocusTimer({
     defaultMinutes = 25,
     onComplete,
@@ -34,6 +39,73 @@ export default function FocusTimer({
     const [showNoteInput, setShowNoteInput] = useState(false)
     const audioRef = useRef<HTMLAudioElement | null>(null)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
+    const startTimeRef = useRef<number | null>(null)
+
+    // Calculate elapsed time from localStorage (works even when app was in background)
+    const calculateElapsedTime = useCallback(() => {
+        const storedStart = localStorage.getItem(TIMER_START_KEY)
+        const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
+        
+        if (!storedStart || !storedDuration) return null
+        
+        const startTime = parseInt(storedStart)
+        const totalDuration = parseInt(storedDuration) * 60 // convert to seconds
+        const elapsed = Math.floor((Date.now() - startTime) / 1000)
+        
+        return { elapsed, totalDuration }
+    }, [])
+
+    // Restore timer state when component mounts (in case user returns after background)
+    useEffect(() => {
+        const timeData = calculateElapsedTime()
+        
+        if (timeData && timeData.elapsed < timeData.totalDuration) {
+            // Timer was running and still within duration
+            const remaining = timeData.totalDuration - timeData.elapsed
+            setMinutes(Math.floor(remaining / 60))
+            setSeconds(remaining % 60)
+            
+            // Restore goal
+            const storedGoal = localStorage.getItem(TIMER_GOAL_KEY)
+            if (storedGoal) {
+                setSelectedGoalId(storedGoal)
+            }
+            
+            setIsRunning(true)
+            
+            toast.info('⏱️ Timer restored! You were in a focus session.')
+        } else if (timeData && timeData.elapsed >= timeData.totalDuration) {
+            // Timer completed while in background - auto-save
+            const timeSpent = timeData.totalDuration
+            
+            localStorage.removeItem(TIMER_START_KEY)
+            localStorage.removeItem(TIMER_DURATION_KEY)
+            localStorage.removeItem(TIMER_GOAL_KEY)
+            
+            playNotification()
+            
+            const goalId = localStorage.getItem(TIMER_GOAL_KEY)
+            const goalObj = goals.find(g => g.id === goalId)
+            const goalName = goalObj?.name
+            
+            toast.success(`🎉 Focus session complete! (${Math.round(timeSpent / 60)} min)`, {
+                description: goalName ? `Great work on ${goalName}!` : 'Time for a break!',
+            })
+            
+            // Save the session automatically
+            fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    duration: Math.round(timeSpent / 60),
+                    goalId: goalId,
+                    completed: true
+                })
+            }).catch(console.error)
+            
+            onComplete?.()
+        }
+    }, [calculateElapsedTime, onComplete, goals])
 
     // Fetch active goals
     useEffect(() => {
@@ -87,7 +159,7 @@ export default function FocusTimer({
         }
     }, [])
 
-    // Timer tick
+    // Timer tick with localStorage sync
     useEffect(() => {
         if (isRunning && !isPaused) {
             intervalRef.current = setInterval(() => {
@@ -96,8 +168,13 @@ export default function FocusTimer({
                         if (minutes === 0) {
                             // Timer complete!
                             setIsRunning(false)
+                            
+                            // Clear storage
+                            localStorage.removeItem(TIMER_START_KEY)
+                            localStorage.removeItem(TIMER_DURATION_KEY)
+                            localStorage.removeItem(TIMER_GOAL_KEY)
+                            
                             playNotification()
-                            // Show note input after completion
                             setShowNoteInput(true)
                             toast.success(`🎉 Focus session complete!`, {
                                 description: displayGoalName ? `Great work on ${displayGoalName}!` : 'Time for a break!',
@@ -121,6 +198,14 @@ export default function FocusTimer({
     }, [isRunning, isPaused, minutes, goalName, displayGoalName, onComplete, playNotification])
 
     const handleStart = () => {
+        // Save start time to localStorage (for background tracking)
+        localStorage.setItem(TIMER_START_KEY, Date.now().toString())
+        localStorage.setItem(TIMER_DURATION_KEY, minutes.toString())
+        if (selectedGoalId) {
+            localStorage.setItem(TIMER_GOAL_KEY, selectedGoalId)
+        }
+        
+        startTimeRef.current = Date.now()
         setIsRunning(true)
         setIsPaused(false)
     }
@@ -134,6 +219,11 @@ export default function FocusTimer({
         setIsPaused(false)
         setMinutes(defaultMinutes)
         setSeconds(0)
+        
+        // Clear storage
+        localStorage.removeItem(TIMER_START_KEY)
+        localStorage.removeItem(TIMER_DURATION_KEY)
+        localStorage.removeItem(TIMER_GOAL_KEY)
     }
 
     // Stop the timer early and calculate the actual time spent
@@ -158,6 +248,11 @@ export default function FocusTimer({
         // Stop the timer
         setIsRunning(false)
         setIsPaused(false)
+
+        // Clear storage
+        localStorage.removeItem(TIMER_START_KEY)
+        localStorage.removeItem(TIMER_DURATION_KEY)
+        localStorage.removeItem(TIMER_GOAL_KEY)
 
         // Save the session
         try {
