@@ -4,7 +4,7 @@
 This is a personal tracking application (Learning OS) designed to manage academic and personal goals leading to graduation in July 2026. The app helps users track habits, focus sessions, courses, language learning, schedule, exams, prayer times, and more.
 
 ## Tech Stack
-- **Frontend**: React (Next.js 14), TypeScript, Tailwind CSS
+- **Frontend**: React (Next.js 16), TypeScript, Tailwind CSS
 - **Backend**: Node.js, Next.js API Routes, Prisma ORM
 - **Database**: PostgreSQL (via Prisma)
 - **State Management**: React hooks (useState, useEffect, useContext)
@@ -40,8 +40,9 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - Drag-and-drop block reordering within days (dnd-kit)
 - Adaptive Planning Engine v2.0 (cognitive-load-aware, performance-adaptive)
 - UI improvements: progress bars, completion celebrations, block type badges
-- Smart rescheduler for missed blocks
+- Smart rescheduler for missed blocks (timezone-safe with explicit dateString)
 - Goal templates for quick setup
+- Timezone-safe week queries (±1 day range) for Vercel deployment
 
 ### 5. Focus Timer Improvements
 - "Stop & Save" button for early completion
@@ -52,7 +53,9 @@ This is a personal tracking application (Learning OS) designed to manage academi
 
 ### 6. Language Learning Subtasks
 - Seeded subtasks for Japanese (6), Chinese (2), Italian (2)
-- Subtasks visible when clicking language tasks
+- Expandable subtask checklists in Today's Focus section
+- Streak badges and auto-complete for goals with subtasks
+- SubGoal API (POST, PATCH, DELETE) for managing subtasks
 
 ### 7. AI Insights (Local Pattern Analysis)
 - Time pattern analysis (peak hours, best days)
@@ -97,9 +100,10 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - Manifest with app icons
 
 ### 13. Theme System
-- Light/dark mode toggle
+- Light/dark mode toggle (next-themes)
 - Auto theme scheduling (light by day, dark by night)
 - Customizable scheduling hours
+- ThemeInitializer component for persisting accent across navigations
 
 ### 14. XP System & Gamification
 - 20 levels from Beginner to Ultimate
@@ -169,28 +173,35 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - Tab-based interface
 
 ### 24. Theme Customizer
-- 8 preset accent colors
-- Custom hue slider
-- Live preview
-- Persisted to localStorage
+- 9 primary accent color presets + custom hue slider
+- 8 secondary color presets (Slate, Warm, Cool Blue, Rose, Mint, Lavender, Sand)
+- Injects `<style>` tag with `:root`/`.dark` selectors (proper light/dark compatibility)
+- Live preview showing Primary, Secondary, and Muted
+- Persisted to localStorage, restored via ThemeInitializer
+
+### 25. Schedule Editor
+- Multi-day selector with circle-shaped toggle buttons
+- Create schedule items for recurring classes across multiple days
+- Color-filled visual feedback for selected days
 
 ## Database Schema (25 Models)
 User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion
 
-## API Routes (22 Endpoints)
-/auth/login, /blocks, /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals, /technical-courses, /todos, /translation-task, /weekly-plan
+## API Routes (23 Endpoints)
+/auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- feat: Add secondary color picker to Theme Customizer (8 presets)
+- fix: Theme works with light/dark, tour shows tips, exam names fully visible
+- fix: Use explicit dateString (YYYY-MM-DD) for timezone-safe block rescheduling
+- fix: Use range query for weekStart to handle timezone drift on Vercel
+- feat: Multi-day schedule selector, stats reset to zero
+- fix: SmartRescheduler reschedule/dismiss buttons now functional (PUT /api/blocks)
+- feat: SubGoal subtasks in Today's Focus with expandable checklists
 - fix: UI improvements for theme, exams, and digest
-- fix: Add force-dynamic to week page to prevent prerendering
 - feat: Implement all remaining features (Quests, Habit Templates, Goal Sharing, Calendar Export, Email Digest, Theme Customizer)
 - feat: Add Mood Tracking with 5 emoji moods, energy levels, and AI insights integration
-- fix: Add "Stop & Save" button to FocusTimer page component (fixes early stop bug)
 - feat: Add XP system, Quick-Add FAB, and Streak Freeze
-- feat: Add motivational system, UI polish, and analytics improvements
-- feat: Add stop button to focus timer to save early completion
-- feat: Make focus timer persist across app switches using localStorage
-- feat: Implement missing features (drag-drop, notifications, AI insights, accessibility, offline, tests)
 
 ## Current Status
 All core features functional:
@@ -213,22 +224,27 @@ All core features functional:
 - Calendar Integration (iCal export with sync)
 - Email Digest (weekly summary with improved UX)
 - Quick-Add Modal for fast task entry
-- Theme Customizer (8 preset colors + custom hue slider)
+- Theme Customizer (9 primary + 8 secondary color presets, custom hue slider)
 - Data export/import (JSON + CSV)
 - PWA installable as mobile app
 - Theme auto-scheduling (uses device local time)
 - Accessibility improvements (skip link, ARIA, focus management)
-- Exam countdown with clear action buttons
-- Onboarding tour with auth check and page-ready detection
+- Exam countdown with polished cards (2-column grid, full name display)
+- Onboarding tour with auth check and flexible page-ready detection (2+ targets)
+- Multi-day schedule selector for recurring university classes
+- Timezone-safe block rescheduling and weekly plan queries
 - 84+ unit tests passing
 
 ## Recent Fixes
-- Exam section: Clearer cards with "Mark Done" and "Delete" buttons
-- Theme Customizer: Grid layout, live preview, toast notifications
-- Email Digest: Added instruction box explaining copy/paste workflow
-- Theme Scheduler: Shows "Uses your device's local time" indicator
-- Onboarding Flow: Won't show before login, waits for DOM to be ready
-- Skip Link: Fixed CSS issue causing it to stay visible
+- Theme Customizer: Uses `<style>` injection with `:root`/`.dark` selectors instead of inline styles (no longer breaks light/dark toggle)
+- Theme Customizer: Added secondary color picker with 8 presets
+- Onboarding Tour: Navigates to dashboard on restart (was reloading settings page); only needs 2+ DOM targets
+- Exam Section: 2-column grid with `break-words` for full name display
+- SmartRescheduler: Reschedule/dismiss buttons now functional with PUT /api/blocks
+- Block Rescheduling: Uses explicit `dateString` (YYYY-MM-DD) + `dayOfWeek` from client to avoid server timezone misinterpretation
+- Weekly Plan Queries: Use ±1 day date range to handle Vercel server vs user timezone drift
+- Schedule Editor: Multi-day circle selector for classes spanning multiple days
+- Progress Insights: Stats reset to zeros (were showing random fake data)
 
 ## Next Steps / Potential Improvements
 
@@ -243,7 +259,8 @@ All planned features have been implemented! Potential future enhancements:
 - `components/FocusTimer.tsx` - Full page FocusTimer with Stop & Save
 - `components/planner/WeeklyPlanner.tsx` - Weekly planner with drag-drop
 - `components/planner/PlanningWizard.tsx` - Adaptive planning engine
-- `components/planner/SmartRescheduler.tsx` - Auto-reschedule missed blocks
+- `components/planner/SmartRescheduler.tsx` - Auto-reschedule missed blocks (timezone-safe)
+- `components/planner/TodaysFocus.tsx` - Today's focus with expandable subtask checklists
 - `components/planner/DraggableBlockList.tsx` - Drag-and-drop component
 - `components/AIInsights.tsx` - AI insights with 3-tab interface
 - `components/DailyAchievements.tsx` - 20-badge achievement system
@@ -259,10 +276,14 @@ All planned features have been implemented! Potential future enhancements:
 - `components/GoalShare.tsx` - Goal sharing component
 - `components/CalendarExport.tsx` - iCal export component
 - `components/EmailDigest.tsx` - Weekly digest generator
-- `components/ThemeCustomizer.tsx` - Accent color customizer
+- `components/ThemeCustomizer.tsx` - Primary + secondary color customizer with `<style>` injection
+- `components/ThemeInitializer.tsx` - Restores saved accent colors on page load
 - `components/SnapshotManager.tsx` - Backup/restore UI
 - `components/ThemeScheduler.tsx` - Auto theme scheduling
-- `components/OnboardingFlow.tsx` - Welcome tour
+- `components/OnboardingFlow.tsx` - Welcome tour (flexible target detection)
+- `components/ExamCountdownSection.tsx` - Exam countdown with polished 2-col grid
+- `components/ScheduleEditor.tsx` - Multi-day schedule item editor
+- `components/planner/ProgressInsights.tsx` - Weekly/monthly progress stats
 - `hooks/useXP.tsx` - XP system hook with 20 levels
 - `lib/ai-analysis.ts` - Core AI pattern analysis engine (with mood analysis)
 - `lib/ical-export.ts` - iCal calendar export utilities
@@ -274,9 +295,11 @@ All planned features have been implemented! Potential future enhancements:
 - `public/sw.js` - Service worker with notifications
 - `public/manifest.json` - PWA manifest
 - `app/page.tsx` - Home dashboard
+- `app/week/page.tsx` - Week planner page (timezone-safe queries)
 - `app/focus/page.tsx` - Focus timer page
 - `app/settings/page.tsx` - Settings with export/import
-- `app/api/moods/route.ts` - Mood tracking API
-- `app/api/quests/route.ts` - Quests API
-- `app/api/*/route.ts` - 22 API endpoints
+- `app/api/blocks/route.ts` - Block CRUD + timezone-safe rescheduling (PUT)
+- `app/api/subgoals/route.ts` - SubGoal management API
+- `app/api/weekly-plan/route.ts` - Weekly plan with ±1 day range queries
+- `app/api/*/route.ts` - 23 API endpoints
 - `prisma/schema.prisma` - Database schema (25 models)
