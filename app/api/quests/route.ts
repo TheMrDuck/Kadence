@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
         const quests = await prisma.quest.findMany({
             where: whereClause,
             include: {
-                questCompletions: {
+                completions: {
                     orderBy: { completedAt: 'desc' },
                     take: 10,
                 },
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         // Calculate completion stats
         const questsWithStats = quests.map(quest => {
             const today = startOfDay(new Date())
-            const todayCompletions = quest.questCompletions.filter(
+            const todayCompletions = quest.completions.filter(
                 c => startOfDay(new Date(c.completedAt)).getTime() === today.getTime()
             )
             

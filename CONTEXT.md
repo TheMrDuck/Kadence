@@ -181,6 +181,7 @@ User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, Focu
 /auth/login, /blocks, /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals, /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- fix: Add force-dynamic to week page to prevent prerendering
 - feat: Implement all remaining features (Quests, Habit Templates, Goal Sharing, Calendar Export, Email Digest, Theme Customizer)
 - feat: Add Mood Tracking with 5 emoji moods, energy levels, and AI insights integration
 - fix: Add "Stop & Save" button to FocusTimer page component (fixes early stop bug)
