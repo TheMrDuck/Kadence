@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
             return {
                 ...quest,
                 todayCompletions: todayCompletions.length,
-                totalCompletions: quest.questCompletions.length,
+                totalCompletions: quest.completions.length,
                 progress: Math.min(quest.targetCount, todayCompletions.length),
                 isComplete: todayCompletions.length >= quest.targetCount,
             }
