@@ -3,6 +3,8 @@
  * Weekly planning and view
  */
 
+export const dynamic = 'force-dynamic'
+
 import WeeklyPlanner from '@/components/planner/WeeklyPlanner'
 import WeeklyReview from '@/components/planner/WeeklyReview'
 import SmartRescheduler from '@/components/planner/SmartRescheduler'
