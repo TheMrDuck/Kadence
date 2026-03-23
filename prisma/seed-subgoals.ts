@@ -14,7 +14,7 @@ const LANGUAGE_SUBTASKS: Record<string, { name: string; description?: string }[]
         { name: 'Renshuu - Kanji', description: 'Kanji study on Renshuu' },
         { name: 'Shinobi - Reading', description: 'Reading practice on Shinobi' },
         { name: 'YouTube - Listening', description: 'Japanese listening via YouTube' },
-        { name: 'Aomei - Pronunciation', description: 'Pronunciation practice on Aomei' },
+        { name: 'Aomi - Pronunciation', description: 'Pronunciation practice on Aomi' },
     ],
     'Chinese': [
         { name: 'Busuu', description: 'Busuu Chinese lessons' },
