@@ -216,7 +216,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                     }}
                 />
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {exams.map((exam) => {
                         const badge = getExamTypeBadge(exam.examType || 'mid')
                         return (
@@ -231,7 +231,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
                                             <span className="text-2xl">📝</span>
-                                            <h3 className="font-bold text-foreground text-xl">{exam.subject}</h3>
+                                            <h3 className="font-bold text-foreground text-base leading-tight break-words">{exam.subject}</h3>
                                         </div>
                                         <span className={`inline-block mt-2 px-2 py-1 rounded text-xs font-semibold border ${badge.color}`}>
                                             {badge.text}

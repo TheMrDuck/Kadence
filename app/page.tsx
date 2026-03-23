@@ -112,7 +112,9 @@ export default async function Home() {
                         <h1 className="text-3xl md:text-4xl font-bold text-foreground">
                             Personal Learning OS
                         </h1>
-                        <FocusTimer />
+                        <div data-onboarding="focus-timer">
+                            <FocusTimer />
+                        </div>
                     </div>
                     <p className="text-muted-foreground text-sm md:text-base mt-2">
                         {today} · {formattedDate}

@@ -71,13 +71,16 @@ export default function OnboardingFlow() {
 
         // Wait for page to be fully loaded and DOM to be ready
         const checkPageReady = () => {
-            const todayFocus = document.querySelector('[data-onboarding="today-focus"]')
-            const nav = document.querySelector('[data-onboarding="nav"]')
-            const focusTimer = document.querySelector('[data-onboarding="focus-timer"]')
-            const habits = document.querySelector('[data-onboarding="habits"]')
+            const targets = [
+                document.querySelector('[data-onboarding="today-focus"]'),
+                document.querySelector('[data-onboarding="nav"]'),
+                document.querySelector('[data-onboarding="focus-timer"]'),
+                document.querySelector('[data-onboarding="habits"]'),
+            ]
             
-            // Check if all main elements are present
-            if (todayFocus && nav && focusTimer && habits) {
+            // Only need 2+ targets to be present (some may load lazily)
+            const foundCount = targets.filter(Boolean).length
+            if (foundCount >= 2) {
                 setIsPageReady(true)
             }
         }
