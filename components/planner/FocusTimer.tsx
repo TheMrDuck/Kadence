@@ -55,6 +55,44 @@ export default function FocusTimer({
         return { elapsed, totalDuration }
     }, [])
 
+    // Get selected goal name
+    const currentGoal = goals.find(g => g.id === selectedGoalId)
+    const displayGoalName = goalName || currentGoal?.name
+
+    // Calculate progress percentage
+    const totalSeconds = defaultMinutes * 60
+    const remainingSeconds = minutes * 60 + seconds
+    const progress = ((totalSeconds - remainingSeconds) / totalSeconds) * 100
+
+    const playNotification = useCallback(() => {
+        // Use Web Audio API for notification sound
+        try {
+            const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+            const oscillator = audioContext.createOscillator()
+            const gainNode = audioContext.createGain()
+
+            oscillator.connect(gainNode)
+            gainNode.connect(audioContext.destination)
+
+            oscillator.frequency.value = 800
+            oscillator.type = 'sine'
+            gainNode.gain.value = 0.3
+
+            oscillator.start()
+            setTimeout(() => oscillator.stop(), 200)
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator()
+                osc2.connect(gainNode)
+                osc2.frequency.value = 1000
+                osc2.type = 'sine'
+                osc2.start()
+                setTimeout(() => osc2.stop(), 200)
+            }, 300)
+        } catch (e) {
+            console.log('Audio notification failed', e)
+        }
+    }, [])
+
     // Restore timer state when component mounts (in case user returns after background)
     useEffect(() => {
         const timeData = calculateElapsedTime()
@@ -105,7 +143,7 @@ export default function FocusTimer({
             
             onComplete?.()
         }
-    }, [calculateElapsedTime, onComplete, goals])
+    }, [calculateElapsedTime, onComplete, goals, playNotification])
 
     // Fetch active goals
     useEffect(() => {
@@ -120,44 +158,6 @@ export default function FocusTimer({
                 .catch(console.error)
         }
     }, [isOpen])
-
-    // Get selected goal name
-    const currentGoal = goals.find(g => g.id === selectedGoalId)
-    const displayGoalName = goalName || currentGoal?.name
-
-    // Calculate progress percentage
-    const totalSeconds = defaultMinutes * 60
-    const remainingSeconds = minutes * 60 + seconds
-    const progress = ((totalSeconds - remainingSeconds) / totalSeconds) * 100
-
-    const playNotification = useCallback(() => {
-        // Use Web Audio API for notification sound
-        try {
-            const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
-            const oscillator = audioContext.createOscillator()
-            const gainNode = audioContext.createGain()
-
-            oscillator.connect(gainNode)
-            gainNode.connect(audioContext.destination)
-
-            oscillator.frequency.value = 800
-            oscillator.type = 'sine'
-            gainNode.gain.value = 0.3
-
-            oscillator.start()
-            setTimeout(() => oscillator.stop(), 200)
-            setTimeout(() => {
-                const osc2 = audioContext.createOscillator()
-                osc2.connect(gainNode)
-                osc2.frequency.value = 1000
-                osc2.type = 'sine'
-                osc2.start()
-                setTimeout(() => osc2.stop(), 200)
-            }, 300)
-        } catch (e) {
-            console.log('Audio notification failed', e)
-        }
-    }, [])
 
     // Timer tick with localStorage sync
     useEffect(() => {
