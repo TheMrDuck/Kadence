@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { toast } from 'sonner'
+import { useXP } from '@/hooks/useXP'
 
 interface Goal {
     id: string
@@ -42,6 +43,8 @@ interface FocusTimerProps {
 }
 
 export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
+    const { addXP, XP_REWARDS } = useXP()
+
     // Timer state
     const [timeLeft, setTimeLeft] = useState(25 * 60)
     const [workDuration, setWorkDuration] = useState(25)
@@ -240,11 +243,16 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         if (!sessionStartTime) return
 
         const selectedGoal = goals.find(g => g.id === selectedGoalId)
+        
+        // Calculate actual elapsed time in minutes
+        const elapsedSeconds = (workDuration * 60) - timeLeft
+        const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60))
+        
         const session: FocusSession = {
             id: Date.now().toString(),
             goalId: selectedGoalId,
             goalName: selectedGoal?.name || null,
-            duration: workDuration,
+            duration: elapsedMinutes,
             completedAt: new Date().toISOString(),
         }
 
@@ -253,18 +261,21 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         setSessions(newSessions)
         localStorage.setItem('focusSessions', JSON.stringify(newSessions))
 
-        // Then persist to database
+            // Then persist to database
         try {
             const response = await fetch('/api/focus-sessions', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    duration: workDuration,
+                    duration: elapsedMinutes,
                     goalId: selectedGoalId,
                     goalName: selectedGoal?.name,
                     completed: true,
                 }),
             })
+
+            // Award XP for focus session
+            addXP(XP_REWARDS.COMPLETE_FOCUS_SESSION, `Focus session: ${elapsedMinutes} min`)
 
             // Check if this triggered a milestone (streak increase)
             if (response.ok && selectedGoalId) {
@@ -278,11 +289,13 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                     }
                 }
             }
+            
+            toast.success(`⏱️ ${elapsedMinutes} min session saved!`)
         } catch (error) {
             console.error('Failed to save session to DB:', error)
             // Session is still saved locally
         }
-    }, [sessionStartTime, goals, selectedGoalId, workDuration, sessions])
+    }, [sessionStartTime, goals, selectedGoalId, workDuration, timeLeft, sessions, addXP, XP_REWARDS])
 
     // Timer logic
     useEffect(() => {
@@ -367,6 +380,27 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         setSessionStartTime(null)
     }
 
+    // Stop timer early and save the elapsed time
+    const stopAndSave = () => {
+        if (!isActive) return
+
+        // Calculate elapsed time
+        const elapsedSeconds = (workDuration * 60) - timeLeft
+        
+        // Minimum 1 minute to save
+        if (elapsedSeconds < 60) {
+            toast.info('Focus session too short (less than 1 minute). Not saved.')
+            resetTimer()
+            return
+        }
+
+        // Save the partial session
+        saveSession()
+        
+        // Reset timer
+        resetTimer()
+    }
+
     const formatTime = (seconds: number) => {
         const mins = Math.floor(seconds / 60)
         const secs = seconds % 60
@@ -448,6 +482,14 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 >
                     {isActive ? 'Pause' : 'Start Focus'}
                 </button>
+                {isActive && (
+                    <button
+                        onClick={stopAndSave}
+                        className="px-6 py-3 rounded-full bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 font-medium transition-all"
+                    >
+                        ⏹ Stop & Save
+                    </button>
+                )}
                 <button
                     onClick={resetTimer}
                     className="px-6 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium"

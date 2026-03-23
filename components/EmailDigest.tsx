@@ -1,0 +1,218 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { toast } from 'sonner'
+
+interface WeeklyStats {
+    totalFocusMinutes: number
+    sessionsCompleted: number
+    blocksCompleted: number
+    blocksPlanned: number
+    checkIns: number
+    currentStreak: number
+    topGoals: Array<{ name: string; progress: number }>
+    moodData?: { average: number; entries: number }
+}
+
+export default function EmailDigest() {
+    const [loading, setLoading] = useState(true)
+    const [stats, setStats] = useState<WeeklyStats | null>(null)
+    const [emailContent, setEmailContent] = useState('')
+    const [copied, setCopied] = useState(false)
+
+    useEffect(() => {
+        loadWeeklyStats()
+    }, [])
+
+    const loadWeeklyStats = async () => {
+        try {
+            // Get focus sessions from localStorage
+            const storedSessions = localStorage.getItem('focusSessions')
+            const sessions = storedSessions ? JSON.parse(storedSessions) : []
+
+            // Get blocks from API
+            const blocksRes = await fetch('/api/blocks')
+            const blocksData = await blocksRes.json()
+
+            // Get goals from API
+            const goalsRes = await fetch('/api/goals')
+            const goalsData = await goalsRes.json()
+
+            // Calculate week stats
+            const weekAgo = new Date()
+            weekAgo.setDate(weekAgo.getDate() - 7)
+
+            const weekSessions = sessions.filter((s: { completedAt: string }) => 
+                new Date(s.completedAt) >= weekAgo
+            )
+
+            const totalFocusMinutes = weekSessions.reduce((sum: number, s: { duration: number }) => sum + s.duration, 0)
+            const blocks = blocksData.success ? blocksData.data : []
+            const goals = goalsData.success ? goalsData.data : []
+
+            const weekBlocks = blocks.filter((b: { date: string }) => {
+                const blockDate = new Date(b.date)
+                return blockDate >= weekAgo
+            })
+
+            const blocksCompleted = weekBlocks.filter((b: { isCompleted: boolean }) => b.isCompleted).length
+
+            // Get mood data
+            const moodRes = await fetch('/api/moods?days=7')
+            const moodData = await moodRes.json()
+
+            setStats({
+                totalFocusMinutes,
+                sessionsCompleted: weekSessions.length,
+                blocksCompleted,
+                blocksPlanned: weekBlocks.length,
+                checkIns: weekSessions.length > 0 ? 1 : 0, // Simplified
+                currentStreak: goals[0]?.currentStreak || 0,
+                topGoals: goals.slice(0, 3).map((g: { name: string; progressValue: number }) => ({
+                    name: g.name,
+                    progress: g.progressValue || 0,
+                })),
+                moodData: moodData.success ? {
+                    average: moodData.data.averageMood,
+                    entries: moodData.data.totalEntries,
+                } : undefined,
+            })
+
+            // Generate email content
+            generateEmailContent({
+                totalFocusMinutes,
+                sessionsCompleted: weekSessions.length,
+                blocksCompleted,
+                blocksPlanned: weekBlocks.length,
+                checkIns: weekSessions.length > 0 ? 1 : 0,
+                currentStreak: goals[0]?.currentStreak || 0,
+                topGoals: goals.slice(0, 3).map((g: { name: string; progressValue: number }) => ({
+                    name: g.name,
+                    progress: g.progressValue || 0,
+                })),
+                moodData: moodData.success ? {
+                    average: moodData.data.averageMood,
+                    entries: moodData.data.totalEntries,
+                } : undefined,
+            })
+        } catch (error) {
+            console.error('Error loading stats:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const generateEmailContent = (data: WeeklyStats) => {
+        const hours = Math.floor(data.totalFocusMinutes / 60)
+        const mins = data.totalFocusMinutes % 60
+        const completionRate = data.blocksPlanned > 0 
+            ? Math.round((data.blocksCompleted / data.blocksPlanned) * 100) 
+            : 0
+
+        const moodEmoji = data.moodData && data.moodData.average >= 4 ? '😊' 
+            : data.moodData && data.moodData.average >= 3 ? '😐' 
+            : data.moodData && data.moodData.average > 0 ? '😔' : '❓'
+
+        const content = `
+📊 Weekly Progress Report
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+⏱️ Focus Time
+• Total: ${hours}h ${mins}m
+• Sessions: ${data.sessionsCompleted}
+
+📋 Task Completion
+• Completed: ${data.blocksCompleted}/${data.blocksPlanned} blocks
+• Rate: ${completionRate}%
+
+🎯 Goals Progress
+${data.topGoals.map((g, i) => `  ${i + 1}. ${g.name}: ${g.progress}%`).join('\n')}
+
+🔥 Streak: ${data.currentStreak} days
+
+🧠 Mood: ${moodEmoji} ${data.moodData ? data.moodData.average.toFixed(1) + '/5' : 'Not tracked'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+Generated by Daily Schedule App
+        `.trim()
+
+        setEmailContent(content)
+    }
+
+    const copyToClipboard = async () => {
+        try {
+            await navigator.clipboard.writeText(emailContent)
+            setCopied(true)
+            toast.success('Email content copied!')
+            setTimeout(() => setCopied(false), 2000)
+        } catch (error) {
+            toast.error('Failed to copy')
+        }
+    }
+
+    if (loading) {
+        return (
+            <div className="bg-card rounded-2xl p-5 border border-border">
+                <div className="animate-pulse space-y-3">
+                    <div className="h-6 bg-secondary rounded w-1/3"></div>
+                    <div className="h-40 bg-secondary rounded"></div>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="bg-card rounded-2xl p-5 border border-border">
+            <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
+                <span>📧</span> Weekly Digest
+            </h3>
+
+            <p className="text-sm text-muted-foreground mb-4">
+                Generate a weekly summary to share via email.
+            </p>
+
+            {/* Stats Preview */}
+            {stats && (
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div className="bg-secondary/50 rounded-lg p-3 text-center">
+                        <p className="text-2xl font-bold">
+                            {Math.floor(stats.totalFocusMinutes / 60)}h
+                        </p>
+                        <p className="text-xs text-muted-foreground">Focus Time</p>
+                    </div>
+                    <div className="bg-secondary/50 rounded-lg p-3 text-center">
+                        <p className="text-2xl font-bold">
+                            {stats.blocksPlanned > 0 
+                                ? Math.round((stats.blocksCompleted / stats.blocksPlanned) * 100)
+                                : 0}%
+                        </p>
+                        <p className="text-xs text-muted-foreground">Completion</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Email Preview */}
+            <div className="bg-secondary/30 rounded-xl p-4 mb-4">
+                <pre className="text-xs whitespace-pre-wrap font-mono text-muted-foreground">
+                    {emailContent}
+                </pre>
+            </div>
+
+            {/* Actions */}
+            <button
+                onClick={copyToClipboard}
+                className={`w-full py-3 px-4 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                    copied
+                        ? 'bg-green-500 text-white'
+                        : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                }`}
+            >
+                {copied ? '✓ Copied!' : '📋 Copy Email Content'}
+            </button>
+
+            <p className="text-xs text-muted-foreground mt-3 text-center">
+                Paste into your email client to share your progress
+            </p>
+        </div>
+    )
+}

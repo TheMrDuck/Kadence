@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import confetti from 'canvas-confetti'
+import MoodSelector, { MOODS } from './MoodSelector'
 
 interface CheckInDay {
     date: string
@@ -13,9 +14,13 @@ export default function DailyCheckIn() {
     const [todayChecked, setTodayChecked] = useState(false)
     const [streak, setStreak] = useState(0)
     const [showReward, setShowReward] = useState(false)
+    const [showMoodSelector, setShowMoodSelector] = useState(false)
+    const [todayMood, setTodayMood] = useState<number | null>(null)
+    const [showMoodSaved, setShowMoodSaved] = useState(false)
 
     useEffect(() => {
         loadCheckIns()
+        loadTodayMood()
     }, [])
 
     const loadCheckIns = () => {
@@ -29,6 +34,18 @@ export default function DailyCheckIn() {
         
         // Calculate streak
         calculateStreak(checkIns)
+    }
+
+    const loadTodayMood = async () => {
+        try {
+            const response = await fetch('/api/moods?days=1')
+            const data = await response.json()
+            if (data.success && data.data.entries.length > 0) {
+                setTodayMood(data.data.entries[0].mood)
+            }
+        } catch (error) {
+            console.error('Error loading today mood:', error)
+        }
     }
 
     const getDateString = (date: Date) => {
@@ -190,6 +207,54 @@ export default function DailyCheckIn() {
                         Check in daily to maintain your streak!
                     </p>
                 )}
+
+                {/* Mood Selector */}
+                <div className="mt-4 pt-4 border-t border-border">
+                    {!todayMood ? (
+                        <>
+                            <button
+                                onClick={() => setShowMoodSelector(!showMoodSelector)}
+                                className="w-full flex items-center justify-between text-sm text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                <span className="flex items-center gap-2">
+                                    <span>🧠</span> How are you feeling today?
+                                </span>
+                                <span>{showMoodSelector ? '▲' : '▼'}</span>
+                            </button>
+                            
+                            {showMoodSelector && (
+                                <div className="mt-3 animate-fade-in">
+                                    <MoodSelector
+                                        onMoodSelected={(mood) => {
+                                            setTodayMood(mood)
+                                            setShowMoodSelector(false)
+                                            setShowMoodSaved(true)
+                                        }}
+                                    />
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground flex items-center gap-2">
+                                <span>Today&apos;s mood:</span>
+                                <span className="text-xl">
+                                    {MOODS[todayMood - 1].emoji}
+                                </span>
+                                <span>{MOODS[todayMood - 1].label}</span>
+                            </span>
+                            <button
+                                onClick={() => {
+                                    setTodayMood(null)
+                                    setShowMoodSelector(true)
+                                }}
+                                className="text-xs text-muted-foreground hover:text-foreground"
+                            >
+                                Change
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Check-in celebration */}

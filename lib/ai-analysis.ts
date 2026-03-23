@@ -22,6 +22,14 @@ export interface DailyCheckIn {
     mood?: string
 }
 
+export interface MoodEntry {
+    id: string
+    mood: number
+    note: string | null
+    energyLevel: number | null
+    date: string
+}
+
 export interface AnalysisResult {
     insights: Insight[]
     predictions: Prediction[]
@@ -68,7 +76,8 @@ export interface HealthScore {
 export function analyzeProductivity(
     sessions: FocusSession[],
     goals: Goal[],
-    checkIns: DailyCheckIn[]
+    checkIns: DailyCheckIn[],
+    moodEntries: MoodEntry[] = []
 ): AnalysisResult {
     const insights: Insight[] = []
     const predictions: Prediction[] = []
@@ -85,16 +94,31 @@ export function analyzeProductivity(
     insights.push(...analyzeSessionQuality(sessions))
     insights.push(...analyzeStreakPatterns(goals))
     insights.push(...detectProcrastinationPatterns(sessions, checkIns))
+    
+    // Mood-based insights
+    if (moodEntries.length > 0) {
+        insights.push(...analyzeMoodPatterns(moodEntries))
+    }
 
     predictions.push(...predictGoalSuccess(goals, sessions))
     predictions.push(...predictStreakLoss(goals))
     predictions.push(...detectBurnoutRisk(sessions, checkIns))
     predictions.push(...predictWeeklyCompletion(sessions, goals))
+    
+    // Mood-based predictions
+    if (moodEntries.length > 3) {
+        predictions.push(...predictMoodBasedPerformance(moodEntries, sessions))
+    }
 
     suggestions.push(...generateSchedulingSuggestions(sessions))
     suggestions.push(...generateRecoverySuggestions(sessions, checkIns))
     suggestions.push(...generateFocusSuggestions(sessions))
     suggestions.push(...generateHabitSuggestions(goals))
+    
+    // Mood-based suggestions
+    if (moodEntries.length > 0) {
+        suggestions.push(...generateMoodBasedSuggestions(moodEntries))
+    }
 
     healthScores.push(...calculateGoalHealthScores(goals, sessions, checkIns))
 
@@ -660,6 +684,169 @@ function calculateGoalHealthScores(goals: Goal[], sessions: FocusSession[], chec
     })
 
     return scores
+}
+
+// Mood-based analysis functions
+function analyzeMoodPatterns(moods: MoodEntry[]): Insight[] {
+    const insights: Insight[] = []
+    
+    if (moods.length < 3) return insights
+
+    const avgMood = moods.reduce((sum, m) => sum + m.mood, 0) / moods.length
+    const confidence = Math.min(moods.length / 14, 1)
+
+    // Overall mood insight
+    let moodLabel: string
+    let moodEmoji: string
+    if (avgMood >= 4.5) {
+        moodLabel = 'Amazing!'
+        moodEmoji = '🌟'
+    } else if (avgMood >= 3.5) {
+        moodLabel = 'Good'
+        moodEmoji = '😊'
+    } else if (avgMood >= 2.5) {
+        moodLabel = 'Okay'
+        moodEmoji = '😐'
+    } else if (avgMood >= 1.5) {
+        moodLabel = 'Low'
+        moodEmoji = '😔'
+    } else {
+        moodLabel = 'Difficult'
+        moodEmoji = '😢'
+    }
+
+    insights.push({
+        type: 'trend',
+        title: `Average mood: ${moodLabel}`,
+        description: `Based on ${moods.length} entries, your average mood is ${avgMood.toFixed(1)}/5. ${moodEmoji}`,
+        icon: moodEmoji,
+        confidence,
+    })
+
+    // Mood trend (comparing recent to older)
+    const sortedMoods = [...moods].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    const midPoint = Math.floor(sortedMoods.length / 2)
+    const olderMoods = sortedMoods.slice(0, midPoint)
+    const recentMoods = sortedMoods.slice(midPoint)
+
+    if (olderMoods.length > 0 && recentMoods.length > 0) {
+        const olderAvg = olderMoods.reduce((sum, m) => sum + m.mood, 0) / olderMoods.length
+        const recentAvg = recentMoods.reduce((sum, m) => sum + m.mood, 0) / recentMoods.length
+        const trend = recentAvg - olderAvg
+
+        if (Math.abs(trend) > 0.3) {
+            insights.push({
+                type: 'trend',
+                title: trend > 0 ? 'Mood improving 📈' : 'Mood declining 📉',
+                description: trend > 0 
+                    ? `Your mood has improved by ${trend.toFixed(1)} points recently. Keep it up!`
+                    : `Your mood has dropped by ${Math.abs(trend).toFixed(1)} points. Consider taking a break.`,
+                icon: trend > 0 ? '📈' : '📉',
+                confidence: Math.min(recentMoods.length / 7, 1) * 0.8,
+            })
+        }
+    }
+
+    // Energy level insights
+    const withEnergy = moods.filter(m => m.energyLevel !== null)
+    if (withEnergy.length > 3) {
+        const avgEnergy = withEnergy.reduce((sum, m) => sum + (m.energyLevel || 0), 0) / withEnergy.length
+        
+        if (avgEnergy >= 4) {
+            insights.push({
+                type: 'achievement',
+                title: 'High energy days! ⚡',
+                description: `Your average energy level is ${avgEnergy.toFixed(1)}/5. Great vitality!`,
+                icon: '⚡',
+                confidence: Math.min(withEnergy.length / 10, 1),
+            })
+        } else if (avgEnergy < 2.5) {
+            insights.push({
+                type: 'warning',
+                title: 'Low energy detected',
+                description: `Your average energy level is ${avgEnergy.toFixed(1)}/5. Consider more rest or exercise.`,
+                icon: '🔋',
+                confidence: Math.min(withEnergy.length / 10, 1),
+            })
+        }
+    }
+
+    return insights
+}
+
+function predictMoodBasedPerformance(moods: MoodEntry[], sessions: FocusSession[]): Prediction[] {
+    const predictions: Prediction[] = []
+    
+    if (moods.length < 5) return predictions
+
+    // Correlate mood with session completion
+    const moodByDate: Record<string, number> = {}
+    moods.forEach(m => {
+        const dateKey = m.date.split('T')[0]
+        moodByDate[dateKey] = m.mood
+    })
+
+    const recentAvgMood = moods.slice(0, 7).reduce((sum, m) => sum + m.mood, 0) / Math.min(moods.slice(0, 7).length, 7)
+
+    // Predict performance based on mood
+    if (recentAvgMood < 2.5) {
+        predictions.push({
+            type: 'failure',
+            target: 'Productivity this week',
+            probability: 0.7,
+            timeframe: 'next 7 days',
+            description: 'Low mood may affect your focus. Consider lighter tasks or self-care.',
+        })
+    } else if (recentAvgMood >= 4) {
+        predictions.push({
+            type: 'success',
+            target: 'Productivity this week',
+            probability: 0.8,
+            timeframe: 'next 7 days',
+            description: 'High mood correlates with productive days. Strike while the iron is hot!',
+        })
+    }
+
+    return predictions
+}
+
+function generateMoodBasedSuggestions(moods: MoodEntry[]): Suggestion[] {
+    const suggestions: Suggestion[] = []
+    
+    const avgMood = moods.reduce((sum, m) => sum + m.mood, 0) / moods.length
+
+    if (avgMood < 3) {
+        suggestions.push({
+            category: 'recovery',
+            title: 'Mood boost needed',
+            description: 'Your mood has been low. Try activities you enjoy, connect with friends, or take a mental health day.',
+            priority: 9,
+            actionLabel: 'Take it easy',
+        })
+    }
+
+    // Check for patterns in low mood days
+    const lowMoodDays = moods.filter(m => m.mood <= 2)
+    if (lowMoodDays.length > 2) {
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+        const dayCounts: Record<number, number> = {}
+        lowMoodDays.forEach(m => {
+            const day = new Date(m.date).getDay()
+            dayCounts[day] = (dayCounts[day] || 0) + 1
+        })
+        
+        const problemDay = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0]
+        if (problemDay && parseInt(problemDay[1]) >= 2) {
+            suggestions.push({
+                category: 'scheduling',
+                title: `${dayNames[parseInt(problemDay[0])]}s are tough`,
+                description: `You often feel low on ${dayNames[parseInt(problemDay[0])]}s. Consider lighter tasks or special self-care on these days.`,
+                priority: 6,
+            })
+        }
+    }
+
+    return suggestions
 }
 
 function formatHour(hour: number): string {

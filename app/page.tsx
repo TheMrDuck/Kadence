@@ -22,6 +22,8 @@ import SectionWrapper from '@/components/SectionWrapper'
 import MotivationalQuote from '@/components/MotivationalQuote'
 import DailyCheckIn from '@/components/DailyCheckIn'
 import DailyAchievements from '@/components/DailyAchievements'
+import QuestPanel from '@/components/QuestPanel'
+import MoodHistory from '@/components/MoodHistory'
 
 export const dynamic = 'force-dynamic'
 
@@ -194,7 +196,9 @@ export default async function Home() {
 
                         <DailyCheckIn />
 
-                        <DailyAchievements />
+                        <MoodHistory />
+
+                        <QuestPanel />
 
                         <SectionWrapper title="Prayer Times">
                             <PrayerTimesSection initialData={prayerTimes} />

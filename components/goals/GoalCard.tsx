@@ -1,6 +1,7 @@
 'use client'
 
 import { Goal, GoalType, CognitiveLoad, GoalStatus } from '@/types'
+import GoalShare from '../GoalShare'
 
 interface GoalCardProps {
     goal: Goal
@@ -190,6 +191,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                             📦
                         </button>
                     )}
+                    <GoalShare goal={goal} />
                 </div>
             )}
         </div>

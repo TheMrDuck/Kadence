@@ -5,6 +5,7 @@ import { createHabit, toggleHabit, deleteHabit } from '@/app/actions'
 import confetti from 'canvas-confetti'
 import EmptyState from './EmptyState'
 import { ListItemSkeleton } from './Skeleton'
+import HabitTemplatesLibrary from './HabitTemplatesLibrary'
 
 interface Habit {
     id: string
@@ -23,6 +24,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
     const [habits, setHabits] = useState(initialHabits)
     const [isAdding, setIsAdding] = useState(false)
     const [newHabitTitle, setNewHabitTitle] = useState('')
+    const [showTemplates, setShowTemplates] = useState(false)
 
     const handleToggle = async (id: string, completed: boolean) => {
         setHabits(prev => prev.map(h =>
@@ -78,12 +80,20 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                 <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                     <span className="text-3xl">✨</span> Daily Habits
                 </h2>
-                <button
-                    onClick={() => setIsAdding(!isAdding)}
-                    className="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm hover:opacity-90 transition-opacity"
-                >
-                    {isAdding ? 'Cancel' : '+ Add Habit'}
-                </button>
+                <div className="flex gap-2">
+                    <button
+                        onClick={() => setShowTemplates(!showTemplates)}
+                        className="bg-secondary text-foreground px-3 py-1 rounded-full text-sm hover:opacity-90 transition-opacity"
+                    >
+                        📚 Templates
+                    </button>
+                    <button
+                        onClick={() => setIsAdding(!isAdding)}
+                        className="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm hover:opacity-90 transition-opacity"
+                    >
+                        {isAdding ? 'Cancel' : '+ Add Habit'}
+                    </button>
+                </div>
             </div>
 
             {isAdding && (
@@ -166,6 +176,18 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                     </>
                 )}
             </div>
+
+            {/* Habit Templates Library */}
+            {showTemplates && (
+                <div className="mt-6 pt-6 border-t border-border">
+                    <HabitTemplatesLibrary
+                        onTemplateSelect={() => {
+                            setShowTemplates(false)
+                            setIsAdding(false)
+                        }}
+                    />
+                </div>
+            )}
         </div>
     )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { analyzeProductivity, FocusSession, Goal, DailyCheckIn, AnalysisResult } from '@/lib/ai-analysis'
+import { analyzeProductivity, FocusSession, Goal, DailyCheckIn, MoodEntry, AnalysisResult } from '@/lib/ai-analysis'
 import { toast } from 'sonner'
 
 interface InsightCardProps {
@@ -210,10 +210,11 @@ export default function AIInsights() {
             await new Promise(r => setTimeout(r, 300))
             setLoadingMessage('Processing focus sessions...')
 
-            const [goalsRes, sessionsData, checkInsData] = await Promise.all([
+            const [goalsRes, sessionsData, checkInsData, moodData] = await Promise.all([
                 fetch('/api/goals').then(r => r.json()),
                 Promise.resolve(JSON.parse(localStorage.getItem('focusSessions') || '[]') as FocusSession[]),
                 Promise.resolve(JSON.parse(localStorage.getItem('dailyCheckIns') || '[]') as DailyCheckIn[]),
+                fetch('/api/moods?days=30').then(r => r.json()).catch(() => ({ success: false, data: { entries: [] } })),
             ])
 
             await new Promise(r => setTimeout(r, 200))
@@ -221,8 +222,9 @@ export default function AIInsights() {
 
             const goals: Goal[] = goalsRes.data || []
             const sessions: FocusSession[] = sessionsData
+            const moodEntries: MoodEntry[] = moodData.success ? moodData.data.entries : []
 
-            const result = analyzeProductivity(sessions, goals, checkInsData)
+            const result = analyzeProductivity(sessions, goals, checkInsData, moodEntries)
 
             await new Promise(r => setTimeout(r, 200))
             setLoadingMessage('Generating insights...')

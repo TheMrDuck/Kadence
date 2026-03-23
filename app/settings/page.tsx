@@ -7,6 +7,9 @@ import { restartOnboarding } from '@/components/OnboardingFlow'
 import { exportGoalsToCSV, exportSessionsToCSV, downloadFile } from '@/lib/export'
 import SnapshotManager from '@/components/SnapshotManager'
 import { enableNotifications, sendNotification } from '@/hooks/usePWA'
+import CalendarExport from '@/components/CalendarExport'
+import EmailDigest from '@/components/EmailDigest'
+import ThemeCustomizer from '@/components/ThemeCustomizer'
 
 interface ArchivedGoal {
     id: string
@@ -523,6 +526,15 @@ export default function SettingsPage() {
 
             {/* Theme Scheduler */}
             <ThemeScheduler />
+
+            {/* Theme Customizer */}
+            <ThemeCustomizer />
+
+            {/* Calendar Integration */}
+            <CalendarExport />
+
+            {/* Email Digest */}
+            <EmailDigest />
 
             {/* Help & Support */}
             <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
