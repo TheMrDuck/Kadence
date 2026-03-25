@@ -23,6 +23,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
     const [totalModules, setTotalModules] = useState<number>(goal?.totalModules || 0)
     const [estimatedMinutes, setEstimatedMinutes] = useState(goal?.estimatedMinutes || 60)
     const [preferredDays, setPreferredDays] = useState<string[]>(goal?.preferredDays || [])
+    const [isDynamic, setIsDynamic] = useState<boolean>(goal?.isDynamic ?? true)
     const [isSubmitting, setIsSubmitting] = useState(false)
 
     const handleDayToggle = (day: string) => {
@@ -54,6 +55,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     estimatedMinutes,
                     totalModules,
                     preferredDays,
+                    isDynamic,
                 }
                 : {
                     name,
@@ -66,6 +68,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     estimatedMinutes,
                     totalModules,
                     preferredDays,
+                    isDynamic,
                 }
 
             const response = await fetch('/api/goals', {
@@ -297,10 +300,49 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                             )}
                         </div>
 
+                        {/* Dynamic vs Static */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">
+                                Scheduling Type
+                            </label>
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsDynamic(true)}
+                                    className={`p-3 rounded-xl border-2 text-left transition-all
+                                        ${isDynamic
+                                            ? 'border-blue-500 bg-blue-500/10'
+                                            : 'border-border hover:border-border/80'
+                                        }`}
+                                >
+                                    <span className="text-xl block mb-1">🔄</span>
+                                    <span className="font-semibold text-foreground">Dynamic</span>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Distribute across available days
+                                    </p>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsDynamic(false)}
+                                    className={`p-3 rounded-xl border-2 text-left transition-all
+                                        ${!isDynamic
+                                            ? 'border-amber-500 bg-amber-500/10'
+                                            : 'border-border hover:border-border/80'
+                                        }`}
+                                >
+                                    <span className="text-xl block mb-1">📅</span>
+                                    <span className="font-semibold text-foreground">Static</span>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Stick to specific days only
+                                    </p>
+                                </button>
+                            </div>
+                        </div>
+
                         {/* Preferred Days */}
                         <div>
                             <label className="block text-sm font-medium text-foreground mb-2">
-                                Preferred Days
+                                Preferred Days {isDynamic ? '(Optional)' : '(Required)'}
                             </label>
                             <div className="flex flex-wrap gap-2">
                                 {DAYS_OF_WEEK.map(day => (
@@ -318,6 +360,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     </button>
                                 ))}
                             </div>
+                            {!isDynamic && preferredDays.length === 0 && (
+                                <p className="text-xs text-amber-500 mt-1">
+                                    Select at least one day for static scheduling
+                                </p>
+                            )}
                         </div>
 
                         {/* Submit */}

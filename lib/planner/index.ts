@@ -140,6 +140,15 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
     coreGoals.sort(sortByPriority)
     satelliteGoals.sort(sortByPriority)
 
+    // Separate static (fixed days) vs dynamic (flexible) goals
+    const staticGoals = activeGoals.filter(g => g.isDynamic === false)
+    const dynamicGoals = activeGoals.filter(g => g.isDynamic !== false)
+    
+    const coreStatic = staticGoals.filter(g => g.type === 'CORE')
+    const satelliteStatic = staticGoals.filter(g => g.type === 'SATELLITE')
+    const coreDynamic = dynamicGoals.filter(g => g.type === 'CORE')
+    const satelliteDynamic = dynamicGoals.filter(g => g.type === 'SATELLITE')
+
     const days: GeneratedDay[] = []
     let totalPlannedMinutes = 0
     const workDays = DAYS_OF_WEEK.filter(d => d !== 'Sunday')
@@ -148,19 +157,49 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
     const goalScheduleCount = new Map<string, number>()
     activeGoals.forEach(g => goalScheduleCount.set(g.id, 0))
 
+    // === PHASE 0: Schedule STATIC goals (isDynamic: false) on their preferred days ===
+    const staticAssignments: Map<string, Goal[]> = new Map()
+    workDays.forEach(d => staticAssignments.set(d, []))
+    
+    const scheduleStaticGoals = (goals: Goal[], blockType: 'PRIMARY' | 'SECONDARY') => {
+        for (const goal of goals) {
+            const preferred = goal.preferredDays && goal.preferredDays.length > 0 
+                ? goal.preferredDays 
+                : workDays.slice(0, 3) // Default to Mon-Wed if no preferences
+            
+            // Schedule once on each preferred day (or at least 1-2 times)
+            const timesPerWeek = Math.min(preferred.length, Math.max(1, Math.ceil(60 / goal.estimatedMinutes)))
+            
+            for (let i = 0; i < timesPerWeek; i++) {
+                const day = preferred[i % preferred.length]
+                const dayGoals = staticAssignments.get(day) || []
+                
+                // Check if goal already on this day
+                if (!dayGoals.find(g => g.id === goal.id)) {
+                    dayGoals.push(goal)
+                    staticAssignments.set(day, dayGoals)
+                    goalScheduleCount.set(goal.id, (goalScheduleCount.get(goal.id) || 0) + 1)
+                }
+            }
+        }
+    }
+    
+    scheduleStaticGoals(coreStatic, 'PRIMARY')
+    scheduleStaticGoals(satelliteStatic, 'SECONDARY')
+
     // === PHASE 1: Schedule CORE goals as PRIMARY blocks ===
     // Distribute core goals across workdays using round-robin
     const coreAssignments: Map<string, Goal[]> = new Map()
     workDays.forEach(d => coreAssignments.set(d, []))
 
-    if (coreGoals.length > 0) {
+    if (coreDynamic.length > 0) {
         // Each core goal should appear multiple times per week
         // Target: at least ceil(6 / coreGoals.length) appearances per goal, min 2
-        const targetPerGoal = Math.max(2, Math.ceil(6 / coreGoals.length))
+        const targetPerGoal = Math.max(2, Math.ceil(6 / coreDynamic.length))
 
         let dayIndex = 0
         for (let round = 0; round < targetPerGoal; round++) {
-            for (const goal of coreGoals) {
+            for (const goal of coreDynamic) {
                 const count = goalScheduleCount.get(goal.id) || 0
                 if (count >= targetPerGoal) continue
 
@@ -182,10 +221,10 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
     const satelliteAssignments: Map<string, Goal[]> = new Map()
     workDays.forEach(d => satelliteAssignments.set(d, []))
 
-    if (satelliteGoals.length > 0) {
+    if (satelliteDynamic.length > 0) {
         // Each satellite goal should appear at least once per week
         // Target: distribute evenly across days with lowest core load
-        const targetPerGoal = Math.max(1, Math.ceil(workDays.length / satelliteGoals.length))
+        const targetPerGoal = Math.max(1, Math.ceil(workDays.length / satelliteDynamic.length))
 
         // Sort workdays by core load (fewest core blocks first for satellite placement)
         const daysByLoad = [...workDays].sort((a, b) => {
@@ -196,7 +235,7 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
 
         let dayIndex = 0
         for (let round = 0; round < targetPerGoal; round++) {
-            for (const goal of satelliteGoals) {
+            for (const goal of satelliteDynamic) {
                 const count = goalScheduleCount.get(goal.id) || 0
                 if (count >= targetPerGoal) continue
 
@@ -248,10 +287,30 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
         let dayMinutes = 0
         let order = 0
 
+        // Add STATIC goals (scheduled on specific days)
+        const staticDayGoals = staticAssignments.get(dayOfWeek) || []
+        for (const goal of staticDayGoals) {
+            if (isRecoveryDay && goal.cognitiveLoad === 'HEAVY' && blocks.length > 0) continue
+            
+            // Check if goal already added (from core or satellite)
+            if (!blocks.find(b => b.goalId === goal.id)) {
+                blocks.push({
+                    goalName: goal.name,
+                    goalId: goal.id,
+                    blockType: blocks.length === 0 ? 'PRIMARY' : 'SECONDARY',
+                    plannedMinutes: goal.estimatedMinutes,
+                    order: order++,
+                })
+                dayMinutes += goal.estimatedMinutes
+            }
+        }
+
         // Add CORE goals as PRIMARY blocks
         const coreDayGoals = coreAssignments.get(dayOfWeek) || []
         for (const goal of coreDayGoals) {
             if (isRecoveryDay && goal.cognitiveLoad === 'HEAVY' && blocks.length > 0) continue
+            // Skip if already added as static
+            if (staticDayGoals.find(g => g.id === goal.id)) continue
 
             blocks.push({
                 goalName: goal.name,
@@ -268,6 +327,8 @@ export function generateWeeklyPlan(input: PlannerInput): GeneratedWeekPlan {
         // Add SATELLITE goals as SECONDARY blocks
         const satDayGoals = satelliteAssignments.get(dayOfWeek) || []
         for (const goal of satDayGoals) {
+            // Skip if already added as static or core
+            if (staticDayGoals.find(g => g.id === goal.id) || coreDayGoals.find(g => g.id === goal.id)) continue
             if (dayMinutes + goal.estimatedMinutes > timeConfig.dailyMinutes) break
 
             blocks.push({

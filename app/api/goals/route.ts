@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
         const userId = await requireAuth(request)
         const body = await request.json()
 
-        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, estimatedMinutes, deadline, totalModules } = body
+        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, isDynamic, estimatedMinutes, deadline, totalModules } = body
 
         if (!name || !type || !cognitiveLoad) {
             return NextResponse.json(
@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
             targetValue,
             totalModules,
             preferredDays,
+            isDynamic,
             estimatedMinutes,
             deadline: deadline ? new Date(deadline) : undefined,
         })

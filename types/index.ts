@@ -241,6 +241,7 @@ export interface Goal {
     totalMinutes?: number
 
     preferredDays: string[]
+    isDynamic: boolean
     estimatedMinutes: number
     currentStreak: number
     longestStreak: number

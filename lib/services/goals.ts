@@ -57,6 +57,7 @@ export async function createGoal(data: {
     targetValue?: number
     totalModules?: number
     preferredDays?: string[]
+    isDynamic?: boolean
     estimatedMinutes?: number
     deadline?: Date
 }): Promise<Goal> {
@@ -74,10 +75,11 @@ export async function createGoal(data: {
             targetValue: data.targetValue,
             totalModules: data.totalModules || 0,
             preferredDays: data.preferredDays || [],
+            isDynamic: data.isDynamic ?? true,
             estimatedMinutes: data.estimatedMinutes || 60,
             deadline: data.deadline,
         },
-    }) as Promise<Goal>
+    }) as unknown as Promise<Goal>
 }
 
 /**

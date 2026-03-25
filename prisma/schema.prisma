@@ -463,6 +463,7 @@ model Goal {
 
   // Scheduling hints
   preferredDays   String[]     // ["Monday", "Wednesday"]
+  isDynamic       Boolean      @default(true) // false = static (stays on preferredDays), true = dynamic (distributed)
   estimatedMinutes Int         @default(60)
 
   // Streak & consistency
