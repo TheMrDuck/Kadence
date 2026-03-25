@@ -81,7 +81,7 @@ export default function DailyCheckIn() {
         setStreak(currentStreak)
     }
 
-    const handleCheckIn = () => {
+    const handleCheckIn = async () => {
         if (todayChecked) return
 
         const todayDateStr = getDateString(new Date())
@@ -97,6 +97,17 @@ export default function DailyCheckIn() {
         localStorage.setItem('dailyCheckIns', JSON.stringify(newCheckIns))
         setCheckIns(newCheckIns)
         setTodayChecked(true)
+
+        // Try to sync check-in to database
+        try {
+            await fetch('/api/lifecycle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'checkin', date: todayDateStr }),
+            })
+        } catch (e) {
+            console.log('Check-in sync failed, saved locally')
+        }
 
         // Check if this extends the streak
         const newStreak = streak + 1

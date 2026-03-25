@@ -21,6 +21,7 @@ interface Quest {
 interface QuestCardProps {
     quest: Quest
     onComplete?: (questId: string, xpEarned: number) => void
+    onDismiss?: (questId: string) => void
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -36,8 +37,21 @@ const DIFFICULTY_COLORS: Record<string, { bg: string; text: string }> = {
     hard: { bg: 'bg-red-500/20', text: 'text-red-400' },
 }
 
-export default function QuestCard({ quest, onComplete }: QuestCardProps) {
+export default function QuestCard({ quest, onComplete, onDismiss }: QuestCardProps) {
     const [isCompleting, setIsCompleting] = useState(false)
+
+    const handleDismiss = async () => {
+        if (!onDismiss) return
+        
+        try {
+            await fetch(`/api/quests?id=${quest.id}`, { method: 'DELETE' })
+            onDismiss(quest.id)
+            toast.success('Quest dismissed')
+        } catch (error) {
+            console.error('Error dismissing quest:', error)
+            toast.error('Failed to dismiss quest')
+        }
+    }
 
     const handleComplete = async () => {
         if (isCompleting || quest.isComplete) return
@@ -113,8 +127,17 @@ export default function QuestCard({ quest, onComplete }: QuestCardProps) {
                         {quest.category}
                     </span>
                 </div>
-                <div className={`text-xs px-2 py-0.5 rounded-full ${difficultyStyle.bg} ${difficultyStyle.text}`}>
-                    {quest.difficulty}
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={handleDismiss}
+                        className="text-muted-foreground hover:text-foreground text-xs p-1 rounded hover:bg-secondary/50"
+                        title="Dismiss quest"
+                    >
+                        ✕
+                    </button>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${difficultyStyle.bg} ${difficultyStyle.text}`}>
+                        {quest.difficulty}
+                    </span>
                 </div>
             </div>
 

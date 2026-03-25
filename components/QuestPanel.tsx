@@ -15,6 +15,7 @@ interface Quest {
     todayCompletions: number
     progress: number
     isComplete: boolean
+    requirement?: string
 }
 
 interface QuestPanelProps {
@@ -28,15 +29,90 @@ export default function QuestPanel({ compact = false }: QuestPanelProps) {
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState<'daily' | 'mastery'>('daily')
 
+    const checkAndAutoCompleteQuests = async (quests: Quest[]) => {
+        const now = new Date()
+        const currentHour = now.getHours()
+        
+        for (const quest of quests) {
+            if (quest.isComplete || quest.todayCompletions >= quest.targetCount) continue
+            
+            let shouldAutoComplete = false
+            
+            // Early bird - check in before 9am
+            if (quest.requirement === 'early_checkin' && currentHour < 9) {
+                // Check if user has checked in today
+                const checkIns = localStorage.getItem('dailyCheckIns')
+                if (checkIns) {
+                    const checkInData = JSON.parse(checkIns)
+                    const today = new Date().toISOString().split('T')[0]
+                    const hasCheckedIn = checkInData.some((c: { date: string; checked: boolean }) => 
+                        c.date === today && c.checked
+                    )
+                    if (hasCheckedIn) shouldAutoComplete = true
+                }
+            }
+            
+            // Streak keeper - check if user has any check-in
+            if (quest.requirement === 'check_in') {
+                const checkIns = localStorage.getItem('dailyCheckIns')
+                if (checkIns) {
+                    const checkInData = JSON.parse(checkIns)
+                    const today = new Date().toISOString().split('T')[0]
+                    const hasCheckedIn = checkInData.some((c: { date: string; checked: boolean }) => 
+                        c.date === today && c.checked
+                    )
+                    if (hasCheckedIn) shouldAutoComplete = true
+                }
+            }
+            
+            // Mood tracker
+            if (quest.requirement === 'log_mood') {
+                try {
+                    const moodRes = await fetch('/api/moods?days=1')
+                    const moodData = await moodRes.json()
+                    if (moodData.success && moodData.data.entries.length > 0) {
+                        shouldAutoComplete = true
+                    }
+                } catch {}
+            }
+            
+            // Auto-complete the quest
+            if (shouldAutoComplete) {
+                try {
+                    await fetch('/api/quests', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'complete', questId: quest.id }),
+                    })
+                } catch (e) {
+                    console.error('Auto-complete failed:', e)
+                }
+            }
+        }
+    }
+
     const loadQuests = useCallback(async () => {
         try {
             const response = await fetch('/api/quests')
             const data = await response.json()
 
             if (data.success) {
-                setDailyQuests(data.data.quests.filter((q: Quest) => q.type === 'daily'))
-                setMasteryQuests(data.data.quests.filter((q: Quest) => q.type === 'mastery'))
-                setTodayXP(data.data.todayXP)
+                const daily = data.data.quests.filter((q: Quest) => q.type === 'daily')
+                const mastery = data.data.quests.filter((q: Quest) => q.type === 'mastery')
+                
+                // Check for auto-completion
+                await checkAndAutoCompleteQuests(daily)
+                await checkAndAutoCompleteQuests(mastery)
+                
+                // Reload after auto-complete check
+                const reloadRes = await fetch('/api/quests')
+                const reloadData = await reloadRes.json()
+                
+                if (reloadData.success) {
+                    setDailyQuests(reloadData.data.quests.filter((q: Quest) => q.type === 'daily'))
+                    setMasteryQuests(reloadData.data.quests.filter((q: Quest) => q.type === 'mastery'))
+                    setTodayXP(reloadData.data.todayXP)
+                }
             }
         } catch (error) {
             console.error('Error loading quests:', error)
@@ -87,6 +163,14 @@ export default function QuestPanel({ compact = false }: QuestPanelProps) {
             setDailyQuests(updateQuest(dailyQuests))
         } else {
             setMasteryQuests(updateQuest(masteryQuests))
+        }
+    }
+
+    const handleQuestDismiss = (questId: string) => {
+        if (activeTab === 'daily') {
+            setDailyQuests(dailyQuests.filter(q => q.id !== questId))
+        } else {
+            setMasteryQuests(masteryQuests.filter(q => q.id !== questId))
         }
     }
 
@@ -185,6 +269,7 @@ export default function QuestPanel({ compact = false }: QuestPanelProps) {
                             key={quest.id}
                             quest={quest}
                             onComplete={handleQuestComplete}
+                            onDismiss={handleQuestDismiss}
                         />
                     ))}
                 </div>
