@@ -196,6 +196,13 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - Active sessions marked with isActive in database
 - PWA v6 cache forces refresh for new features
 
+### 28. Timezone Settings
+- Timezone selector in Settings page with 12 major timezones
+- Auto-detect device timezone as default
+- Persists to localStorage
+- Shows current device time based on selected timezone
+- Helps with goal scheduling consistency
+
 ## Database Schema (26 Models)
 User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion
 
@@ -207,6 +214,7 @@ FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed,
 /auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- feat: Add timezone selector to settings
 - fix: Add Stats to mobile nav, fix static goal update
 - feat: Update PWA service worker and add timer sync
 - feat: Add static/dynamic scheduling option for goals
@@ -257,6 +265,7 @@ All core features functional:
 - 84+ unit tests passing
 
 ## Recent Fixes
+- Timezone Settings: Added timezone selector to Settings page (12 major timezones)
 - Mobile Navbar: Added Stats/Analytics to bottom navigation for mobile
 - Static Goal Update: Fixed updateGoal to save isDynamic field properly
 - Quest System: Added dismiss (✕) button to remove unwanted quests
