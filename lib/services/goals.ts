@@ -99,6 +99,7 @@ export async function updateGoal(
         targetValue: number
         totalModules: number
         preferredDays: string[]
+        isDynamic: boolean
         estimatedMinutes: number
         deadline: Date | null
     }>

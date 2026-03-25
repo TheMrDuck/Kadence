@@ -184,13 +184,34 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - Create schedule items for recurring classes across multiple days
 - Color-filled visual feedback for selected days
 
-## Database Schema (25 Models)
+### 26. Static/Dynamic Goal Scheduling
+- Toggle between Static (fixed days) and Dynamic (distributed) scheduling
+- Static goals stay on their preferredDays only
+- Dynamic goals get distributed across available days by the planner
+- Visual toggle in GoalForm with clear descriptions
+
+### 27. Cross-Device Check-in & Timer Sync
+- Daily check-ins sync to database via /api/lifecycle
+- Focus timer tracks deviceId for cross-device awareness
+- Active sessions marked with isActive in database
+- PWA v6 cache forces refresh for new features
+
+## Database Schema (26 Models)
 User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion
 
-## API Routes (23 Endpoints)
+Goal fields: id, userId, name, description, category, type, cognitiveLoad, status, progressType, progressValue, targetValue, milestones, totalModules, totalMinutes, preferredDays, isDynamic, estimatedMinutes, currentStreak, longestStreak, lastWorkedAt, deadline, createdAt, updatedAt, subGoals[], dailyBlocks[]
+
+FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed, deviceId, isActive, tag, note, createdAt
+
+## API Routes (24 Endpoints)
 /auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- feat: Update PWA service worker and add timer sync
+- feat: Add static/dynamic scheduling option for goals
+- feat: Add quest dismiss, auto-complete, and check-in sync
+- fix: Add GET handler to blocks API and improve error handling
+- fix: Add explicit types to EmailDigest API responses
 - feat: Add secondary color picker to Theme Customizer (8 presets)
 - fix: Theme works with light/dark, tour shows tips, exam names fully visible
 - fix: Use explicit dateString (YYYY-MM-DD) for timezone-safe block rescheduling
@@ -198,16 +219,12 @@ User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, Focu
 - feat: Multi-day schedule selector, stats reset to zero
 - fix: SmartRescheduler reschedule/dismiss buttons now functional (PUT /api/blocks)
 - feat: SubGoal subtasks in Today's Focus with expandable checklists
-- fix: UI improvements for theme, exams, and digest
-- feat: Implement all remaining features (Quests, Habit Templates, Goal Sharing, Calendar Export, Email Digest, Theme Customizer)
-- feat: Add Mood Tracking with 5 emoji moods, energy levels, and AI insights integration
-- feat: Add XP system, Quick-Add FAB, and Streak Freeze
 
 ## Current Status
 All core features functional:
 - Dashboard with today's focus blocks
 - Motivational widgets (quote, check-in, achievements)
-- Focus timer with background persistence + "Stop & Save"
+- Focus timer with background persistence + "Stop & Save" + device sync
 - Language subtasks for Japanese/Chinese/Italian
 - Real analytics with week-over-week comparison
 - AI insights analyzing patterns and making predictions
@@ -218,7 +235,7 @@ All core features functional:
 - Quick-Add Floating Action Bar
 - Streak Freeze feature
 - Mood Tracking with 5 emoji moods + AI insights
-- Daily/Mastery Quests with XP rewards
+- Daily/Mastery Quests with XP rewards, auto-complete, and dismiss
 - Habit Templates Library (15+ templates)
 - Goal Sharing via social media
 - Calendar Integration (iCal export with sync)
@@ -226,25 +243,38 @@ All core features functional:
 - Quick-Add Modal for fast task entry
 - Theme Customizer (9 primary + 8 secondary color presets, custom hue slider)
 - Data export/import (JSON + CSV)
-- PWA installable as mobile app
+- PWA installable as mobile app (v6 cache)
 - Theme auto-scheduling (uses device local time)
 - Accessibility improvements (skip link, ARIA, focus management)
 - Exam countdown with polished cards (2-column grid, full name display)
 - Onboarding tour with auth check and flexible page-ready detection (2+ targets)
 - Multi-day schedule selector for recurring university classes
 - Timezone-safe block rescheduling and weekly plan queries
+- Static/Dynamic goal scheduling (static = fixed days, dynamic = distributed)
+- Check-in syncs to database for cross-device tracking
 - 84+ unit tests passing
 
 ## Recent Fixes
-- Theme Customizer: Uses `<style>` injection with `:root`/`.dark` selectors instead of inline styles (no longer breaks light/dark toggle)
+- Quest System: Added dismiss (✕) button to remove unwanted quests
+- Quest Auto-complete: Early Bird, Streak Keeper, and Mood Tracker auto-complete based on user activity
+- Check-in Sync: Daily check-ins now sync to database via /api/lifecycle
+- PWA Service Worker: Updated to v6 to force cache refresh for new features
+- Focus Timer Sync: Added deviceId and isActive fields to track timer across devices
+- Theme Customizer: Uses `<style>` injection with `:root`/`.dark` selectors (light/dark compatible)
 - Theme Customizer: Added secondary color picker with 8 presets
-- Onboarding Tour: Navigates to dashboard on restart (was reloading settings page); only needs 2+ DOM targets
+- Onboarding Tour: Navigates to dashboard on restart; only needs 2+ DOM targets
 - Exam Section: 2-column grid with `break-words` for full name display
 - SmartRescheduler: Reschedule/dismiss buttons now functional with PUT /api/blocks
-- Block Rescheduling: Uses explicit `dateString` (YYYY-MM-DD) + `dayOfWeek` from client to avoid server timezone misinterpretation
+- Block Rescheduling: Uses explicit `dateString` (YYYY-MM-DD) + `dayOfWeek` to avoid timezone issues
 - Weekly Plan Queries: Use ±1 day date range to handle Vercel server vs user timezone drift
 - Schedule Editor: Multi-day circle selector for classes spanning multiple days
-- Progress Insights: Stats reset to zeros (were showing random fake data)
+- Goal Scheduling: Static goals stay on preferredDays, dynamic goals distribute across week
+
+## Database Changes Required
+
+Run `npx prisma db push` to apply these changes:
+- Goal: Added `isDynamic` Boolean field (default: true)
+- FocusSession: Added `deviceId` String field, added `isActive` Boolean field (default: true)
 
 ## Next Steps / Potential Improvements
 
@@ -255,7 +285,7 @@ All planned features have been implemented! Potential future enhancements:
 - [ ] **Collaboration server** - Real-time goal sharing with friends
 
 ## Files of Note
-- `components/planner/FocusTimer.tsx` - Timer with localStorage persistence
+- `components/planner/FocusTimer.tsx` - Timer with localStorage persistence + device sync
 - `components/FocusTimer.tsx` - Full page FocusTimer with Stop & Save
 - `components/planner/WeeklyPlanner.tsx` - Weekly planner with drag-drop
 - `components/planner/PlanningWizard.tsx` - Adaptive planning engine
@@ -264,16 +294,18 @@ All planned features have been implemented! Potential future enhancements:
 - `components/planner/DraggableBlockList.tsx` - Drag-and-drop component
 - `components/AIInsights.tsx` - AI insights with 3-tab interface
 - `components/DailyAchievements.tsx` - 20-badge achievement system
+- `components/DailyCheckIn.tsx` - Check-in with database sync
 - `components/StreakMilestones.tsx` - Streak milestone celebrations
 - `components/QuickAddFloatingBar.tsx` - Quick-add FAB for tasks/goals/timer
 - `components/QuickAddModal.tsx` - Quick-add modal with tabs
 - `components/StreakFreezeModal.tsx` - Streak freeze activation UI
 - `components/MoodSelector.tsx` - 5-emoji mood selector component
 - `components/MoodHistory.tsx` - Mood history and trends visualization
-- `components/QuestPanel.tsx` - Daily/Mastery quests panel
-- `components/QuestCard.tsx` - Individual quest card
+- `components/QuestPanel.tsx` - Daily/Mastery quests panel with auto-complete
+- `components/QuestCard.tsx` - Individual quest card with dismiss button
 - `components/HabitTemplatesLibrary.tsx` - Pre-built habit templates
 - `components/GoalShare.tsx` - Goal sharing component
+- `components/GoalForm.tsx` - Goal form with static/dynamic toggle
 - `components/CalendarExport.tsx` - iCal export component
 - `components/EmailDigest.tsx` - Weekly digest generator
 - `components/ThemeCustomizer.tsx` - Primary + secondary color customizer with `<style>` injection
@@ -287,19 +319,25 @@ All planned features have been implemented! Potential future enhancements:
 - `hooks/useXP.tsx` - XP system hook with 20 levels
 - `lib/ai-analysis.ts` - Core AI pattern analysis engine (with mood analysis)
 - `lib/ical-export.ts` - iCal calendar export utilities
+- `lib/planner/index.ts` - Weekly plan generator with static/dynamic support
 - `lib/planner/adaptive-planner.ts` - Planning engine v2.0
+- `lib/services/goal-lifecycle.ts` - Goal lifecycle management
+- `lib/services/goals.ts` - Goal CRUD with isDynamic field
 - `hooks/usePWA.tsx` - Push notification hooks
 - `hooks/useOfflineQueue.tsx` - Offline action queue
 - `hooks/useAccessibility.tsx` - Accessibility utilities
 - `hooks/useCelebrations.tsx` - Celebration effects
-- `public/sw.js` - Service worker with notifications
+- `public/sw.js` - Service worker v6 with notifications
 - `public/manifest.json` - PWA manifest
 - `app/page.tsx` - Home dashboard
 - `app/week/page.tsx` - Week planner page (timezone-safe queries)
 - `app/focus/page.tsx` - Focus timer page
 - `app/settings/page.tsx` - Settings with export/import
-- `app/api/blocks/route.ts` - Block CRUD + timezone-safe rescheduling (PUT)
-- `app/api/subgoals/route.ts` - SubGoal management API
+- `app/api/blocks/route.ts` - Block CRUD + GET + timezone-safe rescheduling (PUT)
+- `app/api/lifecycle/route.ts` - Check-in sync + goal lifecycle actions
+- `app/api/focus-sessions/route.ts` - Session tracking with deviceId/isActive
+- `app/api/goals/route.ts` - Goal CRUD with isDynamic support
+- `app/api/quests/route.ts` - Quest management with auto-complete
 - `app/api/weekly-plan/route.ts` - Weekly plan with ±1 day range queries
-- `app/api/*/route.ts` - 23 API endpoints
-- `prisma/schema.prisma` - Database schema (25 models)
+- `app/api/*/route.ts` - 24 API endpoints
+- `prisma/schema.prisma` - Database schema (26 models)
