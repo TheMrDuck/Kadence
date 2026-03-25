@@ -1,4 +1,4 @@
-const CACHE_NAME = 'learning-os-v2';
+const CACHE_NAME = 'learning-os-v6'; // Incremented to force refresh
 const STATIC_ASSETS = [
     '/',
     '/focus',
@@ -17,7 +17,7 @@ let reminderInterval = null;
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            console.log('Caching static assets');
+            console.log('Caching static assets, version:', CACHE_NAME);
             return cache.addAll(STATIC_ASSETS);
         })
     );

@@ -46,13 +46,52 @@ export async function GET(request: NextRequest) {
     }
 }
 
-// POST - Create a new focus session
+// POST - Create a new focus session or track active session
 export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { duration, goalId, goalName, completed = true, note } = body
+        const { action, duration, goalId, goalName, completed = true, note, deviceId } = body
 
+        // Handle start/stop actions for active session tracking
+        if (action === 'start') {
+            // Mark any previous active sessions from this device as inactive
+            if (deviceId) {
+                await prisma.focusSession.updateMany({
+                    where: { userId, deviceId, isActive: true },
+                    data: { isActive: false }
+                })
+            }
+            
+            // Create a new active session record
+            const session = await prisma.focusSession.create({
+                data: {
+                    userId,
+                    startTime: new Date(),
+                    durationMinutes: duration || 25,
+                    completed: false,
+                    deviceId,
+                    isActive: true,
+                    tag: goalId || null,
+                }
+            })
+            
+            return NextResponse.json({ success: true, data: { sessionId: session.id, action: 'started' } })
+        }
+
+        if (action === 'stop') {
+            // Mark active session from this device as stopped
+            if (deviceId) {
+                await prisma.focusSession.updateMany({
+                    where: { userId, deviceId, isActive: true },
+                    data: { isActive: false }
+                })
+            }
+            
+            return NextResponse.json({ success: true, action: 'stopped' })
+        }
+
+        // Original session creation logic
         if (!duration || duration < 1) {
             return NextResponse.json({ success: false, error: 'Invalid duration' }, { status: 400 })
         }
@@ -66,6 +105,7 @@ export async function POST(request: NextRequest) {
                 completed,
                 tag: goalId || (goalName ? goalName : null),
                 note: note || null,
+                isActive: false,
             }
         })
 

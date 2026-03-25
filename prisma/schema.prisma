@@ -259,6 +259,8 @@ model FocusSession {
   endTime         DateTime?
   durationMinutes Int
   completed       Boolean  @default(false)
+  deviceId        String?  // Which device started this session
+  isActive        Boolean  @default(true) // For tracking active sessions
 
   // Potential for linking to specific Todo/Category later
   tag             String?  // "Study", "Work", "Code", etc.

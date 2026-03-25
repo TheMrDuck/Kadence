@@ -22,6 +22,47 @@ interface FocusTimerProps {
 const TIMER_START_KEY = 'focusTimerStartTime'
 const TIMER_DURATION_KEY = 'focusTimerDuration'
 const TIMER_GOAL_KEY = 'focusTimerGoalId'
+const DEVICE_ID_KEY = 'focusDeviceId'
+
+// Get or create device ID
+function getDeviceId() {
+    let deviceId = localStorage.getItem(DEVICE_ID_KEY)
+    if (!deviceId) {
+        deviceId = 'device-' + Math.random().toString(36).substr(2, 9)
+        localStorage.setItem(DEVICE_ID_KEY, deviceId)
+    }
+    return deviceId
+}
+
+// Sync active session with server
+async function syncActiveSession(action: 'start' | 'stop', duration?: number, goalId?: string) {
+    const deviceId = getDeviceId()
+    try {
+        if (action === 'start') {
+            await fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    action: 'start',
+                    durationMinutes: duration,
+                    goalId,
+                    deviceId 
+                })
+            })
+        } else {
+            await fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    action: 'stop',
+                    deviceId 
+                })
+            })
+        }
+    } catch (e) {
+        console.log('Session sync failed (offline mode)')
+    }
+}
 
 export default function FocusTimer({
     defaultMinutes = 25,
@@ -210,6 +251,9 @@ export default function FocusTimer({
         startTimeRef.current = Date.now()
         setIsRunning(true)
         setIsPaused(false)
+        
+        // Sync with server
+        syncActiveSession('start', minutes, selectedGoalId || undefined)
     }
 
     const handlePause = () => {
@@ -226,6 +270,9 @@ export default function FocusTimer({
         localStorage.removeItem(TIMER_START_KEY)
         localStorage.removeItem(TIMER_DURATION_KEY)
         localStorage.removeItem(TIMER_GOAL_KEY)
+        
+        // Sync with server
+        syncActiveSession('stop')
     }
 
     // Stop the timer early and calculate the actual time spent
@@ -255,6 +302,9 @@ export default function FocusTimer({
         localStorage.removeItem(TIMER_START_KEY)
         localStorage.removeItem(TIMER_DURATION_KEY)
         localStorage.removeItem(TIMER_GOAL_KEY)
+
+        // Sync with server (stop tracking this device's session)
+        syncActiveSession('stop')
 
         // Save the session
         try {
