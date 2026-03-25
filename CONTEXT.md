@@ -214,6 +214,7 @@ FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed,
 /auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- fix: Rename useTimezone.ts to .tsx for JSX support
 - feat: Add timezone selector to settings
 - fix: Add Stats to mobile nav, fix static goal update
 - feat: Update PWA service worker and add timer sync
@@ -265,6 +266,7 @@ All core features functional:
 - 84+ unit tests passing
 
 ## Recent Fixes
+- Timezone Hook: Fixed build error by renaming useTimezone.ts to .tsx for JSX support
 - Timezone Settings: Added timezone selector to Settings page (12 major timezones)
 - Mobile Navbar: Added Stats/Analytics to bottom navigation for mobile
 - Static Goal Update: Fixed updateGoal to save isDynamic field properly
