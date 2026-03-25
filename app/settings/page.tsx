@@ -18,12 +18,28 @@ interface ArchivedGoal {
     archivedAt?: string
 }
 
+const TIMEZONES = [
+    { value: 'America/New_York', label: 'Eastern Time (ET)', offset: '-5' },
+    { value: 'America/Chicago', label: 'Central Time (CT)', offset: '-6' },
+    { value: 'America/Denver', label: 'Mountain Time (MT)', offset: '-7' },
+    { value: 'America/Los_Angeles', label: 'Pacific Time (PT)', offset: '-8' },
+    { value: 'Europe/London', label: 'London (GMT)', offset: '+0' },
+    { value: 'Europe/Paris', label: 'Central Europe (CET)', offset: '+1' },
+    { value: 'Europe/Berlin', label: 'Berlin (CET)', offset: '+1' },
+    { value: 'Asia/Dubai', label: 'Dubai (GST)', offset: '+4' },
+    { value: 'Asia/Kolkata', label: 'India (IST)', offset: '+5:30' },
+    { value: 'Asia/Singapore', label: 'Singapore (SGT)', offset: '+8' },
+    { value: 'Asia/Tokyo', label: 'Japan (JST)', offset: '+9' },
+    { value: 'Australia/Sydney', label: 'Sydney (AEST)', offset: '+11' },
+]
+
 export default function SettingsPage() {
     const [pin, setPin] = useState('')
     const [pomodoroWork, setPomodoroWork] = useState(25)
     const [pomodoroBreak, setPomodoroBreak] = useState(5)
     const [syncInterval, setSyncInterval] = useState(30)
     const [notificationSound, setNotificationSound] = useState('bell')
+    const [timezone, setTimezone] = useState('')
 
     const [notificationsEnabled, setNotificationsEnabled] = useState(false)
     const [dailyReminder, setDailyReminder] = useState(true)
@@ -80,6 +96,10 @@ export default function SettingsPage() {
             setReminderTime(settings.reminderTime)
             setStreakReminder(settings.streakReminder)
         }
+
+        // Load timezone
+        const savedTimezone = localStorage.getItem('userTimezone') || Intl.DateTimeFormat().resolvedOptions().timeZone
+        setTimezone(savedTimezone)
     }, [])
 
     const handleSave = async () => {
@@ -521,6 +541,41 @@ export default function SettingsPage() {
                 </div>
                 <p className="text-xs text-muted-foreground">
                     Export your goals, focus sessions, and reflections as backup files.
+                </p>
+            </div>
+
+            {/* Timezone Settings */}
+            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    🌍 Timezone Settings
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                    Your timezone helps sync your schedule with local services and ensures correct day assignment for goals.
+                </p>
+                <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                        Your Timezone
+                    </label>
+                    <select
+                        value={timezone}
+                        onChange={(e) => {
+                            setTimezone(e.target.value)
+                            localStorage.setItem('userTimezone', e.target.value)
+                            toast.success('Timezone updated!')
+                        }}
+                        className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
+                            focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                    >
+                        <option value="">Auto-detect</option>
+                        {TIMEZONES.map(tz => (
+                            <option key={tz.value} value={tz.value}>
+                                {tz.label} (UTC{ tz.offset })
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                    Current device time: {new Date().toLocaleTimeString([], { timeZone: timezone || undefined })}
                 </p>
             </div>
 
