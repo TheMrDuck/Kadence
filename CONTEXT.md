@@ -207,6 +207,7 @@ FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed,
 /auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- fix: Add Stats to mobile nav, fix static goal update
 - feat: Update PWA service worker and add timer sync
 - feat: Add static/dynamic scheduling option for goals
 - feat: Add quest dismiss, auto-complete, and check-in sync
@@ -252,9 +253,12 @@ All core features functional:
 - Timezone-safe block rescheduling and weekly plan queries
 - Static/Dynamic goal scheduling (static = fixed days, dynamic = distributed)
 - Check-in syncs to database for cross-device tracking
+- Stats accessible from mobile navbar
 - 84+ unit tests passing
 
 ## Recent Fixes
+- Mobile Navbar: Added Stats/Analytics to bottom navigation for mobile
+- Static Goal Update: Fixed updateGoal to save isDynamic field properly
 - Quest System: Added dismiss (✕) button to remove unwanted quests
 - Quest Auto-complete: Early Bird, Streak Keeper, and Mood Tracker auto-complete based on user activity
 - Check-in Sync: Daily check-ins now sync to database via /api/lifecycle
@@ -295,6 +299,7 @@ All planned features have been implemented! Potential future enhancements:
 - `components/AIInsights.tsx` - AI insights with 3-tab interface
 - `components/DailyAchievements.tsx` - 20-badge achievement system
 - `components/DailyCheckIn.tsx` - Check-in with database sync
+- `components/BottomNav.tsx` - Mobile bottom navigation (Home, Week, Focus, Goals, Stats, Settings)
 - `components/StreakMilestones.tsx` - Streak milestone celebrations
 - `components/QuickAddFloatingBar.tsx` - Quick-add FAB for tasks/goals/timer
 - `components/QuickAddModal.tsx` - Quick-add modal with tabs
