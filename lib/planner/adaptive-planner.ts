@@ -435,6 +435,56 @@ export function generateAdaptivePlan(
     const dayLoads: Record<string, number> = {}
     DAYS_OF_WEEK.forEach(d => dayLoads[d] = 0)
 
+    // === PHASE 0: Pre-schedule STATIC goals (isDynamic === false) on preferred days ===
+    // Static goals ONLY appear on their preferredDays, never distributed elsewhere
+    const staticGoals = goalsToSchedule.filter(sg => sg.goal.isDynamic === false)
+    const dynamicGoals = goalsToSchedule.filter(sg => sg.goal.isDynamic !== false)
+
+    // Pre-compute static blocks per day: Map<dayOfWeek, AdaptiveBlock[]>
+    const staticBlocksByDay = new Map<string, AdaptiveBlock[]>()
+    const staticMinutesByDay = new Map<string, number>()
+    const staticLoadByDay = new Map<string, number>()
+    DAYS_OF_WEEK.forEach(d => {
+        staticBlocksByDay.set(d, [])
+        staticMinutesByDay.set(d, 0)
+        staticLoadByDay.set(d, 0)
+    })
+
+    for (const sg of staticGoals) {
+        const preferred = sg.goal.preferredDays && sg.goal.preferredDays.length > 0
+            ? sg.goal.preferredDays
+            : ['Monday', 'Wednesday', 'Friday'] // Fallback if no preferred days set
+
+        for (const day of preferred) {
+            if (restDays.includes(day)) continue // Don't schedule on rest days
+            const existingBlocks = staticBlocksByDay.get(day) || []
+            // Don't add the same goal twice on the same day
+            if (existingBlocks.some(b => b.goal.id === sg.goal.id)) continue
+
+            const currentMinutes = staticMinutesByDay.get(day) || 0
+            const currentLoad = staticLoadByDay.get(day) || 0
+            const goalMinutes = sg.goal.estimatedMinutes || 60
+            const goalLoad = sg.cognitiveLoadScore
+
+            // Only add if it fits in the daily budget
+            if (currentMinutes + goalMinutes <= config.dailyMinutes &&
+                currentLoad + goalLoad <= config.maxCognitiveLoad) {
+                existingBlocks.push({
+                    goal: sg.goal,
+                    blockType: existingBlocks.length === 0 ? 'PRIMARY' : 'SECONDARY',
+                    plannedMinutes: goalMinutes,
+                    cognitiveLoad: goalLoad,
+                    order: existingBlocks.length,
+                    reasoning: `static goal, fixed to ${day}`
+                })
+                staticBlocksByDay.set(day, existingBlocks)
+                staticMinutesByDay.set(day, currentMinutes + goalMinutes)
+                staticLoadByDay.set(day, currentLoad + goalLoad)
+                scheduledGoals.set(sg.goal.id, (scheduledGoals.get(sg.goal.id) || 0) + 1)
+            }
+        }
+    }
+
     // Get previous day load for balancing
     let previousDayLoad = 0
 
@@ -461,17 +511,19 @@ export function generateAdaptivePlan(
             continue
         }
 
-        const dayBlocks: AdaptiveBlock[] = []
-        let dayMinutes = 0
-        let dayLoad = 0
-        let order = 0
+        // Start with any static blocks pre-placed on this day
+        const preplacedBlocks = staticBlocksByDay.get(dayOfWeek) || []
+        const dayBlocks: AdaptiveBlock[] = [...preplacedBlocks]
+        let dayMinutes = staticMinutesByDay.get(dayOfWeek) || 0
+        let dayLoad = staticLoadByDay.get(dayOfWeek) || 0
+        let order = preplacedBlocks.length
 
-        // Get available goals for this day (prefer goals that like this day)
+        // Get available DYNAMIC goals for this day (static goals already placed above)
         // Special handling: prioritize Japanese as it's your 2nd priority
-        let availableGoals = goalsToSchedule.filter(sg => {
+        let availableGoals = dynamicGoals.filter(sg => {
             const timesScheduled = scheduledGoals.get(sg.goal.id) || 0
             const prefersDay = sg.goal.preferredDays?.includes(dayOfWeek) ?? true
-            const maxTimes = getMaxScheduledTimes(sg.goal.type, goalsToSchedule.length, intensity)
+            const maxTimes = getMaxScheduledTimes(sg.goal.type, dynamicGoals.length, intensity)
             return timesScheduled < maxTimes && (prefersDay || timesScheduled < maxTimes - 1)
         })
 

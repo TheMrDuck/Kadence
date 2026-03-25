@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Outfit } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
@@ -18,6 +18,13 @@ import ThemeInitializer from '@/components/ThemeInitializer'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    themeColor: '#6366f1',
+}
+
 export const metadata: Metadata = {
     title: 'Daily Schedule & Student Dashboard',
     description: 'A comprehensive dashboard for students.',
@@ -26,8 +33,6 @@ export const metadata: Metadata = {
         icon: '/icon-192.png',
         apple: '/icon-192.png',
     },
-    themeColor: '#6366f1',
-    viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
     appleWebApp: {
         capable: true,
         statusBarStyle: 'default',

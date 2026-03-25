@@ -214,6 +214,9 @@ FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed,
 /auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- fix: Move viewport/themeColor from metadata to viewport export (Next.js 14+)
+- fix: Adaptive planner respects isDynamic for static goal scheduling
+- fix: Check-in cross-device sync via DB fetch and localStorage merge
 - fix: Rename useTimezone.ts to .tsx for JSX support
 - feat: Add timezone selector to settings
 - fix: Add Stats to mobile nav, fix static goal update
@@ -261,7 +264,9 @@ All core features functional:
 - Multi-day schedule selector for recurring university classes
 - Timezone-safe block rescheduling and weekly plan queries
 - Static/Dynamic goal scheduling (static = fixed days, dynamic = distributed)
+- Adaptive planner enforces static goals on preferredDays only
 - Check-in syncs to database for cross-device tracking
+- Check-in loads from DB on mount for cross-device sync (GET /api/lifecycle?checkins=true)
 - Stats accessible from mobile navbar
 - 84+ unit tests passing
 
@@ -272,6 +277,8 @@ All core features functional:
 - Static Goal Update: Fixed updateGoal to save isDynamic field properly
 - Quest System: Added dismiss (✕) button to remove unwanted quests
 - Quest Auto-complete: Early Bird, Streak Keeper, and Mood Tracker auto-complete based on user activity
+- Adaptive Planner: Phase 0 pre-schedules static goals (isDynamic=false) on preferredDays; dynamic goals fill remaining capacity
+- Check-in Sync: DailyCheckIn fetches from DB via GET /api/lifecycle?checkins=true and merges with localStorage for cross-device sync
 - Check-in Sync: Daily check-ins now sync to database via /api/lifecycle
 - PWA Service Worker: Updated to v6 to force cache refresh for new features
 - Focus Timer Sync: Added deviceId and isActive fields to track timer across devices

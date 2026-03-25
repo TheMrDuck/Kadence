@@ -23,17 +23,41 @@ export default function DailyCheckIn() {
         loadTodayMood()
     }, [])
 
-    const loadCheckIns = () => {
+    const loadCheckIns = async () => {
+        // Load from localStorage first (instant)
         const stored = localStorage.getItem('dailyCheckIns')
-        const checkIns: CheckInDay[] = stored ? JSON.parse(stored) : []
+        let localCheckIns: CheckInDay[] = stored ? JSON.parse(stored) : []
+
+        // Fetch from database for cross-device sync
+        try {
+            const response = await fetch('/api/lifecycle?checkins=true')
+            const data = await response.json()
+            if (data.success && data.data?.dates) {
+                const dbDates: string[] = data.data.dates
+                // Merge DB dates into local check-ins (union by date)
+                for (const dateStr of dbDates) {
+                    if (!localCheckIns.some(c => c.date === dateStr)) {
+                        localCheckIns.push({ date: dateStr, checked: true })
+                    } else {
+                        // Ensure existing entry is marked as checked
+                        const existing = localCheckIns.find(c => c.date === dateStr)
+                        if (existing) existing.checked = true
+                    }
+                }
+                // Save merged result back to localStorage
+                localStorage.setItem('dailyCheckIns', JSON.stringify(localCheckIns))
+            }
+        } catch (error) {
+            console.log('Check-in sync fetch failed, using local data')
+        }
+
         const todayDate = getDateString(new Date())
-        
-        const todayCheckIn = checkIns.find(c => c.date === todayDate)
+        const todayCheckIn = localCheckIns.find(c => c.date === todayDate)
         setTodayChecked(!!todayCheckIn?.checked)
-        setCheckIns(checkIns)
+        setCheckIns(localCheckIns)
         
         // Calculate streak
-        calculateStreak(checkIns)
+        calculateStreak(localCheckIns)
     }
 
     const loadTodayMood = async () => {

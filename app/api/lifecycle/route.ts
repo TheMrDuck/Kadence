@@ -2,8 +2,8 @@
  * Goal Lifecycle API
  *
  * Endpoints for dynamic goal lifecycle management:
- * - GET /api/lifecycle - Get lifecycle analysis and suggestions
- * - POST /api/lifecycle/archive - Archive completed goals
+ * - GET /api/lifecycle - Get lifecycle analysis and suggestions (or check-in history with ?checkins=true)
+ * - POST /api/lifecycle - Perform lifecycle actions (archive, analyze, checkin)
  * - GET /api/lifecycle/milestones - Get progress milestones
  */
 
@@ -18,9 +18,41 @@ import {
 } from '@/lib/services/goal-lifecycle'
 import { requireAuth } from '@/lib/auth'
 
-// GET /api/lifecycle - Get lifecycle analysis
+// GET /api/lifecycle - Get lifecycle analysis or check-in history
 export async function GET(request: NextRequest) {
     try {
+        const { searchParams } = new URL(request.url)
+        const checkinsMode = searchParams.get('checkins')
+
+        // Return check-in history for cross-device sync
+        if (checkinsMode === 'true') {
+            const userId = 'default-user'
+            const logs = await prisma.activityLog.findMany({
+                where: {
+                    userId,
+                    action: 'DAILY_CHECKIN',
+                },
+                orderBy: { createdAt: 'desc' },
+                take: 90, // Last ~3 months of check-ins
+            })
+
+            // Extract unique dates from metadata
+            const dates = logs
+                .map((log: any) => {
+                    const meta = log.metadata as any
+                    return meta?.date || null
+                })
+                .filter((d: string | null): d is string => d !== null)
+
+            // Deduplicate dates
+            const uniqueDates = [...new Set(dates)]
+
+            return NextResponse.json({
+                success: true,
+                data: { dates: uniqueDates },
+            })
+        }
+
         const userId = await requireAuth(request)
 
         const report = await analyzeAndSuggest(userId)
