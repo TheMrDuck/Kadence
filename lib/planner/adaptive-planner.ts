@@ -149,7 +149,9 @@ function scoreGoal(
 
     // Decide if should schedule this week
     // Skip if: completed recently AND no deadline AND low stagnation
+    // Static goals (isDynamic === false) ALWAYS get scheduled on their preferred days
     const shouldScheduleThisWeek =
+        goal.isDynamic === false ||
         stagnationRiskScore > 20 ||
         priorityScore > 50 ||
         goal.deadline !== null
@@ -496,18 +498,23 @@ export function generateAdaptivePlan(
         const isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads)
 
         if (isRestDay || isRecoveryDay) {
+            // Even on recovery/rest days, preserve pre-placed STATIC goals
+            const preplacedStatic = staticBlocksByDay.get(dayOfWeek) || []
+            const staticMins = staticMinutesByDay.get(dayOfWeek) || 0
+            const staticLoad = staticLoadByDay.get(dayOfWeek) || 0
+
             days.push({
                 dayOfWeek,
                 date,
-                blocks: [],
-                totalMinutes: 0,
-                cognitiveLoadSum: 0,
+                blocks: isRestDay ? [] : [...preplacedStatic], // Rest days (Sunday) = empty, recovery days keep static
+                totalMinutes: isRestDay ? 0 : staticMins,
+                cognitiveLoadSum: isRestDay ? 0 : staticLoad,
                 cognitiveLoadLabel: 'light',
                 isRecoveryDay: true,
                 primaryFocus: null
             })
-            dayLoads[dayOfWeek] = 0
-            previousDayLoad = 0
+            dayLoads[dayOfWeek] = isRestDay ? 0 : staticLoad
+            previousDayLoad = isRestDay ? 0 : staticLoad
             continue
         }
 
