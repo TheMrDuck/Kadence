@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { useHaptics } from '@/hooks/useHaptics'
 
 const navItems = [
   { 
@@ -75,6 +76,7 @@ const navItems = [
 
 export default function BottomNav() {
   const pathname = usePathname()
+  const { hapticSelection } = useHaptics()
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-lg border-t border-border/60 shadow-2xl shadow-black/20">
@@ -85,8 +87,10 @@ export default function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => hapticSelection()}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-xl transition-all duration-200 min-w-[64px]",
+                "active:scale-95 active:bg-primary/20",
                 isActive 
                   ? "text-primary bg-primary/10 -translate-y-1" 
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { useXP } from '@/hooks/useXP'
+import { useHaptics } from '@/hooks/useHaptics'
 
 interface QuickAddProps {
     onAddGoal?: (name: string, type: string) => void
@@ -19,6 +20,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
     const [todoText, setTodoText] = useState('')
     const menuRef = useRef<HTMLDivElement>(null)
     const { XP_REWARDS } = useXP()
+    const { hapticMedium, hapticSelection } = useHaptics()
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -169,10 +171,11 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
 
                         <button
                             onClick={() => {
+                                hapticSelection()
                                 setShowTodoForm(!showTodoForm)
                                 setShowGoalForm(false)
                             }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary transition-colors text-left"
+                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary transition-colors text-left active:scale-98"
                         >
                             <span className="text-xl">✅</span>
                             <div>
@@ -202,8 +205,11 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                         )}
 
                         <button
-                            onClick={handleStartTimer}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary transition-colors text-left"
+                            onClick={() => {
+                                hapticMedium()
+                                handleStartTimer()
+                            }}
+                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary transition-colors text-left active:scale-98"
                         >
                             <span className="text-xl">⏱️</span>
                             <div>
@@ -215,7 +221,10 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                 )}
 
                 <button
-                    onClick={() => setIsOpen(!isOpen)}
+                    onClick={() => {
+                        hapticMedium()
+                        setIsOpen(!isOpen)
+                    }}
                     className={`w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95 ${
                         isOpen ? 'rotate-45' : ''
                     }`}
