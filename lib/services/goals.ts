@@ -4,8 +4,31 @@
 
 import { prisma } from '@/lib/prisma'
 import { Goal, GoalWithSubGoals, GoalType, CognitiveLoad, GoalStatus, ProgressType } from '@/types'
+import { differenceInDays, startOfDay } from 'date-fns'
 
 const DEFAULT_USER_ID = 'default-user'
+
+/**
+ * Check and reset goal streaks if they've gone stale (>1 day gap)
+ */
+async function checkAndResetGoalStreaks(goals: { id: string; lastWorkedAt: Date | null | undefined; currentStreak: number }[]) {
+    const now = startOfDay(new Date())
+    
+    for (const goal of goals) {
+        if (!goal.lastWorkedAt || goal.currentStreak === 0) continue
+        
+        const lastWorked = startOfDay(new Date(goal.lastWorkedAt))
+        const daysSince = differenceInDays(now, lastWorked)
+        
+        // If more than 1 day has passed, reset streak
+        if (daysSince > 1) {
+            await prisma.goal.update({
+                where: { id: goal.id },
+                data: { currentStreak: 0 }
+            })
+        }
+    }
+}
 
 /**
  * Get all goals for a user
@@ -19,6 +42,10 @@ export async function getGoals(userId: string = DEFAULT_USER_ID, status?: GoalSt
             { createdAt: 'asc' },
         ],
     })
+    
+    // Check and reset stale streaks
+    await checkAndResetGoalStreaks(goals as any)
+    
     return goals as GoalWithSubGoals[]
 }
 
@@ -26,10 +53,15 @@ export async function getGoals(userId: string = DEFAULT_USER_ID, status?: GoalSt
  * Get active goals only
  */
 export async function getActiveGoals(userId: string = DEFAULT_USER_ID): Promise<Goal[]> {
-    return prisma.goal.findMany({
+    const goals = await prisma.goal.findMany({
         where: { userId, status: 'ACTIVE' },
         orderBy: [{ type: 'asc' }, { createdAt: 'asc' }],
-    }) as Promise<Goal[]>
+    })
+    
+    // Check and reset stale streaks
+    await checkAndResetGoalStreaks(goals as any)
+    
+    return goals as Goal[]
 }
 
 /**
