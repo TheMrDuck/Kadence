@@ -18,61 +18,69 @@ model User {
   updatedAt DateTime @updatedAt
 
   // Existing relations
-  scheduleItems       ScheduleItem[]
-  prayerTimes         PrayerTime[]
-  exams               Exam[]
-  learningPaths       LearningPath[]
-  learningStreaks     LearningStreak[]
-  technicalCourses    TechnicalCourse[]
-  courseProgress      TechnicalCourseProgress[]
-  courseStreaks       TechnicalCourseStreak[]
-  translationTasks    TranslationTask[]
-  globalStreaks       GlobalStreak[]
-  todoItems           TodoItem[]
-  habits              Habit[]
-  activityLogs        ActivityLog[]
-  moodEntries         MoodEntry[]
-  quests              Quest[]
-  questCompletions    QuestCompletion[]
-  
+  scheduleItems    ScheduleItem[]
+  prayerTimes      PrayerTime[]
+  exams            Exam[]
+  learningPaths    LearningPath[]
+  learningStreaks  LearningStreak[]
+  technicalCourses TechnicalCourse[]
+  courseProgress   TechnicalCourseProgress[]
+  courseStreaks    TechnicalCourseStreak[]
+  translationTasks TranslationTask[]
+  globalStreaks    GlobalStreak[]
+  todoItems        TodoItem[]
+  habits           Habit[]
+  activityLogs     ActivityLog[]
+  moodEntries      MoodEntry[]
+  quests           Quest[]
+  questCompletions QuestCompletion[]
+
   // Learning OS relations
-  goals               Goal[]
-  weeklyPlans         WeeklyPlan[]
-  weekTemplates       WeekTemplate[]
-  
+  goals         Goal[]
+  weeklyPlans   WeeklyPlan[]
+  weekTemplates WeekTemplate[]
+
   // Snapshots for backup/restore
-  snapshots           Snapshot[]
+  snapshots Snapshot[]
+
+  // Daily completion streak system
+  dailyCompletions DailyCompletion[]
+  streakSettings   StreakSettings?
+  categoryStreaks  CategoryStreak[]
+
+  // User settings (cascade delete)
+  settings UserSettings?
 }
 
 // Snapshot - Save/restore goals and progress state
 model Snapshot {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  label       String?  // Optional label for the snapshot
-  createdAt   DateTime @default(now())
-  
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String? // Optional label for the snapshot
+  createdAt DateTime @default(now())
+
   // Full state data
-  goals       Json     // All goals with their current state
-  subGoals    Json     // All subgoals
-  learningPaths Json   // Learning paths state
+  goals            Json // All goals with their current state
+  subGoals         Json // All subgoals
+  learningPaths    Json // Learning paths state
   technicalCourses Json // Technical courses state
-  globalStreak Json    // Global streak state
-  
+  globalStreak     Json // Global streak state
+
   @@index([userId])
 }
 
 model ScheduleItem {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  dayOfWeek   String   // "Saturday", "Sunday", "Monday", "Tuesday"
-  title       String
-  startTime   String   // "09:45"
-  endTime     String   // "11:00"
-  type        String   // "transportation", "lecture"
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dayOfWeek String // "Saturday", "Sunday", "Monday", "Tuesday"
+  title     String
+  startTime String // "09:45"
+  endTime   String // "11:00"
+  type      String // "transportation", "lecture"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([userId, dayOfWeek, title, startTime])
   @@index([userId, dayOfWeek])
@@ -111,15 +119,15 @@ model Exam {
 }
 
 model LearningPath {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name        String   // "Busuu - Chinese", "Busuu - Italian", "Renshuu - Japanese", "Shinobi - Japanese Reading"
-  platform    String   // "Busuu", "Renshuu", "Shinobi"
-  language    String   // "Chinese", "Italian", "Japanese"
-  progress    Float    @default(0) // 0-100
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String // "Busuu - Chinese", "Busuu - Italian", "Renshuu - Japanese", "Shinobi - Japanese Reading"
+  platform  String // "Busuu", "Renshuu", "Shinobi"
+  language  String // "Chinese", "Italian", "Japanese"
+  progress  Float    @default(0) // 0-100
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   streaks LearningStreak[]
 
@@ -128,36 +136,36 @@ model LearningPath {
 }
 
 model LearningStreak {
-  id              String    @id @default(cuid())
+  id              String       @id @default(cuid())
   userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   learningPathId  String
   learningPath    LearningPath @relation(fields: [learningPathId], references: [id], onDelete: Cascade)
-  currentStreak   Int       @default(0)
-  longestStreak   Int       @default(0)
+  currentStreak   Int          @default(0)
+  longestStreak   Int          @default(0)
   lastCompletedAt DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   @@unique([userId, learningPathId])
   @@index([userId, learningPathId])
 }
 
 model TechnicalCourse {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name        String   // "Python Capstone (Coursera)", "IBM Full-Stack Cloud Developer"
-  platform    String   // "Coursera", "IBM"
-  progress    Float    @default(0) // 0-100
-  totalModules Int     @default(0) // Total modules in the course (0 = unknown/manual)
-  completedModules Int @default(0) // Auto-detected or manually set
+  id               String @id @default(cuid())
+  userId           String
+  user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String // "Python Capstone (Coursera)", "IBM Full-Stack Cloud Developer"
+  platform         String // "Coursera", "IBM"
+  progress         Float  @default(0) // 0-100
+  totalModules     Int    @default(0) // Total modules in the course (0 = unknown/manual)
+  completedModules Int    @default(0) // Auto-detected or manually set
 
   // Link to course URL for auto-detection
-  courseUrl   String?
+  courseUrl String?
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   progressRecords TechnicalCourseProgress[]
   streaks         TechnicalCourseStreak[]
@@ -173,7 +181,7 @@ model TechnicalCourseProgress {
   technicalCourseId String
   technicalCourse   TechnicalCourse @relation(fields: [technicalCourseId], references: [id], onDelete: Cascade)
   completedAt       DateTime        @default(now())
-  progressSnapshot  Float           // Progress at time of completion
+  progressSnapshot  Float // Progress at time of completion
   createdAt         DateTime        @default(now())
 
   @@index([userId, technicalCourseId])
@@ -214,14 +222,14 @@ model TranslationTask {
 }
 
 model GlobalStreak {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  currentStreak   Int      @default(0)
-  longestStreak   Int      @default(0)
-  lastUpdatedAt   DateTime @default(now())
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
+  lastUpdatedAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@unique([userId])
   @@index([userId])
@@ -240,48 +248,49 @@ model TodoItem {
   order       Int       @default(0)
 
   // Recurring task fields
-  isRecurring      Boolean   @default(false)
-  recurrenceType   String?   // "daily", "weekly"
-  recurrenceDays   String[]  // ["monday", "wednesday"] for weekly
-  lastRecurrence  DateTime? // When task was last generated
+  isRecurring    Boolean   @default(false)
+  recurrenceType String? // "daily", "weekly"
+  recurrenceDays String[] // ["monday", "wednesday"] for weekly
+  lastRecurrence DateTime? // When task was last generated
 
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([userId, isCompleted])
 }
 
 model FocusSession {
-  id              String   @id @default(uuid())
-  userId          String   @default("default-user")
+  id              String    @id @default(uuid())
+  userId          String
   startTime       DateTime
   endTime         DateTime?
   durationMinutes Int
-  completed       Boolean  @default(false)
-  deviceId        String?  // Which device started this session
-  isActive        Boolean  @default(true) // For tracking active sessions
+  completed       Boolean   @default(false)
+  deviceId        String? // Which device started this session
+  isActive        Boolean   @default(true) // For tracking active sessions
 
   // Potential for linking to specific Todo/Category later
-  tag             String?  // "Study", "Work", "Code", etc.
+  tag String? // "Study", "Work", "Code", etc.
 
   // Session reflection
-  note            String?  // User notes about what they worked on
+  note String? // User notes about what they worked on
 
-  createdAt       DateTime @default(now())
+  createdAt DateTime @default(now())
 }
 
 model UserSettings {
-  id              String   @id @default(uuid())
-  userId          String   @unique // Ensure only one settings row per user
-  pin             String?  // If null, use environment variable fallback
-  
-  themeAccent     String   @default("blue") // blue, green, purple, orange
-  pomodoroWork    Int      @default(25)
-  pomodoroBreak   Int      @default(5)
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id     String  @id @default(uuid())
+  userId String  @unique // Ensure only one settings row per user
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pin    String? // If null, use environment variable fallback
+
+  themeAccent   String @default("blue") // blue, green, purple, orange
+  pomodoroWork  Int    @default(25)
+  pomodoroBreak Int    @default(5)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Habit {
@@ -290,7 +299,7 @@ model Habit {
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   title           String
   description     String?
-  category        String?   // "Health", "Study", "Fitness", etc.
+  category        String? // "Health", "Study", "Fitness", etc.
   completed       Boolean   @default(false)
   currentStreak   Int       @default(0)
   longestStreak   Int       @default(0)
@@ -303,24 +312,24 @@ model Habit {
 
 // Mood tracking for daily check-ins and AI insights
 model MoodEntry {
-  id              String    @id @default(cuid())
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   // Mood value: 1-5 (1=terrible, 2=bad, 3=okay, 4=good, 5=great)
-  mood            Int       // 1, 2, 3, 4, or 5
-  
+  mood Int // 1, 2, 3, 4, or 5
+
   // Optional note for context
-  note            String?
-  
+  note String?
+
   // Optional energy level (1-5)
-  energyLevel     Int?
-  
+  energyLevel Int?
+
   // Date of the mood entry
-  date            DateTime  @db.Date
-  
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  date DateTime @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([userId, date])
   @@index([userId, date])
@@ -328,37 +337,37 @@ model MoodEntry {
 
 // Quest system - Daily and Mastery challenges
 model Quest {
-  id              String    @id @default(cuid())
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   // Quest identification
-  title           String
-  description     String?
-  
+  title       String
+  description String?
+
   // Quest type
-  type            String    // "daily" or "mastery"
-  
+  type String // "daily" or "mastery"
+
   // Difficulty and rewards
-  difficulty      String    @default("medium") // "easy", "medium", "hard"
-  xpReward        Int       @default(10)
-  
+  difficulty String @default("medium") // "easy", "medium", "hard"
+  xpReward   Int    @default(10)
+
   // Requirements
-  targetCount     Int       @default(1) // How many times to complete
-  requirement     String?   // e.g., "focus_30min", "complete_blocks", "check_in"
-  
+  targetCount Int     @default(1) // How many times to complete
+  requirement String? // e.g., "focus_30min", "complete_blocks", "check_in"
+
   // Status
-  isActive        Boolean   @default(true)
-  expiresAt       DateTime? // For daily quests
-  
+  isActive  Boolean   @default(true)
+  expiresAt DateTime? // For daily quests
+
   // Category
-  category        String?   // "focus", "health", "learning", "social"
-  
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  category String? // "focus", "health", "learning", "social"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Relations
-  completions     QuestCompletion[]
+  completions QuestCompletion[]
 
   @@index([userId, type])
   @@index([userId, isActive])
@@ -366,15 +375,15 @@ model Quest {
 
 // Track quest completions
 model QuestCompletion {
-  id              String    @id @default(cuid())
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  questId         String
-  quest           Quest     @relation(fields: [questId], references: [id], onDelete: Cascade)
-  
-  completedAt     DateTime  @default(now())
-  xpEarned        Int
-  
+  id      String @id @default(cuid())
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questId String
+  quest   Quest  @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  completedAt DateTime @default(now())
+  xpEarned    Int
+
   @@index([userId, questId])
 }
 
@@ -414,9 +423,9 @@ enum GoalStatus {
 }
 
 enum ProgressType {
-  COMPLETION    // Binary: done or not
-  PERCENTAGE    // 0-100%
-  ARTIFACTS     // Count of outputs (e.g., sentences translated)
+  COMPLETION // Binary: done or not
+  PERCENTAGE // 0-100%
+  ARTIFACTS // Count of outputs (e.g., sentences translated)
 }
 
 enum PlanStatus {
@@ -433,165 +442,241 @@ enum BlockType {
 
 // Goal Model - Core of the Learning OS
 model Goal {
-  id              String       @id @default(cuid())
-  userId          String
-  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Core identity
-  name            String
-  description     String?
-  category        String?      // "Technical", "Language", "Volunteering"
+  name        String
+  description String?
+  category    String? // "Technical", "Language", "Volunteering"
 
   // Classification
-  type            GoalType     @default(SATELLITE)
-  cognitiveLoad   CognitiveLoad @default(MEDIUM)
+  type          GoalType      @default(SATELLITE)
+  cognitiveLoad CognitiveLoad @default(MEDIUM)
 
   // Status
-  status          GoalStatus   @default(ACTIVE)
+  status GoalStatus @default(ACTIVE)
 
   // Progress tracking
-  progressType    ProgressType @default(COMPLETION)
-  progressValue   Float        @default(0)
-  targetValue     Float?       // e.g., 100% for courses, 500 sentences for translation
+  progressType  ProgressType @default(COMPLETION)
+  progressValue Float        @default(0)
+  targetValue   Float? // e.g., 100% for courses, 500 sentences for translation
 
   // Milestones (for percentage-based goals)
-  milestones      Json?        // { "25": false, "50": false, "75": false, "100": true }
+  milestones Json? // { "25": false, "50": false, "75": false, "100": true }
 
   // Total modules for course goals (0 = unknown/manual)
-  totalModules    Int          @default(0)
+  totalModules Int @default(0)
 
   // Total time spent on this goal (in minutes)
-  totalMinutes    Int          @default(0)
+  totalMinutes Int @default(0)
 
   // Scheduling hints
-  preferredDays   String[]     // ["Monday", "Wednesday"]
-  isDynamic       Boolean      @default(true) // false = static (stays on preferredDays), true = dynamic (distributed)
-  estimatedMinutes Int         @default(60)
+  preferredDays    String[] // ["Monday", "Wednesday"]
+  isDynamic        Boolean  @default(true) // false = static (stays on preferredDays), true = dynamic (distributed)
+  estimatedMinutes Int      @default(60)
 
   // Streak & consistency
-  currentStreak   Int          @default(0)
-  longestStreak   Int          @default(0)
-  lastWorkedAt    DateTime?
-  
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  lastWorkedAt  DateTime?
+
   // Metadata
-  deadline        DateTime?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  
+  deadline  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
   // Relations
-  subGoals        SubGoal[]
-  dailyBlocks     DailyBlock[]
-  
+  subGoals    SubGoal[]
+  dailyBlocks DailyBlock[]
+
   @@unique([userId, name])
   @@index([userId, status])
 }
 
 // SubGoal Model - For language subtasks (e.g., Busuu, YouTube under Chinese)
 model SubGoal {
-  id              String    @id @default(cuid())
-  goalId          String
-  goal            Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
-  
-  name            String    // "Busuu", "YouTube", "Renshuu", etc.
-  description     String?
-  order           Int       @default(0)
-  
+  id     String @id @default(cuid())
+  goalId String
+  goal   Goal   @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  name        String // "Busuu", "YouTube", "Renshuu", etc.
+  description String?
+  order       Int     @default(0)
+
   // Tracking
   isCompleted     Boolean   @default(false)
   completedAt     DateTime?
   currentStreak   Int       @default(0)
   lastCompletedAt DateTime?
-  
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@unique([goalId, name])
   @@index([goalId])
 }
 
 // Weekly Plan - AI-generated or manually created week plan
 model WeeklyPlan {
-  id              String     @id @default(cuid())
-  userId          String
-  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   // Week identification
-  weekStart       DateTime   @db.Date  // Monday of the week
-  weekNumber      Int                  // ISO week number
-  year            Int
-  
+  weekStart  DateTime @db.Date // Monday of the week
+  weekNumber Int // ISO week number
+  year       Int
+
   // Plan metadata
-  isMinimumViable Boolean    @default(false)
-  plannedHours    Float      @default(0)
-  actualHours     Float      @default(0)
-  
+  isMinimumViable Boolean @default(false)
+  plannedHours    Float   @default(0)
+  actualHours     Float   @default(0)
+
   // Status
-  status          PlanStatus @default(DRAFT)
-  
+  status PlanStatus @default(DRAFT)
+
   // User answers from guided planning
-  userTimeAvailable String?  // "light", "normal", "intense"
-  userEnergy        String?  // "exhausted", "normal", "high"
-  
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  
+  userTimeAvailable String? // "light", "normal", "intense"
+  userEnergy        String? // "exhausted", "normal", "high"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // Relations
-  days            DailyBlock[]
-  
+  days DailyBlock[]
+
   @@unique([userId, weekStart])
   @@index([userId, year, weekNumber])
 }
 
 // Daily Block - Individual task block within a day
 model DailyBlock {
-  id              String     @id @default(cuid())
-  
+  id String @id @default(cuid())
+
   // Parent relations
-  weeklyPlanId    String
-  weeklyPlan      WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
-  goalId          String
-  goal            Goal       @relation(fields: [goalId], references: [id], onDelete: Cascade)
-  
+  weeklyPlanId String
+  weeklyPlan   WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  goalId       String
+  goal         Goal       @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
   // Scheduling
-  date            DateTime   @db.Date
-  dayOfWeek       String     // "Monday", "Tuesday", etc.
-  order           Int        @default(0)  // Order within the day
-  
+  date      DateTime @db.Date
+  dayOfWeek String // "Monday", "Tuesday", etc.
+  order     Int      @default(0) // Order within the day
+
   // Time allocation
-  plannedMinutes  Int        @default(60)
-  actualMinutes   Int?
-  startTime       String?    // "09:00" - optional time slot
-  
+  plannedMinutes Int     @default(60)
+  actualMinutes  Int?
+  startTime      String? // "09:00" - optional time slot
+
   // Execution
-  isCompleted     Boolean    @default(false)
-  completedAt     DateTime?
-  notes           String?
-  
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+  notes       String?
+
   // Classification
-  blockType       BlockType  @default(PRIMARY)
-  
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  
+  blockType BlockType @default(PRIMARY)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([weeklyPlanId, date])
   @@index([goalId])
 }
 
 // Week Template - Configurable default weekly structure
 model WeekTemplate {
-  id              String    @id @default(cuid())
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  name            String    @default("Default")
-  isActive        Boolean   @default(true)
-  
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name     String  @default("Default")
+  isActive Boolean @default(true)
+
   // Template structure as JSON - FULLY EDITABLE via UI
   // Format: { "Monday": { "primary": "IBM Full Stack", "secondary": "Japanese", "recovery": "Light Lang" }, ... }
-  structure       Json
-  
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
+  structure Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@unique([userId, name])
+}
+
+// ============================================
+// DAILY COMPLETION STREAK MODELS
+// ============================================
+
+// Track daily plan completion for the daily completion streak system
+model DailyCompletion {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Date in user's timezone (YYYY-MM-DD)
+  date String // "2026-03-28"
+
+  // Completion metrics (completionRate is derived: tasksCompleted / totalTasks)
+  tasksCompleted Int @default(0)
+  totalTasks     Int @default(0)
+
+  // Categories attempted this day (for category-based streaks)
+  categoriesAttempted String[] @default([])
+
+  // Time tracking
+  firstCompletionTime String? // "09:30" - when first task was completed
+  totalMinutesWorked  Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+// User-specific streak settings (optional, has defaults)
+model StreakSettings {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Daily completion threshold (default: 0.5 = 50%)
+  minCompletionRate Float @default(0.5)
+
+  // Minimum tasks to count (default: 1)
+  minTasks Int @default(1)
+
+  // Time-based streak option (default: false)
+  useTimeThreshold Boolean @default(false)
+  timeThreshold    String? // "12:00" - complete before this time
+
+  // Streak freeze settings
+  freezesAvailable Int @default(0)
+  freezesUsed      Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Track category-specific streaks (optional layer)
+model CategoryStreak {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Category name (e.g., "Technical", "Language", "Health")
+  category String
+
+  // Streak data
+  currentStreak   Int       @default(0)
+  longestStreak   Int       @default(0)
+  lastCompletedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, category])
+  @@index([userId])
 }

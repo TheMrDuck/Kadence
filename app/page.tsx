@@ -24,6 +24,7 @@ import DailyCheckIn from '@/components/DailyCheckIn'
 import DailyAchievements from '@/components/DailyAchievements'
 import QuestPanel from '@/components/QuestPanel'
 import MoodHistory from '@/components/MoodHistory'
+import { DailyStreakCard } from '@/components/DailyStreakCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -131,6 +132,11 @@ export default async function Home() {
                     <div data-onboarding="today-focus">
                         <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
                     </div>
+                </SectionWrapper>
+
+                {/* Daily Streak Card */}
+                <SectionWrapper title="Daily Streak">
+                    <DailyStreakCard />
                 </SectionWrapper>
 
                 {/* Progress Insights */}

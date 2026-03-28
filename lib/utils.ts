@@ -40,6 +40,10 @@ export function calculateCurrentProgress(current: number, target: number): Progr
     }
 }
 
+/**
+ * @deprecated Use calculateStreak from '@/lib/streak-calculator' instead.
+ * This function is kept for backward compatibility but is no longer used.
+ */
 export function calculateStreak(
     records: Array<{ date: Date; completed: boolean }>
 ): StreakResult {

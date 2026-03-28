@@ -203,17 +203,23 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - Shows current device time based on selected timezone
 - Helps with goal scheduling consistency
 
-## Database Schema (26 Models)
-User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion
+## Database Schema (29 Models)
+User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion, DailyCompletion, StreakSettings, CategoryStreak
 
 Goal fields: id, userId, name, description, category, type, cognitiveLoad, status, progressType, progressValue, targetValue, milestones, totalModules, totalMinutes, preferredDays, isDynamic, estimatedMinutes, currentStreak, longestStreak, lastWorkedAt, deadline, createdAt, updatedAt, subGoals[], dailyBlocks[]
 
 FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed, deviceId, isActive, tag, note, createdAt
 
-## API Routes (24 Endpoints)
-/auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
+## API Routes (26 Endpoints)
+/auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /daily-streak, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /reset-streaks, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
 
 ## Recent Changes (Git Commits)
+- feat: Add Daily Completion Streak system for dynamic weekly plans
+- feat: Add DailyStreakCard UI component showing streak + progress
+- feat: Add /api/daily-streak endpoint for streak tracking
+- feat: Add StreakSettings and CategoryStreak models for configurable streaks
+- refactor: Consolidate streak logic into lib/streak-calculator.ts (single source of truth)
+- refactor: Database normalization - UserSettings relation, remove FocusSession default, derive completionRate on-read
 - fix: Move viewport/themeColor from metadata to viewport export (Next.js 14+)
 - fix: Adaptive planner respects isDynamic for static goal scheduling
 - fix: Check-in cross-device sync via DB fetch and localStorage merge
@@ -236,6 +242,8 @@ FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed,
 ## Current Status
 All core features functional:
 - Dashboard with today's focus blocks
+- Daily Completion Streak system (completion-based, not task-based)
+- DailyStreakCard showing current streak, longest streak, and today's progress
 - Motivational widgets (quote, check-in, achievements)
 - Focus timer with background persistence + "Stop & Save" + device sync
 - Language subtasks for Japanese/Chinese/Italian
@@ -271,6 +279,9 @@ All core features functional:
 - 84+ unit tests passing
 
 ## Recent Fixes
+- Database Normalization: Added UserSettings → User relation with cascade delete, removed hardcoded FocusSession userId default, removed derived completionRate field (now calculated on-read)
+- Streak System: Consolidated duplicate streak logic into lib/streak-calculator.ts (single source of truth)
+- Daily Completion Streak: Integrated with block completion - records tasksCompleted/totalTasks/categories on each PATCH
 - Timezone Hook: Fixed build error by renaming useTimezone.ts to .tsx for JSX support
 - Timezone Settings: Added timezone selector to Settings page (12 major timezones)
 - Mobile Navbar: Added Stats/Analytics to bottom navigation for mobile
@@ -296,7 +307,12 @@ All core features functional:
 
 Run `npx prisma db push` to apply these changes:
 - Goal: Added `isDynamic` Boolean field (default: true)
-- FocusSession: Added `deviceId` String field, added `isActive` Boolean field (default: true)
+- FocusSession: Added `deviceId` String field, added `isActive` Boolean field (default: true), removed hardcoded `userId` default
+- DailyCompletion: New model for tracking daily plan completion (tasksCompleted, totalTasks). completionRate is derived on-read.
+- StreakSettings: New model for user streak preferences (minCompletionRate, minTasks, useTimeThreshold, freezes)
+- CategoryStreak: New model for category-specific streaks
+- UserSettings: Added relation to User with cascade delete
+- All streak calculations consolidated into lib/streak-calculator.ts
 
 ## Next Steps / Potential Improvements
 
@@ -307,6 +323,7 @@ All planned features have been implemented! Potential future enhancements:
 - [ ] **Collaboration server** - Real-time goal sharing with friends
 
 ## Files of Note
+- `components/DailyStreakCard.tsx` - Daily streak display with progress bar
 - `components/planner/FocusTimer.tsx` - Timer with localStorage persistence + device sync
 - `components/FocusTimer.tsx` - Full page FocusTimer with Stop & Save
 - `components/planner/WeeklyPlanner.tsx` - Weekly planner with drag-drop
@@ -346,6 +363,8 @@ All planned features have been implemented! Potential future enhancements:
 - `lib/planner/adaptive-planner.ts` - Planning engine v2.0
 - `lib/services/goal-lifecycle.ts` - Goal lifecycle management
 - `lib/services/goals.ts` - Goal CRUD with isDynamic field
+- `lib/services/streaks.ts` - Daily completion streak service (calculateDailyStreak, recordDailyCompletion, getStreakStatus)
+- `lib/streak-calculator.ts` - Centralized streak calculation utilities (calculateStreak, checkAndResetStreak, isCompletedToday)
 - `hooks/usePWA.tsx` - Push notification hooks
 - `hooks/useOfflineQueue.tsx` - Offline action queue
 - `hooks/useAccessibility.tsx` - Accessibility utilities
@@ -356,11 +375,13 @@ All planned features have been implemented! Potential future enhancements:
 - `app/week/page.tsx` - Week planner page (timezone-safe queries)
 - `app/focus/page.tsx` - Focus timer page
 - `app/settings/page.tsx` - Settings with export/import
-- `app/api/blocks/route.ts` - Block CRUD + GET + timezone-safe rescheduling (PUT)
+- `app/api/blocks/route.ts` - Block CRUD + GET + timezone-safe rescheduling (PUT) + daily streak recording
+- `app/api/daily-streak/route.ts` - Daily completion streak API (GET, POST)
+- `app/api/reset-streaks/route.ts` - Manual streak reset endpoint
 - `app/api/lifecycle/route.ts` - Check-in sync + goal lifecycle actions
 - `app/api/focus-sessions/route.ts` - Session tracking with deviceId/isActive
 - `app/api/goals/route.ts` - Goal CRUD with isDynamic support
 - `app/api/quests/route.ts` - Quest management with auto-complete
 - `app/api/weekly-plan/route.ts` - Weekly plan with ±1 day range queries
-- `app/api/*/route.ts` - 24 API endpoints
-- `prisma/schema.prisma` - Database schema (26 models)
+- `app/api/*/route.ts` - 26 API endpoints
+- `prisma/schema.prisma` - Database schema (29 models, normalized)

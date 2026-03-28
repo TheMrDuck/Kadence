@@ -4,6 +4,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
+import { recordDailyCompletion } from '@/lib/services/streaks'
 
 // GET - Fetch blocks for a date range
 export async function GET(request: NextRequest) {
@@ -57,6 +59,7 @@ export async function GET(request: NextRequest) {
 // PATCH - Mark a block as completed
 export async function PATCH(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const data = await request.json()
         const { blockId, isCompleted, actualMinutes } = data
 
@@ -139,6 +142,42 @@ export async function PATCH(request: NextRequest) {
                 where: { id: block.weeklyPlan.id },
                 data: { actualHours: completedMinutes / 60 },
             })
+        }
+
+        // Record daily completion for streak tracking
+        if (isCompleted && block.weeklyPlan) {
+            const today = new Date().toISOString().split('T')[0]
+            const userId = await requireAuth(request).catch(() => 'default-user')
+            
+            // Get all blocks for today
+            const todayBlocks = await prisma.dailyBlock.findMany({
+                where: {
+                    weeklyPlanId: block.weeklyPlanId,
+                    date: {
+                        gte: new Date(today),
+                        lt: new Date(new Date(today).getTime() + 24 * 60 * 60 * 1000)
+                    }
+                },
+                include: { goal: true }
+            })
+
+            const tasksCompleted = todayBlocks.filter(b => b.isCompleted).length
+            const totalTasks = todayBlocks.length
+            const categoriesAttempted = [...new Set(todayBlocks.map(b => b.goal?.category).filter(Boolean))] as string[]
+            const firstCompletedBlock = todayBlocks.find(b => b.isCompleted && b.completedAt)
+            const firstCompletionTime = firstCompletedBlock?.completedAt 
+                ? firstCompletedBlock.completedAt.toTimeString().slice(0, 5) 
+                : undefined
+            const totalMinutesWorked = todayBlocks.reduce((sum, b) => sum + (b.actualMinutes || 0), 0)
+
+            await recordDailyCompletion(
+                userId,
+                tasksCompleted,
+                totalTasks,
+                categoriesAttempted,
+                firstCompletionTime,
+                totalMinutesWorked
+            )
         }
 
         return NextResponse.json({

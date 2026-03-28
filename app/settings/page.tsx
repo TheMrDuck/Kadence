@@ -602,6 +602,27 @@ export default function SettingsPage() {
                 >
                     🎯 Restart Onboarding Tour
                 </button>
+                <button
+                    onClick={async () => {
+                        try {
+                            const res = await fetch('/api/reset-streaks', { method: 'POST' })
+                            const data = await res.json()
+                            if (data.success) {
+                                toast.success(data.message)
+                            } else {
+                                toast.error('Failed to reset streaks')
+                            }
+                        } catch {
+                            toast.error('Error resetting streaks')
+                        }
+                    }}
+                    className="px-4 py-2 bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 rounded-lg text-sm"
+                >
+                    🔥 Reset All Stale Streaks
+                </button>
+                <p className="text-xs text-muted-foreground">
+                    Resets streaks for goals and courses if you haven&apos;t worked on them in over 1 day.
+                </p>
                 <p className="text-xs text-muted-foreground">
                     Show the guided tour again to learn about all features.
                 </p>

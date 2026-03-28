@@ -4,24 +4,24 @@
 
 import { prisma } from '@/lib/prisma'
 import { Goal, GoalWithSubGoals, GoalType, CognitiveLoad, GoalStatus, ProgressType } from '@/types'
-import { differenceInDays, startOfDay } from 'date-fns'
+import { checkAndResetStreak, calculateStreak } from '@/lib/streak-calculator'
 
 const DEFAULT_USER_ID = 'default-user'
 
 /**
  * Check and reset goal streaks if they've gone stale (>1 day gap)
+ * Uses centralized streak-calculator service
  */
-async function checkAndResetGoalStreaks(goals: { id: string; lastWorkedAt: Date | null | undefined; currentStreak: number }[]) {
-    const now = startOfDay(new Date())
-    
+async function checkAndResetGoalStreaks(goals: { id: string; lastWorkedAt: Date | null | undefined; currentStreak: number; longestStreak: number }[]) {
     for (const goal of goals) {
-        if (!goal.lastWorkedAt || goal.currentStreak === 0) continue
+        const lastWorkedAt = goal.lastWorkedAt ?? null
+        const resetData = checkAndResetStreak(
+            lastWorkedAt,
+            goal.currentStreak,
+            goal.longestStreak
+        )
         
-        const lastWorked = startOfDay(new Date(goal.lastWorkedAt))
-        const daysSince = differenceInDays(now, lastWorked)
-        
-        // If more than 1 day has passed, reset streak
-        if (daysSince > 1) {
+        if (resetData && resetData.currentStreak === 0 && goal.currentStreak > 0) {
             await prisma.goal.update({
                 where: { id: goal.id },
                 data: { currentStreak: 0 }
@@ -144,28 +144,21 @@ export async function updateGoal(
 
 /**
  * Mark work done on a goal (updates streak and lastWorkedAt)
+ * Uses centralized streak-calculator service
  */
 export async function markGoalWorked(goalId: string, minutesWorked?: number): Promise<Goal> {
     const goal = await prisma.goal.findUnique({ where: { id: goalId } })
     if (!goal) throw new Error('Goal not found')
 
     const now = new Date()
-    const lastWorked = goal.lastWorkedAt ? new Date(goal.lastWorkedAt) : null
+    const lastWorkedAt = goal.lastWorkedAt ?? null
 
-    // Calculate streak
-    let newStreak = goal.currentStreak
-    if (lastWorked) {
-        const daysDiff = Math.floor((now.getTime() - lastWorked.getTime()) / (1000 * 60 * 60 * 24))
-        if (daysDiff <= 1) {
-            // Continue streak
-            newStreak = goal.currentStreak + 1
-        } else {
-            // Streak broken, but no punishment - just restart
-            newStreak = 1
-        }
-    } else {
-        newStreak = 1
-    }
+    // Use centralized streak calculation
+    const streakData = calculateStreak(
+        lastWorkedAt,
+        goal.currentStreak,
+        goal.longestStreak
+    )
 
     // Update progress if tracking artifacts
     let progressValue = goal.progressValue
@@ -178,8 +171,8 @@ export async function markGoalWorked(goalId: string, minutesWorked?: number): Pr
         where: { id: goalId },
         data: {
             lastWorkedAt: now,
-            currentStreak: newStreak,
-            longestStreak: Math.max(newStreak, goal.longestStreak),
+            currentStreak: streakData.currentStreak,
+            longestStreak: streakData.longestStreak,
             progressValue,
         },
     }) as Promise<Goal>
