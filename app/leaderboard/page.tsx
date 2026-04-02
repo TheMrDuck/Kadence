@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import useSWR from 'swr';
 import { Trophy, TrendingUp, Loader, AlertCircle, Medal } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -14,31 +15,23 @@ interface LeaderboardEntry {
   winRate: number;
 }
 
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Failed to fetch');
+  return res.json();
+};
+
 export default function LeaderboardPage() {
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchLeaderboard();
-  }, []);
-
-  const fetchLeaderboard = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/users/leaderboard?limit=50');
-      if (!response.ok) throw new Error('Failed to fetch leaderboard');
-
-      const data = await response.json();
-      setEntries(data.data);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load leaderboard');
-      toast.error('Failed to load leaderboard');
-    } finally {
-      setLoading(false);
+  const { data, error, isLoading } = useSWR(
+    '/api/users/leaderboard?limit=50',
+    fetcher,
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 30000, // Cache for 30 seconds
     }
-  };
+  );
+
+  const entries: LeaderboardEntry[] = data?.data || [];
 
   const getMedalIcon = (rank: number) => {
     if (rank === 0) return '🥇';
@@ -54,7 +47,7 @@ export default function LeaderboardPage() {
     return 'from-white to-gray-50 border-gray-200';
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
         <div className="max-w-4xl mx-auto">
@@ -80,7 +73,7 @@ export default function LeaderboardPage() {
             <AlertCircle className="w-6 h-6 text-red-600 mt-0.5" />
             <div>
               <h3 className="text-lg font-bold text-red-900">Error</h3>
-              <p className="text-red-800 mt-1">{error}</p>
+              <p className="text-red-800 mt-1">Failed to load leaderboard</p>
             </div>
           </div>
         </div>
