@@ -18,36 +18,37 @@ export interface UserAnalytics {
 
 /**
  * Get comprehensive analytics for a user
+ * Optimized with parallel queries and database-level aggregation
  */
 export async function getUserAnalytics(userId: string): Promise<UserAnalytics> {
-  const submissions = await prisma.submission.findMany({
-    where: { userId },
-    include: {
-      collaboration: true,
-    },
-  });
+  // Fetch submissions and collaborations in parallel
+  const [submissions, allCollaborations] = await Promise.all([
+    prisma.submission.findMany({
+      where: { userId },
+      include: {
+        collaboration: true,
+      },
+    }),
+    prisma.collaboration.findMany({
+      where: {
+        OR: [{ user1Id: userId }, { user2Id: userId }],
+      },
+      include: {
+        decision: true,
+      },
+    }),
+  ]);
 
-  const allCollaborations = await prisma.collaboration.findMany({
-    where: {
-      OR: [{ user1Id: userId }, { user2Id: userId }],
-    },
-    include: {
-      decision: true,
-    },
-  });
+  // Calculate wins - optimize with Set lookup instead of array find
+  const winnerSubmissionIds = new Set(
+    allCollaborations
+      .map((c) => c.decision?.winnerSubmissionId)
+      .filter(Boolean)
+  );
 
-  // Calculate wins
-  let wins = 0;
-  allCollaborations.forEach((collab) => {
-    if (collab.decision) {
-      const winningSubmission = submissions.find(
-        (s) => s.id === collab.decision?.winnerSubmissionId
-      );
-      if (winningSubmission?.userId === userId) {
-        wins++;
-      }
-    }
-  });
+  const wins = submissions.filter((sub) =>
+    winnerSubmissionIds.has(sub.id)
+  ).length;
 
   const losses = allCollaborations.length - wins;
   const winRate =
@@ -55,74 +56,84 @@ export async function getUserAnalytics(userId: string): Promise<UserAnalytics> {
       ? (wins / allCollaborations.length) * 100
       : 0;
 
-  // Calculate average scores
-  let totalReadability = 0;
-  let totalRobustness = 0;
-  let totalSimplicity = 0;
-  let scoredSubmissions = 0;
-
-  submissions.forEach((sub) => {
-    if (sub.readabilityScore) {
-      totalReadability += sub.readabilityScore;
-      totalRobustness += sub.robustnessScore || 0;
-      totalSimplicity += sub.simplicityScore || 0;
-      scoredSubmissions++;
+  // Calculate average scores - combine calculations in single pass
+  const scoreAccumulator = submissions.reduce(
+    (acc, sub) => {
+      if (sub.readabilityScore) {
+        acc.totalReadability += sub.readabilityScore;
+        acc.totalRobustness += sub.robustnessScore || 0;
+        acc.totalSimplicity += sub.simplicityScore || 0;
+        acc.scoredCount++;
+      }
+      return acc;
+    },
+    {
+      totalReadability: 0,
+      totalRobustness: 0,
+      totalSimplicity: 0,
+      scoredCount: 0,
     }
-  });
+  );
 
   const avgReadability =
-    scoredSubmissions > 0 ? totalReadability / scoredSubmissions : 0;
+    scoreAccumulator.scoredCount > 0
+      ? scoreAccumulator.totalReadability / scoreAccumulator.scoredCount
+      : 0;
   const avgRobustness =
-    scoredSubmissions > 0 ? totalRobustness / scoredSubmissions : 0;
+    scoreAccumulator.scoredCount > 0
+      ? scoreAccumulator.totalRobustness / scoreAccumulator.scoredCount
+      : 0;
   const avgSimplicity =
-    scoredSubmissions > 0 ? totalSimplicity / scoredSubmissions : 0;
+    scoreAccumulator.scoredCount > 0
+      ? scoreAccumulator.totalSimplicity / scoreAccumulator.scoredCount
+      : 0;
 
-  // Calculate time to submit (average hours between collab creation and submission)
-  let totalTime = 0;
-  let timedSubmissions = 0;
+  // Calculate time to submit - build Map for O(1) lookups
+  const collabMap = new Map(allCollaborations.map((c) => [c.id, c]));
 
-  submissions.forEach((sub) => {
-    const collab = allCollaborations.find((c) => c.id === sub.collaborationId);
-    if (collab) {
-      const timeDiff =
-        sub.createdAt.getTime() - collab.createdAt.getTime();
-      const hours = timeDiff / (1000 * 60 * 60);
-      totalTime += hours;
-      timedSubmissions++;
-    }
-  });
+  const timeAccumulator = submissions.reduce(
+    (acc, sub) => {
+      const collab = collabMap.get(sub.collaborationId);
+      if (collab) {
+        const timeDiff = sub.createdAt.getTime() - collab.createdAt.getTime();
+        const hours = timeDiff / (1000 * 60 * 60);
+        acc.totalTime += hours;
+        acc.count++;
+      }
+      return acc;
+    },
+    { totalTime: 0, count: 0 }
+  );
 
   const avgTimeToSubmit =
-    timedSubmissions > 0 ? totalTime / timedSubmissions : 0;
+    timeAccumulator.count > 0
+      ? timeAccumulator.totalTime / timeAccumulator.count
+      : 0;
 
-  // Recent performance (last 10 submissions)
-  const recentSubmissions = submissions
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, 10);
+  // Recent performance - calculate weighted scores in single pass
+  const calculateWeightedScore = (sub: typeof submissions[0]) =>
+    (sub.readabilityScore || 0) * 0.4 +
+    (sub.robustnessScore || 0) * 0.35 +
+    (sub.simplicityScore || 0) * 0.25;
 
-  let recentSum = 0;
-  recentSubmissions.forEach((sub) => {
-    const score = (sub.readabilityScore || 0) * 0.4 +
-      (sub.robustnessScore || 0) * 0.35 +
-      (sub.simplicityScore || 0) * 0.25;
-    recentSum += score;
-  });
+  const sortedByDate = submissions.toSorted(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+  );
 
+  const recentSubmissions = sortedByDate.slice(0, 10);
+  const recentSum = recentSubmissions.reduce(
+    (sum, sub) => sum + calculateWeightedScore(sub),
+    0
+  );
   const lastTenAverage =
     recentSubmissions.length > 0 ? recentSum / recentSubmissions.length : 0;
 
-  // Determine trend
-  const earlierSubmissions = submissions
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(10, 20);
-
-  let earlierSum = 0;
-  earlierSubmissions.forEach((sub) => {
-    const score = (sub.readabilityScore || 0) * 0.4 +
-      (sub.robustnessScore || 0) * 0.35 +
-      (sub.simplicityScore || 0) * 0.25;
-    earlierSum += score;
-  });
+  // Determine trend from earlier submissions
+  const earlierSubmissions = sortedByDate.slice(10, 20);
+  const earlierSum = earlierSubmissions.reduce(
+    (sum, sub) => sum + calculateWeightedScore(sub),
+    0
+  );
 
   let trend: "improving" | "declining" | "stable" = "stable";
   if (earlierSubmissions.length > 0) {

@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { Bell, X } from "lucide-react";
+import useSWR from "swr";
+import { toast } from "sonner";
 
 interface Notification {
   id: string;
@@ -13,31 +15,30 @@ interface Notification {
   createdAt: string;
 }
 
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Failed to fetch");
+  const response = await res.json();
+  return Array.isArray(response) ? response : response.data || [];
+};
+
 export function NotificationCenter() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
 
-  useEffect(() => {
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 10000); // Poll every 10s
-    return () => clearInterval(interval);
-  }, []);
-
-  const fetchNotifications = async () => {
-    try {
-      const res = await fetch("/api/notifications");
-      if (res.ok) {
-        const response = await res.json();
-        // Handle both array response and object response with data property
-        const notifications = Array.isArray(response) ? response : response.data || [];
-        setNotifications(notifications);
-        setUnreadCount(notifications.filter((n: Notification) => !n.read).length);
-      }
-    } catch (error) {
-      console.error("Failed to fetch notifications:", error);
+  // Use SWR for automatic deduplication and caching
+  // revalidateOnFocus: true - refresh when window regains focus
+  // dedupingInterval: 2000 - deduplicate requests within 2 seconds
+  const { data: notifications = [], mutate, isLoading } = useSWR(
+    "/api/notifications",
+    fetcher,
+    {
+      revalidateOnFocus: true,
+      dedupingInterval: 2000,
+      focusThrottleInterval: 10000,
     }
-  };
+  );
+
+  const unreadCount = notifications.filter((n: Notification) => !n.read).length;
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -73,6 +74,20 @@ export function NotificationCenter() {
     }
   };
 
+  const handleMarkAllRead = useCallback(async () => {
+    try {
+      await fetch("/api/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark_all_read" }),
+      });
+      // Revalidate to fetch updated data
+      mutate();
+    } catch (error) {
+      toast.error("Failed to mark notifications as read");
+    }
+  }, [mutate]);
+
   return (
     <div className="relative">
       <button
@@ -90,18 +105,19 @@ export function NotificationCenter() {
       {isOpen && (
         <div className="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
           <div className="p-4 border-b border-gray-200">
-            <h3 className="font-semibold text-gray-900">Notifications</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-gray-900">Notifications</h3>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             {unreadCount > 0 && (
               <button
-                onClick={async () => {
-                  await fetch("/api/notifications", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "mark_all_read" }),
-                  });
-                  fetchNotifications();
-                }}
-                className="text-xs text-blue-500 hover:underline mt-1"
+                onClick={handleMarkAllRead}
+                className="text-xs text-blue-500 hover:underline mt-2"
               >
                 Mark all as read
               </button>
@@ -109,12 +125,16 @@ export function NotificationCenter() {
           </div>
 
           <div className="max-h-96 overflow-y-auto">
-            {notifications.length === 0 ? (
+            {isLoading ? (
+              <div className="p-8 text-center text-gray-500">
+                <div className="animate-spin inline-block w-5 h-5 border-2 border-gray-300 border-t-blue-600 rounded-full" />
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="p-8 text-center text-gray-500">
                 No notifications yet
               </div>
             ) : (
-              notifications.map((notif) => (
+              notifications.map((notif: Notification) => (
                 <div
                   key={notif.id}
                   className={`p-4 border-l-4 ${getColor(notif.type)} bg-gray-50 hover:bg-gray-100 transition`}

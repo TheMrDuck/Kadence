@@ -73,27 +73,31 @@ export async function getUserById(userId: string) {
  */
 export async function getUserProfile(userId: string): Promise<UserProfile> {
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-    });
+    // Fetch user and submissions in parallel
+    const [user, submissions, collaborations] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+      }),
+      prisma.submission.findMany({
+        where: { userId },
+      }),
+      prisma.collaboration.findMany({
+        where: {
+          OR: [
+            { user1Id: userId },
+            { user2Id: userId },
+          ],
+        },
+        include: {
+          submissions: true,
+          decision: true,
+        },
+      }),
+    ]);
 
     if (!user) {
       throw new Error('User not found');
     }
-
-    // Get collaboration statistics
-    const collaborations = await prisma.collaboration.findMany({
-      where: {
-        OR: [
-          { user1Id: userId },
-          { user2Id: userId },
-        ],
-      },
-      include: {
-        submissions: true,
-        decision: true,
-      },
-    });
 
     // Calculate stats - count wins based on whether user's submission was the winner
     const wins = collaborations.filter((c) => {
@@ -106,10 +110,6 @@ export async function getUserProfile(userId: string): Promise<UserProfile> {
     }).length;
 
     // Calculate average score
-    const submissions = await prisma.submission.findMany({
-      where: { userId },
-    });
-
     let avgScore = 0;
     if (submissions.length > 0) {
       const totalScore = submissions.reduce((sum, sub) => {
@@ -143,79 +143,51 @@ export async function getUserProfile(userId: string): Promise<UserProfile> {
 /**
  * Get leaderboard - top users by wins
  */
+/**
+ * Get leaderboard of top users by wins
+ * Uses aggregation at database level for optimal performance
+ */
 export async function getLeaderboard(limit: number = 10) {
   try {
-    const users = await prisma.user.findMany({
-      take: limit,
-      include: {
-        collaborationsUser1: {
-          include: {
-            decision: {
-              include: {
-                collaboration: {
-                  include: {
-                    submissions: true,
-                  },
-                },
-              },
-            },
-            submissions: true,
-          },
-        },
-        collaborationsUser2: {
-          include: {
-            decision: {
-              include: {
-                collaboration: {
-                  include: {
-                    submissions: true,
-                  },
-                },
-              },
-            },
-            submissions: true,
-          },
-        },
-      },
-    });
+    // Use raw SQL to aggregate at database level instead of application level
+    // This prevents N+1 query problems and over-fetching
+    const leaderboard = await prisma.$queryRaw<Array<{
+      id: string
+      name: string | null
+      email: string
+      wins: bigint
+      totalCollaborations: bigint
+    }>>`
+      SELECT 
+        u.id,
+        u.name,
+        u.email,
+        COALESCE(SUM(CASE 
+          WHEN d."winnerSubmissionId" = s.id 
+          THEN 1 
+          ELSE 0 
+        END), 0) as wins,
+        COALESCE(COUNT(DISTINCT c.id), 0) as "totalCollaborations"
+      FROM "User" u
+      LEFT JOIN "Collaboration" c ON u.id = c."user1Id" OR u.id = c."user2Id"
+      LEFT JOIN "Submission" s ON c.id = s."collaborationId" AND s."userId" = u.id
+      LEFT JOIN "CollaborationDecision" d ON c.id = d."collaborationId"
+      GROUP BY u.id, u.name, u.email
+      ORDER BY wins DESC
+      LIMIT ${limit}
+    `;
 
-    const leaderboard = users.map((user) => {
-      // Count wins from both collaboration roles
-      const winsAsUser1 = user.collaborationsUser1.filter((c) => {
-        if (!c.decision) return false;
-        const winningSubmission = c.submissions.find(
-          (s) => s.id === c.decision?.winnerSubmissionId
-        );
-        return winningSubmission?.userId === user.id;
-      }).length;
-
-      const winsAsUser2 = user.collaborationsUser2.filter((c) => {
-        if (!c.decision) return false;
-        const winningSubmission = c.submissions.find(
-          (s) => s.id === c.decision?.winnerSubmissionId
-        );
-        return winningSubmission?.userId === user.id;
-      }).length;
-
-      const totalWins = winsAsUser1 + winsAsUser2;
-      const totalCollaborations =
-        user.collaborationsUser1.length + user.collaborationsUser2.length;
-
-      return {
-        id: user.id,
-        name: user.name || 'Anonymous',
-        email: user.email,
-        wins: totalWins,
-        collaborations: totalCollaborations,
-        winRate:
-          totalCollaborations > 0
-            ? Math.round((totalWins / totalCollaborations) * 100)
-            : 0,
-      };
-    });
-
-    // Sort by wins descending
-    return leaderboard.sort((a, b) => b.wins - a.wins);
+    return leaderboard.map((user) => ({
+      id: user.id,
+      name: user.name || 'Anonymous',
+      email: user.email,
+      wins: Number(user.wins),
+      collaborations: Number(user.totalCollaborations),
+      winRate:
+        Number(user.totalCollaborations) > 0
+          ? Math.round((Number(user.wins) / Number(user.totalCollaborations)) * 100)
+          : 0,
+    }));
   } catch (error) {
     console.error('Error fetching leaderboard:', error);
     throw error;

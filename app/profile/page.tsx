@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   User,
   Trophy,
@@ -85,19 +85,27 @@ export default function UserProfilePage() {
     );
   }
 
-  const memberSince = new Date(profile.createdAt).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  // Memoize date formatting to avoid recalculation on every render
+  const memberSince = useMemo(
+    () =>
+      new Date(profile.createdAt).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
+    [profile.createdAt]
+  );
 
-  const winRate =
-    profile.collaborationStats.total > 0
-      ? Math.round(
-          (profile.collaborationStats.wins / profile.collaborationStats.total) *
-            100
-        )
-      : 0;
+  // Memoize win rate calculation to avoid recalculation on every render
+  const winRate = useMemo(
+    () =>
+      profile.collaborationStats.total > 0
+        ? Math.round(
+            (profile.collaborationStats.wins / profile.collaborationStats.total) * 100
+          )
+        : 0,
+    [profile.collaborationStats.total, profile.collaborationStats.wins]
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">

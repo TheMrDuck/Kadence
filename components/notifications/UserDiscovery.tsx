@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Search, UserPlus, Users } from "lucide-react";
 
 interface User {
@@ -27,7 +27,7 @@ export function UserDiscovery() {
     }
   }, [activeTab]);
 
-  const performSearch = async (q: string) => {
+  const performSearch = useCallback(async (q: string) => {
     if (q.length < 2) {
       setSearchResults([]);
       return;
@@ -45,9 +45,18 @@ export function UserDiscovery() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchFriends = async () => {
+  // Debounce search to prevent API call on every keystroke (300ms delay)
+  const debouncedSearch = useMemo(() => {
+    let timeoutId: NodeJS.Timeout;
+    return (q: string) => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => performSearch(q), 300);
+    };
+  }, [performSearch]);
+
+  const fetchFriends = useCallback(async () => {
     try {
       const res = await fetch("/api/friendships?type=friends");
       if (res.ok) {
@@ -57,9 +66,9 @@ export function UserDiscovery() {
     } catch (error) {
       console.error("Failed to fetch friends:", error);
     }
-  };
+  }, []);
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     try {
       const res = await fetch("/api/friendships?type=requests");
       if (res.ok) {
@@ -69,9 +78,9 @@ export function UserDiscovery() {
     } catch (error) {
       console.error("Failed to fetch requests:", error);
     }
-  };
+  }, []);
 
-  const sendFriendRequest = async (recipientId: string) => {
+  const sendFriendRequest = useCallback(async (recipientId: string) => {
     try {
       const res = await fetch("/api/friendships", {
         method: "POST",
@@ -83,14 +92,14 @@ export function UserDiscovery() {
       });
       if (res.ok) {
         // Remove from search results
-        setSearchResults(searchResults.filter((u) => u.id !== recipientId));
+        setSearchResults((prev) => prev.filter((u) => u.id !== recipientId));
       }
     } catch (error) {
       console.error("Failed to send friend request:", error);
     }
-  };
+  }, []);
 
-  const acceptRequest = async (requestId: string) => {
+  const acceptRequest = useCallback(async (requestId: string) => {
     try {
       const res = await fetch(`/api/friendships/${requestId}`, {
         method: "PUT",
@@ -104,16 +113,16 @@ export function UserDiscovery() {
     } catch (error) {
       console.error("Failed to accept request:", error);
     }
-  };
+  }, [fetchFriends, fetchRequests]);
 
-  const rejectRequest = async (requestId: string) => {
+  const rejectRequest = useCallback(async (requestId: string) => {
     try {
       await fetch(`/api/friendships/${requestId}`, { method: "DELETE" });
       await fetchRequests();
     } catch (error) {
       console.error("Failed to reject request:", error);
     }
-  };
+  }, [fetchRequests]);
 
   return (
     <div className="w-full max-w-2xl mx-auto">
@@ -163,7 +172,7 @@ export function UserDiscovery() {
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
-                    performSearch(e.target.value);
+                    debouncedSearch(e.target.value);
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-transparent"
                 />

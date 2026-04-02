@@ -9,13 +9,17 @@ import {
 /**
  * GET /api/collaborations
  * Get all collaborations for the authenticated user
+ * Uses Promise.all() to parallelize independent queries
  */
 export async function GET(request: NextRequest) {
   try {
     const userId = await requireAuth(request);
 
-    const collaborations = await getUserCollaborations(userId);
-    const stats = await getUserCollaborationStats(userId);
+    // Parallelize independent queries with Promise.all()
+    const [collaborations, stats] = await Promise.all([
+      getUserCollaborations(userId),
+      getUserCollaborationStats(userId),
+    ]);
 
     return NextResponse.json({
       success: true,
