@@ -144,6 +144,48 @@ export default async function Home() {
                     <ProgressInsights />
                 </SectionWrapper>
 
+                {/* New Features Showcase */}
+                <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl p-6 border border-blue-500/20">
+                    <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+                        <span>✨</span> New Features
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <Link href="/plans" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-blue-400/30 hover:border-blue-400 transition">
+                            <div className="text-xl mb-1">📚</div>
+                            <div className="text-sm font-medium text-foreground">8-Week Plan</div>
+                            <div className="text-xs text-muted-foreground">View curriculum & collaborate</div>
+                        </Link>
+                        <Link href="/collaborations" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-purple-400/30 hover:border-purple-400 transition">
+                            <div className="text-xl mb-1">👥</div>
+                            <div className="text-sm font-medium text-foreground">Collaborations</div>
+                            <div className="text-xs text-muted-foreground">Work with peers & compete</div>
+                        </Link>
+                        <Link href="/analytics" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-pink-400/30 hover:border-pink-400 transition">
+                            <div className="text-xl mb-1">📊</div>
+                            <div className="text-sm font-medium text-foreground">Analytics</div>
+                            <div className="text-xs text-muted-foreground">Track performance & trends</div>
+                        </Link>
+                        <Link href="/achievements" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-amber-400/30 hover:border-amber-400 transition">
+                            <div className="text-xl mb-1">🏆</div>
+                            <div className="text-sm font-medium text-foreground">Achievements</div>
+                            <div className="text-xs text-muted-foreground">Unlock badges & tiers</div>
+                        </Link>
+                    </div>
+                    <div className="flex gap-2 mt-4 text-xs text-muted-foreground">
+                        <Link href="/social" className="text-primary hover:underline">
+                            👋 Meet users
+                        </Link>
+                        <span>•</span>
+                        <Link href="/leaderboard" className="text-primary hover:underline">
+                            🏅 Leaderboard
+                        </Link>
+                        <span>•</span>
+                        <Link href="/profile" className="text-primary hover:underline">
+                            👤 My Profile
+                        </Link>
+                    </div>
+                </div>
+
                 {/* Goals Overview */}
                 <div className="bg-secondary/30 rounded-2xl p-4 border border-border">
                     <div className="flex justify-between items-center mb-3">
