@@ -164,21 +164,87 @@ export async function getUserAnalytics(userId: string): Promise<UserAnalytics> {
 
 /**
  * Get top performers
+ * Optimized to avoid N+1 queries: fetch all necessary data in parallel
+ * instead of calling getUserAnalytics for each user
  */
 export async function getTopPerformers(limit = 10) {
-  const users = await prisma.user.findMany({
-    select: { id: true, email: true, name: true },
-  });
+  // Fetch all users' data in parallel
+  const [users, allSubmissions, allCollaborations] = await Promise.all([
+    prisma.user.findMany({
+      select: { id: true, email: true, name: true },
+    }),
+    prisma.submission.findMany({
+      select: {
+        id: true,
+        userId: true,
+        collaborationId: true,
+        readabilityScore: true,
+        robustnessScore: true,
+        simplicityScore: true,
+        createdAt: true,
+      },
+    }),
+    prisma.collaboration.findMany({
+      select: {
+        id: true,
+        user1Id: true,
+        user2Id: true,
+        createdAt: true,
+        decision: {
+          select: { winnerSubmissionId: true },
+        },
+      },
+    }),
+  ]);
 
-  const analytics = await Promise.all(
-    users.map(async (user) => ({
-      ...user,
-      analytics: await getUserAnalytics(user.id),
-    }))
+  // Build lookup maps for O(1) access
+  const submissionsByUserId = new Map<
+    string,
+    (typeof allSubmissions)[0][]
+  >();
+  const collaborationsById = new Map(
+    allCollaborations.map((c) => [c.id, c])
   );
 
+  for (const sub of allSubmissions) {
+    if (!submissionsByUserId.has(sub.userId)) {
+      submissionsByUserId.set(sub.userId, []);
+    }
+    submissionsByUserId.get(sub.userId)!.push(sub);
+  }
+
+  // Calculate analytics for all users in single pass
+  const analytics = users.map((user) => {
+    const userSubmissions = submissionsByUserId.get(user.id) || [];
+    const userCollaborations = allCollaborations.filter(
+      (c) => c.user1Id === user.id || c.user2Id === user.id
+    );
+
+    // Calculate wins
+    const winnerSubmissionIds = new Set(
+      userCollaborations
+        .map((c) => c.decision?.winnerSubmissionId)
+        .filter(Boolean)
+    );
+    const wins = userSubmissions.filter((sub) =>
+      winnerSubmissionIds.has(sub.id)
+    ).length;
+
+    const winRate =
+      userCollaborations.length > 0
+        ? (wins / userCollaborations.length) * 100
+        : 0;
+
+    return {
+      ...user,
+      winRate,
+      totalCollaborations: userCollaborations.length,
+      wins,
+    };
+  });
+
   return analytics
-    .sort((a, b) => b.analytics.winRate - a.analytics.winRate)
+    .sort((a, b) => b.winRate - a.winRate)
     .slice(0, limit);
 }
 

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
 import {
@@ -5,6 +6,17 @@ import {
   getTopPerformers,
   getUserPerformanceHistory,
 } from "@/lib/services/analytics";
+
+// Wrap analytics functions with React.cache() for per-request deduplication
+const getCachedUserAnalytics = cache((userId: string) =>
+  getUserAnalytics(userId)
+);
+const getCachedTopPerformers = cache((limit: number) =>
+  getTopPerformers(limit)
+);
+const getCachedUserPerformanceHistory = cache((userId: string) =>
+  getUserPerformanceHistory(userId)
+);
 
 export async function GET(req: NextRequest) {
   try {
@@ -24,11 +36,11 @@ export async function GET(req: NextRequest) {
 
     if (type === "top") {
       const limit = parseInt(searchParams.get("limit") || "10");
-      result = await getTopPerformers(limit);
+      result = await getCachedTopPerformers(limit);
     } else if (type === "history") {
-      result = await getUserPerformanceHistory(userId);
+      result = await getCachedUserPerformanceHistory(userId);
     } else {
-      result = await getUserAnalytics(userId);
+      result = await getCachedUserAnalytics(userId);
     }
 
     return NextResponse.json(result);

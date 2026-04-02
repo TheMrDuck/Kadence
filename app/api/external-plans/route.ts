@@ -1,16 +1,23 @@
+import { cache } from 'react';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { importExternalPlan, getExternalPlans, ExternalPlanDTO } from '@/lib/services/external-plans';
 
+// Wrap getExternalPlans with React.cache() for per-request deduplication
+const getCachedExternalPlans = cache((userId: string) =>
+  getExternalPlans(userId)
+);
+
 /**
  * GET /api/external-plans
  * List all external plans for the authenticated user
+ * Uses React.cache() for per-request deduplication
  */
 export async function GET(request: NextRequest) {
   try {
     const userId = await requireAuth(request);
 
-    const plans = await getExternalPlans(userId);
+    const plans = await getCachedExternalPlans(userId);
 
     return NextResponse.json({
       success: true,
