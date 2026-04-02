@@ -44,6 +44,11 @@ self.addEventListener('fetch', (event) => {
 
     if (request.method !== 'GET') return;
 
+    // Skip non-HTTP(S) requests (like chrome-extension://)
+    if (!request.url.startsWith('http://') && !request.url.startsWith('https://')) {
+        return;
+    }
+
     if (request.url.includes('/api/')) {
         event.respondWith(
             fetch(request).catch(() => {
@@ -84,7 +89,10 @@ self.addEventListener('fetch', (event) => {
                 if (response.status === 200) {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(request, responseClone);
+                        // Only cache HTTP(S) requests
+                        if (request.url.startsWith('http://') || request.url.startsWith('https://')) {
+                            cache.put(request, responseClone);
+                        }
                     });
                 }
                 return response;
