@@ -1,18 +1,21 @@
 import { prisma } from '@/lib/prisma';
 
 export interface PlanTaskDTO {
-  id: string;
+  id?: string;
   title: string;
   description?: string;
-  skillsLearned: string[];
+  skillsLearned?: string[];
+  skills_learned?: string[];
   estimatedMinutes?: number;
+  estimated_minutes?: number;
 }
 
 export interface PlanProjectDTO {
-  id: string;
+  id?: string;
   name: string;
   description?: string;
-  skillsLearned: string[];
+  skillsLearned?: string[];
+  skills_learned?: string[];
   tasks: PlanTaskDTO[];
 }
 
@@ -27,6 +30,30 @@ export interface ExternalPlanDTO {
   name: string;
   description?: string;
   weeks: PlanWeekDTO[];
+}
+
+/**
+ * Normalize task data to consistent format
+ */
+function normalizeTask(task: PlanTaskDTO) {
+  return {
+    title: task.title,
+    description: task.description,
+    skillsLearned: task.skillsLearned || task.skills_learned || [],
+    estimatedMinutes: task.estimatedMinutes || task.estimated_minutes,
+  };
+}
+
+/**
+ * Normalize project data to consistent format
+ */
+function normalizeProject(project: PlanProjectDTO) {
+  return {
+    title: project.name,
+    description: project.description,
+    skillsLearned: project.skillsLearned || project.skills_learned || [],
+    tasks: project.tasks.map(normalizeTask),
+  };
 }
 
 /**
@@ -57,21 +84,24 @@ export async function importExternalPlan(
           description: week.description,
           order: weekIndex,
           projects: {
-            create: week.projects.map((project, projectIndex) => ({
-              title: project.name,
-              description: project.description,
-              skillsLearned: project.skillsLearned,
-              order: projectIndex,
-              tasks: {
-                create: project.tasks.map((task, taskIndex) => ({
-                  title: task.title,
-                  description: task.description,
-                  skillsLearned: task.skillsLearned,
-                  estimatedMinutes: task.estimatedMinutes,
-                  order: taskIndex,
-                })),
-              },
-            })),
+            create: week.projects.map((project, projectIndex) => {
+              const normalizedProject = normalizeProject(project);
+              return {
+                title: normalizedProject.title,
+                description: normalizedProject.description,
+                skillsLearned: normalizedProject.skillsLearned,
+                order: projectIndex,
+                tasks: {
+                  create: normalizedProject.tasks.map((task, taskIndex) => ({
+                    title: task.title,
+                    description: task.description,
+                    skillsLearned: task.skillsLearned,
+                    estimatedMinutes: task.estimatedMinutes,
+                    order: taskIndex,
+                  })),
+                },
+              };
+            }),
           },
         })),
       },
