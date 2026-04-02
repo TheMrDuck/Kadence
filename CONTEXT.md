@@ -13,7 +13,49 @@ This is a personal tracking application (Learning OS) designed to manage academi
 
 ## Key Features Implemented
 
-### 1. Motivational System
+### Core Features (Phases 1-7) ✅
+- Plan Import System: 8-week curriculum with 280+ tasks
+- Plan Visualization: Tree browser with expandable weeks/projects/tasks
+- Two-User Collaboration: Pairings, submissions, ratings, winner selection
+- Multi-User Auth: JWT tokens, user profiles, leaderboard (top 50 users)
+- Submission & Review: 5-stage workflow with comparisons
+- Testing & Polish: 40+ test cases, error handling, UI polish
+
+### Enhancement Features (Phase 8) ✅
+1. **Notification System** (lib/services/notifications.ts)
+   - Real-time notifications with 10s polling
+   - 5 notification types: collaboration_invite, submission_rated, winner_decided, friend_request, message_received
+   - Unread count badge and batch mark-all-read
+   - Component: NotificationCenter.tsx with color-coded UI
+
+2. **User Search & Discovery** (lib/services/search.ts)
+   - Search by name/email (2-char minimum)
+   - Top users ranked by collaboration count
+   - Filter by activity level: active/moderate/inactive
+   - Auto-excludes current user from results
+
+3. **Social Features** (lib/services/friendships.ts)
+   - Send/accept/reject friend requests
+   - Bidirectional friendships with normalized IDs
+   - Friend lists and pending requests
+   - Component: UserDiscovery.tsx with 3-tab interface (Search/Friends/Requests)
+   - Page: /social for social hub
+
+4. **Advanced Analytics** (lib/services/analytics.ts)
+   - Win/loss statistics with win rate
+   - Weighted score calculations (40% readability, 35% robustness, 25% simplicity)
+   - Performance trends: improving/declining/stable
+   - Top performers calculation
+   - Performance history over time
+   - Page: /analytics with interactive dashboard
+
+5. **Tier-Based Achievements** (lib/services/achievements.ts)
+   - 4 tiers: 🥉 Bronze, 🥈 Silver, 🥇 Gold, 💎 Platinum
+   - 12+ achievement types: First Collab, First Win, Achiever (10 wins), Legend (50 wins), Supreme Master (100 wins), Flawless, Perfectionist, Quick Mover, Speed Racer, Building Habit, Consistent, Dedicated
+   - Dynamic calculation on-demand
+   - Progress tracking to next milestone
+   - Unlock date recording
+   - Page: /achievements with tier separation and hover animations
 - Daily motivational quotes (rotating by date)
 - Daily check-in streak calendar with celebrations
 - Achievement/badge system (20 unlockable badges)
@@ -203,18 +245,68 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - Shows current device time based on selected timezone
 - Helps with goal scheduling consistency
 
-## Database Schema (29 Models)
-User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion, DailyCompletion, StreakSettings, CategoryStreak
+### 29. Two-User Collaboration System ✅
+- ExternalPlan model with hierarchical structure (Week → Project → Task)
+- Collaboration model for two-user pairings
+- Submission model for user implementations
+- CollaborationDecision model for winner selection
+- 5-stage workflow: create → submit → review → compare → decide
+- Service layer with 7+ functions
+- UI components for each stage
 
-Goal fields: id, userId, name, description, category, type, cognitiveLoad, status, progressType, progressValue, targetValue, milestones, totalModules, totalMinutes, preferredDays, isDynamic, estimatedMinutes, currentStreak, longestStreak, lastWorkedAt, deadline, createdAt, updatedAt, subGoals[], dailyBlocks[]
+### 30. Plan Import & Visualization ✅
+- Import 8-week curriculum from JSON (280+ tasks)
+- PlanBrowser component with expandable tree
+- PlanTaskCard with inline conversion to Goal/Todo
+- Cognitive load detection (LIGHT/MEDIUM/HEAVY)
+- Plan detail page with statistics
+- Non-breaking design (existing tasks untouched)
 
-FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed, deviceId, isActive, tag, note, createdAt
+### 31. Notification System ✅
+- Real-time notification center with 10s polling
+- 5 notification types with color coding
+- Unread notification count badge
+- Batch mark-all-read operation
+- NotificationCenter.tsx component
 
-## API Routes (26 Endpoints)
-/auth/login, /blocks (GET, PATCH, PUT), /blocks/reorder, /daily-streak, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /reset-streaks, /schedule, /settings, /snapshots, /stats, /subgoals (POST, PATCH, DELETE), /technical-courses, /todos, /translation-task, /weekly-plan
+### 32. User Search & Discovery ✅
+- Search users by name/email (2-char minimum)
+- Top performers ranking
+- Activity level filtering (active/moderate/inactive)
+- Performance-optimized queries with indexes
+
+### 33. Social Features ✅
+- Friend request system (send/accept/reject)
+- Bidirectional friendships with normalized unique constraint
+- Friend list and pending requests tabs
+- UserDiscovery.tsx component with full UX
+- /social page for user discovery
+
+### 34. Advanced Analytics Dashboard ✅
+- Win/loss statistics with percentages
+- Average scores by dimension (readability, robustness, simplicity)
+- Performance trends (improving/declining/stable)
+- Last 10 submissions visualization
+- Average time to submit calculation
+- Top performers aggregation
+
+### 35. Tier-Based Achievement System ✅
+- 4 tiers: Bronze, Silver, Gold, Platinum
+- 12+ achievement types with dynamic unlock logic
+- Progress tracking to next milestone
+- Unlock date and tier recording
+- /achievements page with tier separation
+- Progress cards showing stats
+
+## Database Schema (32 Models) ✅
+User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion, DailyCompletion, StreakSettings, CategoryStreak, **ExternalPlan, PlanWeek, PlanProject, PlanTask, PlanTaskTracking, Collaboration, Submission, CollaborationDecision, Notification, Friendship, Message**
+
+## API Routes (40+ Endpoints) ✅
+/auth/login, /blocks, /blocks/reorder, /daily-streak, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /reset-streaks, /schedule, /settings, /snapshots, /stats, /subgoals, /technical-courses, /todos, /translation-task, /weekly-plan, **`/api/external-plans`, `/api/plan-tasks/[taskId]/convert`, `/api/collaborations`, `/api/collaborations/[collabId]/rate`, `/api/collaborations/[collabId]/decide`, `/api/users/profile`, `/api/users/leaderboard`, `/api/users/history`, `/api/notifications`, `/api/search`, `/api/friendships`, `/api/achievements`, `/api/analytics`**
 
 ## Recent Changes (Git Commits)
-- feat: Add Daily Completion Streak system for dynamic weekly plans
+- feat: Add mobile UX improvements - haptics, swipe gestures, touch states
+- feat: Add daily completion streak system for dynamic weekly plans
 - feat: Add DailyStreakCard UI component showing streak + progress
 - feat: Add /api/daily-streak endpoint for streak tracking
 - feat: Add StreakSettings and CategoryStreak models for configurable streaks
@@ -239,46 +331,35 @@ FocusSession fields: id, userId, startTime, endTime, durationMinutes, completed,
 - fix: SmartRescheduler reschedule/dismiss buttons now functional (PUT /api/blocks)
 - feat: SubGoal subtasks in Today's Focus with expandable checklists
 
-## Current Status
-All core features functional:
+## Current Status ✅ COMPLETE
+
+**All core features functional + all enhancements delivered:**
 - Dashboard with today's focus blocks
-- Daily Completion Streak system (completion-based, not task-based)
-- DailyStreakCard showing current streak, longest streak, and today's progress
-- Motivational widgets (quote, check-in, achievements)
-- Focus timer with background persistence + "Stop & Save" + device sync
-- Language subtasks for Japanese/Chinese/Italian
-- Real analytics with week-over-week comparison
-- AI insights analyzing patterns and making predictions
-- Push notifications for reminders
-- Offline indicator and action queue
+- Daily Completion Streak system
+- Two-user collaboration with full lifecycle
+- Multi-user authentication and leaderboard
+- Plan import from 8-week curriculum
+- Notification system with real-time polling
+- User search and discovery
+- Social features (friendships)
+- Advanced analytics dashboard
+- Tier-based achievement system
+- Focus timer with persistence + device sync
 - 20-badge achievement system
-- XP System with 20 levels (Beginner → Ultimate)
-- Quick-Add Floating Action Bar
-- Streak Freeze feature
-- Mood Tracking with 5 emoji moods + AI insights
-- Daily/Mastery Quests with XP rewards, auto-complete, and dismiss
-- Habit Templates Library (15+ templates)
-- Goal Sharing via social media
-- Calendar Integration (iCal export with sync)
-- Email Digest (weekly summary with improved UX)
-- Quick-Add Modal for fast task entry
-- Theme Customizer (9 primary + 8 secondary color presets, custom hue slider)
-- Data export/import (JSON + CSV)
-- PWA installable as mobile app (v6 cache)
-- Theme auto-scheduling (uses device local time)
-- Accessibility improvements (skip link, ARIA, focus management)
-- Exam countdown with polished cards (2-column grid, full name display)
-- Onboarding tour with auth check and flexible page-ready detection (2+ targets)
-- Multi-day schedule selector for recurring university classes
-- Timezone-safe block rescheduling and weekly plan queries
-- Static/Dynamic goal scheduling (static = fixed days, dynamic = distributed)
-- Adaptive planner enforces static goals on preferredDays only
-- Check-in syncs to database for cross-device tracking
-- Check-in loads from DB on mount for cross-device sync (GET /api/lifecycle?checkins=true)
-- Stats accessible from mobile navbar
-- 84+ unit tests passing
+- XP system with 20 levels
+- Mood tracking with AI insights
+- Quests with auto-complete
+- Habit templates library
+- Goal sharing
+- Calendar integration
+- Email digest
+- Theme customizer with color presets
+- Data export/import
+- PWA with offline support
+- Accessibility (WCAG 2.2)
 
 ## Recent Fixes
+- Mobile UX: Added haptic feedback hook (useHaptics), SwipeableBlock for gesture support, Touchable/Pressable components
 - Database Normalization: Added UserSettings → User relation with cascade delete, removed hardcoded FocusSession userId default, removed derived completionRate field (now calculated on-read)
 - Streak System: Consolidated duplicate streak logic into lib/streak-calculator.ts (single source of truth)
 - Daily Completion Streak: Integrated with block completion - records tasksCompleted/totalTasks/categories on each PATCH
@@ -317,13 +398,37 @@ Run `npx prisma db push` to apply these changes:
 ## Next Steps / Potential Improvements
 
 All planned features have been implemented! Potential future enhancements:
-- [ ] **AI-powered planning assistant** - Natural language task scheduling
-- [ ] **Mobile app** - React Native wrapper for iOS/Android
-- [ ] **Data visualization** - D3.js charts for deep analytics
-- [ ] **Collaboration server** - Real-time goal sharing with friends
+- [ ] **Real-time Collaboration** - WebSocket-based live code editing
+- [ ] **Direct Messaging** - Full messaging system using Message model
+- [ ] **Activity Feed** - Social timeline of friend activities
+- [ ] **Mobile Apps** - React Native/Flutter native apps
+- [ ] **Advanced Reporting** - PDF exports, custom analytics, peer comparison charts
 
 ## Files of Note
-- `components/DailyStreakCard.tsx` - Daily streak display with progress bar
+
+**New Enhancement Files:**
+- `lib/services/notifications.ts` - Notification CRUD and polling
+- `lib/services/search.ts` - User search with filtering
+- `lib/services/friendships.ts` - Friend request management
+- `lib/services/analytics.ts` - Performance analytics engine
+- `lib/services/achievements.ts` - Tier-based achievement system
+- `lib/services/collaborations.ts` - Collaboration lifecycle
+- `lib/services/external-plans.ts` - Plan import/export
+- `lib/services/users.ts` - User profile and leaderboard
+- `components/notifications/NotificationCenter.tsx` - Notification dropdown
+- `components/notifications/UserDiscovery.tsx` - User search & friend management
+- `app/api/notifications/route.ts` - Notification API
+- `app/api/search/route.ts` - Search API
+- `app/api/friendships/route.ts` - Friendship API
+- `app/api/analytics/route.ts` - Analytics API
+- `app/api/achievements/route.ts` - Achievement API
+- `app/analytics/page.tsx` - Analytics dashboard
+- `app/achievements/page.tsx` - Achievements display
+- `app/social/page.tsx` - Social hub
+- `prisma/migrations/20260402211232_add_notifications_social/` - DB migration
+- `components/planner/SwipeableBlock.tsx` - Swipe gesture wrapper for touch completion
+- `components/ui/Touchable.tsx` - Touchable button with haptic feedback
+- `hooks/useHaptics.ts` - Haptic feedback hook (vibration API)
 - `components/planner/FocusTimer.tsx` - Timer with localStorage persistence + device sync
 - `components/FocusTimer.tsx` - Full page FocusTimer with Stop & Save
 - `components/planner/WeeklyPlanner.tsx` - Weekly planner with drag-drop

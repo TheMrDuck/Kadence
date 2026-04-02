@@ -1,0 +1,205 @@
+import React, { useState } from 'react';
+import { Trophy, Merge, Send, Loader } from 'lucide-react';
+import { toast } from 'sonner';
+
+interface DecisionFormProps {
+  collaborationId: string;
+  user1Name: string;
+  user1Id: string;
+  user2Name: string;
+  user2Id: string;
+  onDecisionMade?: () => void;
+}
+
+type Winner = 'user1' | 'user2' | null;
+
+export default function DecisionForm({
+  collaborationId,
+  user1Name,
+  user1Id,
+  user2Name,
+  user2Id,
+  onDecisionMade,
+}: DecisionFormProps) {
+  const [winner, setWinner] = useState<Winner>(null);
+  const [hybrid, setHybrid] = useState(false);
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!winner) {
+      toast.error('Please select a winner');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const winnerId = winner === 'user1' ? user1Id : user2Id;
+      const response = await fetch(`/api/collaborations/${collaborationId}/decide`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          winnerId,
+          hybridFlag: hybrid,
+          notes: notes.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to record decision');
+      }
+
+      toast.success('Winner recorded! Collaboration completed.');
+      onDecisionMade?.();
+    } catch (error) {
+      toast.error('Failed to record decision');
+      console.error(error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <h3 className="text-lg font-bold text-gray-900 mb-2">Choose the Winner</h3>
+      <p className="text-sm text-gray-600 mb-6">
+        Based on readability, robustness, and simplicity, select the best implementation
+      </p>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Winner Selection */}
+        <div className="space-y-4">
+          <p className="text-sm font-medium text-gray-900">Who had the better solution?</p>
+
+          {/* User 1 Option */}
+          <label
+            className={`flex items-start gap-4 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+              winner === 'user1'
+                ? 'border-blue-500 bg-blue-50'
+                : 'border-gray-200 hover:border-gray-300'
+            } ${submitting ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            <input
+              type="radio"
+              name="winner"
+              value="user1"
+              checked={winner === 'user1'}
+              onChange={() => setWinner('user1')}
+              disabled={submitting}
+              className="w-5 h-5 mt-1 cursor-pointer"
+            />
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <Trophy className={`w-5 h-5 ${winner === 'user1' ? 'text-blue-600' : 'text-gray-400'}`} />
+                <h4 className="font-semibold text-gray-900">{user1Name}</h4>
+              </div>
+              <p className="text-sm text-gray-600 mt-1">
+                This solution was more readable, robust, and simple
+              </p>
+            </div>
+          </label>
+
+          {/* User 2 Option */}
+          <label
+            className={`flex items-start gap-4 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+              winner === 'user2'
+                ? 'border-purple-500 bg-purple-50'
+                : 'border-gray-200 hover:border-gray-300'
+            } ${submitting ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            <input
+              type="radio"
+              name="winner"
+              value="user2"
+              checked={winner === 'user2'}
+              onChange={() => setWinner('user2')}
+              disabled={submitting}
+              className="w-5 h-5 mt-1 cursor-pointer"
+            />
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <Trophy className={`w-5 h-5 ${winner === 'user2' ? 'text-purple-600' : 'text-gray-400'}`} />
+                <h4 className="font-semibold text-gray-900">{user2Name}</h4>
+              </div>
+              <p className="text-sm text-gray-600 mt-1">
+                This solution was more readable, robust, and simple
+              </p>
+            </div>
+          </label>
+        </div>
+
+        {/* Hybrid Flag */}
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hybrid}
+              onChange={(e) => setHybrid(e.target.checked)}
+              disabled={submitting || !winner}
+              className="w-5 h-5 mt-0.5 cursor-pointer"
+            />
+            <div>
+              <h5 className="font-semibold text-amber-900">Hybrid Solution</h5>
+              <p className="text-sm text-amber-800 mt-1">
+                Check this if you merged the best parts of both solutions into the final implementation
+              </p>
+            </div>
+          </label>
+        </div>
+
+        {/* Decision Notes */}
+        <div>
+          <label htmlFor="notes" className="block text-sm font-medium text-gray-900 mb-2">
+            Decision Notes (Optional)
+          </label>
+          <p className="text-xs text-gray-600 mb-3">
+            Explain your decision - what made the winner stand out?
+          </p>
+          <textarea
+            id="notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            disabled={submitting}
+            placeholder="E.g., 'Better error handling and more concise code' or 'The hybrid approach combined readability from Solution 1 with robustness from Solution 2'"
+            className="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-600 resize-none"
+          />
+        </div>
+
+        {/* Summary */}
+        {winner && (
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-4">
+            <h5 className="font-semibold text-green-900 mb-2">Decision Summary</h5>
+            <ul className="text-sm text-green-800 space-y-1 list-disc list-inside">
+              <li>Winner: <span className="font-semibold">{winner === 'user1' ? user1Name : user2Name}</span></li>
+              {hybrid && <li>Best parts of both solutions will be merged</li>}
+              {notes && <li>Notes recorded for future reference</li>}
+            </ul>
+          </div>
+        )}
+
+        {/* Submit Button */}
+        <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
+          <button
+            type="submit"
+            disabled={submitting || !winner}
+            className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white rounded-lg font-semibold transition-colors"
+          >
+            {submitting ? (
+              <>
+                <Loader className="w-5 h-5 animate-spin" />
+                Recording...
+              </>
+            ) : (
+              <>
+                <Trophy className="w-5 h-5" />
+                Confirm Winner
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

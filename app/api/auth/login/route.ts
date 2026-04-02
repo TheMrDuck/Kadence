@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { SignJWT } from 'jose'
+import { createJWT } from '@/lib/auth'
+import { getUserOrCreate } from '@/lib/services/users'
 
 const ACCESS_PIN = process.env.ACCESS_PIN
 if (!ACCESS_PIN) {
     throw new Error('ACCESS_PIN environment variable is required')
 }
-const JWT_SECRET = process.env.JWT_SECRET
-if (!JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required')
-}
 
 export async function POST(req: NextRequest) {
     try {
-        const { pin } = await req.json()
+        const { pin, email, name } = await req.json()
 
         if (pin !== ACCESS_PIN) {
             return NextResponse.json(
@@ -21,15 +18,30 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Create JWT
-        const token = await new SignJWT({ authenticated: true })
-            .setProtectedHeader({ alg: 'HS256' })
-            .setIssuedAt()
-            .setExpirationTime('30d') // Stay logged in for 30 days
-            .sign(new TextEncoder().encode(JWT_SECRET))
+        // Validate email if provided, otherwise use demo email
+        const userEmail = email || `demo-user-${Date.now()}@local.app`
+        const userName = name || 'Demo User'
+
+        // Get or create user
+        const user = await getUserOrCreate(userEmail, userName)
+
+        // Create JWT with user data
+        const token = await createJWT({
+            userId: user.id,
+            email: user.email,
+            name: user.name || 'Anonymous',
+            authenticated: true,
+        })
 
         // Set Cookie
-        const response = NextResponse.json({ success: true })
+        const response = NextResponse.json({
+            success: true,
+            user: {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+            },
+        })
 
         response.cookies.set('auth_token', token, {
             httpOnly: true,

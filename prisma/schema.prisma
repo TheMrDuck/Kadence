@@ -50,6 +50,20 @@ model User {
 
   // User settings (cascade delete)
   settings UserSettings?
+
+  // External plans and collaboration
+  externalPlans       ExternalPlan[] @relation("ExternalPlans")
+  planTaskTrackings   PlanTaskTracking[] @relation("PlanTaskTrackings")
+  collaborationsUser1 Collaboration[] @relation("CollaborationAsUser1")
+  collaborationsUser2 Collaboration[] @relation("CollaborationAsUser2")
+  submissions         Submission[] @relation("Submissions")
+  
+  // Social features
+  notifications       Notification[] @relation("Notifications")
+  friendshipsAsUser1  Friendship[] @relation("FriendshipsAsUser1")
+  friendshipsAsUser2  Friendship[] @relation("FriendshipsAsUser2")
+  messagesSent        Message[] @relation("MessagesSent")
+  messagesReceived    Message[] @relation("MessagesReceived")
 }
 
 // Snapshot - Save/restore goals and progress state
@@ -679,4 +693,228 @@ model CategoryStreak {
 
   @@unique([userId, category])
   @@index([userId])
+}
+
+// ============================================
+// EXTERNAL PLAN & COLLABORATION MODELS
+// ============================================
+
+// External Plan - Imported curriculum or structured plans (e.g., 8-week blueprint)
+model ExternalPlan {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation("ExternalPlans", fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  description     String?
+  sourceFormat    String   @default("json") // "json", "markdown"
+  sourceFile      String?  @db.Text // File path or URL reference
+  sourceData      Json? // Original parsed source data (optional backup)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  weeks PlanWeek[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+// Week within external plan (e.g., Week 1, Week 2)
+model PlanWeek {
+  id              String   @id @default(cuid())
+  externalPlanId  String
+  externalPlan    ExternalPlan @relation(fields: [externalPlanId], references: [id], onDelete: Cascade)
+  weekNumber      Int
+  title           String?
+  description     String?  @db.Text
+  order           Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  projects PlanProject[]
+
+  @@unique([externalPlanId, weekNumber])
+  @@index([externalPlanId])
+}
+
+// Project within a week (e.g., "Web MVC", "Unity Game", "Logic")
+model PlanProject {
+  id              String   @id @default(cuid())
+  planWeekId      String
+  planWeek        PlanWeek @relation(fields: [planWeekId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?  @db.Text
+  skillsLearned   String[] // ["Git CLI", "MVC Routing"]
+  order           Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tasks PlanTask[]
+
+  @@index([planWeekId])
+}
+
+// Task within a project (e.g., "Setup & Git", "Static CRUD")
+model PlanTask {
+  id              String   @id @default(cuid())
+  planProjectId   String
+  planProject     PlanProject @relation(fields: [planProjectId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?  @db.Text
+  skillsLearned   String[] // Skills this task teaches
+  order           Int      @default(0)
+  estimatedMinutes Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  trackings       PlanTaskTracking[]
+  collaborations  Collaboration[]
+
+  @@index([planProjectId])
+}
+
+// Track user progress on external plan tasks
+model PlanTaskTracking {
+  id              String   @id @default(cuid())
+  planTaskId      String
+  planTask        PlanTask @relation(fields: [planTaskId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation("PlanTaskTrackings", fields: [userId], references: [id], onDelete: Cascade)
+  
+  status          String   @default("not_started") // "not_started", "in_progress", "completed"
+  linkedGoalId    String?  // If user converted PlanTask to Goal
+  linkedTodoId    String?  // If user converted PlanTask to TodoItem
+  notes           String?  @db.Text
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([planTaskId, userId])
+  @@index([planTaskId])
+  @@index([userId])
+}
+
+// Collaboration - Links two users working on the same task for comparison
+model Collaboration {
+  id              String   @id @default(cuid())
+  planTaskId      String
+  planTask        PlanTask @relation(fields: [planTaskId], references: [id], onDelete: Cascade)
+  user1Id         String
+  user1           User     @relation("CollaborationAsUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2Id         String
+  user2           User     @relation("CollaborationAsUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+  
+  status          String   @default("active") // "active", "comparing", "decided", "archived"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  submissions     Submission[]
+  decision        CollaborationDecision?
+
+  @@unique([planTaskId, user1Id, user2Id])
+  @@index([planTaskId])
+  @@index([user1Id])
+  @@index([user2Id])
+}
+
+// Submission - One user's implementation/solution for a collaboration task
+model Submission {
+  id              String   @id @default(cuid())
+  collaborationId String
+  collaboration   Collaboration @relation(fields: [collaborationId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation("Submissions", fields: [userId], references: [id], onDelete: Cascade)
+  
+  artifacts       String?  @db.Text // Code snippet, link, or description
+  notes           String?  @db.Text // Implementation notes
+  
+  // Review/Rating (optional scores)
+  readabilityScore Int?    // 1-10
+  robustnessScore  Int?    // 1-10
+  simplicityScore  Int?    // 1-10
+  reviewerNotes    String? @db.Text
+  
+  submittedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([collaborationId, userId])
+  @@index([collaborationId])
+  @@index([userId])
+}
+
+// Collaboration Decision - Track winner and review outcome
+model CollaborationDecision {
+  id              String   @id @default(cuid())
+  collaborationId String   @unique
+  collaboration   Collaboration @relation(fields: [collaborationId], references: [id], onDelete: Cascade)
+  
+  winnerSubmissionId String  // ID of winning submission
+  hybridFlag      Boolean  @default(false) // true if merged best of both
+  decisionNotes   String?  @db.Text
+  decidedAt       DateTime @default(now())
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([collaborationId])
+}
+
+// Notifications - For collaboration invites, ratings, decisions
+model Notification {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation("Notifications", fields: [userId], references: [id], onDelete: Cascade)
+  
+  type            String   // "collaboration_invite", "submission_rated", "winner_decided", "friend_request"
+  title           String
+  message         String   @db.Text
+  data            Json?    // Extra data (collaborationId, friendId, etc.)
+  
+  read            Boolean  @default(false)
+  readAt          DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userId, read])
+}
+
+// Friend connections for social features
+model Friendship {
+  id              String   @id @default(cuid())
+  user1Id         String
+  user1           User     @relation("FriendshipsAsUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2Id         String
+  user2           User     @relation("FriendshipsAsUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+  
+  status          String   @default("pending") // "pending", "accepted", "blocked"
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([user1Id, user2Id])
+  @@index([user1Id])
+  @@index([user2Id])
+}
+
+// Messages for direct communication
+model Message {
+  id              String   @id @default(cuid())
+  senderId        String
+  sender          User     @relation("MessagesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId     String
+  recipient       User     @relation("MessagesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  
+  content         String   @db.Text
+  read            Boolean  @default(false)
+  readAt          DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([senderId])
+  @@index([recipientId])
+  @@index([recipientId, read])
 }

@@ -1,0 +1,174 @@
+/**
+ * API Error Handling Utilities
+ * Centralized error handling for consistent error responses
+ */
+
+import { NextResponse } from 'next/server';
+
+export class APIError extends Error {
+  constructor(
+    public statusCode: number,
+    public message: string,
+    public details?: Record<string, any>
+  ) {
+    super(message);
+    this.name = 'APIError';
+  }
+}
+
+export class ValidationError extends APIError {
+  constructor(message: string, details?: Record<string, any>) {
+    super(400, message, details);
+    this.name = 'ValidationError';
+  }
+}
+
+export class AuthenticationError extends APIError {
+  constructor(message = 'Authentication required') {
+    super(401, message);
+    this.name = 'AuthenticationError';
+  }
+}
+
+export class AuthorizationError extends APIError {
+  constructor(message = 'You do not have permission to access this resource') {
+    super(403, message);
+    this.name = 'AuthorizationError';
+  }
+}
+
+export class NotFoundError extends APIError {
+  constructor(resource: string) {
+    super(404, `${resource} not found`);
+    this.name = 'NotFoundError';
+  }
+}
+
+export class ConflictError extends APIError {
+  constructor(message: string) {
+    super(409, message);
+    this.name = 'ConflictError';
+  }
+}
+
+/**
+ * Handle API errors consistently
+ */
+export function handleError(error: unknown): NextResponse {
+  // Log error for debugging
+  console.error('API Error:', error);
+
+  // APIError instances (custom)
+  if (error instanceof APIError) {
+    return NextResponse.json(
+      {
+        error: error.message,
+        ...(error.details && { details: error.details }),
+      },
+      { status: error.statusCode }
+    );
+  }
+
+  // Validation errors from libraries
+  if (error instanceof SyntaxError) {
+    return NextResponse.json(
+      { error: 'Invalid request body' },
+      { status: 400 }
+    );
+  }
+
+  // Generic error fallback
+  return NextResponse.json(
+    { error: 'Internal server error' },
+    { status: 500 }
+  );
+}
+
+/**
+ * Validate required fields in request body
+ */
+export function validateRequiredFields(
+  data: Record<string, any>,
+  fields: string[]
+): { valid: boolean; error?: ValidationError } {
+  const missing = fields.filter((field) => !data[field]);
+
+  if (missing.length > 0) {
+    return {
+      valid: false,
+      error: new ValidationError('Missing required fields', {
+        missing,
+        provided: Object.keys(data),
+      }),
+    };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Validate score values (1-10)
+ */
+export function validateScores(scores: Record<string, number>): {
+  valid: boolean;
+  error?: ValidationError;
+} {
+  const minScore = 1;
+  const maxScore = 10;
+
+  for (const [key, value] of Object.entries(scores)) {
+    if (typeof value !== 'number' || value < minScore || value > maxScore) {
+      return {
+        valid: false,
+        error: new ValidationError('Invalid score value', {
+          field: key,
+          value,
+          min: minScore,
+          max: maxScore,
+        }),
+      };
+    }
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Validate email format
+ */
+export function validateEmail(email: string): {
+  valid: boolean;
+  error?: ValidationError;
+} {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailRegex.test(email)) {
+    return {
+      valid: false,
+      error: new ValidationError('Invalid email format', { email }),
+    };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Ensure user has authorization for resource
+ */
+export function checkAuthorization(
+  resourceOwnerId: string,
+  requestUserId: string,
+  collaboratorIds?: string[]
+): { authorized: boolean; error?: AuthorizationError } {
+  const isOwner = resourceOwnerId === requestUserId;
+  const isCollaborator = collaboratorIds?.includes(requestUserId);
+
+  if (!isOwner && !isCollaborator) {
+    return {
+      authorized: false,
+      error: new AuthorizationError(),
+    };
+  }
+
+  return { authorized: true };
+}
