@@ -28,9 +28,11 @@ export function NotificationCenter() {
     try {
       const res = await fetch("/api/notifications");
       if (res.ok) {
-        const data = await res.json();
-        setNotifications(data);
-        setUnreadCount(data.filter((n: Notification) => !n.read).length);
+        const response = await res.json();
+        // Handle both array response and object response with data property
+        const notifications = Array.isArray(response) ? response : response.data || [];
+        setNotifications(notifications);
+        setUnreadCount(notifications.filter((n: Notification) => !n.read).length);
       }
     } catch (error) {
       console.error("Failed to fetch notifications:", error);
