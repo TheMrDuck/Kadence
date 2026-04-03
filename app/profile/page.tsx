@@ -52,8 +52,8 @@ export default function UserProfilePage() {
         throw new Error(errorData.error || 'Failed to fetch profile');
       }
 
-      const data = await response.json();
-      setProfile(data.data);
+      const json = await response.json();
+      setProfile(json.data || null);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load profile');

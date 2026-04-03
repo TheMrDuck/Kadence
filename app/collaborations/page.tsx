@@ -35,9 +35,15 @@ export default function CollaborationsPage() {
     try {
       setLoading(true);
       const response = await fetch('/api/collaborations');
+      
+      if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
+      
       if (!response.ok) throw new Error('Failed to fetch collaborations');
-      const data = await response.json();
-      setCollaborations(data);
+      const json = await response.json();
+      setCollaborations(json.data || []);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load collaborations');
