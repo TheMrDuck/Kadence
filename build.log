@@ -7,14 +7,14 @@
 
 ΓÜá The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
   Creating an optimized production build ...
-Γ£ô Compiled successfully in 7.8s
+Γ£ô Compiled successfully in 6.8s
   Running TypeScript ...
   Collecting page data using 11 workers ...
   Generating static pages using 11 workers (0/33) ...
   Generating static pages using 11 workers (8/33) 
   Generating static pages using 11 workers (16/33) 
   Generating static pages using 11 workers (24/33) 
-Γ£ô Generating static pages using 11 workers (33/33) in 448.3ms
+Γ£ô Generating static pages using 11 workers (33/33) in 417.0ms
   Finalizing page optimization ...
 
 Route (app)

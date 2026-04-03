@@ -1,14 +1,17 @@
 'use client'
 
-import { Goal, GoalType, CognitiveLoad, GoalStatus } from '@/types'
+import { Goal, GoalType, CognitiveLoad, GoalStatus, SubGoal } from '@/types'
 import GoalShare from '../GoalShare'
+import SubTasksSection from './SubTasksSection'
+import { useState } from 'react'
 
 interface GoalCardProps {
-    goal: Goal
+    goal: Goal & { subGoals?: SubGoal[] }
     onComplete?: (goalId: string) => void
     onArchive?: (goalId: string) => void
     onEdit?: (goal: Goal) => void
     showActions?: boolean
+    onSubTasksChange?: () => void
 }
 
 const TYPE_STYLES: Record<GoalType, { bg: string; badge: string; icon: string }> = {
@@ -37,15 +40,21 @@ const STATUS_STYLES: Record<GoalStatus, { opacity: string; label: string }> = {
     ARCHIVED: { opacity: 'opacity-40', label: 'Archived' },
 }
 
-export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActions = true }: GoalCardProps) {
+export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActions = true, onSubTasksChange }: GoalCardProps) {
     const typeStyle = TYPE_STYLES[goal.type]
     const loadStyle = LOAD_STYLES[goal.cognitiveLoad]
     const statusStyle = STATUS_STYLES[goal.status]
+    const [refreshKey, setRefreshKey] = useState(0)
 
     // Calculate progress percentage
     const progress = goal.targetValue
         ? Math.min((goal.progressValue / goal.targetValue) * 100, 100)
         : goal.progressValue
+
+    const handleSubTasksChange = () => {
+        setRefreshKey(prev => prev + 1)
+        onSubTasksChange?.()
+    }
 
     return (
         <div
@@ -160,6 +169,16 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                     </span>
                 )}
             </div>
+
+            {/* Subtasks Section */}
+            {goal.subGoals && goal.subGoals.length > 0 && (
+                <SubTasksSection
+                    key={refreshKey}
+                    goalId={goal.id}
+                    subGoals={goal.subGoals}
+                    onSubTasksChange={handleSubTasksChange}
+                />
+            )}
 
             {/* Action Buttons */}
             {showActions && goal.status === 'ACTIVE' && (
