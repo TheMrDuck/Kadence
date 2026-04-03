@@ -280,6 +280,36 @@ export default function SettingsPage() {
         }
     }
 
+    const handleLogout = async () => {
+        if (!confirm('Are you sure you want to logout?')) {
+            return
+        }
+
+        setSaving(true)
+        try {
+            const response = await fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+            })
+
+            if (!response.ok) {
+                throw new Error('Logout failed')
+            }
+
+            toast.success('Logged out successfully')
+            
+            // Redirect to login page
+            setTimeout(() => {
+                window.location.href = '/login'
+            }, 500)
+        } catch (error) {
+            console.error('Logout error:', error)
+            toast.error('Failed to logout')
+        } finally {
+            setSaving(false)
+        }
+    }
+
     if (loading) {
         return (
             <div className="max-w-2xl mx-auto p-3 md:p-4">
@@ -669,6 +699,20 @@ export default function SettingsPage() {
             {/* Snapshots */}
             <div className="bg-card p-4 md:p-6 rounded-xl border border-border">
                 <SnapshotManager />
+            </div>
+
+            {/* Logout Section */}
+            <div className="bg-card p-4 md:p-6 rounded-xl border border-destructive/30 bg-destructive/5">
+                <h3 className="text-lg font-semibold text-destructive mb-2">Session Management</h3>
+                <p className="text-muted-foreground text-sm mb-4">Sign out from your account and clear your session.</p>
+                <button
+                    onClick={handleLogout}
+                    disabled={saving}
+                    className="w-full px-6 py-3 bg-destructive text-destructive-foreground rounded-xl 
+                        hover:bg-destructive/90 transition font-semibold disabled:opacity-50"
+                >
+                    {saving ? 'Logging out...' : '🚪 Logout'}
+                </button>
             </div>
 
             {/* Save Button */}

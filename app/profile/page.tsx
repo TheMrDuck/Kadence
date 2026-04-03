@@ -9,6 +9,7 @@ import {
   Loader,
   AlertCircle,
   History,
+  LogOut,
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -29,6 +30,7 @@ export default function UserProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     fetchProfile();
@@ -48,6 +50,36 @@ export default function UserProfilePage() {
       toast.error('Failed to load profile');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (!confirm('Are you sure you want to logout?')) {
+      return;
+    }
+
+    setIsLoggingOut(true);
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!response.ok) {
+        throw new Error('Logout failed');
+      }
+
+      toast.success('Logged out successfully');
+      
+      // Redirect to login page
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 500);
+    } catch (error) {
+      console.error('Logout error:', error);
+      toast.error('Failed to logout');
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -260,6 +292,14 @@ export default function UserProfilePage() {
             >
               Start New Collaboration
             </Link>
+            <button
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="px-6 py-2 bg-destructive hover:bg-destructive/90 disabled:opacity-50 text-destructive-foreground rounded-lg font-semibold transition-colors flex items-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              {isLoggingOut ? 'Logging out...' : 'Logout'}
+            </button>
           </div>
         </div>
       </div>
