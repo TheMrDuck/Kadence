@@ -126,14 +126,14 @@ export function UserDiscovery() {
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <div className="bg-white rounded-lg shadow-md">
-        <div className="flex border-b border-gray-200">
+      <div className="bg-card border border-border rounded-lg shadow-sm">
+        <div className="flex border-b border-border">
           <button
             onClick={() => setActiveTab("search")}
-            className={`flex-1 px-4 py-3 text-sm font-medium ${
+            className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
               activeTab === "search"
-                ? "border-b-2 border-blue-500 text-blue-600"
-                : "text-gray-600 hover:text-gray-900"
+                ? "border-b-2 border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Search size={16} className="inline mr-2" />
@@ -141,10 +141,10 @@ export function UserDiscovery() {
           </button>
           <button
             onClick={() => setActiveTab("friends")}
-            className={`flex-1 px-4 py-3 text-sm font-medium ${
+            className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
               activeTab === "friends"
-                ? "border-b-2 border-blue-500 text-blue-600"
-                : "text-gray-600 hover:text-gray-900"
+                ? "border-b-2 border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Users size={16} className="inline mr-2" />
@@ -152,10 +152,10 @@ export function UserDiscovery() {
           </button>
           <button
             onClick={() => setActiveTab("requests")}
-            className={`flex-1 px-4 py-3 text-sm font-medium ${
+            className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
               activeTab === "requests"
-                ? "border-b-2 border-blue-500 text-blue-600"
-                : "text-gray-600 hover:text-gray-900"
+                ? "border-b-2 border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Requests ({requests.length})
@@ -174,31 +174,31 @@ export function UserDiscovery() {
                     setSearchQuery(e.target.value);
                     debouncedSearch(e.target.value);
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground placeholder-muted-foreground focus:ring-primary focus:border-transparent focus:outline-none transition-colors"
                 />
               </div>
 
-              {loading && <p className="text-gray-500">Searching...</p>}
+              {loading && <p className="text-muted-foreground">Searching...</p>}
               {!loading && searchResults.length === 0 && searchQuery && (
-                <p className="text-gray-500">No results found</p>
+                <p className="text-muted-foreground">No results found</p>
               )}
               {!loading && searchQuery === "" && (
-                <p className="text-gray-500">Enter a search term</p>
+                <p className="text-muted-foreground">Enter a search term</p>
               )}
 
               <div className="space-y-2">
                 {searchResults.map((user) => (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+                    className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted transition-colors"
                   >
                     <div>
-                      <p className="font-medium text-gray-900">{user.name}</p>
-                      <p className="text-sm text-gray-500">{user.email}</p>
+                      <p className="font-medium text-foreground">{user.name}</p>
+                      <p className="text-sm text-muted-foreground">{user.email}</p>
                     </div>
                     <button
                       onClick={() => sendFriendRequest(user.id)}
-                      className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition"
+                      className="p-2 text-primary hover:bg-primary/10 rounded-lg transition-colors"
                     >
                       <UserPlus size={18} />
                     </button>
@@ -211,20 +211,20 @@ export function UserDiscovery() {
           {activeTab === "friends" && (
             <div className="space-y-2">
               {friends.length === 0 ? (
-                <p className="text-gray-500 text-center py-8">
+                <p className="text-muted-foreground text-center py-8">
                   No friends yet. Search to add friends!
                 </p>
               ) : (
                 friends.map((friend) => (
                   <div
                     key={friend.id}
-                    className="flex items-center justify-between p-3 border border-gray-200 rounded-lg"
+                    className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted transition-colors"
                   >
                     <div>
-                      <p className="font-medium text-gray-900">
+                      <p className="font-medium text-foreground">
                         {friend.name}
                       </p>
-                      <p className="text-sm text-gray-500">{friend.email}</p>
+                      <p className="text-sm text-muted-foreground">{friend.email}</p>
                     </div>
                   </div>
                 ))
@@ -235,7 +235,7 @@ export function UserDiscovery() {
           {activeTab === "requests" && (
             <div className="space-y-2">
               {requests.length === 0 ? (
-                <p className="text-gray-500 text-center py-8">
+                <p className="text-muted-foreground text-center py-8">
                   No friend requests
                 </p>
               ) : (
@@ -246,24 +246,24 @@ export function UserDiscovery() {
                   return (
                     <div
                       key={req.id}
-                      className="flex items-center justify-between p-3 border border-gray-200 rounded-lg"
+                      className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted transition-colors"
                     >
                       <div>
-                        <p className="font-medium text-gray-900">
+                        <p className="font-medium text-foreground">
                           {from.name}
                         </p>
-                        <p className="text-sm text-gray-500">{from.email}</p>
+                        <p className="text-sm text-muted-foreground">{from.email}</p>
                       </div>
                       <div className="flex gap-2">
                         <button
                           onClick={() => acceptRequest(req.id)}
-                          className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 text-sm"
+                          className="px-3 py-1 bg-primary text-primary-foreground rounded hover:bg-primary/90 text-sm font-medium transition-colors"
                         >
                           Accept
                         </button>
                         <button
                           onClick={() => rejectRequest(req.id)}
-                          className="px-3 py-1 bg-gray-300 text-gray-900 rounded hover:bg-gray-400 text-sm"
+                          className="px-3 py-1 bg-muted text-muted-foreground rounded hover:bg-muted/80 text-sm font-medium transition-colors"
                         >
                           Decline
                         </button>

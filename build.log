@@ -1,0 +1,84 @@
+
+> daily-tracking-app@1.0.0 build
+> next build
+
+Γû▓ Next.js 16.1.6 (Turbopack)
+- Environments: .env
+
+ΓÜá The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+Γ£ô Compiled successfully in 7.8s
+  Running TypeScript ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/33) ...
+  Generating static pages using 11 workers (8/33) 
+  Generating static pages using 11 workers (16/33) 
+  Generating static pages using 11 workers (24/33) 
+Γ£ô Generating static pages using 11 workers (33/33) in 448.3ms
+  Finalizing page optimization ...
+
+Route (app)
+Γöî ╞Æ /
+Γö£ Γùï /_not-found
+Γö£ Γùï /achievements
+Γö£ Γùï /analytics
+Γö£ ╞Æ /api/achievements
+Γö£ ╞Æ /api/analytics
+Γö£ ╞Æ /api/auth/login
+Γö£ ╞Æ /api/blocks
+Γö£ ╞Æ /api/blocks/reorder
+Γö£ ╞Æ /api/collaborations
+Γö£ ╞Æ /api/collaborations/[collabId]
+Γö£ ╞Æ /api/collaborations/[collabId]/decide
+Γö£ ╞Æ /api/collaborations/[collabId]/rate
+Γö£ ╞Æ /api/daily-streak
+Γö£ ╞Æ /api/exams
+Γö£ ╞Æ /api/external-plans
+Γö£ ╞Æ /api/external-plans/[planId]
+Γö£ ╞Æ /api/focus-sessions
+Γö£ ╞Æ /api/friendships
+Γö£ ╞Æ /api/friendships/[id]
+Γö£ ╞Æ /api/global-streak
+Γö£ ╞Æ /api/goals
+Γö£ ╞Æ /api/learning-paths
+Γö£ ╞Æ /api/lifecycle
+Γö£ ╞Æ /api/moods
+Γö£ ╞Æ /api/notifications
+Γö£ ╞Æ /api/plan-tasks/[taskId]/convert
+Γö£ ╞Æ /api/prayer-times
+Γö£ ╞Æ /api/quests
+Γö£ ╞Æ /api/reset-streaks
+Γö£ ╞Æ /api/schedule
+Γö£ ╞Æ /api/search
+Γö£ ╞Æ /api/settings
+Γö£ ╞Æ /api/snapshots
+Γö£ ╞Æ /api/stats
+Γö£ ╞Æ /api/subgoals
+Γö£ ╞Æ /api/technical-courses
+Γö£ ╞Æ /api/todos
+Γö£ ╞Æ /api/translation-task
+Γö£ ╞Æ /api/users/history
+Γö£ ╞Æ /api/users/leaderboard
+Γö£ ╞Æ /api/users/profile
+Γö£ ╞Æ /api/weekly-plan
+Γö£ Γùï /collaborations
+Γö£ ╞Æ /collaborations/[collabId]
+Γö£ Γùï /focus
+Γö£ ╞Æ /goals
+Γö£ Γùï /leaderboard
+Γö£ Γùï /login
+Γö£ Γùï /plans
+Γö£ ╞Æ /plans/[planId]
+Γö£ Γùï /profile
+Γö£ Γùï /settings
+Γö£ Γùï /social
+Γö£ Γùï /stats
+Γö£ ╞Æ /week
+Γöö ╞Æ /widget
+
+
+╞Æ Proxy (Middleware)
+
+Γùï  (Static)   prerendered as static content
+╞Æ  (Dynamic)  server-rendered on demand
+

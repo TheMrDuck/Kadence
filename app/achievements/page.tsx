@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Loader } from "lucide-react";
 
 interface Achievement {
   id: string;
@@ -22,10 +23,10 @@ interface AchievementProgress {
 }
 
 const TIER_COLORS = {
-  bronze: "from-amber-600 to-amber-400",
-  silver: "from-gray-500 to-gray-300",
-  gold: "from-yellow-500 to-yellow-300",
-  platinum: "from-cyan-400 to-blue-300",
+  bronze: "from-amber-500/20 to-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400",
+  silver: "from-slate-500/20 to-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-400",
+  gold: "from-yellow-500/20 to-yellow-500/10 border-yellow-500/30 text-yellow-600 dark:text-yellow-400",
+  platinum: "from-cyan-500/20 to-cyan-500/10 border-cyan-500/30 text-cyan-600 dark:text-cyan-400",
 };
 
 const TIER_BADGES = {
@@ -66,9 +67,14 @@ export default function AchievementsPage() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center">
-        <p className="text-gray-600">Loading achievements...</p>
-      </div>
+      <main className="min-h-screen bg-background text-foreground p-8 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto flex items-center justify-center h-96">
+          <div className="text-center">
+            <Loader className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+            <p className="text-muted-foreground">Loading achievements...</p>
+          </div>
+        </div>
+      </main>
     );
   }
 
@@ -81,22 +87,25 @@ export default function AchievementsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-8">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold text-white mb-8">Achievements</h1>
+    <main className="min-h-screen bg-background text-foreground p-8 transition-colors duration-300">
+      <div className="max-w-6xl mx-auto space-y-12">
+        <div className="animate-fade-in">
+          <h1 className="text-4xl font-bold text-foreground mb-2">Achievements</h1>
+          <p className="text-muted-foreground">Unlock tiers and track your progress</p>
+        </div>
 
         {/* Progress Section */}
         {progress && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
-              <p className="text-sm opacity-90 mb-2">Wins Progress</p>
-              <p className="text-3xl font-bold">{progress.currentWins}</p>
-              <p className="text-xs opacity-75 mt-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-slide-up">
+            <div className="bg-card border border-primary/30 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+              <p className="text-sm text-muted-foreground mb-2">Wins Progress</p>
+              <p className="text-3xl font-bold text-primary">{progress.currentWins}</p>
+              <p className="text-xs text-muted-foreground mt-2">
                 {progress.winsToNextMilestone} to next milestone
               </p>
-              <div className="mt-3 h-2 bg-purple-700 rounded-full overflow-hidden">
+              <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-green-400"
+                  className="h-full bg-primary transition-all duration-500"
                   style={{
                     width: `${((10 - progress.winsToNextMilestone) / 10) * 100}%`,
                   }}
@@ -104,18 +113,18 @@ export default function AchievementsPage() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-lg p-6 text-white">
-              <p className="text-sm opacity-90 mb-2">Perfect Scores</p>
-              <p className="text-3xl font-bold">✨ {progress.perfectScores}</p>
-              <p className="text-xs opacity-75 mt-2">
+            <div className="bg-card border border-accent/30 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+              <p className="text-sm text-muted-foreground mb-2">Perfect Scores</p>
+              <p className="text-3xl font-bold text-accent">✨ {progress.perfectScores}</p>
+              <p className="text-xs text-muted-foreground mt-2">
                 Flawless submissions
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
-              <p className="text-sm opacity-90 mb-2">Activity</p>
-              <p className="text-3xl font-bold">🔥 {progress.activeDays}</p>
-              <p className="text-xs opacity-75 mt-2">
+            <div className="bg-card border border-secondary/30 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+              <p className="text-sm text-muted-foreground mb-2">Activity</p>
+              <p className="text-3xl font-bold text-secondary">🔥 {progress.activeDays}</p>
+              <p className="text-xs text-muted-foreground mt-2">
                 Days with submissions
               </p>
             </div>
@@ -123,13 +132,13 @@ export default function AchievementsPage() {
         )}
 
         {/* Achievements by Tier */}
-        {(["platinum", "gold", "silver", "bronze"] as const).map((tier) => {
+        {(["platinum", "gold", "silver", "bronze"] as const).map((tier, tierIdx) => {
           const tierAchievements = byTier[tier];
           if (tierAchievements.length === 0) return null;
 
           return (
-            <div key={tier} className="mb-12">
-              <h2 className="text-2xl font-bold text-white mb-6 capitalize flex items-center gap-2">
+            <div key={tier} className="animate-slide-up" style={{ animationDelay: `${tierIdx * 100}ms` }}>
+              <h2 className="text-2xl font-bold text-foreground mb-6 capitalize flex items-center gap-2">
                 <span>{TIER_BADGES[tier]}</span>
                 {tier} Tier
               </h2>
@@ -137,12 +146,12 @@ export default function AchievementsPage() {
                 {tierAchievements.map((ach) => (
                   <div
                     key={ach.id}
-                    className={`bg-gradient-to-br ${TIER_COLORS[tier as keyof typeof TIER_COLORS]} rounded-lg shadow-lg p-6 text-white transform transition hover:scale-105`}
+                    className={`bg-gradient-to-br ${TIER_COLORS[tier as keyof typeof TIER_COLORS]} border rounded-lg shadow-sm p-6 transform transition hover:scale-105 hover:shadow-md`}
                   >
                     <div className="text-5xl mb-3">{ach.icon}</div>
-                    <h3 className="text-xl font-bold mb-1">{ach.title}</h3>
-                    <p className="text-sm opacity-90 mb-3">{ach.description}</p>
-                    <p className="text-xs opacity-75">
+                    <h3 className="text-lg font-bold text-foreground mb-1">{ach.title}</h3>
+                    <p className="text-sm text-muted-foreground mb-3">{ach.description}</p>
+                    <p className="text-xs text-muted-foreground">
                       Unlocked {new Date(ach.unlockedAt).toLocaleDateString()}
                     </p>
                   </div>
@@ -154,12 +163,12 @@ export default function AchievementsPage() {
 
         {achievements.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-gray-400 text-lg">
+            <p className="text-muted-foreground text-lg">
               No achievements yet. Start collaborating to unlock achievements!
             </p>
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

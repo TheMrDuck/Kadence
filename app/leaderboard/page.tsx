@@ -41,68 +41,70 @@ export default function LeaderboardPage() {
   };
 
   const getMedalColor = (rank: number) => {
-    if (rank === 0) return 'from-yellow-50 to-yellow-100 border-yellow-200';
-    if (rank === 1) return 'from-gray-50 to-gray-100 border-gray-200';
-    if (rank === 2) return 'from-orange-50 to-orange-100 border-orange-200';
-    return 'from-white to-gray-50 border-gray-200';
+    if (rank === 0) return 'from-primary/10 to-primary/5 border-primary/30';
+    if (rank === 1) return 'from-secondary/10 to-secondary/5 border-secondary/30';
+    if (rank === 2) return 'from-accent/10 to-accent/5 border-accent/30';
+    return 'from-card to-card border-border';
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <main className="min-h-screen bg-background text-foreground p-6 transition-colors duration-300">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
-              <Loader className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-              <p className="text-gray-600">Loading leaderboard...</p>
+              <Loader className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading leaderboard...</p>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <main className="min-h-screen bg-background text-foreground p-6 transition-colors duration-300">
         <div className="max-w-4xl mx-auto">
-          <Link href="/" className="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+          <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">
             ← Back
           </Link>
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6 flex items-start gap-3">
-            <AlertCircle className="w-6 h-6 text-red-600 mt-0.5" />
+          <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-6 flex items-start gap-3">
+            <AlertCircle className="w-6 h-6 text-destructive mt-0.5" />
             <div>
-              <h3 className="text-lg font-bold text-red-900">Error</h3>
-              <p className="text-red-800 mt-1">Failed to load leaderboard</p>
+              <h3 className="text-lg font-bold text-destructive">Error</h3>
+              <p className="text-destructive/80 mt-1">Failed to load leaderboard</p>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+    <main className="min-h-screen bg-background text-foreground p-6 transition-colors duration-300">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Header */}
-        <div>
-          <Link href="/" className="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+        <div className="animate-fade-in">
+          <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block transition-colors">
             ← Back
           </Link>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-bold text-gray-900 flex items-center gap-3">
-                <Trophy className="w-10 h-10 text-yellow-500" />
+              <h1 className="text-4xl font-bold text-foreground flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Trophy className="w-8 h-8 text-primary" />
+                </div>
                 Leaderboard
               </h1>
-              <p className="text-gray-600 mt-2">
+              <p className="text-muted-foreground mt-2">
                 Top performers in the collaboration arena
               </p>
             </div>
             <Link
               href="/profile"
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-semibold transition-colors whitespace-nowrap"
             >
               My Profile
             </Link>
@@ -111,26 +113,26 @@ export default function LeaderboardPage() {
 
         {/* Top 3 Spotlight */}
         {entries.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-slide-up">
             {entries.slice(0, 3).map((entry, idx) => (
               <div
                 key={entry.id}
                 className={`bg-gradient-to-br ${getMedalColor(idx)} border-2 rounded-lg p-6 text-center transform md:scale-${
                   idx === 0 ? '100' : idx === 1 ? '95' : '90'
-                }`}
+                } transition-all duration-300`}
               >
                 <div className="text-5xl mb-3">{getMedalIcon(idx)}</div>
-                <h3 className="text-2xl font-bold text-gray-900">{entry.name}</h3>
-                <p className="text-sm text-gray-600 mt-1">{entry.email}</p>
+                <h3 className="text-2xl font-bold text-foreground">{entry.name}</h3>
+                <p className="text-sm text-muted-foreground mt-1">{entry.email}</p>
 
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <div className="bg-white bg-opacity-50 rounded p-2">
-                    <p className="text-xs text-gray-600">Wins</p>
-                    <p className="text-2xl font-bold text-green-600">{entry.wins}</p>
+                  <div className="bg-card/50 rounded p-2">
+                    <p className="text-xs text-muted-foreground">Wins</p>
+                    <p className="text-2xl font-bold text-primary">{entry.wins}</p>
                   </div>
-                  <div className="bg-white bg-opacity-50 rounded p-2">
-                    <p className="text-xs text-gray-600">Win Rate</p>
-                    <p className="text-2xl font-bold text-purple-600">
+                  <div className="bg-card/50 rounded p-2">
+                    <p className="text-xs text-muted-foreground">Win Rate</p>
+                    <p className="text-2xl font-bold text-accent">
                       {entry.winRate}%
                     </p>
                   </div>
@@ -141,24 +143,24 @@ export default function LeaderboardPage() {
         )}
 
         {/* Full Leaderboard Table */}
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm animate-slide-up" style={{ animationDelay: '100ms' }}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">
+                <tr className="bg-muted border-b border-border">
+                  <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase">
                     Rank
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">
+                  <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase">
                     Player
                   </th>
-                  <th className="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">
+                  <th className="px-6 py-4 text-center text-xs font-bold text-muted-foreground uppercase">
                     Wins
                   </th>
-                  <th className="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">
+                  <th className="px-6 py-4 text-center text-xs font-bold text-muted-foreground uppercase">
                     Total Collaborations
                   </th>
-                  <th className="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase">
+                  <th className="px-6 py-4 text-center text-xs font-bold text-muted-foreground uppercase">
                     Win Rate
                   </th>
                 </tr>
@@ -167,14 +169,14 @@ export default function LeaderboardPage() {
                 {entries.map((entry, idx) => (
                   <tr
                     key={entry.id}
-                    className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
+                    className="border-b border-border hover:bg-muted/50 transition-colors"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         {idx < 3 ? (
                           <span className="text-2xl">{getMedalIcon(idx)}</span>
                         ) : (
-                          <span className="text-sm font-bold text-gray-600 w-8 text-center">
+                          <span className="text-sm font-bold text-muted-foreground w-8 text-center">
                             #{idx + 1}
                           </span>
                         )}
@@ -182,25 +184,25 @@ export default function LeaderboardPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div>
-                        <p className="font-semibold text-gray-900">{entry.name}</p>
-                        <p className="text-sm text-gray-600">{entry.email}</p>
+                        <p className="font-semibold text-foreground">{entry.name}</p>
+                        <p className="text-sm text-muted-foreground">{entry.email}</p>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center">
                       <div className="flex items-center justify-center gap-2">
-                        <Trophy className="w-4 h-4 text-green-600" />
-                        <span className="font-bold text-green-600">{entry.wins}</span>
+                        <Trophy className="w-4 h-4 text-primary" />
+                        <span className="font-bold text-primary">{entry.wins}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className="font-medium text-gray-900">
+                      <span className="font-medium text-foreground">
                         {entry.collaborations}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
                       <div className="flex items-center justify-center gap-1">
-                        <TrendingUp className="w-4 h-4 text-purple-600" />
-                        <span className="font-bold text-purple-600">
+                        <TrendingUp className="w-4 h-4 text-accent" />
+                        <span className="font-bold text-accent">
                           {entry.winRate}%
                         </span>
                       </div>
@@ -213,26 +215,26 @@ export default function LeaderboardPage() {
 
           {entries.length === 0 && (
             <div className="p-12 text-center">
-              <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">No Entries Yet</h3>
-              <p className="text-gray-600">Start collaborating to see the leaderboard!</p>
+              <Trophy className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-bold text-foreground mb-2">No Entries Yet</h3>
+              <p className="text-muted-foreground">Start collaborating to see the leaderboard!</p>
             </div>
           )}
         </div>
 
         {/* Info Box */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-bold text-blue-900 mb-3">How the Leaderboard Works</h3>
-          <ul className="space-y-2 text-sm text-blue-800">
+        <div className="bg-accent/10 border border-accent/30 rounded-lg p-6 animate-slide-up" style={{ animationDelay: '200ms' }}>
+          <h3 className="font-bold text-foreground mb-3">How the Leaderboard Works</h3>
+          <ul className="space-y-2 text-sm text-muted-foreground">
             <li>
-              ✓ <span className="font-medium">Wins</span> - Number of collaborations you won
+              ✓ <span className="font-medium text-foreground">Wins</span> - Number of collaborations you won
             </li>
             <li>
-              ✓ <span className="font-medium">Total Collaborations</span> - How many you've
+              ✓ <span className="font-medium text-foreground">Total Collaborations</span> - How many you've
               participated in
             </li>
             <li>
-              ✓ <span className="font-medium">Win Rate</span> - Percentage of collaborations won
+              ✓ <span className="font-medium text-foreground">Win Rate</span> - Percentage of collaborations won
             </li>
             <li className="pt-2">
               Rankings are updated after each collaboration completes. May your code be clean and
@@ -241,6 +243,6 @@ export default function LeaderboardPage() {
           </ul>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

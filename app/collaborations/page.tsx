@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Users, Plus, Loader, AlertCircle, TrendingUp, Trophy } from 'lucide-react';
+import { Users, Plus, Loader, AlertCircle, TrendingUp, Trophy, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -53,7 +53,7 @@ export default function CollaborationsPage() {
   const getStatusBadge = (status: string, submissionCount: number) => {
     if (status === 'completed') {
       return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">
+        <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-500/10 text-green-700 dark:text-green-400 text-xs font-semibold rounded-full border border-green-500/30">
           <Trophy className="w-3 h-3" />
           Completed
         </span>
@@ -62,7 +62,7 @@ export default function CollaborationsPage() {
 
     if (submissionCount === 2) {
       return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">
+        <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full border border-primary/30">
           <TrendingUp className="w-3 h-3" />
           In Review
         </span>
@@ -70,7 +70,7 @@ export default function CollaborationsPage() {
     }
 
     return (
-      <span className="inline-flex items-center gap-1 px-3 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full">
+      <span className="inline-flex items-center gap-1 px-3 py-1 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-semibold rounded-full border border-amber-500/30">
         <Loader className="w-3 h-3 animate-spin" />
         Awaiting Submissions
       </span>
@@ -79,49 +79,53 @@ export default function CollaborationsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
-        <div className="max-w-7xl mx-auto">
+      <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
-              <Loader className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-              <p className="text-gray-600">Loading collaborations...</p>
+              <Loader className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading collaborations...</p>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
+      <div className="max-w-6xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-900 flex items-center gap-3">
-              <Users className="w-10 h-10 text-blue-600" />
-              Collaborations
-            </h1>
-            <p className="text-gray-600 mt-2">
-              Work on tasks with your partner and compare implementations
-            </p>
+        <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 animate-fade-in">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-primary/10 rounded-lg">
+              <Users className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground">
+                Collaborations
+              </h1>
+              <p className="text-muted-foreground text-sm mt-1">
+                Work on tasks with peers and compare implementations
+              </p>
+            </div>
           </div>
           <Link
             href="/plans"
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium transition-colors whitespace-nowrap"
           >
             <Plus className="w-5 h-5" />
             New Collaboration
           </Link>
-        </div>
+        </header>
 
         {/* Error State */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+          <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 flex items-start gap-3 animate-slide-down">
+            <AlertCircle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
             <div>
-              <h3 className="font-semibold text-red-900">Error</h3>
-              <p className="text-sm text-red-800 mt-1">{error}</p>
+              <h3 className="font-semibold text-destructive">Error</h3>
+              <p className="text-sm text-destructive/80 mt-1">{error}</p>
             </div>
           </div>
         )}
@@ -129,101 +133,133 @@ export default function CollaborationsPage() {
         {/* Stats */}
         {!error && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <p className="text-sm text-gray-600">Active Collaborations</p>
-              <p className="text-3xl font-bold text-blue-600 mt-1">{activeCollaborations.length}</p>
+            <div className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+              <p className="text-sm text-muted-foreground font-medium">Active</p>
+              <p className="text-3xl font-bold text-primary mt-1">{activeCollaborations.length}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <p className="text-sm text-gray-600">Completed</p>
-              <p className="text-3xl font-bold text-green-600 mt-1">{completedCollaborations.length}</p>
+            <div className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+              <p className="text-sm text-muted-foreground font-medium">Completed</p>
+              <p className="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{completedCollaborations.length}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <p className="text-sm text-gray-600">Total</p>
-              <p className="text-3xl font-bold text-purple-600 mt-1">{collaborations.length}</p>
+            <div className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+              <p className="text-sm text-muted-foreground font-medium">Total</p>
+              <p className="text-3xl font-bold text-accent mt-1">{collaborations.length}</p>
             </div>
           </div>
         )}
 
         {/* Active Collaborations */}
         {activeCollaborations.length > 0 && (
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Active Collaborations</h2>
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
+              <div className="w-1 h-6 bg-primary rounded-full" />
+              Active Collaborations
+            </h2>
             <div className="space-y-4">
               {activeCollaborations.map((collab) => (
                 <Link
                   key={collab.id}
                   href={`/collaborations/${collab.id}`}
-                  className="block bg-white border border-gray-200 hover:border-blue-300 hover:shadow-lg rounded-lg p-6 transition-all group"
+                  className="block bg-card border border-border hover:border-primary/50 hover:shadow-lg rounded-lg p-6 transition-all group"
                 >
                   <div className="flex items-start justify-between mb-4">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors truncate">
                         {collab.planTaskTitle}
                       </h3>
-                      <p className="text-sm text-gray-600 mt-1">
-                        <span className="font-semibold">{collab.user1Name}</span> & <span className="font-semibold">{collab.user2Name}</span>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        <span className="font-semibold text-foreground">{collab.user1Name}</span>
+                        <span className="text-muted-foreground"> & </span>
+                        <span className="font-semibold text-foreground">{collab.user2Name}</span>
                       </p>
                     </div>
                     {getStatusBadge(collab.status, collab.submissionCount)}
                   </div>
 
-                  <div className="flex items-center justify-between text-sm text-gray-600">
-                    <div>
+                  <div className="flex items-center justify-between text-sm text-muted-foreground pt-3 border-t border-border">
+                    <div className="flex items-center gap-1">
                       <span>{collab.submissionCount} of 2 submissions</span>
+                      <div className="flex gap-1 ml-2">
+                        {[0, 1].map((i) => (
+                          <div
+                            key={i}
+                            className={`w-2 h-2 rounded-full ${
+                              i < collab.submissionCount
+                                ? 'bg-primary'
+                                : 'bg-muted'
+                            }`}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <div className="text-blue-600 font-semibold group-hover:translate-x-1 transition-transform">
+                    <div className="text-primary font-semibold group-hover:translate-x-1 transition-transform">
                       View Details →
                     </div>
                   </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
         {/* Completed Collaborations */}
         {completedCollaborations.length > 0 && (
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Completed Collaborations</h2>
+          <section>
+            <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
+              <CheckCircle2 className="w-6 h-6 text-green-600 dark:text-green-400" />
+              Completed
+            </h2>
             <div className="space-y-4">
               {completedCollaborations.map((collab) => (
                 <Link
                   key={collab.id}
                   href={`/collaborations/${collab.id}`}
-                  className="block bg-white border border-gray-200 hover:border-green-300 hover:shadow-lg rounded-lg p-6 transition-all group opacity-75"
+                  className="block bg-card border border-border hover:border-green-600/30 hover:shadow-md rounded-lg p-6 transition-all group opacity-80 hover:opacity-100"
                 >
                   <div className="flex items-start justify-between mb-4">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-bold text-gray-900 group-hover:text-green-600 transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-lg font-bold text-foreground group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors truncate">
                         {collab.planTaskTitle}
                       </h3>
-                      <p className="text-sm text-gray-600 mt-1">
-                        <span className="font-semibold">{collab.user1Name}</span> & <span className="font-semibold">{collab.user2Name}</span>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        <span className="font-semibold text-foreground">{collab.user1Name}</span>
+                        <span className="text-muted-foreground"> & </span>
+                        <span className="font-semibold text-foreground">{collab.user2Name}</span>
                       </p>
                     </div>
                     {getStatusBadge(collab.status, collab.submissionCount)}
                   </div>
 
-                  <div className="text-sm text-gray-600">
-                    Completed on {new Date(collab.updatedAt).toLocaleDateString()}
+                  <div className="flex items-center justify-between text-sm text-muted-foreground pt-3 border-t border-border">
+                    <div>
+                      Completed {new Date(collab.updatedAt).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric'
+                      })}
+                    </div>
+                    <div className="text-green-600 dark:text-green-400 font-semibold">
+                      Review →
+                    </div>
                   </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
         {/* Empty State */}
         {collaborations.length === 0 && !error && (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
-            <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No Collaborations Yet</h3>
-            <p className="text-gray-600 mb-6">
-              Create your first collaboration by importing a plan and selecting a task to work on with your partner
+          <div className="bg-card border-2 border-dashed border-border rounded-lg p-12 text-center">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary/20 mb-4">
+              <Users className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h3 className="text-xl font-bold text-foreground mb-2">No Collaborations Yet</h3>
+            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+              Create your first collaboration by importing a learning plan and selecting a task to work on with a partner
             </p>
             <Link
               href="/plans"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-semibold transition-colors"
             >
               <Plus className="w-5 h-5" />
               Import Plan & Start
@@ -231,6 +267,6 @@ export default function CollaborationsPage() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
