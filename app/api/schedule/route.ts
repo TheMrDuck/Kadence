@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
 import { getSchedule } from '@/lib/data'
+import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,8 +10,7 @@ const UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        const userId = await requireAuth(request)
 
         const data = await getSchedule(userId)
 
@@ -42,8 +42,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', dayOfWeek, title, startTime, endTime, type } = body
+        const { dayOfWeek, title, startTime, endTime, type } = body
 
         const scheduleItem = await prisma.scheduleItem.create({
             data: {

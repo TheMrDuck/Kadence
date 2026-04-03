@@ -21,22 +21,21 @@ import { requireAuth } from '@/lib/auth'
 // GET /api/lifecycle - Get lifecycle analysis or check-in history
 export async function GET(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { searchParams } = new URL(request.url)
         const checkinsMode = searchParams.get('checkins')
 
         // Return check-in history for cross-device sync
         if (checkinsMode === 'true') {
-            const userId = 'default-user'
             const logs = await prisma.activityLog.findMany({
                 where: {
                     userId,
                     action: 'DAILY_CHECKIN',
                 },
                 orderBy: { createdAt: 'desc' },
-                take: 90, // Last ~3 months of check-ins
+                take: 90,
             })
 
-            // Extract unique dates from metadata
             const dates = logs
                 .map((log: any) => {
                     const meta = log.metadata as any
@@ -44,7 +43,6 @@ export async function GET(request: NextRequest) {
                 })
                 .filter((d: string | null): d is string => d !== null)
 
-            // Deduplicate dates
             const uniqueDates = [...new Set(dates)]
 
             return NextResponse.json({
@@ -52,8 +50,6 @@ export async function GET(request: NextRequest) {
                 data: { dates: uniqueDates },
             })
         }
-
-        const userId = await requireAuth(request)
 
         const report = await analyzeAndSuggest(userId)
         const adaptation = await generateWeeklyAdaptationAdvice(userId)
@@ -77,12 +73,12 @@ export async function GET(request: NextRequest) {
 // POST /api/lifecycle - Perform lifecycle actions
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
         const { action, date } = body
 
-        // Check-in action - doesn't require auth, can be called from mobile
+        // Check-in action - uses authenticated userId
         if (action === 'checkin') {
-            const userId = 'default-user'
             const checkInDate = date || new Date().toISOString().split('T')[0]
             
             try {
@@ -98,14 +94,6 @@ export async function POST(request: NextRequest) {
             }
             
             return NextResponse.json({ success: true, message: 'Check-in synced' })
-        }
-
-        // Other actions require auth
-        let userId = 'default-user'
-        try {
-            userId = await requireAuth(request)
-        } catch {
-            // Use default user if not authenticated
         }
 
         switch (action) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 
 interface BlockOrder {
     id: string
@@ -9,10 +10,24 @@ interface BlockOrder {
 // POST - Reorder blocks (bulk reorder)
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { blocks } = await request.json() as { blocks: BlockOrder[] }
 
         if (!blocks || !Array.isArray(blocks)) {
             return NextResponse.json({ success: false, error: 'Invalid blocks data' }, { status: 400 })
+        }
+
+        // Verify ownership of all blocks
+        const blockIds = blocks.map(b => b.id)
+        const existingBlocks = await prisma.dailyBlock.findMany({
+            where: { id: { in: blockIds } },
+            include: { goal: true }
+        })
+
+        for (const block of existingBlocks) {
+            if (block.goal?.userId !== userId) {
+                return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 })
+            }
         }
 
         await prisma.$transaction(
@@ -34,17 +49,29 @@ export async function POST(request: NextRequest) {
 // PATCH - Reorder single block relative to another
 export async function PATCH(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { blockId, targetBlockId } = await request.json()
 
         if (!blockId || !targetBlockId) {
             return NextResponse.json({ success: false, error: 'Missing blockId or targetBlockId' }, { status: 400 })
         }
 
-        const sourceBlock = await prisma.dailyBlock.findUnique({ where: { id: blockId } })
-        const targetBlock = await prisma.dailyBlock.findUnique({ where: { id: targetBlockId } })
+        const sourceBlock = await prisma.dailyBlock.findUnique({ 
+            where: { id: blockId },
+            include: { goal: true }
+        })
+        const targetBlock = await prisma.dailyBlock.findUnique({ 
+            where: { id: targetBlockId },
+            include: { goal: true }
+        })
 
         if (!sourceBlock || !targetBlock) {
             return NextResponse.json({ success: false, error: 'Block not found' }, { status: 404 })
+        }
+
+        // Verify ownership
+        if (sourceBlock.goal?.userId !== userId || targetBlock.goal?.userId !== userId) {
+            return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 })
         }
 
         if (sourceBlock.dayOfWeek !== targetBlock.dayOfWeek) {

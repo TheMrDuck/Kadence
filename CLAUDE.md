@@ -106,3 +106,40 @@
 4. Service worker will auto-update in background
 5. Verify console clear on next visit
 
+## 🔐 Security Audit - Critical Issues Identified
+
+**Status**: 🔴 CRITICAL - 31 vulnerabilities found, 8 are catastrophic  
+**Date**: April 3, 2026
+
+### Summary
+Multi-user system has critical vulnerabilities allowing users to access/modify ANY other user's data through:
+1. Query parameter user override (userId passed as ?userId=OTHER_USER_ID)
+2. Missing ownership validation on PATCH/DELETE endpoints
+3. Unprotected endpoints with no authentication
+4. Exposed secrets in .env file
+
+### What Was Fixed ✅
+1. **lib/auth.ts** - Removed hardcoded 'default-user' fallbacks (all 5 functions)
+2. **lib/rateLimit.ts** - New rate limiting utility (5 attempts per 15 min)
+3. **app/api/auth/login/route.ts** - Rate limiting on login endpoint
+
+**Build Status**: ✅ All fixes passing
+
+### Critical Issues Remaining ⏳
+1. **Query Parameter Override** (10+ endpoints) - Users can access other users' data by passing ?userId parameter
+2. **Missing Ownership Checks** (8+ endpoints) - Authenticated users can modify other users' resources
+3. **Unprotected Endpoints** (3+ endpoints) - Some endpoints have no authentication at all
+4. **Exposed Secrets** - JWT_SECRET and ACCESS_PIN in .env need rotation
+
+**Timeline**: Phase 1 fixes required before production deployment (est. 3-4 hours)
+
+### Security Documentation
+See project root for:
+- `QUICK_REFERENCE.md` - Start here for quick overview
+- `SECURITY_AUDIT_REPORT.md` - Full audit findings
+- `security-remediation-guide.md` - Exact code fixes with examples
+- `security-fixes-summary.md` - What was fixed + timeline
+- `deployment-security-checklist.md` - 100+ items before deployment
+
+**⚠️ DO NOT DEPLOY TO PRODUCTION WITHOUT COMPLETING PHASE 1 FIXES**
+

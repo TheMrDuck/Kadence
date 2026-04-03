@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { differenceInDays, startOfDay } from 'date-fns'
+import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        const userId = await requireAuth(request)
 
         const now = startOfDay(new Date())
 
@@ -61,8 +61,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', subject, examDate, examType = 'mid' } = body
+        const { subject, examDate, examType = 'mid' } = body
 
         if (!subject || !examDate) {
             return NextResponse.json(
@@ -101,10 +102,34 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
         const { examId, isCompleted } = body
 
-        const exam = await prisma.exam.update({
+        if (!examId) {
+            return NextResponse.json(
+                { success: false, error: 'examId is required' },
+                { status: 400 }
+            )
+        }
+
+        // Verify ownership
+        const exam = await prisma.exam.findUnique({ where: { id: examId } })
+        if (!exam) {
+            return NextResponse.json(
+                { success: false, error: 'Exam not found' },
+                { status: 404 }
+            )
+        }
+
+        if (exam.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
+            )
+        }
+
+        const updated = await prisma.exam.update({
             where: {
                 id: examId,
             },
@@ -116,7 +141,7 @@ export async function PATCH(request: NextRequest) {
 
         return NextResponse.json({
             success: true,
-            data: exam,
+            data: updated,
         })
     } catch (error) {
         console.error('Error updating exam:', error)
@@ -132,6 +157,7 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
         const examId = searchParams.get('examId')
 
@@ -142,6 +168,22 @@ export async function DELETE(request: NextRequest) {
                     error: 'Exam ID is required',
                 },
                 { status: 400 }
+            )
+        }
+
+        // Verify ownership
+        const exam = await prisma.exam.findUnique({ where: { id: examId } })
+        if (!exam) {
+            return NextResponse.json(
+                { success: false, error: 'Exam not found' },
+                { status: 404 }
+            )
+        }
+
+        if (exam.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 

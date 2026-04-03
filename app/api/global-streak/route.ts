@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 import { calculateGlobalStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 import { startOfWeek, addDays, format } from 'date-fns'
 
@@ -7,8 +8,7 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        const userId = await requireAuth(request)
 
         // Fetch all activity streaks
         const [learningStreaks, courseStreaks, translationTask] = await Promise.all([

@@ -69,7 +69,7 @@ async function getStreakSettings(userId: string): Promise<StreakSettingsResult> 
     }
 }
 
-export async function calculateDailyStreak(userId: string = DEFAULT_USER_ID): Promise<StreakResult> {
+export async function calculateDailyStreak(userId: string): Promise<StreakResult> {
     const settings = await getStreakSettings(userId)
     const today = getUserDateString()
     const yesterday = getYesterdayString()
@@ -182,7 +182,7 @@ export async function calculateDailyStreak(userId: string = DEFAULT_USER_ID): Pr
 }
 
 export async function recordDailyCompletion(
-    userId: string = DEFAULT_USER_ID,
+    userId: string,
     tasksCompleted: number,
     totalTasks: number,
     categoriesAttempted: string[] = [],
@@ -275,14 +275,14 @@ export async function updateCategoryStreak(userId: string, category: string): Pr
     })
 }
 
-export async function getCategoryStreaks(userId: string = DEFAULT_USER_ID) {
+export async function getCategoryStreaks(userId: string) {
     return prisma.categoryStreak.findMany({
         where: { userId },
         orderBy: { currentStreak: 'desc' },
     })
 }
 
-export async function getStreakStatus(userId: string = DEFAULT_USER_ID) {
+export async function getStreakStatus(userId: string): Promise<any> {
     const [dailyStreak, categoryStreaks, settings, recentCompletions] = await Promise.all([
         calculateDailyStreak(userId),
         getCategoryStreaks(userId),
@@ -317,7 +317,7 @@ export async function getStreakStatus(userId: string = DEFAULT_USER_ID) {
     }
 }
 
-export async function checkAndResetStaleStreaks(userId: string = DEFAULT_USER_ID): Promise<{
+export async function checkAndResetStaleStreaks(userId: string): Promise<{
     dailyStreakReset: boolean
     categoryStreaksReset: number
 }> {
@@ -358,7 +358,7 @@ export async function checkAndResetStaleStreaks(userId: string = DEFAULT_USER_ID
 }
 
 export async function updateStreakSettings(
-    userId: string = DEFAULT_USER_ID,
+    userId: string,
     settings: Partial<{
         minCompletionRate: number
         minTasks: number

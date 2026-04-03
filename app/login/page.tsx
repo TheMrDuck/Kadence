@@ -18,14 +18,21 @@ export default function LoginPage() {
         setLoading(true)
         setError('')
 
+        // Email is always required
+        if (!email || email.trim() === '') {
+            setError('Email is required')
+            setLoading(false)
+            return
+        }
+
         try {
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     pin,
-                    email: mode === 'signup' ? email : undefined,
-                    name: mode === 'signup' ? name : undefined,
+                    email: email.trim().toLowerCase(),
+                    name: mode === 'signup' ? (name?.trim() || 'User') : undefined,
                 }),
             })
 
@@ -102,36 +109,38 @@ export default function LoginPage() {
                     {/* Form */}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {mode === 'signup' && (
-                            <>
-                                <div>
-                                    <label className="block text-sm font-semibold text-foreground mb-2">
-                                        Full Name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                        placeholder="John Doe"
-                                        className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-                                        required={mode === 'signup'}
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-semibold text-foreground mb-2">
-                                        Email Address
-                                    </label>
-                                    <input
-                                        type="email"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        placeholder="you@example.com"
-                                        className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-                                        required={mode === 'signup'}
-                                    />
-                                </div>
-                            </>
+                            <div>
+                                <label className="block text-sm font-semibold text-foreground mb-2">
+                                    Full Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    placeholder="John Doe"
+                                    className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    required={mode === 'signup'}
+                                />
+                            </div>
                         )}
+
+                        {/* Email - Always Required */}
+                        <div>
+                            <label className="block text-sm font-semibold text-foreground mb-2">
+                                Email Address
+                            </label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="you@example.com"
+                                className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                required
+                            />
+                            <p className="text-xs text-muted-foreground mt-1.5">
+                                {mode === 'login' ? 'Enter your email to sign in' : 'Create a unique account'}
+                            </p>
+                        </div>
 
                         <div>
                             <label className="block text-sm font-semibold text-foreground mb-2">

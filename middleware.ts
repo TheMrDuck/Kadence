@@ -7,6 +7,16 @@ if (!JWT_SECRET) {
     throw new Error('JWT_SECRET environment variable is required')
 }
 
+// Security headers to apply to all responses
+const securityHeaders = {
+    'X-DNS-Prefetch-Control': 'on',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'X-XSS-Protection': '1; mode=block',
+}
+
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
 
@@ -39,18 +49,25 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/', request.url))
     }
 
-    return NextResponse.next()
+    // Apply security headers to all responses
+    const response = NextResponse.next()
+    Object.entries(securityHeaders).forEach(([key, value]) => {
+        response.headers.set(key, value)
+    })
+
+    // Add Content-Security-Policy for API routes
+    if (pathname.startsWith('/api/')) {
+        response.headers.set(
+            'Content-Security-Policy',
+            "default-src 'none'; frame-ancestors 'none';"
+        )
+    }
+
+    return response
 }
 
 export const config = {
     matcher: [
-        /*
-         * Match all request paths except for the ones starting with:
-         * - api (except api/auth/login which is handled manually above, but good to keep open)
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         */
         '/((?!_next/static|_next/image|favicon.ico).*)',
     ],
 }

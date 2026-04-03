@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        const userId = await requireAuth(request)
 
         // Fetch all technical courses with their streaks
         const courses = await prisma.technicalCourse.findMany({
@@ -81,8 +81,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', technicalCourseId, progress } = body
+        const { technicalCourseId, progress } = body
 
         // Get the technical course and its streak
         const course = await prisma.technicalCourse.findUnique({
@@ -101,6 +102,14 @@ export async function POST(request: NextRequest) {
                     error: 'Technical course not found',
                 },
                 { status: 404 }
+            )
+        }
+
+        // Ownership check - verify user owns this course
+        if (course.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 

@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { startOfDay, subDays, addDays } from 'date-fns'
+import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
-
-const USER_ID = 'default-user'
 
 // Default quest templates
 const DAILY_QUEST_TEMPLATES = [
@@ -28,8 +27,8 @@ const MASTERY_QUEST_TEMPLATES = [
 
 export async function GET(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || USER_ID
         const type = searchParams.get('type') // "daily" or "mastery"
 
         const whereClause: { userId: string; isActive: boolean; type?: string } = { userId, isActive: true }
@@ -90,9 +89,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
         const { action, questId, questData } = body
-        const userId = USER_ID
 
         if (action === 'generate') {
             // Generate daily quests if needed
@@ -262,9 +261,9 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
         const questId = searchParams.get('id')
-        const userId = searchParams.get('userId') || USER_ID
 
         if (questId) {
             await prisma.quest.delete({ where: { id: questId, userId } })

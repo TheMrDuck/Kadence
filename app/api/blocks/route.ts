@@ -10,13 +10,13 @@ import { recordDailyCompletion } from '@/lib/services/streaks'
 // GET - Fetch blocks for a date range
 export async function GET(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
         const startDate = searchParams.get('startDate')
         const endDate = searchParams.get('endDate')
 
         // Build where clause
-        const where: any = {}
+        const where: any = { userId }
         
         if (startDate && endDate) {
             where.date = {
@@ -86,6 +86,14 @@ export async function PATCH(request: NextRequest) {
             )
         }
 
+        // Ownership check - verify user owns the associated goal
+        if (block.goal?.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
+            )
+        }
+
         // Update block completion status
         const updatedBlock = await prisma.dailyBlock.update({
             where: { id: blockId },
@@ -147,7 +155,6 @@ export async function PATCH(request: NextRequest) {
         // Record daily completion for streak tracking
         if (isCompleted && block.weeklyPlan) {
             const today = new Date().toISOString().split('T')[0]
-            const userId = await requireAuth(request).catch(() => 'default-user')
             
             // Get all blocks for today
             const todayBlocks = await prisma.dailyBlock.findMany({
@@ -196,6 +203,7 @@ export async function PATCH(request: NextRequest) {
 // PUT - Reschedule a block to a different date
 export async function PUT(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { blockId, targetDate, dateString, dayOfWeek: clientDayOfWeek } = await request.json()
 
         if (!blockId || (!targetDate && !dateString)) {
@@ -207,12 +215,21 @@ export async function PUT(request: NextRequest) {
 
         const block = await prisma.dailyBlock.findUnique({
             where: { id: blockId },
+            include: { goal: true, weeklyPlan: true }
         })
 
         if (!block) {
             return NextResponse.json(
                 { success: false, error: 'Block not found' },
                 { status: 404 }
+            )
+        }
+
+        // Ownership check - verify user owns the associated goal
+        if (block.goal?.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 

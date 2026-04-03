@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        const userId = await requireAuth(request)
 
         // Fetch all learning paths with their streaks
         const learningPaths = await prisma.learningPath.findMany({
@@ -69,8 +69,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', learningPathId, progress } = body
+        const { learningPathId, progress } = body
 
         // Get the learning path and its streak
         const learningPath = await prisma.learningPath.findUnique({
@@ -89,6 +90,14 @@ export async function POST(request: NextRequest) {
                     error: 'Learning path not found',
                 },
                 { status: 404 }
+            )
+        }
+
+        // Ownership check
+        if (learningPath.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 

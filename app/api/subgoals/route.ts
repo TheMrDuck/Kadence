@@ -7,10 +7,12 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 
 // PATCH /api/subgoals - Toggle subtask completion
 export async function PATCH(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { subGoalId, isCompleted } = await request.json()
 
         if (!subGoalId) {
@@ -20,18 +22,29 @@ export async function PATCH(request: NextRequest) {
             )
         }
 
+        const existing = await prisma.subGoal.findUnique({ 
+            where: { id: subGoalId },
+            include: { goal: true }
+        })
+        
+        if (!existing) {
+            return NextResponse.json(
+                { success: false, error: 'SubGoal not found' },
+                { status: 404 }
+            )
+        }
+
+        // Ownership check
+        if (existing.goal?.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
+            )
+        }
+
         const now = new Date()
 
         if (isCompleted) {
-            // Check if already completed today
-            const existing = await prisma.subGoal.findUnique({ where: { id: subGoalId } })
-            if (!existing) {
-                return NextResponse.json(
-                    { success: false, error: 'SubGoal not found' },
-                    { status: 404 }
-                )
-            }
-
             // Calculate streak
             const lastCompleted = existing.lastCompletedAt
             let newStreak = 1
@@ -45,13 +58,10 @@ export async function PATCH(request: NextRequest) {
                 lastDateDay.setHours(0, 0, 0, 0)
 
                 if (lastDateDay.getTime() === yesterday.getTime()) {
-                    // Completed yesterday - continue streak
                     newStreak = existing.currentStreak + 1
                 } else if (lastDateDay.getTime() === new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) {
-                    // Already completed today - keep streak
                     newStreak = existing.currentStreak
                 }
-                // Otherwise streak resets to 1
             }
 
             const updated = await prisma.subGoal.update({
@@ -66,7 +76,6 @@ export async function PATCH(request: NextRequest) {
 
             return NextResponse.json({ success: true, data: updated })
         } else {
-            // Undo completion
             const updated = await prisma.subGoal.update({
                 where: { id: subGoalId },
                 data: {
@@ -89,6 +98,7 @@ export async function PATCH(request: NextRequest) {
 // POST /api/subgoals - Add a new subtask
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { goalId, name, description } = await request.json()
 
         if (!goalId || !name) {
@@ -98,7 +108,22 @@ export async function POST(request: NextRequest) {
             )
         }
 
-        // Get current max order
+        // Verify ownership of the parent goal
+        const goal = await prisma.goal.findUnique({ where: { id: goalId } })
+        if (!goal) {
+            return NextResponse.json(
+                { success: false, error: 'Goal not found' },
+                { status: 404 }
+            )
+        }
+
+        if (goal.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
+            )
+        }
+
         const maxOrder = await prisma.subGoal.findFirst({
             where: { goalId },
             orderBy: { order: 'desc' },
@@ -127,6 +152,7 @@ export async function POST(request: NextRequest) {
 // DELETE /api/subgoals - Remove a subtask
 export async function DELETE(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const { searchParams } = new URL(request.url)
         const subGoalId = searchParams.get('id')
 
@@ -134,6 +160,26 @@ export async function DELETE(request: NextRequest) {
             return NextResponse.json(
                 { success: false, error: 'id is required' },
                 { status: 400 }
+            )
+        }
+
+        // Verify ownership before deletion
+        const existing = await prisma.subGoal.findUnique({
+            where: { id: subGoalId },
+            include: { goal: true }
+        })
+
+        if (!existing) {
+            return NextResponse.json(
+                { success: false, error: 'SubGoal not found' },
+                { status: 404 }
+            )
+        }
+
+        if (existing.goal?.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 

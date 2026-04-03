@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth } from '@/lib/auth'
 import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        const userId = await requireAuth(request)
 
         // Fetch the translation task
         let translationTask = await prisma.translationTask.findFirst({
@@ -76,8 +76,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
-        const { userId = 'default-user', taskId } = body
+        const { taskId } = body
 
         // Get the translation task
         const task = await prisma.translationTask.findUnique({

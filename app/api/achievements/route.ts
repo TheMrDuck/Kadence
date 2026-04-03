@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getUserFromRequest } from "@/lib/auth";
+import { requireAuth } from "@/lib/auth";
 import {
   getUserAchievements,
   getAchievementProgress,
@@ -7,17 +7,10 @@ import {
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getUserFromRequest(req);
-    if (!user) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
+    const userId = await requireAuth(req);
 
     const { searchParams } = new URL(req.url);
-    const type = searchParams.get("type") || "achievements"; // "achievements" or "progress"
-    const userId = searchParams.get("userId") || user.userId;
+    const type = searchParams.get("type") || "achievements";
 
     let result;
 

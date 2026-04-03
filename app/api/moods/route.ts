@@ -1,16 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { startOfDay, subDays } from 'date-fns'
+import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
-const USER_ID = 'default-user'
-
 export async function GET(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
         const days = parseInt(searchParams.get('days') || '30')
-        const userId = searchParams.get('userId') || USER_ID
 
         const startDate = startOfDay(subDays(new Date(), days))
 
@@ -63,9 +62,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const body = await request.json()
         const { mood, note, energyLevel, date } = body
-        const userId = USER_ID
 
         if (!mood || mood < 1 || mood > 5) {
             return NextResponse.json(
@@ -116,8 +115,8 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
     try {
+        const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || USER_ID
         const date = searchParams.get('date')
 
         if (date) {

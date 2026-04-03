@@ -101,3 +101,10 @@ coverage/
 test-results/
 junit.xml
 
+# Security Documentation (local reference only, not committed)
+QUICK_REFERENCE.md
+SECURITY_AUDIT_REPORT.md
+security-remediation-guide.md
+security-fixes-summary.md
+deployment-security-checklist.md
+

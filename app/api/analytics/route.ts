@@ -1,13 +1,12 @@
 import { cache } from "react";
 import { NextRequest, NextResponse } from "next/server";
-import { getUserFromRequest } from "@/lib/auth";
+import { requireAuth } from "@/lib/auth";
 import {
   getUserAnalytics,
   getTopPerformers,
   getUserPerformanceHistory,
 } from "@/lib/services/analytics";
 
-// Wrap analytics functions with React.cache() for per-request deduplication
 const getCachedUserAnalytics = cache((userId: string) =>
   getUserAnalytics(userId)
 );
@@ -20,17 +19,10 @@ const getCachedUserPerformanceHistory = cache((userId: string) =>
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getUserFromRequest(req);
-    if (!user) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
+    const userId = await requireAuth(req);
 
     const { searchParams } = new URL(req.url);
-    const type = searchParams.get("type") || "user"; // "user", "top", "history"
-    const userId = searchParams.get("userId") || user.userId;
+    const type = searchParams.get("type") || "user";
 
     let result;
 

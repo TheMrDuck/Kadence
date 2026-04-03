@@ -1,8 +1,11 @@
-import { jwtVerify, SignJWT } from 'jose'
+import { jwtVerify, SignJWT, jwtDecrypt } from 'jose'
 import { cookies } from 'next/headers'
 import { NextRequest } from 'next/server'
+import { randomUUID } from 'crypto'
 
 const JWT_SECRET = process.env.JWT_SECRET
+const JWT_EXPIRY = '1h' // Short-lived access token
+const REFRESH_EXPIRY = '7d' // Refresh token valid for 7 days
 
 export interface AuthUser {
     userId: string
@@ -14,6 +17,15 @@ export interface UserJWTPayload {
     email?: string
     name?: string
     authenticated: boolean
+    tokenId?: string // For token rotation
+    type?: 'access' | 'refresh'
+}
+
+/**
+ * Generate a unique token ID for tracking
+ */
+function generateTokenId(): string {
+    return randomUUID()
 }
 
 /**
@@ -29,7 +41,13 @@ export async function getUserIdFromCookies(): Promise<AuthUser> {
 
     try {
         const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
-        const userId = (payload.userId as string) || 'default-user'
+        
+        const userId = payload.userId as string
+        if (!userId) {
+            console.warn('JWT missing userId claim')
+            return { userId: '', authenticated: false }
+        }
+        
         return { userId, authenticated: true }
     } catch {
         return { userId: '', authenticated: false }
@@ -49,11 +67,20 @@ export async function getUserFromCookies(): Promise<UserJWTPayload | null> {
 
     try {
         const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
+        
+        const userId = payload.userId as string
+        if (!userId) {
+            console.warn('JWT missing userId claim')
+            return null
+        }
+        
         return {
-            userId: (payload.userId as string) || 'default-user',
+            userId,
             email: payload.email as string,
             name: payload.name as string,
             authenticated: true,
+            tokenId: payload.tokenId as string,
+            type: payload.type as 'access' | 'refresh',
         }
     } catch {
         return null
@@ -72,7 +99,13 @@ export async function getUserIdFromRequest(request: NextRequest): Promise<AuthUs
 
     try {
         const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
-        const userId = (payload.userId as string) || 'default-user'
+        
+        const userId = payload.userId as string
+        if (!userId) {
+            console.warn('JWT missing userId claim')
+            return { userId: '', authenticated: false }
+        }
+        
         return { userId, authenticated: true }
     } catch {
         return { userId: '', authenticated: false }
@@ -91,11 +124,20 @@ export async function getUserFromRequest(request: NextRequest): Promise<UserJWTP
 
     try {
         const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
+        
+        const userId = payload.userId as string
+        if (!userId) {
+            console.warn('JWT missing userId claim')
+            return null
+        }
+        
         return {
-            userId: (payload.userId as string) || 'default-user',
+            userId,
             email: payload.email as string,
             name: payload.name as string,
             authenticated: true,
+            tokenId: payload.tokenId as string,
+            type: payload.type as 'access' | 'refresh',
         }
     } catch {
         return null
@@ -114,23 +156,104 @@ export async function requireAuth(request: NextRequest): Promise<string> {
 
     try {
         const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
-        return (payload.userId as string) || 'default-user'
-    } catch {
+        
+        // Reject refresh tokens as access tokens
+        if (payload.type === 'refresh') {
+            throw new Error('Invalid token type')
+        }
+        
+        const userId = payload.userId as string
+        if (!userId) {
+            throw new Error('Invalid token: missing userId')
+        }
+        
+        return userId
+    } catch (error) {
         throw new Error('Unauthorized')
     }
 }
 
 /**
- * Create JWT token with user data
+ * Create JWT access token with user data
  */
-export async function createJWT(payload: UserJWTPayload): Promise<string> {
+export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type'>): Promise<string> {
     if (!JWT_SECRET) {
         throw new Error('JWT_SECRET not configured')
     }
 
-    return new SignJWT(payload as any)
+    const tokenId = generateTokenId()
+
+    return new SignJWT({ ...payload, tokenId, type: 'access' } as any)
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
-        .setExpirationTime('30d')
+        .setExpirationTime(JWT_EXPIRY)
         .sign(new TextEncoder().encode(JWT_SECRET))
+}
+
+/**
+ * Create JWT refresh token for token rotation
+ */
+export async function createRefreshToken(payload: Omit<UserJWTPayload, 'tokenId' | 'type'>): Promise<string> {
+    if (!JWT_SECRET) {
+        throw new Error('JWT_SECRET not configured')
+    }
+
+    const tokenId = generateTokenId()
+
+    return new SignJWT({ ...payload, tokenId, type: 'refresh' } as any)
+        .setProtectedHeader({ alg: 'HS256' })
+        .setIssuedAt()
+        .setExpirationTime(REFRESH_EXPIRY)
+        .sign(new TextEncoder().encode(JWT_SECRET))
+}
+
+/**
+ * Verify if a token is a valid refresh token
+ */
+export async function verifyRefreshToken(token: string): Promise<UserJWTPayload | null> {
+    if (!JWT_SECRET) {
+        return null
+    }
+
+    try {
+        const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
+        
+        if (payload.type !== 'refresh') {
+            return null
+        }
+        
+        const userId = payload.userId as string
+        if (!userId) {
+            return null
+        }
+        
+        return {
+            userId,
+            email: payload.email as string,
+            name: payload.name as string,
+            authenticated: true,
+            tokenId: payload.tokenId as string,
+            type: 'refresh',
+        }
+    } catch {
+        return null
+    }
+}
+
+/**
+ * Refresh access token using refresh token
+ */
+export async function refreshAccessToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string } | null> {
+    const payload = await verifyRefreshToken(refreshToken)
+    if (!payload) {
+        return null
+    }
+
+    const { tokenId, type, ...userData } = payload
+    
+    // Generate new tokens (rotation)
+    const accessToken = await createJWT(userData)
+    const newRefreshToken = await createRefreshToken(userData)
+
+    return { accessToken, refreshToken: newRefreshToken }
 }
