@@ -6,7 +6,6 @@
 import { prisma } from '@/lib/prisma'
 import { differenceInDays, format, startOfDay, parseISO } from 'date-fns'
 
-const DEFAULT_USER_ID = 'default-user'
 const DEFAULT_GRACE_PERIOD = 1 // 1 day grace like Duolingo
 
 export interface StreakResult {
