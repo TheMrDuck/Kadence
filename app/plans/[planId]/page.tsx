@@ -115,56 +115,56 @@ export default function PlanDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <main className="min-h-screen bg-background text-foreground flex items-center justify-center transition-colors duration-300">
         <div className="text-center">
-          <Loader className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading plan...</p>
+          <Loader className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading plan...</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!plan) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
-        <Link href="/plans" className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6">
+      <main className="min-h-screen bg-background text-foreground p-6 transition-colors duration-300">
+        <Link href="/plans" className="flex items-center gap-2 text-primary hover:text-primary/80 mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" />
           Back to Plans
         </Link>
-        <div className="bg-white rounded-lg shadow p-8 text-center">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-gray-900 mb-2">Plan Not Found</h1>
-          <p className="text-gray-600">The plan you're looking for doesn't exist.</p>
+        <div className="bg-card rounded-lg shadow border border-border p-8 text-center">
+          <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+          <h1 className="text-xl font-bold text-foreground mb-2">Plan Not Found</h1>
+          <p className="text-muted-foreground">The plan you're looking for doesn't exist.</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <main className="min-h-screen bg-background text-foreground p-6 transition-colors duration-300">
       {/* Header */}
-      <div className="mb-8">
-        <Link href="/plans" className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-4">
+      <div className="mb-8 animate-fade-in">
+        <Link href="/plans" className="flex items-center gap-2 text-primary hover:text-primary/80 mb-4 transition-colors">
           <ArrowLeft className="w-4 h-4" />
           Back to Plans
         </Link>
 
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">{plan.name}</h1>
+            <h1 className="text-3xl font-bold text-foreground">{plan.name}</h1>
             {plan.description && (
-              <p className="text-gray-600 mt-2">{plan.description}</p>
+              <p className="text-muted-foreground mt-2">{plan.description}</p>
             )}
-            <div className="text-sm text-gray-500 mt-3">
+            <div className="text-sm text-muted-foreground mt-3">
               Created {new Date(plan.createdAt).toLocaleDateString()} •{' '}
               {plan.weeks.length} weeks • {plan.weeks.reduce((acc, w) => acc + w.projects.length, 0)} projects
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-shrink-0">
             <button
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-card text-foreground border border-border rounded-lg hover:bg-muted transition-colors font-medium"
               title="Export plan as JSON"
             >
               <Download className="w-4 h-4" />
@@ -173,7 +173,7 @@ export default function PlanDetailPage() {
             <button
               onClick={handleDelete}
               disabled={deleting}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-destructive hover:bg-destructive/90 disabled:bg-muted disabled:text-muted-foreground text-destructive-foreground rounded-lg font-medium transition-colors"
             >
               {deleting ? (
                 <>
@@ -202,10 +202,10 @@ export default function PlanDetailPage() {
       )}
 
       {/* Stats Section */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="text-gray-600 text-sm font-medium mb-2">Total Time</div>
-          <div className="text-2xl font-bold text-gray-900">
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 animate-slide-up">
+        <div className="bg-card rounded-lg shadow border border-border p-6 hover:shadow-md transition-shadow">
+          <div className="text-muted-foreground text-sm font-medium mb-2">Total Time</div>
+          <div className="text-2xl font-bold text-foreground">
             {plan.weeks.reduce((acc, w) => {
               return (
                 acc +
@@ -221,18 +221,18 @@ export default function PlanDetailPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="text-gray-600 text-sm font-medium mb-2">Tasks</div>
-          <div className="text-2xl font-bold text-gray-900">
+        <div className="bg-card rounded-lg shadow border border-border p-6 hover:shadow-md transition-shadow">
+          <div className="text-muted-foreground text-sm font-medium mb-2">Tasks</div>
+          <div className="text-2xl font-bold text-foreground">
             {plan.weeks.reduce((acc, w) => {
               return acc + w.projects.reduce((p_acc, p) => p_acc + p.tasks.length, 0);
             }, 0)}
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="text-gray-600 text-sm font-medium mb-2">Skills to Learn</div>
-          <div className="text-2xl font-bold text-gray-900">
+        <div className="bg-card rounded-lg shadow border border-border p-6 hover:shadow-md transition-shadow">
+          <div className="text-muted-foreground text-sm font-medium mb-2">Skills to Learn</div>
+          <div className="text-2xl font-bold text-foreground">
             {new Set(
               plan.weeks.flatMap((w) =>
                 w.projects.flatMap((p) => p.skillsLearned)
@@ -241,6 +241,6 @@ export default function PlanDetailPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -73,19 +73,19 @@ const PlanBrowser: React.FC<ExternalPlanBrowserProps> = ({
   if (isLoading) {
     return (
       <div className="space-y-4 p-6">
-        <div className="h-8 bg-gray-200 rounded animate-pulse" />
-        <div className="h-6 bg-gray-200 rounded animate-pulse" />
-        <div className="h-6 bg-gray-200 rounded animate-pulse" />
+        <div className="h-8 bg-muted rounded animate-pulse" />
+        <div className="h-6 bg-muted rounded animate-pulse" />
+        <div className="h-6 bg-muted rounded animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 bg-white rounded-lg shadow">
+    <div className="space-y-4 bg-card rounded-lg shadow border border-border">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 rounded-t-lg">
+      <div className="bg-gradient-to-r from-primary/20 to-primary/10 border-b border-border text-foreground p-6 rounded-t-lg">
         <h2 className="text-2xl font-bold mb-2">8-Week Master Blueprint</h2>
-        <p className="text-blue-100 text-sm">
+        <p className="text-muted-foreground text-sm">
           {weeks.length} weeks • {weeks.reduce((acc, w) => acc + w.projects.length, 0)} projects •{' '}
           {weeks.reduce((acc, w) => acc + w.projects.reduce((p_acc, p) => p_acc + p.tasks.length, 0), 0)} tasks
         </p>
@@ -94,73 +94,73 @@ const PlanBrowser: React.FC<ExternalPlanBrowserProps> = ({
       {/* Weeks */}
       <div className="p-6 space-y-4">
         {weeks.map((week) => (
-          <div key={week.weekNumber} className="border rounded-lg">
+          <div key={week.weekNumber} className="border border-border rounded-lg">
             {/* Week Header */}
             <button
               onClick={() => toggleWeek(week.weekNumber)}
-              className="w-full flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors"
             >
               {expandedWeeks.has(week.weekNumber) ? (
-                <ChevronDown className="w-5 h-5 text-blue-600" />
+                <ChevronDown className="w-5 h-5 text-primary" />
               ) : (
-                <ChevronRight className="w-5 h-5 text-gray-400" />
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
               )}
               <div className="flex-1 text-left">
-                <h3 className="font-semibold text-gray-900">
+                <h3 className="font-semibold text-foreground">
                   Week {week.weekNumber}: {week.title}
                 </h3>
                 {week.description && (
-                  <p className="text-sm text-gray-600 mt-1">{week.description}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{week.description}</p>
                 )}
               </div>
-              <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">
+              <span className="bg-primary/10 text-primary border border-primary/30 px-3 py-1 rounded-full text-xs font-semibold">
                 {week.projects.length} projects
               </span>
             </button>
 
             {/* Projects (expanded) */}
             {expandedWeeks.has(week.weekNumber) && (
-              <div className="border-t space-y-0">
+              <div className="border-t border-border space-y-0">
                 {week.projects.map((project) => (
-                  <div key={project.id} className="border-t">
+                  <div key={project.id} className="border-t border-border">
                     {/* Project Header */}
                     <button
                       onClick={() => toggleProject(project.id)}
-                      className="w-full flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors ml-6"
+                      className="w-full flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors ml-6"
                     >
                       {expandedProjects.has(project.id) ? (
-                        <ChevronDown className="w-4 h-4 text-green-600" />
+                        <ChevronDown className="w-4 h-4 text-primary" />
                       ) : (
-                        <ChevronRight className="w-4 h-4 text-gray-400" />
+                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
                       )}
                       <div className="flex-1 text-left">
-                        <h4 className="font-medium text-gray-900">{project.title}</h4>
+                        <h4 className="font-medium text-foreground">{project.title}</h4>
                         {project.description && (
-                          <p className="text-xs text-gray-600 mt-1">{project.description}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{project.description}</p>
                         )}
                         {project.skillsLearned.length > 0 && (
                           <div className="flex gap-1 mt-2 flex-wrap">
                             {project.skillsLearned.slice(0, 2).map((skill) => (
-                              <span key={skill} className="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded">
+                              <span key={skill} className="bg-secondary/50 text-foreground text-xs px-2 py-0.5 rounded border border-border">
                                 {skill}
                               </span>
                             ))}
                             {project.skillsLearned.length > 2 && (
-                              <span className="text-xs text-gray-600">
+                              <span className="text-xs text-muted-foreground">
                                 +{project.skillsLearned.length - 2} more
                               </span>
                             )}
                           </div>
                         )}
                       </div>
-                      <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">
+                      <span className="bg-secondary/50 text-foreground border border-border px-2 py-1 rounded text-xs font-semibold">
                         {project.tasks.length} tasks
                       </span>
                     </button>
 
                     {/* Tasks (expanded) */}
                     {expandedProjects.has(project.id) && (
-                      <div className="bg-gray-50 space-y-3 p-4 ml-6">
+                      <div className="bg-muted/30 space-y-3 p-4 ml-6">
                         {project.tasks.map((task) => (
                           <PlanTaskCard
                             key={task.id}

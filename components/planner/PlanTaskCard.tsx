@@ -68,14 +68,14 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
 
   return (
     <>
-      <div className="bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
+      <div className="bg-card p-4 rounded-lg border border-border hover:border-primary/30 transition-colors">
         <div className="flex items-start justify-between gap-3">
           {/* Task Content */}
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <h5 className="font-medium text-gray-900">{task.title}</h5>
+              <h5 className="font-medium text-foreground">{task.title}</h5>
               {isLinked && (
-                <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 px-2 py-0.5 rounded text-xs font-semibold">
+                <span className="inline-flex items-center gap-1 bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded text-xs font-semibold">
                   <CheckCircle className="w-3 h-3" />
                   Linked
                 </span>
@@ -83,7 +83,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
             </div>
 
             {task.description && (
-              <p className="text-sm text-gray-600 mb-3">{task.description}</p>
+              <p className="text-sm text-muted-foreground mb-3">{task.description}</p>
             )}
 
             {/* Skills & Time */}
@@ -91,14 +91,14 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
               {task.skillsLearned.map((skill) => (
                 <span
                   key={skill}
-                  className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded"
+                  className="inline-flex items-center gap-1 bg-secondary/50 text-foreground text-xs px-2.5 py-1 rounded border border-border"
                 >
                   <Zap className="w-3 h-3" />
                   {skill}
                 </span>
               ))}
               {task.estimatedMinutes && (
-                <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 text-xs px-2.5 py-1 rounded">
+                <span className="inline-flex items-center gap-1 bg-accent/10 text-accent text-xs px-2.5 py-1 rounded border border-accent/30">
                   <Clock className="w-3 h-3" />
                   {task.estimatedMinutes} min
                 </span>
@@ -107,13 +107,13 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
 
             {/* Status Message */}
             {tracking?.status === 'completed' && (
-              <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 p-2 rounded">
+              <div className="flex items-center gap-2 text-sm text-primary bg-primary/10 border border-primary/30 p-2 rounded">
                 <CheckCircle className="w-4 h-4" />
                 <span>Completed on {new Date().toLocaleDateString()}</span>
               </div>
             )}
             {tracking?.status === 'in_progress' && (
-              <div className="flex items-center gap-2 text-sm text-blue-700 bg-blue-50 p-2 rounded">
+              <div className="flex items-center gap-2 text-sm text-foreground bg-muted/50 border border-border p-2 rounded">
                 <Loader className="w-4 h-4 animate-spin" />
                 <span>In Progress</span>
               </div>
@@ -124,14 +124,14 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
           {!isLinked && !converting && (
             <button
               onClick={() => setShowConversionModal(true)}
-              className="flex-shrink-0 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+              className="flex-shrink-0 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
             >
               Convert
             </button>
           )}
 
           {converting && (
-            <button disabled className="flex-shrink-0 px-3 py-2 bg-gray-300 text-gray-600 rounded-lg text-sm font-medium cursor-not-allowed">
+            <button disabled className="flex-shrink-0 px-3 py-2 bg-muted text-muted-foreground rounded-lg text-sm font-medium cursor-not-allowed">
               <Loader className="w-4 h-4 animate-spin inline" />
             </button>
           )}
@@ -140,36 +140,36 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
 
       {/* Conversion Modal */}
       {showConversionModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-bold mb-4 text-gray-900">Convert Task</h3>
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-card rounded-lg shadow-lg max-w-md w-full mx-4 p-6 border border-border">
+            <h3 className="text-lg font-bold mb-4 text-foreground">Convert Task</h3>
 
-            <div className="mb-6 p-3 bg-blue-50 rounded-lg border border-blue-200">
-              <p className="text-sm text-gray-700">
+            <div className="mb-6 p-3 bg-primary/10 rounded-lg border border-primary/30">
+              <p className="text-sm text-foreground">
                 <strong>Task:</strong> {task.title}
               </p>
               {task.description && (
-                <p className="text-xs text-gray-600 mt-1 line-clamp-2">{task.description}</p>
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{task.description}</p>
               )}
             </div>
 
-            <div className="text-sm text-gray-600 mb-6">
-              <p className="mb-3 font-medium">Convert this task to:</p>
+            <div className="text-sm text-muted-foreground mb-6">
+              <p className="mb-3 font-medium text-foreground">Convert this task to:</p>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                <label className="flex items-center gap-3 p-3 border border-border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors">
                   <input type="radio" name="type" value="goal" className="w-4 h-4" />
                   <div>
-                    <p className="font-medium text-gray-900">Goal</p>
-                    <p className="text-xs text-gray-600">Tracked with cognitive load, streaks, and weekly planning</p>
+                    <p className="font-medium text-foreground">Goal</p>
+                    <p className="text-xs text-muted-foreground">Tracked with cognitive load, streaks, and weekly planning</p>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                <label className="flex items-center gap-3 p-3 border border-border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors">
                   <input type="radio" name="type" value="todo" className="w-4 h-4" />
                   <div>
-                    <p className="font-medium text-gray-900">Todo</p>
-                    <p className="text-xs text-gray-600">Simple checklist item with optional due date</p>
+                    <p className="font-medium text-foreground">Todo</p>
+                    <p className="text-xs text-muted-foreground">Simple checklist item with optional due date</p>
                   </div>
                 </label>
               </div>
@@ -179,7 +179,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowConversionModal(false)}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg font-medium transition-colors"
+                className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-lg font-medium transition-colors"
               >
                 Cancel
               </button>
@@ -191,7 +191,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
                   handleConvert((radioElement?.value as ConversionType) || null);
                 }}
                 disabled={converting}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-lg font-medium transition-colors"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground rounded-lg font-medium transition-colors"
               >
                 {converting ? (
                   <>
