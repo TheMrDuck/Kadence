@@ -92,6 +92,22 @@ export async function PATCH(request: NextRequest) {
 
         // Handle Bulk Reorder
         if (updates && Array.isArray(updates)) {
+            // Verify all todos belong to user before reordering
+            const todoIds = updates.map((u: { id: string }) => u.id)
+            const todos = await prisma.todoItem.findMany({
+                where: { id: { in: todoIds } }
+            })
+
+            // Check if any todo doesn't belong to user
+            for (const todo of todos) {
+                if (todo.userId !== userId) {
+                    return NextResponse.json(
+                        { success: false, error: 'Unauthorized' },
+                        { status: 403 }
+                    )
+                }
+            }
+
             // updates: { id: string, order: number }[]
             const transaction = updates.map((update: { id: string, order: number }) =>
                 prisma.todoItem.update({
@@ -114,6 +130,25 @@ export async function PATCH(request: NextRequest) {
                     error: 'Todo ID is required (or updates array for reordering)',
                 },
                 { status: 400 }
+            )
+        }
+
+        // Verify todo ownership before updating
+        const existingTodo = await prisma.todoItem.findUnique({
+            where: { id: todoId }
+        })
+
+        if (!existingTodo) {
+            return NextResponse.json(
+                { success: false, error: 'Todo not found' },
+                { status: 404 }
+            )
+        }
+
+        if (existingTodo.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
             )
         }
 

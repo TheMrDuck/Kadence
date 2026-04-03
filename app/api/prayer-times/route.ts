@@ -1,14 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { fetchPrayerTimes, shouldRefreshPrayerTimes } from '@/lib/prayer-api'
+import { getUserIdFromCookies } from '@/lib/auth'
 import { startOfDay } from 'date-fns'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        // Get authenticated user from JWT token
+        const { userId, authenticated } = await getUserIdFromCookies()
+        
+        if (!authenticated || !userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 401 }
+            )
+        }
 
         const today = startOfDay(new Date())
 
@@ -85,8 +93,15 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams
-        const userId = searchParams.get('userId') || 'default-user'
+        // Get authenticated user from JWT token
+        const { userId, authenticated } = await getUserIdFromCookies()
+        
+        if (!authenticated || !userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 401 }
+            )
+        }
 
         const today = startOfDay(new Date())
 

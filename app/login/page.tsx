@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { LogIn, UserPlus } from 'lucide-react'
+import { LogIn, UserPlus, Zap } from 'lucide-react'
 
 export default function LoginPage() {
     const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -45,39 +45,39 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 flex flex-col items-center justify-center p-4">
-            {/* Background glow effects */}
+        <div className="min-h-screen bg-background text-foreground transition-colors duration-300 flex flex-col items-center justify-center p-4">
+            {/* Background decorative gradient */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" />
-                <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" />
+                <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
+                <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/10 rounded-full blur-3xl" />
             </div>
 
             <div className="w-full max-w-md relative z-10">
-                <div className="bg-white/95 backdrop-blur rounded-2xl shadow-2xl border border-white/20 p-8 animate-slide-up">
+                <div className="bg-card border border-border rounded-2xl shadow-lg p-8 animate-fade-in">
                     {/* Header */}
                     <div className="text-center mb-8">
-                        <div className="inline-block p-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl mb-4">
+                        <div className="inline-flex items-center justify-center w-14 h-14 bg-primary/20 border border-primary/30 rounded-xl mb-4">
                             <span className="text-2xl">🎯</span>
                         </div>
-                        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+                        <h1 className="text-3xl font-bold text-foreground mb-2">
                             Learning OS
                         </h1>
-                        <p className="text-gray-600 text-sm">
+                        <p className="text-muted-foreground text-sm">
                             Track, Collaborate, Compete & Achieve
                         </p>
                     </div>
 
                     {/* Mode Tabs */}
-                    <div className="flex gap-3 mb-8 bg-gray-100 p-1 rounded-lg">
+                    <div className="flex gap-2 mb-8 bg-muted/30 p-1 rounded-lg border border-border">
                         <button
                             onClick={() => {
                                 setMode('login')
                                 setError('')
                             }}
-                            className={`flex-1 py-2 rounded-md font-medium transition flex items-center justify-center gap-2 text-sm ${
+                            className={`flex-1 py-2 rounded-md font-semibold transition-all flex items-center justify-center gap-2 text-sm ${
                                 mode === 'login'
-                                    ? 'bg-white text-blue-600 shadow-sm'
-                                    : 'text-gray-600 hover:text-gray-900'
+                                    ? 'bg-primary text-primary-foreground shadow-md'
+                                    : 'text-muted-foreground hover:text-foreground'
                             }`}
                         >
                             <LogIn size={16} />
@@ -88,10 +88,10 @@ export default function LoginPage() {
                                 setMode('signup')
                                 setError('')
                             }}
-                            className={`flex-1 py-2 rounded-md font-medium transition flex items-center justify-center gap-2 text-sm ${
+                            className={`flex-1 py-2 rounded-md font-semibold transition-all flex items-center justify-center gap-2 text-sm ${
                                 mode === 'signup'
-                                    ? 'bg-white text-purple-600 shadow-sm'
-                                    : 'text-gray-600 hover:text-gray-900'
+                                    ? 'bg-primary text-primary-foreground shadow-md'
+                                    : 'text-muted-foreground hover:text-foreground'
                             }`}
                         >
                             <UserPlus size={16} />
@@ -104,7 +104,7 @@ export default function LoginPage() {
                         {mode === 'signup' && (
                             <>
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    <label className="block text-sm font-semibold text-foreground mb-2">
                                         Full Name
                                     </label>
                                     <input
@@ -112,13 +112,13 @@ export default function LoginPage() {
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         placeholder="John Doe"
-                                        className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                                        className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                         required={mode === 'signup'}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    <label className="block text-sm font-semibold text-foreground mb-2">
                                         Email Address
                                     </label>
                                     <input
@@ -126,7 +126,7 @@ export default function LoginPage() {
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         placeholder="you@example.com"
-                                        className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                                        className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                         required={mode === 'signup'}
                                     />
                                 </div>
@@ -134,7 +134,7 @@ export default function LoginPage() {
                         )}
 
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            <label className="block text-sm font-semibold text-foreground mb-2">
                                 Access PIN
                             </label>
                             <input
@@ -142,18 +142,18 @@ export default function LoginPage() {
                                 value={pin}
                                 onChange={(e) => setPin(e.target.value)}
                                 placeholder="••••••••"
-                                className="w-full text-center text-2xl tracking-widest px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                                className="w-full text-center text-2xl tracking-widest px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 maxLength={8}
                                 autoFocus
                                 required
                             />
-                            <p className="text-xs text-gray-500 mt-1.5">
+                            <p className="text-xs text-muted-foreground mt-1.5">
                                 Get your PIN from your instructor
                             </p>
                         </div>
 
                         {error && (
-                            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm text-center animate-shake">
+                            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-destructive text-sm text-center font-medium">
                                 ⚠️ {error}
                             </div>
                         )}
@@ -161,7 +161,7 @@ export default function LoginPage() {
                         <button
                             type="submit"
                             disabled={loading || !pin}
-                            className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold rounded-lg transition-all active:scale-95 disabled:cursor-not-allowed shadow-lg"
+                            className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-lg transition-all active:scale-95 disabled:cursor-not-allowed shadow-lg"
                         >
                             {loading
                                 ? '⏳ Processing...'
@@ -172,19 +172,37 @@ export default function LoginPage() {
                     </form>
 
                     {/* Info Section */}
-                    <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-100">
-                        <h3 className="font-semibold text-gray-900 mb-2 text-sm">✨ What's Inside?</h3>
-                        <ul className="text-xs text-gray-700 space-y-1">
-                            <li>📚 8-week graduation plan with 280+ tasks</li>
-                            <li>👥 Collaborate with peers & compare solutions</li>
-                            <li>🏆 Compete for wins & build achievements</li>
-                            <li>📊 Track progress with advanced analytics</li>
-                            <li>🎯 Gamification with streaks & rewards</li>
+                    <div className="mt-6 p-4 bg-secondary/30 border border-secondary/50 rounded-lg space-y-3">
+                        <div className="flex items-center gap-2">
+                            <Zap className="w-4 h-4 text-secondary" />
+                            <h3 className="font-semibold text-foreground text-sm">What's Inside?</h3>
+                        </div>
+                        <ul className="text-xs text-muted-foreground space-y-2 ml-6">
+                            <li className="flex items-center gap-2">
+                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
+                                8-week graduation plan with 280+ tasks
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
+                                Collaborate with peers & compare solutions
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
+                                Compete for wins & build achievements
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
+                                Track progress with advanced analytics
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
+                                Gamification with streaks & rewards
+                            </li>
                         </ul>
                     </div>
 
                     {/* Footer */}
-                    <p className="text-xs text-gray-500 text-center mt-6">
+                    <p className="text-xs text-muted-foreground text-center mt-6">
                         Secure authentication • No password needed • PIN-based access
                     </p>
                 </div>
