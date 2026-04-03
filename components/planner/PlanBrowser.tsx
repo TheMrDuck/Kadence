@@ -113,7 +113,7 @@ const PlanBrowser: React.FC<ExternalPlanBrowserProps> = ({
                   <p className="text-sm text-muted-foreground mt-1">{week.description}</p>
                 )}
               </div>
-              <span className="bg-primary/10 text-primary border border-primary/30 px-3 py-1 rounded-full text-xs font-semibold">
+              <span className="bg-primary/10 text-primary border border-primary/30 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0">
                 {week.projects.length} projects
               </span>
             </button>
@@ -126,34 +126,34 @@ const PlanBrowser: React.FC<ExternalPlanBrowserProps> = ({
                     {/* Project Header */}
                     <button
                       onClick={() => toggleProject(project.id)}
-                      className="w-full flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors ml-6"
+                      className="w-full flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors pl-12"
                     >
                       {expandedProjects.has(project.id) ? (
-                        <ChevronDown className="w-4 h-4 text-primary" />
+                        <ChevronDown className="w-4 h-4 text-primary flex-shrink-0 absolute left-4" />
                       ) : (
-                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                        <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0 absolute left-4" />
                       )}
-                      <div className="flex-1 text-left">
-                        <h4 className="font-medium text-foreground">{project.title}</h4>
+                      <div className="flex-1 text-left min-w-0">
+                        <h4 className="font-medium text-foreground truncate">{project.title}</h4>
                         {project.description && (
-                          <p className="text-xs text-muted-foreground mt-1">{project.description}</p>
+                          <p className="text-xs text-muted-foreground mt-1 truncate">{project.description}</p>
                         )}
                         {project.skillsLearned.length > 0 && (
                           <div className="flex gap-1 mt-2 flex-wrap">
                             {project.skillsLearned.slice(0, 2).map((skill) => (
-                              <span key={skill} className="bg-secondary/50 text-foreground text-xs px-2 py-0.5 rounded border border-border">
+                              <span key={skill} className="bg-secondary/50 text-foreground text-xs px-2 py-0.5 rounded border border-border flex-shrink-0">
                                 {skill}
                               </span>
                             ))}
                             {project.skillsLearned.length > 2 && (
-                              <span className="text-xs text-muted-foreground">
+                              <span className="text-xs text-muted-foreground flex-shrink-0">
                                 +{project.skillsLearned.length - 2} more
                               </span>
                             )}
                           </div>
                         )}
                       </div>
-                      <span className="bg-secondary/50 text-foreground border border-border px-2 py-1 rounded text-xs font-semibold">
+                      <span className="bg-secondary/50 text-foreground border border-border px-3 py-1 rounded text-xs font-semibold whitespace-nowrap flex-shrink-0">
                         {project.tasks.length} tasks
                       </span>
                     </button>
