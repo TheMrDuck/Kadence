@@ -86,7 +86,17 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
               <p className="text-sm text-muted-foreground mb-3">{task.description}</p>
             )}
 
-            {/* Skills & Time */}
+            {/* Time Estimate - Prominent Display */}
+            {task.estimatedMinutes && (
+              <div className="mb-3 flex items-center gap-2">
+                <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-3 py-1.5 rounded-lg border border-accent/30 font-medium text-sm">
+                  <Clock className="w-4 h-4" />
+                  <span>{task.estimatedMinutes} min</span>
+                </div>
+              </div>
+            )}
+
+            {/* Skills */}
             <div className="flex flex-wrap gap-2 mb-3">
               {task.skillsLearned.map((skill) => (
                 <span
@@ -97,12 +107,6 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
                   {skill}
                 </span>
               ))}
-              {task.estimatedMinutes && (
-                <span className="inline-flex items-center gap-1 bg-accent/10 text-accent text-xs px-2.5 py-1 rounded border border-accent/30">
-                  <Clock className="w-3 h-3" />
-                  {task.estimatedMinutes} min
-                </span>
-              )}
             </div>
 
             {/* Status Message */}

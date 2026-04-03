@@ -126,7 +126,7 @@ const PlanBrowser: React.FC<ExternalPlanBrowserProps> = ({
                     {/* Project Header */}
                     <button
                       onClick={() => toggleProject(project.id)}
-                      className="w-full flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors pl-12"
+                      className="relative w-full flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors pl-12"
                     >
                       {expandedProjects.has(project.id) ? (
                         <ChevronDown className="w-4 h-4 text-primary flex-shrink-0 absolute left-4" />
