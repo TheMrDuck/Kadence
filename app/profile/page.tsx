@@ -40,7 +40,17 @@ export default function UserProfilePage() {
     try {
       setLoading(true);
       const response = await fetch('/api/users/profile');
-      if (!response.ok) throw new Error('Failed to fetch profile');
+      
+      // Handle auth errors
+      if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to fetch profile');
+      }
 
       const data = await response.json();
       setProfile(data.data);
