@@ -5,6 +5,8 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Note: Using url in datasource is standard for Prisma 5.x
+// The DATABASE_URL is configured in environment variables (.env)
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
