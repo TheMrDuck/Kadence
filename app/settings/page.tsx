@@ -310,6 +310,46 @@ export default function SettingsPage() {
         }
     }
 
+    const handleDeleteAccount = async () => {
+        const confirmed = confirm(
+            'Are you absolutely sure you want to delete your account? This action cannot be undone and will remove all your data (goals, todos, habits, etc.).'
+        )
+        if (!confirmed) return
+
+        const finalConfirm = prompt(
+            'Type "DELETE MY ACCOUNT" to confirm permanent deletion:'
+        )
+        if (finalConfirm !== 'DELETE MY ACCOUNT') {
+            toast.error('Deletion cancelled. Confirmation text did not match.')
+            return
+        }
+
+        setSaving(true)
+        try {
+            const response = await fetch('/api/users/delete', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ confirmDelete: true }),
+            })
+
+            if (!response.ok) {
+                throw new Error('Failed to delete account')
+            }
+
+            toast.success('Account deleted successfully')
+            
+            // Redirect to login page
+            setTimeout(() => {
+                window.location.href = '/login'
+            }, 500)
+        } catch (error) {
+            console.error('Delete account error:', error)
+            toast.error('Failed to delete account')
+        } finally {
+            setSaving(false)
+        }
+    }
+
     if (loading) {
         return (
             <div className="max-w-2xl mx-auto p-3 md:p-4">
@@ -712,6 +752,22 @@ export default function SettingsPage() {
                         hover:bg-destructive/90 transition font-semibold disabled:opacity-50"
                 >
                     {saving ? 'Logging out...' : '🚪 Logout'}
+                </button>
+            </div>
+
+            {/* Delete Account Section */}
+            <div className="bg-card p-4 md:p-6 rounded-xl border border-red-700/30 bg-red-950/10">
+                <h3 className="text-lg font-semibold text-red-600 dark:text-red-500 mb-2">⚠️ Danger Zone</h3>
+                <p className="text-muted-foreground text-sm mb-4">
+                    Permanently delete your account and all associated data. This action cannot be undone.
+                </p>
+                <button
+                    onClick={handleDeleteAccount}
+                    disabled={saving}
+                    className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl 
+                        transition font-semibold disabled:opacity-50"
+                >
+                    {saving ? 'Deleting...' : '🗑️ Delete Account'}
                 </button>
             </div>
 

@@ -71,7 +71,6 @@ export default function UserProfilePage() {
 
       toast.success('Logged out successfully');
       
-      // Redirect to login page
       setTimeout(() => {
         window.location.href = '/login';
       }, 500);
@@ -85,12 +84,12 @@ export default function UserProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="min-h-screen bg-background p-6">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
-              <Loader className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-              <p className="text-gray-600">Loading profile...</p>
+              <Loader className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading profile...</p>
             </div>
           </div>
         </div>
@@ -100,16 +99,16 @@ export default function UserProfilePage() {
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="min-h-screen bg-background p-6">
         <div className="max-w-4xl mx-auto">
-          <Link href="/" className="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+          <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">
             ← Back
           </Link>
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6 flex items-start gap-3">
-            <AlertCircle className="w-6 h-6 text-red-600 mt-0.5" />
+          <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-6 flex items-start gap-3">
+            <AlertCircle className="w-6 h-6 text-destructive mt-0.5" />
             <div>
-              <h3 className="text-lg font-bold text-red-900">Error</h3>
-              <p className="text-red-800 mt-1">{error || 'Profile not found'}</p>
+              <h3 className="text-lg font-bold text-destructive">Error</h3>
+              <p className="text-destructive/80 mt-1">{error || 'Profile not found'}</p>
             </div>
           </div>
         </div>
@@ -117,7 +116,6 @@ export default function UserProfilePage() {
     );
   }
 
-  // Memoize date formatting to avoid recalculation on every render
   const memberSince = useMemo(
     () =>
       new Date(profile.createdAt).toLocaleDateString('en-US', {
@@ -128,7 +126,6 @@ export default function UserProfilePage() {
     [profile.createdAt]
   );
 
-  // Memoize win rate calculation to avoid recalculation on every render
   const winRate = useMemo(
     () =>
       profile.collaborationStats.total > 0
@@ -140,24 +137,24 @@ export default function UserProfilePage() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+    <div className="min-h-screen bg-background text-foreground p-6">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Header */}
         <div>
-          <Link href="/" className="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+          <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">
             ← Back
           </Link>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-8">
-            <div className="flex items-start justify-between">
+          <div className="bg-card border border-border rounded-xl p-8">
+            <div className="flex items-start justify-between flex-col md:flex-row gap-6">
               <div className="flex items-start gap-6">
-                <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <User className="w-12 h-12 text-white" />
+                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center">
+                  <User className="w-12 h-12 text-primary-foreground" />
                 </div>
                 <div>
-                  <h1 className="text-4xl font-bold text-gray-900">{profile.name}</h1>
-                  <p className="text-gray-600 mt-1">{profile.email}</p>
-                  <p className="text-sm text-gray-500 mt-2">
+                  <h1 className="text-4xl font-bold text-foreground">{profile.name}</h1>
+                  <p className="text-muted-foreground mt-1">{profile.email}</p>
+                  <p className="text-sm text-muted-foreground/75 mt-2">
                     Member since {memberSince}
                   </p>
                 </div>
@@ -165,7 +162,7 @@ export default function UserProfilePage() {
 
               <Link
                 href="/collaborations"
-                className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+                className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-colors"
               >
                 <History className="w-5 h-5" />
                 My Collaborations
@@ -177,49 +174,49 @@ export default function UserProfilePage() {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {/* Total Collaborations */}
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Collaborations</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="text-sm text-muted-foreground">Total Collaborations</p>
+                <p className="text-3xl font-bold text-foreground mt-1">
                   {profile.collaborationStats.total}
                 </p>
               </div>
-              <BarChart3 className="w-8 h-8 text-blue-600 opacity-20" />
+              <BarChart3 className="w-8 h-8 text-primary opacity-20" />
             </div>
           </div>
 
           {/* Wins */}
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Wins</p>
-                <p className="text-3xl font-bold text-green-600 mt-1">
+                <p className="text-sm text-muted-foreground">Wins</p>
+                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-500 mt-1">
                   {profile.collaborationStats.wins}
                 </p>
               </div>
-              <Trophy className="w-8 h-8 text-green-600 opacity-20" />
+              <Trophy className="w-8 h-8 text-emerald-600 dark:text-emerald-500 opacity-20" />
             </div>
           </div>
 
           {/* Win Rate */}
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Win Rate</p>
-                <p className="text-3xl font-bold text-purple-600 mt-1">{winRate}%</p>
+                <p className="text-sm text-muted-foreground">Win Rate</p>
+                <p className="text-3xl font-bold text-secondary mt-1">{winRate}%</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-purple-600 opacity-20" />
+              <TrendingUp className="w-8 h-8 text-secondary opacity-20" />
             </div>
           </div>
 
           {/* Average Score */}
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Average Score</p>
-                <p className="text-3xl font-bold text-orange-600 mt-1">
-                  {profile.collaborationStats.avgScore}/10
+                <p className="text-sm text-muted-foreground">Average Score</p>
+                <p className="text-3xl font-bold text-amber-600 dark:text-amber-500 mt-1">
+                  {profile.collaborationStats.avgScore.toFixed(1)}/10
                 </p>
               </div>
               <div className="text-4xl">⭐</div>
@@ -229,14 +226,14 @@ export default function UserProfilePage() {
 
         {/* Achievement Cards */}
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Achievements</h2>
+          <h2 className="text-2xl font-bold text-foreground mb-4">Achievements</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Participant Badge */}
             {profile.collaborationStats.total > 0 && (
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-6">
+              <div className="bg-primary/10 border border-primary/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">👥</div>
-                <h3 className="font-bold text-blue-900">Active Participant</h3>
-                <p className="text-sm text-blue-800 mt-1">
+                <h3 className="font-bold text-primary">Active Participant</h3>
+                <p className="text-sm text-primary/80 mt-1">
                   Joined {profile.collaborationStats.total} collaboration{
                     profile.collaborationStats.total !== 1 ? 's' : ''
                   }
@@ -246,61 +243,44 @@ export default function UserProfilePage() {
 
             {/* Champion Badge */}
             {profile.collaborationStats.wins >= 3 && (
-              <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-6">
+              <div className="bg-emerald-600/10 border border-emerald-600/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">🏆</div>
-                <h3 className="font-bold text-green-900">Champion</h3>
-                <p className="text-sm text-green-800 mt-1">
-                  Won {profile.collaborationStats.wins} collaboration{
-                    profile.collaborationStats.wins !== 1 ? 's' : ''
-                  }
+                <h3 className="font-bold text-emerald-600 dark:text-emerald-500">Champion</h3>
+                <p className="text-sm text-emerald-600/80 dark:text-emerald-500/80 mt-1">
+                  Won {profile.collaborationStats.wins} collaborations
                 </p>
               </div>
             )}
 
-            {/* Highly Rated Badge */}
-            {profile.collaborationStats.avgScore >= 8 && (
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200 rounded-lg p-6">
+            {/* High Scorer Badge */}
+            {profile.collaborationStats.avgScore >= 7 && (
+              <div className="bg-amber-600/10 border border-amber-600/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">⭐</div>
-                <h3 className="font-bold text-orange-900">Highly Rated</h3>
-                <p className="text-sm text-orange-800 mt-1">
-                  Average score: {profile.collaborationStats.avgScore}/10
+                <h3 className="font-bold text-amber-600 dark:text-amber-500">High Scorer</h3>
+                <p className="text-sm text-amber-600/80 dark:text-amber-500/80 mt-1">
+                  Average score: {profile.collaborationStats.avgScore.toFixed(1)}/10
                 </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/collaborations"
-              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
-            >
-              View My Collaborations
-            </Link>
-            <Link
-              href="/leaderboard"
-              className="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-colors"
-            >
-              View Leaderboard
-            </Link>
-            <Link
-              href="/plans"
-              className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors"
-            >
-              Start New Collaboration
-            </Link>
-            <button
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="px-6 py-2 bg-destructive hover:bg-destructive/90 disabled:opacity-50 text-destructive-foreground rounded-lg font-semibold transition-colors flex items-center gap-2"
-            >
-              <LogOut className="w-4 h-4" />
-              {isLoggingOut ? 'Logging out...' : 'Logout'}
-            </button>
-          </div>
+        {/* Actions */}
+        <div className="flex gap-4 flex-col md:flex-row">
+          <button
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50"
+          >
+            <LogOut className="w-5 h-5 inline mr-2" />
+            {isLoggingOut ? 'Logging out...' : 'Logout'}
+          </button>
+          <Link
+            href="/settings"
+            className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-colors text-center"
+          >
+            ⚙️ Settings
+          </Link>
         </div>
       </div>
     </div>

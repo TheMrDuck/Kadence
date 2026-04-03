@@ -242,6 +242,10 @@ export default async function Home() {
 
                     {/* Right Column - Mobile order: 2 */}
                     <div className="space-y-4 md:space-y-6 order-2">
+                        <SectionWrapper title="Prayer Times">
+                            <PrayerTimesSection initialData={prayerTimes} />
+                        </SectionWrapper>
+
                         <MotivationalQuote />
 
                         <DailyCheckIn />
@@ -249,10 +253,6 @@ export default async function Home() {
                         <MoodHistory />
 
                         <QuestPanel />
-
-                        <SectionWrapper title="Prayer Times">
-                            <PrayerTimesSection initialData={prayerTimes} />
-                        </SectionWrapper>
 
                         <SectionWrapper title="Exams">
                             <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />

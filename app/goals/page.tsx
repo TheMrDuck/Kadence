@@ -5,13 +5,22 @@
 
 import GoalManagement from '@/components/goals/GoalManagement'
 import { getGoals } from '@/lib/services/goals'
+import { getUserIdFromCookies } from '@/lib/auth'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
 // Force dynamic rendering to prevent build-time DB calls
 export const dynamic = 'force-dynamic'
 
 export default async function GoalsPage() {
-    const goals = await getGoals('default-user')
+    const { userId, authenticated } = await getUserIdFromCookies()
+    
+    // Redirect to login if not authenticated
+    if (!authenticated || !userId) {
+        redirect('/login')
+    }
+    
+    const goals = await getGoals(userId)
 
     return (
         <main className="min-h-screen bg-background text-foreground p-3 md:p-8">
