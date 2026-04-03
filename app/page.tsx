@@ -89,7 +89,7 @@ export default async function Home() {
         activeGoals,
     ] = await Promise.all([
         getAllScheduleItems(),
-        getPrayerTimes(),
+        getPrayerTimes(),  // No userId - system-wide for all users
         getExamsWithCountdown(),
         getTodos(userId),
         getHabits(userId),

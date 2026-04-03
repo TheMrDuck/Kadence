@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface PrayerTimes {
     fajr: string
@@ -19,8 +19,13 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
     const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(initialData)
     const [refreshing, setRefreshing] = useState(false)
 
-    const handleRefresh = async () => {
-        setRefreshing(true)
+    useEffect(() => {
+        if (!prayerTimes) {
+            fetchPrayerTimes()
+        }
+    }, [])
+
+    const fetchPrayerTimes = async () => {
         try {
             const response = await fetch('/api/prayer-times', {
                 method: 'POST',
@@ -30,22 +35,22 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
                 setPrayerTimes(data.data)
             }
         } catch (error) {
-            console.error('Error refreshing prayer times:', error)
-        } finally {
-            setRefreshing(false)
+            console.error('Error fetching prayer times:', error)
         }
     }
 
-    if (!prayerTimes) {
-        return null
+    const handleRefresh = async () => {
+        setRefreshing(true)
+        await fetchPrayerTimes()
+        setRefreshing(false)
     }
 
     const prayers = [
-        { name: 'Fajr', time: prayerTimes?.fajr, icon: '🌅' },
-        { name: 'Dhuhr', time: prayerTimes?.dhuhr, icon: '☀️' },
-        { name: 'Asr', time: prayerTimes?.asr, icon: '🌤️' },
-        { name: 'Maghrib', time: prayerTimes?.maghrib, icon: '🌆' },
-        { name: 'Isha', time: prayerTimes?.isha, icon: '🌙' },
+        { name: 'Fajr', time: prayerTimes?.fajr || '--:--', icon: '🌅' },
+        { name: 'Dhuhr', time: prayerTimes?.dhuhr || '--:--', icon: '☀️' },
+        { name: 'Asr', time: prayerTimes?.asr || '--:--', icon: '🌤️' },
+        { name: 'Maghrib', time: prayerTimes?.maghrib || '--:--', icon: '🌆' },
+        { name: 'Isha', time: prayerTimes?.isha || '--:--', icon: '🌙' },
     ]
 
     return (
@@ -63,6 +68,7 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
                     {refreshing ? '🔄' : '↻'} Refresh
                 </button>
             </div>
+
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {prayers.map((prayer) => (
                     <div
@@ -81,7 +87,7 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
             </div>
             {prayerTimes?.lastUpdated && (
                 <p className="text-muted-foreground text-xs mt-4 text-center">
-                    Last updated: <span suppressHydrationWarning>{new Date(prayerTimes.lastUpdated).toLocaleString()}</span>
+                    Last updated: {new Date(prayerTimes.lastUpdated).toLocaleDateString()}
                 </p>
             )}
         </div>

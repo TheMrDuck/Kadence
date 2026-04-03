@@ -2,16 +2,20 @@ import { prisma } from '@/lib/prisma'
 import { startOfDay } from 'date-fns'
 import { fetchPrayerTimes, shouldRefreshPrayerTimes } from '@/lib/prayer-api'
 
+// System-wide prayer times (not user-specific)
+const GLOBAL_USER_ID = 'system-prayer-times'
+
 /**
  * Get prayer times for today (with caching)
+ * Works without authentication - fetches for the location configured in env
  */
-export async function getPrayerTimes(userId: string = 'default-user') {
+export async function getPrayerTimes() {
     try {
         const today = startOfDay(new Date())
 
         let prayerTime = await prisma.prayerTime.findUnique({
             where: {
-                userId_date: { userId, date: today },
+                userId_date: { userId: GLOBAL_USER_ID, date: today },
             },
         })
 
@@ -20,7 +24,6 @@ export async function getPrayerTimes(userId: string = 'default-user') {
             const result = await fetchPrayerTimes()
             if (!result.success || !result.prayerTimes) {
                 if (!prayerTime) return null
-                // Return transformed existing data
                 return {
                     fajr: prayerTime.fajr,
                     dhuhr: prayerTime.dhuhr,
@@ -34,7 +37,7 @@ export async function getPrayerTimes(userId: string = 'default-user') {
 
             prayerTime = await prisma.prayerTime.upsert({
                 where: {
-                    userId_date: { userId, date: today },
+                    userId_date: { userId: GLOBAL_USER_ID, date: today },
                 },
                 update: {
                     fajr: times.Fajr,
@@ -45,7 +48,7 @@ export async function getPrayerTimes(userId: string = 'default-user') {
                     updatedAt: new Date(),
                 },
                 create: {
-                    userId,
+                    userId: GLOBAL_USER_ID,
                     date: today,
                     fajr: times.Fajr,
                     dhuhr: times.Dhuhr,
