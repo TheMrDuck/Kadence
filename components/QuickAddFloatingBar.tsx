@@ -46,7 +46,6 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                 body: JSON.stringify({
                     name: goalName.trim(),
                     type: goalType,
-                    userId: 'default-user',
                 }),
             })
 
@@ -78,9 +77,8 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    text: todoText.trim(),
+                    title: todoText.trim(),
                     completed: false,
-                    userId: 'default-user',
                 }),
             })
 

@@ -45,9 +45,13 @@ export async function POST(request: NextRequest) {
 
         const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, isDynamic, estimatedMinutes, deadline, totalModules } = body
 
-        if (!name || !type || !cognitiveLoad) {
+        // For quick-add scenarios, provide defaults
+        const goalType = type || 'HABIT'
+        const goalCognitiveLoad = cognitiveLoad || 'LIGHT'
+
+        if (!name || !goalType) {
             return NextResponse.json(
-                { success: false, error: 'Missing required fields: name, type, cognitiveLoad' },
+                { success: false, error: 'Missing required fields: name, type' },
                 { status: 400 }
             )
         }
@@ -57,8 +61,8 @@ export async function POST(request: NextRequest) {
             name,
             description,
             category,
-            type,
-            cognitiveLoad,
+            type: goalType,
+            cognitiveLoad: goalCognitiveLoad,
             progressType,
             targetValue,
             totalModules,
