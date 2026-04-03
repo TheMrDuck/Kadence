@@ -6,7 +6,7 @@ import { LogIn, UserPlus, Zap } from 'lucide-react'
 
 export default function LoginPage() {
     const [mode, setMode] = useState<'login' | 'signup'>('login')
-    const [pin, setPin] = useState('')
+    const [password, setPassword] = useState('')
     const [email, setEmail] = useState('')
     const [name, setName] = useState('')
     const [error, setError] = useState('')
@@ -25,12 +25,19 @@ export default function LoginPage() {
             return
         }
 
+        // Password required for new users
+        if (mode === 'signup' && (!password || password.length < 6)) {
+            setError('Password must be at least 6 characters')
+            setLoading(false)
+            return
+        }
+
         try {
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    pin,
+                    password,
                     email: email.trim().toLowerCase(),
                     name: mode === 'signup' ? (name?.trim() || 'User') : undefined,
                 }),
@@ -142,22 +149,25 @@ export default function LoginPage() {
                             </p>
                         </div>
 
+                        {/* Password */}
                         <div>
                             <label className="block text-sm font-semibold text-foreground mb-2">
-                                Access PIN
+                                {mode === 'login' ? 'Password' : 'Create Password'}
                             </label>
                             <input
                                 type="password"
-                                value={pin}
-                                onChange={(e) => setPin(e.target.value)}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
                                 placeholder="••••••••"
-                                className="w-full text-center text-2xl tracking-widest px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-                                maxLength={8}
+                                className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                minLength={6}
                                 autoFocus
-                                required
+                                required={mode === 'signup'}
                             />
                             <p className="text-xs text-muted-foreground mt-1.5">
-                                Get your PIN from your instructor
+                                {mode === 'login' 
+                                    ? 'Enter your personal password' 
+                                    : 'At least 6 characters'}
                             </p>
                         </div>
 
@@ -169,13 +179,13 @@ export default function LoginPage() {
 
                         <button
                             type="submit"
-                            disabled={loading || !pin}
+                            disabled={loading || (mode === 'signup' && !password)}
                             className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-lg transition-all active:scale-95 disabled:cursor-not-allowed shadow-lg"
                         >
                             {loading
                                 ? '⏳ Processing...'
                                 : mode === 'login'
-                                  ? '🔓 Unlock Dashboard'
+                                  ? '🔓 Sign In'
                                   : '✨ Create Account'}
                         </button>
                     </form>
@@ -212,7 +222,7 @@ export default function LoginPage() {
 
                     {/* Footer */}
                     <p className="text-xs text-muted-foreground text-center mt-6">
-                        Secure authentication • No password needed • PIN-based access
+                        Secure password-based authentication
                     </p>
                 </div>
             </div>
