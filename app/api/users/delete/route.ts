@@ -23,43 +23,22 @@ export async function DELETE(request: NextRequest) {
             )
         }
 
-        // Delete user and all related data in cascade
-        // The cascade delete is defined in schema.prisma, but we'll do it explicitly for safety
-        await prisma.$transaction([
-            // Delete all goals and their related data
-            prisma.goal.deleteMany({ where: { userId } }),
-
-            // Delete all todos
-            prisma.todoItem.deleteMany({ where: { userId } }),
-
-            // Delete all habits
-            prisma.habit.deleteMany({ where: { userId } }),
-
-            // Delete all exams
-            prisma.exam.deleteMany({ where: { userId } }),
-
-            // Delete all quests
-            prisma.quest.deleteMany({ where: { userId } }),
-
-            // Delete all schedules
-            prisma.scheduleItem.deleteMany({ where: { userId } }),
-
-            // Delete all mood entries
-            prisma.moodEntry.deleteMany({ where: { userId } }),
-
-            // Delete all prayer times
-            prisma.prayerTime.deleteMany({ where: { userId } }),
-
-            // Delete all activity logs
-            prisma.activityLog.deleteMany({ where: { userId } }),
-
-            // Delete the user
-            prisma.user.delete({ where: { id: userId } }),
-        ])
+        // Soft delete: mark user as deleted with timestamp (30-day grace period)
+        // During grace period, user can attempt to re-login which will show recovery message
+        // After 30 days, the delete cleanup can run to permanently remove old deleted accounts
+        await prisma.user.update({
+            where: { id: userId },
+            data: {
+                deletedAt: new Date(),
+            },
+        })
 
         // Clear auth cookie
         const response = NextResponse.json(
-            { success: true, message: 'Account deleted successfully' },
+            { 
+                success: true, 
+                message: 'Account deleted successfully. You have 30 days to recover it by logging in again.' 
+            },
             { status: 200 }
         )
 

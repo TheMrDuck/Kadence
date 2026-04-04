@@ -40,7 +40,24 @@ export async function POST(req: NextRequest) {
             where: { email: userEmail },
         })
 
-        if (!existingUser) {
+        // Check if user is in grace period (deleted but within 30 days)
+        if (existingUser?.deletedAt) {
+            const daysSinceDeletion = (Date.now() - existingUser.deletedAt.getTime()) / (1000 * 60 * 60 * 24)
+            if (daysSinceDeletion < 30) {
+                return NextResponse.json(
+                    { 
+                        success: false, 
+                        message: `Account is in recovery period. You can re-activate or recreate it after ${Math.ceil(30 - daysSinceDeletion)} days.` 
+                    },
+                    { status: 403 }
+                )
+            } else {
+                // Grace period expired - permanently delete and allow recreation
+                await prisma.user.delete({ where: { id: existingUser.id } })
+            }
+        }
+
+        if (!existingUser || (existingUser.deletedAt && (Date.now() - existingUser.deletedAt.getTime()) / (1000 * 60 * 60 * 24) >= 30)) {
             // NEW USER - Create account
             if (!password || password.length < 6) {
                 return NextResponse.json(

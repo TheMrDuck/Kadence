@@ -17,6 +17,7 @@ model User {
   password  String?  // Optional - users can set their own password
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  deletedAt DateTime? // Soft delete timestamp - grace period for 30 days
 
   // Existing relations
   scheduleItems    ScheduleItem[]

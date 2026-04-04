@@ -8,10 +8,15 @@ import {
     getCategoryStreaks
 } from '@/lib/services/streaks'
 import { requireAuth } from '@/lib/auth'
+import { AuthenticationError, handleError } from '@/lib/api-errors'
 
 export async function GET(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
+
+        if (!userId) {
+            return handleError(new AuthenticationError())
+        }
 
         const searchParams = request.nextUrl.searchParams
         const type = searchParams.get('type')
@@ -30,14 +35,21 @@ export async function GET(request: NextRequest) {
         const streak = await calculateDailyStreak(userId)
         return NextResponse.json(streak)
     } catch (error) {
+        if (error instanceof Error && error.message === 'Unauthorized') {
+            return handleError(new AuthenticationError())
+        }
         console.error('Error fetching streak:', error)
-        return NextResponse.json({ error: 'Failed to fetch streak' }, { status: 500 })
+        return handleError(error)
     }
 }
 
 export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
+
+        if (!userId) {
+            return handleError(new AuthenticationError())
+        }
 
         const body = await request.json()
         const { action, ...data } = body
@@ -75,7 +87,10 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
     } catch (error) {
+        if (error instanceof Error && error.message === 'Unauthorized') {
+            return handleError(new AuthenticationError())
+        }
         console.error('Error in streak API:', error)
-        return NextResponse.json({ error: 'Failed to process request' }, { status: 500 })
+        return handleError(error)
     }
 }

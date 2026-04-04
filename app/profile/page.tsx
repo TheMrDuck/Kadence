@@ -48,12 +48,20 @@ export default function UserProfilePage() {
       }
       
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to fetch profile');
+        let errorMessage = 'Failed to fetch profile';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {
+          // Response wasn't JSON, use default message
+        }
+        throw new Error(errorMessage);
       }
 
       const json = await response.json();
-      setProfile(json.data || null);
+      // Handle both response formats: { data: profile } and { success, data }
+      const profileData = json.data || json;
+      setProfile(profileData || null);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load profile');
