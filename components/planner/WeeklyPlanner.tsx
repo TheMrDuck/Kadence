@@ -218,6 +218,10 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
     const fetchPlan = async () => {
         try {
             const response = await fetch('/api/weekly-plan')
+            // Check status before parsing to prevent "<!DOCTYPE" error
+            if (!response.ok) {
+                throw new Error(`Failed to fetch plan: ${response.status}`)
+            }
             const data = await response.json()
             if (data.success && data.data) {
                 setPlan(data.data)

@@ -166,6 +166,11 @@ export default function SettingsPage() {
                 fetch('/api/stats'),
             ])
 
+            // Check status before parsing JSON to avoid "<!DOCTYPE" error
+            if (!goalsRes.ok || !weeklyPlanRes.ok || !statsRes.ok) {
+                throw new Error(`API error: ${goalsRes.status} ${weeklyPlanRes.status} ${statsRes.status}`)
+            }
+
             const goals = await goalsRes.json()
             const weeklyPlan = await weeklyPlanRes.json()
             const stats = await statsRes.json()

@@ -62,7 +62,13 @@ export default function OnboardingFlow() {
     const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition>({ top: 0, left: 0 })
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [isPageReady, setIsPageReady] = useState(false)
+    const [mounted, setMounted] = useState(false)
     const tooltipRef = useRef<HTMLDivElement>(null)
+
+    // Hydration safety: only render client-side after mount
+    useEffect(() => {
+        setMounted(true)
+    }, [])
 
     useEffect(() => {
         // Check authentication status
@@ -219,8 +225,8 @@ export default function OnboardingFlow() {
         setIsActive(false)
     }
 
-    // Don't render anything if not authenticated or not on main page
-    if (!isAuthenticated || !isPageReady) return null
+    // Don't render anything if not authenticated, not on main page, or not mounted
+    if (!mounted || !isAuthenticated || !isPageReady) return null
 
     if (showWelcome) {
         return (

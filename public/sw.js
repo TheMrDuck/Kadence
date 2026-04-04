@@ -105,6 +105,11 @@ self.addEventListener('fetch', (event) => {
 
 // Message handler for scheduled notifications
 self.addEventListener('message', (event) => {
+    // Handle bidirectional communication if ports are provided
+    if (event.ports && event.ports[0]) {
+        event.ports[0].start();
+    }
+    
     if (event.data.type === 'SCHEDULE_REMINDER') {
         scheduleDailyReminder(event.data.time);
     } else if (event.data.type === 'CANCEL_REMINDER') {
