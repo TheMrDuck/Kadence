@@ -76,6 +76,10 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     const fetchBlocks = useCallback(async () => {
         try {
             const response = await fetch('/api/weekly-plan')
+            if (!response.ok) {
+                console.error('[BLOCKS] API error:', response.status)
+                return
+            }
             const data = await response.json()
             if (data.success && data.data?.days) {
                 const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
@@ -85,14 +89,15 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 setBlocks(todaysBlocks)
             }
         } catch (error) {
-            console.error('Error fetching blocks:', error)
+            console.error('[BLOCKS] Error fetching blocks:', error)
         }
     }, [])
 
-    // Immediately fetch fresh data on mount
+    // Immediately fetch fresh data on mount (run once, not on fetchBlocks change)
     useEffect(() => {
+        console.log('[BLOCKS] Component mounted, fetching initial data')
         fetchBlocks()
-    }, [fetchBlocks])
+    }, []) // Empty deps - run only on mount
 
     // Auto-refresh every 30 seconds
     useAutoRefresh(fetchBlocks, { interval: 30000 })
