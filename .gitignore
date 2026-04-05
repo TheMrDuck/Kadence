@@ -108,4 +108,5 @@ security-remediation-guide.md
 security-fixes-summary.md
 deployment-security-checklist.md
 PRODUCTION_FIXES.md
-
+PRODUCTION_DEBUGGING_GUIDE.md
+PRODUCTION_VERIFICATION_CHECKLIST.md
