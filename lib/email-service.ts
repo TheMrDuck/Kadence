@@ -5,14 +5,26 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY
 // Initialize Resend only if API key is available
 const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null
 
+// Log initialization status on server startup
+if (typeof window === 'undefined') {
+    if (resend) {
+        console.log('[EMAIL SERVICE] ✓ Resend initialized with API key')
+    } else {
+        console.warn('[EMAIL SERVICE] ⚠️  RESEND_API_KEY not set - emails will be mocked. Set RESEND_API_KEY in Vercel environment variables for production.')
+    }
+}
+
 export async function sendAccountDeletionEmail(email: string, userName: string) {
-    // Skip email sending if API key not configured (development mode)
+    console.log('[EMAIL] sendAccountDeletionEmail called for:', email)
+    
+    // Mock email if API key not configured (development mode)
     if (!resend) {
         console.log(`[EMAIL MOCK] Deletion email would be sent to ${email}`)
         return { success: true, messageId: 'mock-' + Date.now() }
     }
 
     try {
+        console.log('[EMAIL] Sending deletion email via Resend to:', email)
         const result = await resend.emails.send({
             from: 'noreply@daily-schedule-app.vercel.app',
             to: email,
@@ -65,25 +77,29 @@ export async function sendAccountDeletionEmail(email: string, userName: string) 
         })
 
         if (result.error) {
-            console.error('Email send error:', result.error)
+            console.error('[EMAIL] ✗ ERROR sending deletion email:', result.error)
             return { success: false, error: result.error }
         }
 
+        console.log('[EMAIL] ✓ Deletion email sent successfully. Message ID:', result.data?.id)
         return { success: true, messageId: result.data?.id }
     } catch (error) {
-        console.error('Failed to send email:', error)
+        console.error('[EMAIL] ✗ Exception sending deletion email:', error instanceof Error ? error.message : error)
         return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
     }
 }
 
 export async function sendAccountRecoveredEmail(email: string, userName: string) {
-    // Skip email sending if API key not configured (development mode)
+    console.log('[EMAIL] sendAccountRecoveredEmail called for:', email)
+    
+    // Mock email if API key not configured (development mode)
     if (!resend) {
         console.log(`[EMAIL MOCK] Recovery email would be sent to ${email}`)
         return { success: true, messageId: 'mock-' + Date.now() }
     }
 
     try {
+        console.log('[EMAIL] Sending recovery email via Resend to:', email)
         const result = await resend.emails.send({
             from: 'noreply@daily-schedule-app.vercel.app',
             to: email,
@@ -122,13 +138,14 @@ export async function sendAccountRecoveredEmail(email: string, userName: string)
         })
 
         if (result.error) {
-            console.error('Email send error:', result.error)
+            console.error('[EMAIL] ✗ ERROR sending recovery email:', result.error)
             return { success: false, error: result.error }
         }
 
+        console.log('[EMAIL] ✓ Recovery email sent successfully. Message ID:', result.data?.id)
         return { success: true, messageId: result.data?.id }
     } catch (error) {
-        console.error('Failed to send email:', error)
+        console.error('[EMAIL] ✗ Exception sending recovery email:', error instanceof Error ? error.message : error)
         return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
     }
 }
