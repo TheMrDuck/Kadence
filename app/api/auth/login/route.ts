@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createJWT } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { checkRateLimit, getRateLimitInfo } from '@/lib/rateLimit'
+import { sendAccountRecoveredEmail } from '@/lib/email-service'
 
 const FALLBACK_PIN = process.env.FALLBACK_PIN || '12345678'
 
@@ -44,13 +45,19 @@ export async function POST(req: NextRequest) {
         if (existingUser?.deletedAt) {
             const daysSinceDeletion = (Date.now() - existingUser.deletedAt.getTime()) / (1000 * 60 * 60 * 24)
             if (daysSinceDeletion < 30) {
-                return NextResponse.json(
-                    { 
-                        success: false, 
-                        message: `Account is in recovery period. You can re-activate or recreate it after ${Math.ceil(30 - daysSinceDeletion)} days.` 
-                    },
-                    { status: 403 }
-                )
+                // User is trying to recover during grace period
+                // Let them proceed with recovery
+                await prisma.user.update({
+                    where: { id: existingUser.id },
+                    data: { deletedAt: null }, // Clear deletion
+                })
+                
+                // Send recovery email (fire and forget)
+                sendAccountRecoveredEmail(existingUser.email, existingUser.name || 'User').catch((error) => {
+                    console.error('Failed to send recovery email:', error)
+                })
+
+                return createLoginResponse(existingUser)
             } else {
                 // Grace period expired - permanently delete and allow recreation
                 await prisma.user.delete({ where: { id: existingUser.id } })
