@@ -47,6 +47,19 @@ export async function GET(request: NextRequest) {
             data: blocks,
         })
     } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error'
+        
+        // Authentication errors
+        if (message === 'Unauthorized') {
+            console.error('Auth error:', message)
+            return NextResponse.json({
+                success: false,
+                error: 'Unauthorized',
+                data: []
+            }, { status: 401 })
+        }
+        
+        // Database errors
         console.error('Error fetching blocks:', error)
         return NextResponse.json({
             success: false,
