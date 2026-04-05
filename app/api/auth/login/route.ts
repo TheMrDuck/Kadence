@@ -45,28 +45,54 @@ export async function POST(req: NextRequest) {
         if (existingUser?.deletedAt) {
             const daysSinceDeletion = (Date.now() - existingUser.deletedAt.getTime()) / (1000 * 60 * 60 * 24)
             if (daysSinceDeletion < 30) {
-                // User is trying to recover during grace period
-                // Let them proceed with recovery
-                await prisma.user.update({
+                // 🔐 FIX: Require password verification during grace period recovery
+                console.log('[LOGIN] User attempting recovery during grace period:', userEmail)
+                
+                if (!password || password.length < 6) {
+                    console.warn('[LOGIN] ✗ Recovery attempt with invalid password')
+                    return NextResponse.json(
+                        { success: false, message: 'Password required to recover account' },
+                        { status: 400 }
+                    )
+                }
+                
+                // Verify password matches
+                if (existingUser.password !== password) {
+                    console.warn('[LOGIN] ✗ Recovery attempt with wrong password:', userEmail)
+                    return NextResponse.json(
+                        { success: false, message: 'Incorrect password. Account not recovered.' },
+                        { status: 401 }
+                    )
+                }
+                
+                console.log('[LOGIN] ✓ Recovery password verified, restoring account:', userEmail)
+                
+                // Restore account
+                const restoredUser = await prisma.user.update({
                     where: { id: existingUser.id },
                     data: { deletedAt: null }, // Clear deletion
                 })
                 
-                // Send recovery email (fire and forget)
-                sendAccountRecoveredEmail(existingUser.email, existingUser.name || 'User').catch((error) => {
-                    console.error('Failed to send recovery email:', error)
+                // Send recovery confirmation email
+                sendAccountRecoveredEmail(restoredUser.email, restoredUser.name || 'User').catch((error) => {
+                    console.error('[LOGIN] Failed to send recovery email:', error)
                 })
 
-                return createLoginResponse(existingUser)
+                console.log('[LOGIN] ✓ Account recovered successfully:', userEmail)
+                return createLoginResponse(restoredUser)
             } else {
                 // Grace period expired - permanently delete and allow recreation
+                console.log('[LOGIN] Grace period expired, permanently deleting:', userEmail)
                 await prisma.user.delete({ where: { id: existingUser.id } })
             }
         }
 
         if (!existingUser || (existingUser.deletedAt && (Date.now() - existingUser.deletedAt.getTime()) / (1000 * 60 * 60 * 24) >= 30)) {
             // NEW USER - Create account
+            console.log('[LOGIN] ✓ New user registration:', userEmail)
+            
             if (!password || password.length < 6) {
+                console.warn('[LOGIN] ✗ Invalid password length')
                 return NextResponse.json(
                     { success: false, message: 'Password must be at least 6 characters' },
                     { status: 400 }
@@ -81,13 +107,17 @@ export async function POST(req: NextRequest) {
                 },
             })
 
+            console.log('[LOGIN] ✓ New user created:', userEmail)
             return createLoginResponse(newUser)
         }
 
         // EXISTING USER
+        console.log('[LOGIN] Existing user login attempt:', userEmail)
+        
         if (existingUser.password) {
             // User has password - validate it
             if (!password) {
+                console.warn('[LOGIN] ✗ Password required but not provided:', userEmail)
                 return NextResponse.json(
                     { success: false, message: 'Password is required' },
                     { status: 401 }
@@ -95,6 +125,7 @@ export async function POST(req: NextRequest) {
             }
 
             if (password !== existingUser.password) {
+                console.warn('[LOGIN] ✗ Password mismatch:', userEmail)
                 return NextResponse.json(
                     { success: false, message: 'Incorrect password' },
                     { status: 401 }
@@ -109,6 +140,7 @@ export async function POST(req: NextRequest) {
                 })
             }
 
+            console.log('[LOGIN] ✓ Existing user authenticated successfully:', userEmail)
             return createLoginResponse(existingUser)
         }
 
