@@ -159,16 +159,18 @@ export async function PUT(req: NextRequest) {
 
         if (existingUser) {
             if (existingUser.deletedAt) {
-                // Account was deleted - don't allow recreation
+                // Account was deleted - allow recreation if user wants to create new account
+                // Delete the old soft-deleted record and create fresh
+                await prisma.user.delete({
+                    where: { id: existingUser.id },
+                })
+                console.log('[REGISTER] Deleted old account for:', userEmail)
+            } else {
                 return NextResponse.json(
-                    { success: false, message: 'Account was deleted. Please contact support.' },
+                    { success: false, message: 'Email already registered' },
                     { status: 409 }
                 )
             }
-            return NextResponse.json(
-                { success: false, message: 'Email already registered' },
-                { status: 409 }
-            )
         }
 
         // Hash password with bcrypt
