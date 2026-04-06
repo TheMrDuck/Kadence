@@ -9,6 +9,7 @@ export default function ForgotPasswordPage() {
     const [email, setEmail] = useState('')
     const [loading, setLoading] = useState(false)
     const [success, setSuccess] = useState(false)
+    const [devResetLink, setDevResetLink] = useState('')
     const [error, setError] = useState('')
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -40,6 +41,9 @@ export default function ForgotPasswordPage() {
 
             if (res.ok && data.success) {
                 setSuccess(true)
+                if (data.devResetLink) {
+                    setDevResetLink(data.devResetLink)
+                }
             } else {
                 setError(data.message || 'Something went wrong. Please try again.')
             }
@@ -68,9 +72,17 @@ export default function ForgotPasswordPage() {
                             <p className="text-muted-foreground mb-6">
                                 If an account exists with this email, a password reset link has been sent. Check your inbox (and spam folder) for the reset link.
                             </p>
+                            {devResetLink && (
+                                <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-left">
+                                    <p className="text-yellow-600 text-sm font-semibold mb-2">Development Mode - Click to reset:</p>
+                                    <a href={devResetLink} className="text-primary text-sm break-all hover:underline">
+                                        {devResetLink}
+                                    </a>
+                                </div>
+                            )}
                             <button
                                 onClick={() => router.push('/login')}
-                                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+                                className="mt-6 px-6 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors"
                             >
                                 Back to Login
                             </button>

@@ -72,9 +72,15 @@ export async function POST(req: NextRequest) {
             // Don't reveal email failure to user
         }
 
+        // Development mode: include reset link in response
+        const resetUrl = `https://dailyschedule-app.vercel.app/reset-password?token=${resetToken}`
+        
         return NextResponse.json({
             success: true,
-            message: 'If an account exists with this email, a password reset link will be sent.',
+            message: process.env.NODE_ENV === 'development' 
+                ? `Dev mode: Reset link: ${resetUrl}`
+                : 'If an account exists with this email, a password reset link will be sent.',
+            devResetLink: process.env.NODE_ENV === 'development' ? resetUrl : undefined,
         })
 
     } catch (error) {
