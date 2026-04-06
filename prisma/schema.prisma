@@ -14,10 +14,18 @@ model User {
   id        String   @id @default(cuid())
   email     String   @unique
   name      String?
-  password  String?  // Optional - users can set their own password
+  password  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime? // Soft delete timestamp - grace period for 30 days
+  
+  // Password reset fields
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+
+  @@index([deletedAt]) // Index for soft-delete queries
+  @@index([email, deletedAt]) // Composite index for login queries
+  @@index([passwordResetToken]) // Index for password reset lookups
 
   // Existing relations
   scheduleItems    ScheduleItem[]

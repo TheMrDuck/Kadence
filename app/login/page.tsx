@@ -2,20 +2,31 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { LogIn, UserPlus, Zap } from 'lucide-react'
+import { LogIn, UserPlus, Zap, Eye, EyeOff } from 'lucide-react'
 
 export default function LoginPage() {
     const [mode, setMode] = useState<'login' | 'signup'>('login')
     const [password, setPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
     const [email, setEmail] = useState('')
     const [name, setName] = useState('')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
     const router = useRouter()
 
+    const passwordRequirements = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[@$!%*?&]/.test(password),
+    }
+    const allRequirementsMet = Object.values(passwordRequirements).every(Boolean)
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        setLoading(true)
+        setLoading(false)
         setError('')
 
         // Email is always required
@@ -25,21 +36,34 @@ export default function LoginPage() {
             return
         }
 
-        // Password required for new users
-        if (mode === 'signup' && (!password || password.length < 6)) {
-            setError('Password must be at least 6 characters')
-            setLoading(false)
-            return
+        // Password validation for new users
+        if (mode === 'signup') {
+            if (!password) {
+                setError('Password is required')
+                setLoading(false)
+                return
+            }
+            if (!allRequirementsMet) {
+                setError('Password must meet all requirements')
+                setLoading(false)
+                return
+            }
+            if (password !== confirmPassword) {
+                setError('Passwords do not match')
+                setLoading(false)
+                return
+            }
         }
 
         try {
+            const isSignup = mode === 'signup'
             const res = await fetch('/api/auth/login', {
-                method: 'POST',
+                method: isSignup ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     password,
                     email: email.trim().toLowerCase(),
-                    name: mode === 'signup' ? (name?.trim() || 'User') : undefined,
+                    name: isSignup ? (name?.trim() || 'User') : undefined,
                 }),
             })
 
@@ -154,22 +178,78 @@ export default function LoginPage() {
                             <label className="block text-sm font-semibold text-foreground mb-2">
                                 {mode === 'login' ? 'Password' : 'Create Password'}
                             </label>
-                            <input
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="••••••••"
-                                className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-                                minLength={6}
-                                autoFocus
-                                required={mode === 'signup'}
-                            />
-                            <p className="text-xs text-muted-foreground mt-1.5">
-                                {mode === 'login' 
-                                    ? 'Enter your personal password' 
-                                    : 'At least 6 characters'}
-                            </p>
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? 'text' : 'password'}
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="••••••••"
+                                    className="w-full px-4 py-3 pr-12 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    minLength={8}
+                                    autoFocus
+                                    required={mode === 'signup'}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                >
+                                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+                            </div>
+                            {mode === 'login' && (
+                                <div className="text-right mt-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => router.push('/forgot-password')}
+                                        className="text-xs text-primary hover:underline"
+                                    >
+                                        Forgot Password?
+                                    </button>
+                                </div>
+                            )}
                         </div>
+
+                        {/* Confirm Password - Only for signup */}
+                        {mode === 'signup' && (
+                            <div>
+                                <label className="block text-sm font-semibold text-foreground mb-2">
+                                    Confirm Password
+                                </label>
+                                <input
+                                    type="password"
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    placeholder="••••••••"
+                                    className="w-full px-4 py-3 bg-muted text-foreground placeholder-muted-foreground border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    required
+                                />
+                            </div>
+                        )}
+
+                        {/* Password Requirements - Only for signup */}
+                        {mode === 'signup' && password && (
+                            <div className="bg-muted/30 rounded-lg p-3 border border-border">
+                                <p className="text-xs font-semibold text-foreground mb-2">Password must have:</p>
+                                <div className="grid grid-cols-2 gap-1 text-xs">
+                                    <div className={`flex items-center gap-1 ${passwordRequirements.length ? 'text-green-600' : 'text-muted-foreground'}`}>
+                                        <span>{passwordRequirements.length ? '✓' : '✗'}</span> 8+ characters
+                                    </div>
+                                    <div className={`flex items-center gap-1 ${passwordRequirements.uppercase ? 'text-green-600' : 'text-muted-foreground'}`}>
+                                        <span>{passwordRequirements.uppercase ? '✓' : '✗'}</span> Uppercase
+                                    </div>
+                                    <div className={`flex items-center gap-1 ${passwordRequirements.lowercase ? 'text-green-600' : 'text-muted-foreground'}`}>
+                                        <span>{passwordRequirements.lowercase ? '✓' : '✗'}</span> Lowercase
+                                    </div>
+                                    <div className={`flex items-center gap-1 ${passwordRequirements.number ? 'text-green-600' : 'text-muted-foreground'}`}>
+                                        <span>{passwordRequirements.number ? '✓' : '✗'}</span> Number
+                                    </div>
+                                    <div className={`flex items-center gap-1 ${passwordRequirements.special ? 'text-green-600' : 'text-muted-foreground'}`}>
+                                        <span>{passwordRequirements.special ? '✓' : '✗'}</span> Special char
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         {error && (
                             <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-destructive text-sm text-center font-medium">
@@ -179,7 +259,7 @@ export default function LoginPage() {
 
                         <button
                             type="submit"
-                            disabled={loading || (mode === 'signup' && !password)}
+                            disabled={loading || (mode === 'signup' && (!password || !confirmPassword || !allRequirementsMet))}
                             className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-lg transition-all active:scale-95 disabled:cursor-not-allowed shadow-lg"
                         >
                             {loading

@@ -149,3 +149,77 @@ export async function sendAccountRecoveredEmail(email: string, userName: string)
         return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
     }
 }
+
+export async function sendPasswordResetEmail(email: string, userName: string, resetToken: string) {
+    console.log('[EMAIL] sendPasswordResetEmail called for:', email)
+    
+    const resetUrl = `https://dailyschedule-app.vercel.app/reset-password?token=${resetToken}`
+    
+    // Mock email if API key not configured
+    if (!resend) {
+        console.log(`[EMAIL MOCK] Password reset email would be sent to ${email}`)
+        console.log(`[EMAIL MOCK] Reset URL: ${resetUrl}`)
+        return { success: true, messageId: 'mock-' + Date.now() }
+    }
+
+    try {
+        console.log('[EMAIL] Sending password reset email via Resend to:', email)
+        const result = await resend.emails.send({
+            from: 'noreply@daily-schedule-app.vercel.app',
+            to: email,
+            subject: 'Reset Your Password - Learning OS',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <div style="background: #fef3c7; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                        <h1 style="margin: 0; color: #92400e; font-size: 24px;">🔐 Password Reset Request</h1>
+                    </div>
+                    
+                    <p style="color: #4b5563; line-height: 1.6; margin: 0 0 16px 0;">
+                        Hi ${userName},
+                    </p>
+                    
+                    <p style="color: #4b5563; line-height: 1.6; margin: 0 0 16px 0;">
+                        We received a request to reset your password. Click the button below to create a new password:
+                    </p>
+                    
+                    <p style="margin: 24px 0; text-align: center;">
+                        <a href="${resetUrl}" style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                            Reset Password
+                        </a>
+                    </p>
+                    
+                    <div style="background: #f3f4f6; border-left: 4px solid #ef4444; padding: 16px; margin: 20px 0; border-radius: 4px;">
+                        <p style="color: #92400e; margin: 0; font-weight: bold;">⚠️ Important Security Notes</p>
+                        <ul style="color: #b45309; margin: 8px 0 0 0; padding-left: 20px;">
+                            <li>This link expires in 1 hour</li>
+                            <li>If you didn't request this, please ignore this email</li>
+                            <li>Never share this link with anyone</li>
+                        </ul>
+                    </div>
+                    
+                    <p style="color: #9ca3af; font-size: 12px; margin: 24px 0 0 0;">
+                        If the button doesn't work, copy and paste this link into your browser:<br/>
+                        ${resetUrl}
+                    </p>
+                    
+                    <div style="border-top: 1px solid #e5e7eb; padding-top: 20px; margin-top: 20px;">
+                        <p style="color: #9ca3af; font-size: 12px; margin: 0;">
+                            This is an automated message. Please do not reply to this email.
+                        </p>
+                    </div>
+                </div>
+            `,
+        })
+
+        if (result.error) {
+            console.error('[EMAIL] ✗ ERROR sending password reset email:', result.error)
+            return { success: false, error: result.error }
+        }
+
+        console.log('[EMAIL] ✓ Password reset email sent successfully. Message ID:', result.data?.id)
+        return { success: true, messageId: result.data?.id }
+    } catch (error) {
+        console.error('[EMAIL] ✗ Exception sending password reset email:', error instanceof Error ? error.message : error)
+        return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    }
+}

@@ -51,7 +51,6 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    userId: 'default-user',
                     subject: newExamSubject,
                     examDate: newExamDate,
                     examType: newExamType,

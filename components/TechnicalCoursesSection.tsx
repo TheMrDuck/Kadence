@@ -34,7 +34,6 @@ export default function TechnicalCoursesSection({ initialData, isLoading = false
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    userId: 'default-user',
                     technicalCourseId: courseId,
                     progress: Math.min(currentProgress + 3, 100), // Increment by 3%
                 }),

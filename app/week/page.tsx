@@ -10,6 +10,7 @@ import WeeklyReview from '@/components/planner/WeeklyReview'
 import SmartRescheduler from '@/components/planner/SmartRescheduler'
 import WeekNavigation from '@/components/planner/WeekNavigation'
 import { prisma } from '@/lib/prisma'
+import { getUserIdFromCookies } from '@/lib/auth'
 import Link from 'next/link'
 
 function getWeekStart(date: Date): Date {
@@ -30,6 +31,9 @@ function getWeekNumber(date: Date): number {
 }
 
 async function getWeekPlan(weekStart: Date) {
+    const { userId } = await getUserIdFromCookies()
+    if (!userId) return null
+    
     // Use a range query (±1 day) to handle timezone drift between
     // server environments (Vercel in UTC-5 vs user in UTC+3)
     const rangeStart = new Date(weekStart)
@@ -39,7 +43,7 @@ async function getWeekPlan(weekStart: Date) {
 
     const plan = await prisma.weeklyPlan.findFirst({
         where: {
-            userId: 'default-user',
+            userId,
             weekStart: {
                 gte: rangeStart,
                 lte: rangeEnd,

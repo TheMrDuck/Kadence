@@ -20,6 +20,14 @@ export interface UserJWTPayload {
     authenticated: boolean
     tokenId?: string // For token rotation
     type?: 'access' | 'refresh'
+    dailyKey?: string // Changes daily for automatic rotation
+}
+
+/**
+ * Generate daily key based on current date
+ */
+export function getDailyKey(): string {
+    return new Date().toISOString().split('T')[0] // Returns "2026-04-06"
 }
 
 /**
@@ -165,6 +173,14 @@ export async function requireAuth(request: NextRequest): Promise<string> {
             throw new Error('Invalid token type')
         }
         
+        // Check if token's dailyKey matches current day - enforce daily rotation
+        const tokenDailyKey = payload.dailyKey as string
+        const currentDailyKey = getDailyKey()
+        if (tokenDailyKey && tokenDailyKey !== currentDailyKey) {
+            console.warn('[AUTH] ✗ Token expired (daily rotation):', tokenDailyKey, 'vs current:', currentDailyKey)
+            throw new Error('Token expired - please log in again')
+        }
+        
         const userId = payload.userId as string
         if (!userId) {
             console.warn('[AUTH] ✗ Token missing userId claim')
@@ -201,14 +217,15 @@ export async function requireAuth(request: NextRequest): Promise<string> {
 /**
  * Create JWT access token with user data
  */
-export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type'>): Promise<string> {
+export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type' | 'dailyKey'>): Promise<string> {
     if (!JWT_SECRET) {
         throw new Error('JWT_SECRET not configured')
     }
 
     const tokenId = generateTokenId()
+    const dailyKey = getDailyKey()
 
-    return new SignJWT({ ...payload, tokenId, type: 'access' } as any)
+    return new SignJWT({ ...payload, tokenId, type: 'access', dailyKey } as any)
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
         .setExpirationTime(JWT_EXPIRY)

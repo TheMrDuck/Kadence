@@ -34,7 +34,6 @@ export default function LanguageLearningSection({ initialData, isLoading = false
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    userId: 'default-user',
                     learningPathId: pathId,
                     progress: Math.min(currentProgress + 2, 100),
                 }),
