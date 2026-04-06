@@ -63,24 +63,21 @@ export async function POST(req: NextRequest) {
             },
         })
 
-        // Send reset email
+        // Send reset email (optional - might fail without domain)
         try {
             await sendPasswordResetEmail(userEmail, user.name || 'User', resetToken)
             console.log('[FORGOT PASSWORD] Reset email sent to:', userEmail)
         } catch (emailError) {
             console.error('[FORGOT PASSWORD] Failed to send email:', emailError)
-            // Don't reveal email failure to user
         }
 
-        // Development mode: include reset link in response
+        // Always return reset link - user can copy it and send via WhatsApp, etc.
         const resetUrl = `https://dailyschedule-app.vercel.app/reset-password?token=${resetToken}`
         
         return NextResponse.json({
             success: true,
-            message: process.env.NODE_ENV === 'development' 
-                ? `Dev mode: Reset link: ${resetUrl}`
-                : 'If an account exists with this email, a password reset link will be sent.',
-            devResetLink: process.env.NODE_ENV === 'development' ? resetUrl : undefined,
+            message: 'Password reset link generated. Copy it and send to yourself through another channel (WhatsApp, SMS, etc.) if email does not arrive.',
+            resetLink: resetUrl,
         })
 
     } catch (error) {
