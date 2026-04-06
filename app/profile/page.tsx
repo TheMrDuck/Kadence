@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   User,
   Trophy,
@@ -60,11 +61,19 @@ export default function UserProfilePage() {
 
       const json = await response.json();
       // Handle both response formats: { data: profile } and { success, data }
-      const profileData = json.data || json;
-      setProfile(profileData || null);
+      const profileData = json.data ? json.data : (json.success ? json.data : json);
+      
+      // Validate profile data structure
+      if (!profileData || typeof profileData !== 'object') {
+        throw new Error('Invalid profile data');
+      }
+      
+      setProfile(profileData);
       setError(null);
     } catch (err) {
+      console.error('Profile fetch error:', err);
       setError(err instanceof Error ? err.message : 'Failed to load profile');
+      setProfile(null);
       toast.error('Failed to load profile');
     } finally {
       setLoading(false);
