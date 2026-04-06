@@ -170,8 +170,8 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                 )}
             </div>
 
-            {/* Subtasks Section */}
-            {goal.subGoals && goal.subGoals.length > 0 && (
+            {/* Subtasks Section - Always show if subGoals exists so user can add new ones */}
+            {goal.subGoals && (
                 <SubTasksSection
                     key={refreshKey}
                     goalId={goal.id}
