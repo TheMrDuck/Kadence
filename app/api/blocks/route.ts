@@ -49,18 +49,21 @@ export async function GET(request: NextRequest) {
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error'
         
-        // Authentication errors
-        if (message === 'Unauthorized') {
-            console.error('Auth error:', message)
+        // Authentication errors - return 401
+        if (message.includes('Unauthorized') || 
+            message.includes('Token expired') ||
+            message.includes('log in again') ||
+            message.includes('User account deleted')) {
+            console.error('[BLOCKS API] Auth error:', message)
             return NextResponse.json({
                 success: false,
-                error: 'Unauthorized',
+                error: 'Authentication required',
                 data: []
             }, { status: 401 })
         }
         
         // Database errors
-        console.error('Error fetching blocks:', error)
+        console.error('[BLOCKS API] Error fetching blocks:', error)
         return NextResponse.json({
             success: false,
             error: 'Failed to fetch blocks',

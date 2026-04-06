@@ -19,9 +19,12 @@ export default function EmailDigest() {
     const [stats, setStats] = useState<WeeklyStats | null>(null)
     const [emailContent, setEmailContent] = useState('')
     const [copied, setCopied] = useState(false)
+    const [fetchedOnce, setFetchedOnce] = useState(false)
 
     useEffect(() => {
-        loadWeeklyStats()
+        if (!fetchedOnce) {
+            loadWeeklyStats()
+        }
     }, [])
 
     const loadWeeklyStats = async () => {
@@ -30,11 +33,17 @@ export default function EmailDigest() {
             const storedSessions = localStorage.getItem('focusSessions')
             const sessions = storedSessions ? JSON.parse(storedSessions) : []
 
-            // Get blocks from API
+            // Get blocks from API - with auth check
             const blocksRes = await fetch('/api/blocks')
             let blocksData: { success: boolean; data: any[] } = { success: false, data: [] }
             if (blocksRes.ok) {
                 try { blocksData = await blocksRes.json() } catch { blocksData = { success: false, data: [] } }
+            } else if (blocksRes.status === 401) {
+                // Auth required - load what we can from localStorage
+                console.log('[EmailDigest] Auth required for blocks')
+                setLoading(false)
+                setFetchedOnce(true)
+                return
             }
 
             // Get goals from API
@@ -108,6 +117,7 @@ export default function EmailDigest() {
             console.error('Error loading stats:', error)
         } finally {
             setLoading(false)
+            setFetchedOnce(true)
         }
     }
 

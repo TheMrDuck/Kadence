@@ -18,8 +18,12 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
     const [loading, setLoading] = useState<string | null>(null)
     const [stats, setStats] = useState<ExportStats>({ studyBlocks: 0, scheduleItems: 0, focusSessions: 0 })
     const [lastSync, setLastSync] = useState<Date | null>(null)
+    const [fetchedOnce, setFetchedOnce] = useState(false)
 
     const refreshData = async () => {
+        // Prevent repeated calls
+        if (loading) return
+        
         setLoading('refresh')
         try {
             // Fetch weekly blocks
@@ -31,6 +35,11 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
                 } catch {
                     blocksData = { success: false, data: [] }
                 }
+            } else if (blocksRes.status === 401) {
+                // Auth required - stop trying
+                console.log('[CalendarExport] Auth required, stopping sync')
+                setLoading(null)
+                return
             }
 
             // Fetch schedule items
@@ -55,18 +64,23 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
             })
 
             setLastSync(new Date())
+            setFetchedOnce(true)
         } catch (error) {
-            console.error('Error fetching calendar data:', error)
+            console.error('[CalendarExport] Error fetching calendar data:', error)
         } finally {
             setLoading(null)
         }
     }
 
     useEffect(() => {
-        refreshData()
+        // Only fetch once on mount
+        if (!fetchedOnce) {
+            refreshData()
+        }
     }, [])
 
     const exportComprehensive = async () => {
+        if (loading) return
         setLoading('comprehensive')
         try {
             const [blocksRes, scheduleRes] = await Promise.all([
@@ -76,6 +90,13 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
 
             let blocksData = { success: false, data: [] }
             let scheduleData = { success: false, data: [] }
+
+            // Check auth error
+            if (blocksRes.status === 401 || scheduleRes.status === 401) {
+                toast.error('Authentication required. Please log in.')
+                setLoading(null)
+                return
+            }
 
             if (blocksRes.ok) {
                 try { blocksData = await blocksRes.json() } catch { blocksData = { success: false, data: [] } }
@@ -116,12 +137,19 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
     }
 
     const exportWeeklyBlocks = async () => {
+        if (loading) return
         setLoading('blocks')
         try {
             const response = await fetch('/api/blocks')
             let data = { success: false, data: [] }
             if (response.ok) {
                 try { data = await response.json() } catch { data = { success: false, data: [] } }
+            }
+
+            if (response.status === 401) {
+                toast.error('Authentication required. Please log in.')
+                setLoading(null)
+                return
             }
 
             if (data.success && data.data && data.data.length > 0) {
