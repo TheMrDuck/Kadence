@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   User,
   Trophy,
@@ -34,51 +33,40 @@ export default function UserProfilePage() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const response = await fetch('/api/users/profile');
+        
+        if (response.status === 401) {
+          window.location.href = '/login';
+          return;
+        }
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch profile');
+        }
+
+        const json = await response.json();
+        const profileData = json.data || json;
+        
+        if (!profileData || !profileData.id) {
+          throw new Error('Invalid profile data');
+        }
+        
+        setProfile(profileData);
+        setError(null);
+      } catch (err) {
+        console.error('Profile fetch error:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load profile');
+        setProfile(null);
+        toast.error('Failed to load profile');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchProfile();
   }, []);
-
-  const fetchProfile = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/users/profile');
-      
-      // Handle auth errors
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
-      
-      if (!response.ok) {
-        let errorMessage = 'Failed to fetch profile';
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.error || errorMessage;
-        } catch {
-          // Response wasn't JSON, use default message
-        }
-        throw new Error(errorMessage);
-      }
-
-      const json = await response.json();
-      // Handle both response formats: { data: profile } and { success, data }
-      const profileData = json.data ? json.data : (json.success ? json.data : json);
-      
-      // Validate profile data structure
-      if (!profileData || typeof profileData !== 'object') {
-        throw new Error('Invalid profile data');
-      }
-      
-      setProfile(profileData);
-      setError(null);
-    } catch (err) {
-      console.error('Profile fetch error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load profile');
-      setProfile(null);
-      toast.error('Failed to load profile');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleLogout = async () => {
     if (!confirm('Are you sure you want to logout?')) {
@@ -87,17 +75,8 @@ export default function UserProfilePage() {
 
     setIsLoggingOut(true);
     try {
-      const response = await fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      if (!response.ok) {
-        throw new Error('Logout failed');
-      }
-
+      await fetch('/api/auth/logout', { method: 'POST' });
       toast.success('Logged out successfully');
-      
       setTimeout(() => {
         window.location.href = '/login';
       }, 500);
@@ -143,30 +122,29 @@ export default function UserProfilePage() {
     );
   }
 
-  const memberSince = useMemo(
-    () =>
-      new Date(profile.createdAt).toLocaleDateString('en-US', {
+  // Safe access to profile properties
+  const createdAt = profile.createdAt || new Date().toISOString();
+  const stats = profile.collaborationStats || { total: 0, wins: 0, avgScore: 0 };
+
+  const memberSince = useMemo(() => {
+    try {
+      return new Date(createdAt).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
-      }),
-    [profile.createdAt]
-  );
+      });
+    } catch {
+      return 'Unknown';
+    }
+  }, [createdAt]);
 
-  const winRate = useMemo(
-    () =>
-      profile.collaborationStats.total > 0
-        ? Math.round(
-            (profile.collaborationStats.wins / profile.collaborationStats.total) * 100
-          )
-        : 0,
-    [profile.collaborationStats.total, profile.collaborationStats.wins]
-  );
+  const winRate = useMemo(() => {
+    return stats.total > 0 ? Math.round((stats.wins / stats.total) * 100) : 0;
+  }, [stats.total, stats.wins]);
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6">
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Header */}
         <div>
           <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">
             ← Back
@@ -179,11 +157,9 @@ export default function UserProfilePage() {
                   <User className="w-12 h-12 text-primary-foreground" />
                 </div>
                 <div>
-                  <h1 className="text-4xl font-bold text-foreground">{profile.name}</h1>
-                  <p className="text-muted-foreground mt-1">{profile.email}</p>
-                  <p className="text-sm text-muted-foreground/75 mt-2">
-                    Member since {memberSince}
-                  </p>
+                  <h1 className="text-4xl font-bold text-foreground">{profile.name || 'User'}</h1>
+                  <p className="text-muted-foreground mt-1">{profile.email || ''}</p>
+                  <p className="text-sm text-muted-foreground/75 mt-2">Member since {memberSince}</p>
                 </div>
               </div>
 
@@ -198,35 +174,27 @@ export default function UserProfilePage() {
           </div>
         </div>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {/* Total Collaborations */}
           <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Collaborations</p>
-                <p className="text-3xl font-bold text-foreground mt-1">
-                  {profile.collaborationStats.total}
-                </p>
+                <p className="text-3xl font-bold text-foreground mt-1">{stats.total}</p>
               </div>
               <BarChart3 className="w-8 h-8 text-primary opacity-20" />
             </div>
           </div>
 
-          {/* Wins */}
           <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Wins</p>
-                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-500 mt-1">
-                  {profile.collaborationStats.wins}
-                </p>
+                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-500 mt-1">{stats.wins}</p>
               </div>
               <Trophy className="w-8 h-8 text-emerald-600 dark:text-emerald-500 opacity-20" />
             </div>
           </div>
 
-          {/* Win Rate */}
           <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -237,13 +205,12 @@ export default function UserProfilePage() {
             </div>
           </div>
 
-          {/* Average Score */}
           <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Average Score</p>
                 <p className="text-3xl font-bold text-amber-600 dark:text-amber-500 mt-1">
-                  {profile.collaborationStats.avgScore.toFixed(1)}/10
+                  {typeof stats.avgScore === 'number' ? stats.avgScore.toFixed(1) : '0.0'}/10
                 </p>
               </div>
               <div className="text-4xl">⭐</div>
@@ -251,48 +218,37 @@ export default function UserProfilePage() {
           </div>
         </div>
 
-        {/* Achievement Cards */}
         <div>
           <h2 className="text-2xl font-bold text-foreground mb-4">Achievements</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Participant Badge */}
-            {profile.collaborationStats.total > 0 && (
+            {stats.total > 0 && (
               <div className="bg-primary/10 border border-primary/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">👥</div>
                 <h3 className="font-bold text-primary">Active Participant</h3>
-                <p className="text-sm text-primary/80 mt-1">
-                  Joined {profile.collaborationStats.total} collaboration{
-                    profile.collaborationStats.total !== 1 ? 's' : ''
-                  }
-                </p>
+                <p className="text-sm text-primary/80 mt-1">Joined {stats.total} collaboration{stats.total !== 1 ? 's' : ''}</p>
               </div>
             )}
 
-            {/* Champion Badge */}
-            {profile.collaborationStats.wins >= 3 && (
+            {stats.wins >= 3 && (
               <div className="bg-emerald-600/10 border border-emerald-600/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">🏆</div>
                 <h3 className="font-bold text-emerald-600 dark:text-emerald-500">Champion</h3>
-                <p className="text-sm text-emerald-600/80 dark:text-emerald-500/80 mt-1">
-                  Won {profile.collaborationStats.wins} collaborations
-                </p>
+                <p className="text-sm text-emerald-600/80 dark:text-emerald-500/80 mt-1">Won {stats.wins} collaborations</p>
               </div>
             )}
 
-            {/* High Scorer Badge */}
-            {profile.collaborationStats.avgScore >= 7 && (
+            {stats.avgScore >= 7 && (
               <div className="bg-amber-600/10 border border-amber-600/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">⭐</div>
                 <h3 className="font-bold text-amber-600 dark:text-amber-500">High Scorer</h3>
                 <p className="text-sm text-amber-600/80 dark:text-amber-500/80 mt-1">
-                  Average score: {profile.collaborationStats.avgScore.toFixed(1)}/10
+                  Average score: {typeof stats.avgScore === 'number' ? stats.avgScore.toFixed(1) : '0.0'}/10
                 </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Actions */}
         <div className="flex gap-4 flex-col md:flex-row">
           <button
             onClick={handleLogout}
