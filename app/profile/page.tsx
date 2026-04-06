@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, Component, ReactNode } from 'react';
 import {
   User,
   Trophy,
@@ -10,6 +10,7 @@ import {
   AlertCircle,
   History,
   LogOut,
+  RefreshCw,
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -26,46 +27,148 @@ interface UserProfile {
   };
 }
 
-export default function UserProfilePage() {
+// Error Boundary Component
+interface ErrorBoundaryProps {
+  children: ReactNode;
+  fallback?: ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error?: Error;
+}
+
+class ProfileErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('[Profile ErrorBoundary] Caught error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      if (this.state.error?.message.includes('Token expired') || this.state.error?.message.includes('Unauthorized')) {
+        return (
+          <div className="min-h-screen bg-background p-6 flex items-center justify-center">
+            <div className="text-center max-w-md">
+              <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-8">
+                <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+                <h2 className="text-xl font-bold text-foreground mb-2">Session Expired</h2>
+                <p className="text-muted-foreground mb-6">
+                  Your session has expired. Please log in again.
+                </p>
+                <button
+                  onClick={() => (window.location.href = '/login')}
+                  className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90"
+                >
+                  Go to Login
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-background p-6 flex items-center justify-center">
+          <div className="text-center max-w-md">
+            <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-8">
+              <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+              <h2 className="text-xl font-bold text-foreground mb-2">Something went wrong</h2>
+              <p className="text-muted-foreground mb-6">
+                {this.state.error?.message || 'An unexpected error occurred'}
+              </p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center gap-2 mx-auto"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Refresh Page
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+function ProfileContent() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchProfile = async () => {
       try {
         const response = await fetch('/api/users/profile');
         
+        // Handle 401 - token expired or invalid
         if (response.status === 401) {
-          window.location.href = '/login';
+          if (isMounted) {
+            throw new Error('Session expired. Please log in again.');
+          }
           return;
         }
         
+        // Handle other error status codes
         if (!response.ok) {
-          throw new Error('Failed to fetch profile');
+          // Try to get error message from response
+          try {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error ${response.status}`);
+          } catch {
+            throw new Error(`Failed to fetch profile (${response.status})`);
+          }
         }
 
         const json = await response.json();
-        const profileData = json.data || json;
+        const profileData = json.data;
         
-        if (!profileData || !profileData.id) {
-          throw new Error('Invalid profile data');
+        // Validate response structure
+        if (!profileData || typeof profileData !== 'object') {
+          throw new Error('Invalid response from server');
         }
         
-        setProfile(profileData);
-        setError(null);
+        if (!profileData.id) {
+          throw new Error('Missing user ID in response');
+        }
+        
+        if (isMounted) {
+          setProfile(profileData);
+          setError(null);
+        }
       } catch (err) {
-        console.error('Profile fetch error:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load profile');
-        setProfile(null);
-        toast.error('Failed to load profile');
+        if (isMounted) {
+          const errorMessage = err instanceof Error ? err.message : 'Failed to load profile';
+          console.error('[Profile] Fetch error:', errorMessage);
+          setError(errorMessage);
+          setProfile(null);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProfile();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -88,6 +191,7 @@ export default function UserProfilePage() {
     }
   };
 
+  // Loading state
   if (loading) {
     return (
       <div className="min-h-screen bg-background p-6">
@@ -103,6 +207,7 @@ export default function UserProfilePage() {
     );
   }
 
+  // Error state
   if (error || !profile) {
     return (
       <div className="min-h-screen bg-background p-6">
@@ -113,8 +218,14 @@ export default function UserProfilePage() {
           <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-6 flex items-start gap-3">
             <AlertCircle className="w-6 h-6 text-destructive mt-0.5" />
             <div>
-              <h3 className="text-lg font-bold text-destructive">Error</h3>
+              <h3 className="text-lg font-bold text-destructive">Error Loading Profile</h3>
               <p className="text-destructive/80 mt-1">{error || 'Profile not found'}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
+              >
+                Retry
+              </button>
             </div>
           </div>
         </div>
@@ -122,29 +233,34 @@ export default function UserProfilePage() {
     );
   }
 
-  // Safe access to profile properties
+  // Safe data access with fallbacks
   const createdAt = profile.createdAt || new Date().toISOString();
   const stats = profile.collaborationStats || { total: 0, wins: 0, avgScore: 0 };
+  const name = profile.name || 'User';
+  const email = profile.email || '';
 
-  const memberSince = useMemo(() => {
-    try {
-      return new Date(createdAt).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    } catch {
-      return 'Unknown';
-    }
-  }, [createdAt]);
+  // Format date safely
+  let memberSince = 'Unknown';
+  try {
+    memberSince = new Date(createdAt).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  } catch {
+    memberSince = 'Unknown';
+  }
 
-  const winRate = useMemo(() => {
-    return stats.total > 0 ? Math.round((stats.wins / stats.total) * 100) : 0;
-  }, [stats.total, stats.wins]);
+  // Calculate win rate safely
+  const winRate = stats.total > 0 ? Math.round((stats.wins / stats.total) * 100) : 0;
+
+  // Safe avgScore
+  const avgScore = typeof stats.avgScore === 'number' ? stats.avgScore : 0;
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6">
       <div className="max-w-4xl mx-auto space-y-8">
+        {/* Header */}
         <div>
           <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">
             ← Back
@@ -157,8 +273,8 @@ export default function UserProfilePage() {
                   <User className="w-12 h-12 text-primary-foreground" />
                 </div>
                 <div>
-                  <h1 className="text-4xl font-bold text-foreground">{profile.name || 'User'}</h1>
-                  <p className="text-muted-foreground mt-1">{profile.email || ''}</p>
+                  <h1 className="text-4xl font-bold text-foreground">{name}</h1>
+                  <p className="text-muted-foreground mt-1">{email}</p>
                   <p className="text-sm text-muted-foreground/75 mt-2">Member since {memberSince}</p>
                 </div>
               </div>
@@ -174,6 +290,7 @@ export default function UserProfilePage() {
           </div>
         </div>
 
+        {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-card border border-border rounded-xl p-6">
             <div className="flex items-center justify-between">
@@ -210,7 +327,7 @@ export default function UserProfilePage() {
               <div>
                 <p className="text-sm text-muted-foreground">Average Score</p>
                 <p className="text-3xl font-bold text-amber-600 dark:text-amber-500 mt-1">
-                  {typeof stats.avgScore === 'number' ? stats.avgScore.toFixed(1) : '0.0'}/10
+                  {avgScore.toFixed(1)}/10
                 </p>
               </div>
               <div className="text-4xl">⭐</div>
@@ -218,6 +335,7 @@ export default function UserProfilePage() {
           </div>
         </div>
 
+        {/* Achievement Cards */}
         <div>
           <h2 className="text-2xl font-bold text-foreground mb-4">Achievements</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -225,7 +343,9 @@ export default function UserProfilePage() {
               <div className="bg-primary/10 border border-primary/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">👥</div>
                 <h3 className="font-bold text-primary">Active Participant</h3>
-                <p className="text-sm text-primary/80 mt-1">Joined {stats.total} collaboration{stats.total !== 1 ? 's' : ''}</p>
+                <p className="text-sm text-primary/80 mt-1">
+                  Joined {stats.total} collaboration{stats.total !== 1 ? 's' : ''}
+                </p>
               </div>
             )}
 
@@ -233,39 +353,51 @@ export default function UserProfilePage() {
               <div className="bg-emerald-600/10 border border-emerald-600/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">🏆</div>
                 <h3 className="font-bold text-emerald-600 dark:text-emerald-500">Champion</h3>
-                <p className="text-sm text-emerald-600/80 dark:text-emerald-500/80 mt-1">Won {stats.wins} collaborations</p>
+                <p className="text-sm text-emerald-600/80 dark:text-emerald-500/80 mt-1">
+                  Won {stats.wins} collaborations
+                </p>
               </div>
             )}
 
-            {stats.avgScore >= 7 && (
+            {avgScore >= 7 && (
               <div className="bg-amber-600/10 border border-amber-600/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">⭐</div>
                 <h3 className="font-bold text-amber-600 dark:text-amber-500">High Scorer</h3>
                 <p className="text-sm text-amber-600/80 dark:text-amber-500/80 mt-1">
-                  Average score: {typeof stats.avgScore === 'number' ? stats.avgScore.toFixed(1) : '0.0'}/10
+                  Average score: {avgScore.toFixed(1)}/10
                 </p>
               </div>
             )}
           </div>
         </div>
 
+        {/* Actions */}
         <div className="flex gap-4 flex-col md:flex-row">
           <button
             onClick={handleLogout}
             disabled={isLoggingOut}
-            className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50"
+            className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            <LogOut className="w-5 h-5 inline mr-2" />
+            <LogOut className="w-5 h-5" />
             {isLoggingOut ? 'Logging out...' : 'Logout'}
           </button>
           <Link
             href="/settings"
-            className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-colors text-center"
+            className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-colors text-center flex items-center justify-center gap-2"
           >
             ⚙️ Settings
           </Link>
         </div>
       </div>
     </div>
+  );
+}
+
+// Main export with ErrorBoundary wrapper
+export default function UserProfilePage() {
+  return (
+    <ProfileErrorBoundary>
+      <ProfileContent />
+    </ProfileErrorBoundary>
   );
 }

@@ -26,8 +26,18 @@ export async function GET(request: NextRequest) {
       data: profile,
     });
   } catch (error) {
-    if (error instanceof Error && error.message === 'Unauthorized') {
-      return handleError(new AuthenticationError());
+    // Handle specific auth errors with proper 401 status
+    if (error instanceof Error) {
+      const message = error.message;
+      if (message === 'Unauthorized' || 
+          message.includes('Token expired') ||
+          message.includes('User account deleted') ||
+          message.includes('log in again')) {
+        return NextResponse.json(
+          { success: false, error: 'Authentication required' },
+          { status: 401 }
+        );
+      }
     }
     return handleError(error);
   }
