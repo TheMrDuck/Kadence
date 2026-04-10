@@ -13,6 +13,7 @@ export default function LoginPage() {
     const [name, setName] = useState('')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
+    const [rememberMe, setRememberMe] = useState(false)
     const router = useRouter()
 
     const passwordRequirements = {
@@ -64,6 +65,7 @@ export default function LoginPage() {
                     password,
                     email: email.trim().toLowerCase(),
                     name: isSignup ? (name?.trim() || 'User') : undefined,
+                    rememberMe: isSignup ? false : rememberMe,
                 }),
             })
 
@@ -198,7 +200,16 @@ export default function LoginPage() {
                                 </button>
                             </div>
                             {mode === 'login' && (
-                                <div className="text-right mt-2">
+                                <div className="flex items-center justify-between mt-2">
+                                    <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={rememberMe}
+                                            onChange={(e) => setRememberMe(e.target.checked)}
+                                            className="w-4 h-4 rounded border-border bg-muted text-primary focus:ring-primary"
+                                        />
+                                        Remember me
+                                    </label>
                                     <button
                                         type="button"
                                         onClick={() => router.push('/forgot-password')}

@@ -33,7 +33,7 @@ function validateEmail(email: string): { valid: boolean; message: string } {
 // POST: Login
 export async function POST(req: NextRequest) {
     try {
-        const { password, email, name } = await req.json()
+        const { password, email, name, rememberMe } = await req.json()
 
         // Validate email
         const emailValidation = validateEmail(email)
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
             })
         }
 
-        return createLoginResponse(existingUser)
+        return createLoginResponse(existingUser, rememberMe)
 
     } catch (error) {
         console.error('Login error:', error)
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
 // PUT: Register new user
 export async function PUT(req: NextRequest) {
     try {
-        const { password, email, name } = await req.json()
+        const { password, email, name, rememberMe } = await req.json()
 
         // Validate email
         const emailValidation = validateEmail(email)
@@ -186,7 +186,7 @@ export async function PUT(req: NextRequest) {
         })
 
         console.log('[REGISTER] ✓ New user created:', userEmail)
-        return createLoginResponse(newUser)
+        return createLoginResponse(newUser, rememberMe)
 
     } catch (error) {
         console.error('Registration error:', error)
@@ -197,7 +197,7 @@ export async function PUT(req: NextRequest) {
     }
 }
 
-async function createLoginResponse(user: { id: string; email: string; name: string | null }) {
+async function createLoginResponse(user: { id: string; email: string; name: string | null }, rememberMe?: boolean) {
     const token = await createJWT({
         userId: user.id,
         email: user.email,
@@ -214,11 +214,14 @@ async function createLoginResponse(user: { id: string; email: string; name: stri
         },
     })
 
+    // If rememberMe is true, set maxAge to 30 days, otherwise 24 hours
+    const maxAge = rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 24
+
     response.cookies.set('auth_token', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 60 * 60 * 24, // 24 hours max session
+        maxAge,
         path: '/',
     })
 
