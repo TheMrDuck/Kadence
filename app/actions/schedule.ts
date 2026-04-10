@@ -2,6 +2,8 @@
 
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
+import { requireAuth } from '@/lib/auth'
+import { headers } from 'next/headers'
 
 export async function upsertScheduleItem(data: {
     id?: string
@@ -11,7 +13,21 @@ export async function upsertScheduleItem(data: {
     endTime: string
     type: string
 }) {
-    const userId = 'default-user' // In future, get this from auth session if we move to real users
+    // Get authenticated user from request
+    const headersList = await headers()
+    const cookieHeader = headersList.get('cookie') || ''
+    
+    // Create a mock request with the cookie
+    const mockRequest = new Request('http://localhost', {
+        headers: { cookie: cookieHeader }
+    })
+    
+    let userId: string
+    try {
+        userId = await requireAuth(mockRequest as any)
+    } catch {
+        return { success: false, message: 'Authentication required' }
+    }
 
     try {
         if (data.id) {
@@ -49,6 +65,21 @@ export async function upsertScheduleItem(data: {
 }
 
 export async function deleteScheduleItem(id: string) {
+    // Get authenticated user from request
+    const headersList = await headers()
+    const cookieHeader = headersList.get('cookie') || ''
+    
+    const mockRequest = new Request('http://localhost', {
+        headers: { cookie: cookieHeader }
+    })
+    
+    let userId: string
+    try {
+        userId = await requireAuth(mockRequest as any)
+    } catch {
+        return { success: false, message: 'Authentication required' }
+    }
+
     try {
         await prisma.scheduleItem.delete({
             where: { id },
