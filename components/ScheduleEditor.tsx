@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { ScheduleItem } from '@/types'
 import { toast } from 'sonner'
 
@@ -21,6 +22,7 @@ const DAY_FULL: Record<string, string> = {
 }
 
 export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) {
+    const router = useRouter()
     const [editingItem, setEditingItem] = useState<Partial<ScheduleItem> | null>(null)
     const [selectedDays, setSelectedDays] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
@@ -60,7 +62,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                     toast.success('Class updated')
                     setEditingItem(null)
                     setSelectedDays([])
-                    window.location.reload()
+                    router.refresh()
                 } else {
                     toast.error(data.error || 'Failed to update')
                 }
@@ -97,8 +99,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                 toast.success(`Added to ${successCount} day${successCount > 1 ? 's' : ''}`)
                 setEditingItem(null)
                 setSelectedDays([])
-                // Use a timeout to allow the server to revalidate
-                setTimeout(() => window.location.reload(), 500)
+                router.refresh()
             }
         }
 
@@ -115,7 +116,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             const data = await response.json()
             if (data.success) {
                 toast.info('Class deleted')
-                setTimeout(() => window.location.reload(), 500)
+                router.refresh()
             }
         } catch (error) {
             console.error('Error:', error)
