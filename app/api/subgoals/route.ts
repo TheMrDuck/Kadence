@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
+import { calculateStreak } from '@/lib/streak-calculator'
 
 // PATCH /api/subgoals - Toggle subtask completion
 export async function PATCH(request: NextRequest) {
@@ -45,32 +46,21 @@ export async function PATCH(request: NextRequest) {
         const now = new Date()
 
         if (isCompleted) {
-            // Calculate streak
-            const lastCompleted = existing.lastCompletedAt
-            let newStreak = 1
-
-            if (lastCompleted) {
-                const lastDate = new Date(lastCompleted)
-                const yesterday = new Date(now)
-                yesterday.setDate(yesterday.getDate() - 1)
-                yesterday.setHours(0, 0, 0, 0)
-                const lastDateDay = new Date(lastDate)
-                lastDateDay.setHours(0, 0, 0, 0)
-
-                if (lastDateDay.getTime() === yesterday.getTime()) {
-                    newStreak = existing.currentStreak + 1
-                } else if (lastDateDay.getTime() === new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) {
-                    newStreak = existing.currentStreak
-                }
-            }
+            // Use centralized streak calculator for consistency
+            // SubGoal doesn't have longestStreak, so we track it separately via currentStreak
+            const streakData = calculateStreak(
+                existing.lastCompletedAt,
+                existing.currentStreak,
+                existing.currentStreak // Use currentStreak as fallback for longest
+            )
 
             const updated = await prisma.subGoal.update({
                 where: { id: subGoalId },
                 data: {
                     isCompleted: true,
                     completedAt: now,
-                    currentStreak: newStreak,
-                    lastCompletedAt: now,
+                    currentStreak: streakData.currentStreak,
+                    lastCompletedAt: streakData.lastCompletedAt,
                 },
             })
 

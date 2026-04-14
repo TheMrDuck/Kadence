@@ -42,8 +42,10 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
         () => `/api/todos?filter=${filter}`,
         fetcher,
         {
-            revalidateOnFocus: false,
+            revalidateOnFocus: true,
+            revalidateOnReconnect: true,
             dedupingInterval: 5000,
+            refreshInterval: 30000, // Poll every 30 seconds for cross-device sync
         }
     )
 

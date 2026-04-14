@@ -27,14 +27,17 @@ export function NotificationCenter() {
 
   // Use SWR for automatic deduplication and caching
   // revalidateOnFocus: true - refresh when window regains focus
-  // dedupingInterval: 2000 - deduplicate requests within 2 seconds
+  // revalidateOnReconnect: true - refresh when reconnecting to network
+  // refreshInterval: 30000 - poll every 30 seconds for cross-device sync
   const { data: notifications = [], mutate, isLoading } = useSWR(
     "/api/notifications",
     fetcher,
     {
       revalidateOnFocus: true,
+      revalidateOnReconnect: true,
       dedupingInterval: 2000,
       focusThrottleInterval: 10000,
+      refreshInterval: 30000,
     }
   );
 

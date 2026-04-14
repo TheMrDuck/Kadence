@@ -44,6 +44,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
         e.preventDefault()
         if (!newExamSubject.trim() || !newExamDate) return
 
+        setLoading(true)
         try {
             const response = await fetch('/api/exams', {
                 method: 'POST',
@@ -57,15 +58,22 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 }),
             })
             const data = await response.json()
+            
             if (data.success) {
                 setNewExamSubject('')
                 setNewExamDate('')
                 setNewExamType('mid')
                 setShowForm(false)
                 fetchExams()
+            } else {
+                console.error('Failed to add exam:', data.error)
+                alert('Failed to add exam: ' + (data.error || 'Unknown error'))
             }
         } catch (error) {
             console.error('Error adding exam:', error)
+            alert('Failed to add exam. Please try again.')
+        } finally {
+            setLoading(false)
         }
     }
 
