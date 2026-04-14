@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
 import { getSchedule } from '@/lib/data'
 import { requireAuth } from '@/lib/auth'
+import { revalidatePath } from 'next/cache'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,6 +57,10 @@ export async function POST(request: NextRequest) {
                 type,
             },
         })
+
+        // Revalidate the home page to reflect changes
+        revalidatePath('/')
+        revalidatePath('/api/schedule')
 
         return NextResponse.json({
             success: true,

@@ -73,10 +73,17 @@ async function getTodaysBlocks(userId: string) {
 }
 
 export default async function Home() {
-    const { userId } = await getUserIdFromCookies()
+    const { userId, authenticated } = await getUserIdFromCookies()
 
-    // 1. Maintain Data Integrity (Reset streaks if needed)
-    await maintainStreaks(userId)
+    // Redirect to login if not authenticated
+    if (!authenticated || !userId) {
+        // For SSR fallback, show empty state
+    }
+
+    // 1. Maintain Data Integrity (Reset streaks if needed) - only if authenticated
+    if (userId) {
+        await maintainStreaks(userId)
+    }
 
     // 2. Parallel data fetching
     const [
@@ -88,9 +95,9 @@ export default async function Home() {
         todaysBlocks,
         activeGoals,
     ] = await Promise.all([
-        getAllScheduleItems(),
+        getAllScheduleItems(userId),
         getPrayerTimes(),  // No userId - system-wide for all users
-        getExamsWithCountdown(),
+        getExamsWithCountdown(userId),
         getTodos(userId),
         getHabits(userId),
         getTodaysBlocks(userId),
