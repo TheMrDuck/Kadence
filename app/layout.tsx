@@ -15,6 +15,7 @@ import { OfflineIndicator } from '@/hooks/useOfflineQueue'
 import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
 import { XPDisplay, DailyXPCounter } from '@/hooks/useXP'
 import ThemeInitializer from '@/components/ThemeInitializer'
+import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
@@ -86,6 +87,7 @@ export default function RootLayout({
                         <BottomNav />
                     </div>
                     <QuickAddFloatingBar />
+                    <FocusTimerWrapper />
                     <OnboardingFlow />
                     <ThemeInitializer />
                     <ServiceWorkerRegistration />

@@ -15,7 +15,6 @@ import ExamCountdownSection from '@/components/ExamCountdownSection'
 import TodoListSection from '@/components/TodoListSection'
 import LearningOSNav from '@/components/LearningOSNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
-import FocusTimer from '@/components/planner/FocusTimer'
 import ProgressInsights from '@/components/planner/ProgressInsights'
 import Link from 'next/link'
 import SectionWrapper from '@/components/SectionWrapper'
@@ -25,6 +24,7 @@ import DailyAchievements from '@/components/DailyAchievements'
 import QuestPanel from '@/components/QuestPanel'
 import MoodHistory from '@/components/MoodHistory'
 import { DailyStreakCard } from '@/components/DailyStreakCard'
+import DashboardSections from '@/components/DashboardSections'
 
 export const dynamic = 'force-dynamic'
 
@@ -116,13 +116,10 @@ export default async function Home() {
             <div className="max-w-6xl mx-auto space-y-6">
                 {/* Header with Learning OS branding */}
                 <header className="text-center mb-4 animate-fade-in">
-                    <div className="flex items-center justify-center gap-4">
+<div className="flex items-center justify-center gap-4">
                         <h1 className="text-3xl md:text-4xl font-bold text-foreground">
                             Personal Learning OS
                         </h1>
-                        <div data-onboarding="focus-timer">
-                            <FocusTimer />
-                        </div>
                     </div>
                     <p className="text-muted-foreground text-sm md:text-base mt-2">
                         {today} · {formattedDate}
@@ -227,46 +224,38 @@ export default async function Home() {
                     </div>
                 </div>
 
-                {/* Main Grid - Mobile single column, tablet/desktop 2-column */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+{/* Main sections with drag-and-drop reordering */}
+                <DashboardSections titles={['To-Do List', 'Schedule', 'Daily Habits', 'Prayer Times', 'Motivational Quote', 'Daily Check-In', 'Mood History', 'Quest Panel', 'Exams']}>
+                    <SectionWrapper title="To-Do List">
+                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                    </SectionWrapper>
 
-                    {/* Left Column - Mobile order: 1 */}
-                    <div className="space-y-4 md:space-y-6 order-1">
-                        <SectionWrapper title="To-Do List">
-                            <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
-                        </SectionWrapper>
+                    <SectionWrapper title="Schedule">
+                        <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
+                    </SectionWrapper>
 
-                        <SectionWrapper title="Schedule">
-                            <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
-                        </SectionWrapper>
+                    <SectionWrapper title="Daily Habits">
+                        <div data-onboarding="habits">
+                            <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
+                        </div>
+                    </SectionWrapper>
 
-                        <SectionWrapper title="Daily Habits">
-                            <div data-onboarding="habits">
-                                <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
-                            </div>
-                        </SectionWrapper>
-                    </div>
+                    <SectionWrapper title="Prayer Times">
+                        <PrayerTimesSection initialData={prayerTimes} />
+                    </SectionWrapper>
 
-                    {/* Right Column - Mobile order: 2 */}
-                    <div className="space-y-4 md:space-y-6 order-2">
-                        <SectionWrapper title="Prayer Times">
-                            <PrayerTimesSection initialData={prayerTimes} />
-                        </SectionWrapper>
+                    <MotivationalQuote />
 
-                        <MotivationalQuote />
+                    <DailyCheckIn />
 
-                        <DailyCheckIn />
+                    <MoodHistory />
 
-                        <MoodHistory />
+                    <QuestPanel />
 
-                        <QuestPanel />
-
-                        <SectionWrapper title="Exams">
-                            <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
-                        </SectionWrapper>
-                    </div>
-
-                </div>
+                    <SectionWrapper title="Exams">
+                        <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
+                    </SectionWrapper>
+                </DashboardSections>
             </div>
         </main>
     )
