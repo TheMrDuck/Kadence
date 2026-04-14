@@ -100,6 +100,60 @@ export async function POST(request: NextRequest) {
     }
 }
 
+// PUT - Update exam (edit)
+export async function PUT(request: NextRequest) {
+    try {
+        const userId = await requireAuth(request)
+        const body = await request.json()
+        const { examId, subject, examDate, examType } = body
+
+        if (!examId) {
+            return NextResponse.json(
+                { success: false, error: 'examId is required' },
+                { status: 400 }
+            )
+        }
+
+        // Verify ownership
+        const exam = await prisma.exam.findUnique({ where: { id: examId } })
+        if (!exam) {
+            return NextResponse.json(
+                { success: false, error: 'Exam not found' },
+                { status: 404 }
+            )
+        }
+
+        if (exam.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 403 }
+            )
+        }
+
+        // Update with new values (partial update)
+        const updateData: any = {}
+        if (subject !== undefined) updateData.subject = subject
+        if (examDate !== undefined) updateData.examDate = new Date(examDate)
+        if (examType !== undefined) updateData.examType = examType
+
+        const updated = await prisma.exam.update({
+            where: { id: examId },
+            data: updateData,
+        })
+
+        return NextResponse.json({
+            success: true,
+            data: updated,
+        })
+    } catch (error) {
+        console.error('Error updating exam:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to update exam' },
+            { status: 500 }
+        )
+    }
+}
+
 export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)

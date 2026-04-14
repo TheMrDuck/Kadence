@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ExamWithCountdown } from '@/types'
 import EmptyState from './EmptyState'
 import { GridSkeleton } from './Skeleton'
+import { toast } from 'sonner'
 
 interface ExamCountdownSectionProps {
     initialData: {
@@ -25,6 +26,13 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     const [newExamDate, setNewExamDate] = useState('')
     const [newExamTime, setNewExamTime] = useState('')
     const [newExamType, setNewExamType] = useState<'mid' | 'final'>('mid')
+    
+    // Edit state
+    const [editingExam, setEditingExam] = useState<ExamWithCountdown | null>(null)
+    const [editSubject, setEditSubject] = useState('')
+    const [editDate, setEditDate] = useState('')
+    const [editTime, setEditTime] = useState('')
+    const [editType, setEditType] = useState<'mid' | 'final'>('mid')
 
     const fetchExams = async () => {
         try {
@@ -119,6 +127,54 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             }
         } catch (error) {
             console.error('Error updating exam:', error)
+        }
+    }
+
+    const startEditExam = (exam: ExamWithCountdown) => {
+        const examDate = new Date(exam.examDate)
+        const dateStr = examDate.toISOString().split('T')[0]
+        const timeStr = examDate.toTimeString().slice(0, 5)
+        setEditingExam(exam)
+        setEditSubject(exam.subject)
+        setEditDate(dateStr)
+        setEditTime(timeStr)
+        setEditType((exam.examType as 'mid' | 'final') || 'mid')
+    }
+
+    const handleEditExam = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!editingExam || !editSubject || !editDate) return
+
+        setLoading(true)
+        try {
+            let examDateTime = editDate
+            if (editTime) {
+                examDateTime = `${editDate}T${editTime}:00`
+            }
+
+            const response = await fetch('/api/exams', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    examId: editingExam.id,
+                    subject: editSubject,
+                    examDate: examDateTime,
+                    examType: editType,
+                }),
+            })
+            const data = await response.json()
+            if (data.success) {
+                setEditingExam(null)
+                fetchExams()
+                toast.success('Exam updated!')
+            } else {
+                toast.error(data.error || 'Failed to update')
+            }
+        } catch (error) {
+            console.error('Error updating exam:', error)
+            toast.error('Failed to update')
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -276,11 +332,18 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                         {exam.isCompleted ? '✓ Completed' : '○ Mark Done'}
                                     </button>
                                     <button
+                                        onClick={() => startEditExam(exam)}
+                                        className="py-2 px-3 rounded-lg text-sm font-medium bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30 transition-all"
+                                        title="Edit exam"
+                                    >
+                                        ✏️ Edit
+                                    </button>
+                                    <button
                                         onClick={() => handleDeleteExam(exam.id)}
                                         className="py-2 px-3 rounded-lg text-sm font-medium bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all"
                                         title="Delete exam"
                                     >
-                                        🗑️ Delete
+                                        🗑️
                                     </button>
                                 </div>
                                 <p className="text-gray-300 text-sm mb-2">
@@ -314,6 +377,99 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                             </div>
                         )
                     })}
+                </div>
+            )}
+
+            {/* Edit Exam Modal */}
+            {editingExam && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-2xl animate-scale-up">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-xl font-bold text-foreground">Edit Exam</h3>
+                            <button
+                                onClick={() => setEditingExam(null)}
+                                className="text-muted-foreground hover:text-foreground text-2xl"
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <form onSubmit={handleEditExam} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-1">Subject</label>
+                                <input
+                                    type="text"
+                                    value={editSubject}
+                                    onChange={(e) => setEditSubject(e.target.value)}
+                                    className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                                    required
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-sm font-medium text-foreground mb-1">Date</label>
+                                    <input
+                                        type="date"
+                                        value={editDate}
+                                        onChange={(e) => setEditDate(e.target.value)}
+                                        className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-foreground mb-1">Time (optional)</label>
+                                    <input
+                                        type="time"
+                                        value={editTime}
+                                        onChange={(e) => setEditTime(e.target.value)}
+                                        className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-foreground mb-2">Exam Type</label>
+                                <div className="flex gap-4">
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="editExamType"
+                                            value="mid"
+                                            checked={editType === 'mid'}
+                                            onChange={() => setEditType('mid')}
+                                            className="w-4 h-4"
+                                        />
+                                        <span className="text-foreground">Mid-Term</span>
+                                    </label>
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="editExamType"
+                                            value="final"
+                                            checked={editType === 'final'}
+                                            onChange={() => setEditType('final')}
+                                            className="w-4 h-4"
+                                        />
+                                        <span className="text-foreground">Final</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div className="flex gap-3 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingExam(null)}
+                                    className="flex-1 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-all"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="flex-1 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all disabled:opacity-50"
+                                >
+                                    {loading ? 'Saving...' : 'Save Changes'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             )}
         </div>
