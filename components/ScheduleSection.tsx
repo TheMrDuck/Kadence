@@ -84,16 +84,16 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         </div>
                     )
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                         {weeklyData.map(({ day, items }) => (
-                            <div key={day} className="bg-secondary/30 rounded-lg p-3">
-                                <h3 className="font-semibold text-center mb-3 text-primary">{day}</h3>
+                            <div key={day} className="bg-muted/20 rounded-lg p-3">
+                                <h3 className="font-semibold text-center mb-2 text-sm text-primary">{day}</h3>
                                 {items.length === 0 ? (
-                                    <p className="text-xs text-center text-muted-foreground">Free</p>
+                                    <p className="text-xs text-center text-muted-foreground/50">-</p>
                                 ) : (
                                     <div className="space-y-2">
                                         {items.map(item => (
-                                            <div key={item.id} className="text-xs p-2 bg-card rounded border border-border">
+                                            <div key={item.id} className="text-xs p-2 bg-muted/30 rounded">
                                                 <div className="font-medium">{item.title}</div>
                                                 <div className="text-muted-foreground">{item.startTime}</div>
                                             </div>
@@ -119,21 +119,18 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
 function ScheduleItemCard({ item }: { item: ScheduleItem }) {
     return (
         <div
-            className={`p-4 rounded-xl border-l-4 transition-all duration-300 hover:scale-[1.02] ${item.type === 'transportation'
-                ? 'bg-secondary/50 border-blue-400 hover:bg-secondary'
-                : 'bg-secondary/50 border-purple-400 hover:bg-secondary'
-                }`}
+            className={`p-3 rounded-lg transition-all duration-300 hover:scale-[1.02] ${item.type === 'transportation'
+                ? 'bg-secondary/30 hover:bg-secondary/50'
+                : 'bg-primary/10 hover:bg-primary/20'
+            }`}
         >
             <div className="flex justify-between items-start">
                 <div>
-                    <h3 className="font-semibold text-foreground text-lg">{item.title}</h3>
-                    <p className="text-muted-foreground text-sm mt-1">
+                    <h3 className="font-medium text-foreground">{item.title}</h3>
+                    <p className="text-muted-foreground text-sm">
                         {item.startTime} - {item.endTime}
                     </p>
                 </div>
-                <span className="text-2xl">
-                    {item.type === 'transportation' ? '🚗' : '📚'}
-                </span>
             </div>
         </div>
     )

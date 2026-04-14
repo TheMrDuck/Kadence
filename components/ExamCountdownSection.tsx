@@ -23,6 +23,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     const [showForm, setShowForm] = useState(false)
     const [newExamSubject, setNewExamSubject] = useState('')
     const [newExamDate, setNewExamDate] = useState('')
+    const [newExamTime, setNewExamTime] = useState('')
     const [newExamType, setNewExamType] = useState<'mid' | 'final'>('mid')
 
     const fetchExams = async () => {
@@ -46,6 +47,12 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
 
         setLoading(true)
         try {
+            // Combine date and time if time is provided
+            let examDateTime = newExamDate
+            if (newExamTime) {
+                examDateTime = `${newExamDate}T${newExamTime}:00`
+            }
+            
             const response = await fetch('/api/exams', {
                 method: 'POST',
                 headers: {
@@ -53,7 +60,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 },
                 body: JSON.stringify({
                     subject: newExamSubject,
-                    examDate: newExamDate,
+                    examDate: examDateTime,
                     examType: newExamType,
                 }),
             })
@@ -62,6 +69,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             if (data.success) {
                 setNewExamSubject('')
                 setNewExamDate('')
+                setNewExamTime('')
                 setNewExamType('mid')
                 setShowForm(false)
                 fetchExams()
@@ -168,13 +176,22 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                             className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                             required
                         />
-                        <input
-                            type="date"
-                            value={newExamDate}
-                            onChange={(e) => setNewExamDate(e.target.value)}
-                            className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
-                            required
-                        />
+                        <div className="grid grid-cols-2 gap-3">
+                            <input
+                                type="date"
+                                value={newExamDate}
+                                onChange={(e) => setNewExamDate(e.target.value)}
+                                className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                                required
+                            />
+                            <input
+                                type="time"
+                                value={newExamTime}
+                                onChange={(e) => setNewExamTime(e.target.value)}
+                                placeholder="Time (optional)"
+                                className="w-full px-4 py-2 bg-input text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
+                        </div>
                         <div className="flex gap-4">
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <input
