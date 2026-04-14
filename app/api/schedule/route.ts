@@ -45,18 +45,37 @@ export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { dayOfWeek, title, startTime, endTime, type } = body
+        
+        // Handle both create and update
+        const { id, dayOfWeek, title, startTime, endTime, type } = body
 
-        const scheduleItem = await prisma.scheduleItem.create({
-            data: {
-                userId,
-                dayOfWeek,
-                title,
-                startTime,
-                endTime,
-                type,
-            },
-        })
+        if (!title || !dayOfWeek || !startTime || !endTime) {
+            return NextResponse.json(
+                { success: false, error: 'Missing required fields' },
+                { status: 400 }
+            )
+        }
+
+        let scheduleItem
+        if (id) {
+            // Update existing
+            scheduleItem = await prisma.scheduleItem.update({
+                where: { id },
+                data: { title, dayOfWeek, startTime, endTime, type }
+            })
+        } else {
+            // Create new
+            scheduleItem = await prisma.scheduleItem.create({
+                data: {
+                    userId,
+                    dayOfWeek,
+                    title,
+                    startTime,
+                    endTime,
+                    type,
+                },
+            })
+        }
 
         // Revalidate the home page to reflect changes
         revalidatePath('/')
@@ -67,12 +86,54 @@ export async function POST(request: NextRequest) {
             data: scheduleItem,
         })
     } catch (error) {
-        console.error('Error creating schedule item:', error)
+        console.error('Error saving schedule item:', error)
         return NextResponse.json(
             {
                 success: false,
-                error: 'Failed to create schedule item',
+                error: 'Failed to save schedule item',
             },
+            { status: 500 }
+        )
+    }
+}
+
+export async function DELETE(request: NextRequest) {
+    try {
+        const userId = await requireAuth(request)
+        const { searchParams } = new URL(request.url)
+        const scheduleId = searchParams.get('scheduleId')
+
+        if (!scheduleId) {
+            return NextResponse.json(
+                { success: false, error: 'Schedule ID required' },
+                { status: 400 }
+            )
+        }
+
+        // Verify ownership
+        const existing = await prisma.scheduleItem.findUnique({
+            where: { id: scheduleId }
+        })
+
+        if (!existing || existing.userId !== userId) {
+            return NextResponse.json(
+                { success: false, error: 'Not found' },
+                { status: 404 }
+            )
+        }
+
+        await prisma.scheduleItem.delete({
+            where: { id: scheduleId }
+        })
+
+        revalidatePath('/')
+        revalidatePath('/api/schedule')
+
+        return NextResponse.json({ success: true })
+    } catch (error) {
+        console.error('Error deleting schedule item:', error)
+        return NextResponse.json(
+            { success: false, error: 'Failed to delete' },
             { status: 500 }
         )
     }

@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { ScheduleItem } from '@/types'
-import { upsertScheduleItem, deleteScheduleItem } from '@/app/actions/schedule'
 import { toast } from 'sonner'
 
 interface ScheduleEditorProps {
@@ -43,18 +42,31 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
 
         if (editingItem.id) {
             // Editing existing: update single item
-            const result = await upsertScheduleItem({
-                id: editingItem.id,
-                title: editingItem.title!,
-                dayOfWeek: editingItem.dayOfWeek || 'Sunday',
-                startTime: editingItem.startTime!,
-                endTime: editingItem.endTime!,
-                type: editingItem.type || 'lecture'
-            })
-            if (result.success) {
-                toast.success('Class updated')
-                setEditingItem(null)
-                setSelectedDays([])
+            try {
+                const response = await fetch('/api/schedule', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: editingItem.id,
+                        title: editingItem.title,
+                        dayOfWeek: editingItem.dayOfWeek || 'Sunday',
+                        startTime: editingItem.startTime,
+                        endTime: editingItem.endTime,
+                        type: editingItem.type || 'lecture'
+                    }),
+                })
+                const data = await response.json()
+                if (data.success) {
+                    toast.success('Class updated')
+                    setEditingItem(null)
+                    setSelectedDays([])
+                    window.location.reload()
+                } else {
+                    toast.error(data.error || 'Failed to update')
+                }
+            } catch (error) {
+                console.error('Error:', error)
+                toast.error('Failed to update')
             }
         } else {
             // Creating new: one item per selected day
@@ -62,20 +74,31 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
 
             let successCount = 0
             for (const day of daysToCreate) {
-                const result = await upsertScheduleItem({
-                    title: editingItem.title!,
-                    dayOfWeek: day,
-                    startTime: editingItem.startTime!,
-                    endTime: editingItem.endTime!,
-                    type: editingItem.type || 'lecture'
-                })
-                if (result.success) successCount++
+                try {
+                    const response = await fetch('/api/schedule', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            title: editingItem.title,
+                            dayOfWeek: day,
+                            startTime: editingItem.startTime,
+                            endTime: editingItem.endTime,
+                            type: editingItem.type || 'lecture'
+                        }),
+                    })
+                    const data = await response.json()
+                    if (data.success) successCount++
+                } catch (error) {
+                    console.error('Error:', error)
+                }
             }
 
             if (successCount > 0) {
                 toast.success(`Added to ${successCount} day${successCount > 1 ? 's' : ''}`)
                 setEditingItem(null)
                 setSelectedDays([])
+                // Use a timeout to allow the server to revalidate
+                setTimeout(() => window.location.reload(), 500)
             }
         }
 
@@ -85,8 +108,19 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
     const handleDelete = async (id: string) => {
         if (!confirm('Are you sure you want to delete this?')) return
         setLoading(true)
-        await deleteScheduleItem(id)
-        toast.info('Class deleted')
+        try {
+            const response = await fetch(`/api/schedule?scheduleId=${id}`, {
+                method: 'DELETE',
+            })
+            const data = await response.json()
+            if (data.success) {
+                toast.info('Class deleted')
+                setTimeout(() => window.location.reload(), 500)
+            }
+        } catch (error) {
+            console.error('Error:', error)
+            toast.error('Failed to delete')
+        }
         setLoading(false)
     }
 
