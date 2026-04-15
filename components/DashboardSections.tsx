@@ -1,6 +1,23 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import {
+    DndContext,
+    closestCenter,
+    PointerSensor,
+    KeyboardSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
+} from '@dnd-kit/core'
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { GripVertical, Lock, Unlock } from 'lucide-react'
 
 interface DashboardSectionsProps {
     children: React.ReactNode[]
@@ -9,9 +26,49 @@ interface DashboardSectionsProps {
 
 const STORAGE_KEY = 'dashboard_section_order'
 
+interface SortableItemProps {
+    id: string
+    children: React.ReactNode
+    title?: string
+}
+
+function SortableItem({ id, children, title }: SortableItemProps) {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id })
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+    }
+
+    return (
+        <div ref={setNodeRef} style={style} className={`relative flex items-start gap-2 ${isDragging ? 'z-50' : ''}`}>
+            {/* Small drag handle */}
+            <div
+                {...attributes}
+                {...listeners}
+                className="mt-2 cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                title="Drag to reorder"
+            >
+                <GripVertical size={16} />
+            </div>
+            <div className="flex-1">
+                {children}
+            </div>
+        </div>
+    )
+}
+
 export default function DashboardSections({ children, titles }: DashboardSectionsProps) {
     const [isClient, setIsClient] = useState(false)
-    const [isEditing, setIsEditing] = useState(false)
+    const [isLocked, setIsLocked] = useState(true)
     const [order, setOrder] = useState<number[]>(() => {
         if (typeof window === 'undefined') return children.map((_, i) => i)
         const saved = localStorage.getItem(STORAGE_KEY)
@@ -25,21 +82,38 @@ export default function DashboardSections({ children, titles }: DashboardSection
         return children.map((_, i) => i)
     })
 
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    )
+
     useEffect(() => {
         setIsClient(true)
     }, [])
 
-    const moveSection = (fromIndex: number, direction: 'up' | 'down') => {
-        const newOrder = [...order]
-        const toIndex = direction === 'up' ? fromIndex - 1 : fromIndex + 1
-        if (toIndex < 0 || toIndex >= newOrder.length) return
-        
-        ;[newOrder[fromIndex], newOrder[toIndex]] = [newOrder[toIndex], newOrder[fromIndex]]
-        setOrder(newOrder)
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(newOrder))
-        } catch (e) {
-            console.error('Failed to save order:', e)
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event
+
+        if (over && active.id !== over.id) {
+            setOrder((items: number[]) => {
+                const oldIndex = items.indexOf(Number(active.id))
+                const newIndex = items.indexOf(Number(over.id))
+                const newOrder = arrayMove(items, oldIndex, newIndex)
+
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(newOrder))
+                } catch (e) {
+                    console.error('Failed to save order:', e)
+                }
+
+                return newOrder
+            })
         }
     }
 
@@ -53,6 +127,8 @@ export default function DashboardSections({ children, titles }: DashboardSection
         }
     }
 
+    const sectionIds: string[] = order.map((_, i) => String(i))
+
     if (!isClient) {
         return (
             <div className="space-y-6">
@@ -62,64 +138,53 @@ export default function DashboardSections({ children, titles }: DashboardSection
     }
 
     return (
-        <div className="space-y-6">
-            {/* Edit Mode Toggle */}
-            <div className="flex justify-end mb-2">
-                {isEditing ? (
-                    <div className="flex gap-2">
-                        <button
-                            onClick={resetOrder}
-                            className="px-3 py-1.5 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80"
-                        >
-                            Reset
-                        </button>
-                        <button
-                            onClick={() => setIsEditing(false)}
-                            className="px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
-                        >
-                            Done
-                        </button>
-                    </div>
-                ) : (
-                    <button
-                        onClick={() => setIsEditing(true)}
-                        className="px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                        Reorder Sections
-                    </button>
-                )}
-            </div>
-
-            {/* Render sections with reorder controls */}
-            {order.map((originalIndex, displayIndex) => {
-                const title = titles[originalIndex]
-                return (
-                    <div key={originalIndex} className="relative group">
-                        {/* Reorder buttons - show in edit mode */}
-                        {isEditing && (
-                            <div className="absolute -left-10 top-1/2 -translate-y-1/2 flex flex-col gap-1 z-10">
+        <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+        >
+            <SortableContext items={sectionIds}>
+                <div className="space-y-6 group">
+                    {/* Lock/Unlock Toggle */}
+                    <div className="flex justify-end mb-2">
+                        {isLocked ? (
+                            <button
+                                onClick={() => setIsLocked(false)}
+                                className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground"
+                            >
+                                <Unlock size={14} />
+                                Reorder Sections
+                            </button>
+                        ) : (
+                            <div className="flex gap-2">
                                 <button
-                                    onClick={() => moveSection(displayIndex, 'up')}
-                                    disabled={displayIndex === 0}
-                                    className="w-8 h-8 flex items-center justify-center bg-muted rounded hover:bg-muted/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                                    title="Move up"
+                                    onClick={resetOrder}
+                                    className="px-3 py-1.5 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80"
                                 >
-                                    ↑
+                                    Reset
                                 </button>
                                 <button
-                                    onClick={() => moveSection(displayIndex, 'down')}
-                                    disabled={displayIndex === order.length - 1}
-                                    className="w-8 h-8 flex items-center justify-center bg-muted rounded hover:bg-muted/80 disabled:opacity-30 disabled:cursor-not-allowed"
-                                    title="Move down"
+                                    onClick={() => setIsLocked(true)}
+                                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
                                 >
-                                    ↓
+                                    <Lock size={14} />
+                                    Lock
                                 </button>
                             </div>
                         )}
-                        {children[originalIndex]}
                     </div>
-                )
-            })}
-        </div>
+
+                    {/* Render sections */}
+                    {order.map((originalIndex) => (
+                        <SortableItem
+                            key={originalIndex}
+                            id={String(originalIndex)}
+                        >
+                            {children[originalIndex]}
+                        </SortableItem>
+                    ))}
+                </div>
+            </SortableContext>
+        </DndContext>
     )
 }
