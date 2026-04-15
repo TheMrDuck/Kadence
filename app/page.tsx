@@ -224,38 +224,40 @@ export default async function Home() {
                     </div>
                 </div>
 
-{/* Main sections with drag-and-drop reordering */}
-                <DashboardSections titles={['To-Do List', 'Schedule', 'Daily Habits', 'Prayer Times', 'Motivational Quote', 'Daily Check-In', 'Mood History', 'Quest Panel', 'Exams']}>
-                    <SectionWrapper title="To-Do List">
-                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
-                    </SectionWrapper>
+{/* Main Grid - 2 columns on desktop */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+                    <DashboardSections titles={['To-Do List', 'Schedule', 'Daily Habits', 'Prayer Times', 'Motivational Quote', 'Daily Check-In', 'Mood History', 'Quest Panel', 'Exams']}>
+                        <SectionWrapper title="To-Do List">
+                            <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                        </SectionWrapper>
 
-                    <SectionWrapper title="Schedule">
-                        <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
-                    </SectionWrapper>
+                        <SectionWrapper title="Schedule">
+                            <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
+                        </SectionWrapper>
 
-                    <SectionWrapper title="Daily Habits">
-                        <div data-onboarding="habits">
-                            <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
-                        </div>
-                    </SectionWrapper>
+                        <SectionWrapper title="Daily Habits">
+                            <div data-onboarding="habits">
+                                <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
+                            </div>
+                        </SectionWrapper>
 
-                    <SectionWrapper title="Prayer Times">
-                        <PrayerTimesSection initialData={prayerTimes} />
-                    </SectionWrapper>
+                        <SectionWrapper title="Prayer Times">
+                            <PrayerTimesSection initialData={prayerTimes} />
+                        </SectionWrapper>
 
-                    <MotivationalQuote />
+                        <MotivationalQuote />
 
-                    <DailyCheckIn />
+                        <DailyCheckIn />
 
-                    <MoodHistory />
+                        <MoodHistory />
 
-                    <QuestPanel />
+                        <QuestPanel />
 
-                    <SectionWrapper title="Exams">
-                        <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
-                    </SectionWrapper>
-                </DashboardSections>
+                        <SectionWrapper title="Exams">
+                            <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
+                        </SectionWrapper>
+                    </DashboardSections>
+                </div>
             </div>
         </main>
     )

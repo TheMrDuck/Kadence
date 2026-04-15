@@ -29,10 +29,10 @@ const STORAGE_KEY = 'dashboard_section_order'
 interface SortableItemProps {
     id: string
     children: React.ReactNode
-    title?: string
+    isLocked: boolean
 }
 
-function SortableItem({ id, children, title }: SortableItemProps) {
+function SortableItem({ id, children, isLocked }: SortableItemProps) {
     const {
         attributes,
         listeners,
@@ -40,7 +40,7 @@ function SortableItem({ id, children, title }: SortableItemProps) {
         transform,
         transition,
         isDragging,
-    } = useSortable({ id })
+    } = useSortable({ id, disabled: isLocked })
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -49,17 +49,19 @@ function SortableItem({ id, children, title }: SortableItemProps) {
     }
 
     return (
-        <div ref={setNodeRef} style={style} className={`relative flex items-start gap-2 ${isDragging ? 'z-50' : ''}`}>
-            {/* Small drag handle */}
-            <div
-                {...attributes}
-                {...listeners}
-                className="mt-2 cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-                title="Drag to reorder"
-            >
-                <GripVertical size={16} />
-            </div>
-            <div className="flex-1">
+        <div ref={setNodeRef} style={style} className={isDragging ? 'z-50 relative' : 'relative'}>
+            {/* Small drag handle - only when unlocked */}
+            {!isLocked && (
+                <div
+                    {...attributes}
+                    {...listeners}
+                    className="absolute left-0 top-2 cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                    title="Drag to reorder"
+                >
+                    <GripVertical size={16} />
+                </div>
+            )}
+            <div className={!isLocked ? 'pl-6' : ''}>
                 {children}
             </div>
         </div>
@@ -179,6 +181,7 @@ export default function DashboardSections({ children, titles }: DashboardSection
                         <SortableItem
                             key={originalIndex}
                             id={String(originalIndex)}
+                            isLocked={isLocked}
                         >
                             {children[originalIndex]}
                         </SortableItem>
