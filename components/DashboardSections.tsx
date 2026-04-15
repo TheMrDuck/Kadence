@@ -133,50 +133,50 @@ export default function DashboardSections({ children, titles }: DashboardSection
 
     if (!isClient) {
         return (
-            <div className="space-y-6">
+            <>
                 {children}
-            </div>
+            </>
         )
     }
 
     return (
-        <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-        >
-            <SortableContext items={sectionIds}>
-                <div className="space-y-6 group">
-                    {/* Lock/Unlock Toggle */}
-                    <div className="flex justify-end mb-2">
-                        {isLocked ? (
-                            <button
-                                onClick={() => setIsLocked(false)}
-                                className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                            >
-                                <Unlock size={14} />
-                                Reorder Sections
-                            </button>
-                        ) : (
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={resetOrder}
-                                    className="px-3 py-1.5 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80"
-                                >
-                                    Reset
-                                </button>
-                                <button
-                                    onClick={() => setIsLocked(true)}
-                                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
-                                >
-                                    <Lock size={14} />
-                                    Lock
-                                </button>
-                            </div>
-                        )}
+        <>
+            {/* Lock/Unlock Toggle - outside the grid */}
+            <div className="flex justify-end mb-2">
+                {isLocked ? (
+                    <button
+                        onClick={() => setIsLocked(false)}
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground"
+                    >
+                        <Unlock size={14} />
+                        Reorder Sections
+                    </button>
+                ) : (
+                    <div className="flex gap-2">
+                        <button
+                            onClick={resetOrder}
+                            className="px-3 py-1.5 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80"
+                        >
+                            Reset
+                        </button>
+                        <button
+                            onClick={() => setIsLocked(true)}
+                            className="flex items-center gap-2 px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
+                        >
+                            <Lock size={14} />
+                            Lock
+                        </button>
                     </div>
+                )}
+            </div>
 
-                    {/* Render sections */}
+            {/* Render sections directly - let parent grid handle layout */}
+            <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+            >
+                <SortableContext items={sectionIds}>
                     {order.map((originalIndex) => (
                         <SortableItem
                             key={originalIndex}
@@ -186,8 +186,8 @@ export default function DashboardSections({ children, titles }: DashboardSection
                             {children[originalIndex]}
                         </SortableItem>
                     ))}
-                </div>
-            </SortableContext>
-        </DndContext>
+                </SortableContext>
+            </DndContext>
+        </>
     )
 }
