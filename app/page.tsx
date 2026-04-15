@@ -224,9 +224,9 @@ export default async function Home() {
                     </div>
                 </div>
 
-{/* Main Grid - 2 columns on desktop */}
-                <DashboardSections titles={['To-Do List', 'Schedule', 'Daily Habits', 'Prayer Times', 'Motivational Quote', 'Daily Check-In', 'Mood History', 'Quest Panel', 'Exams']}>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+{/* Main Grid - 2 columns on desktop - pass each section separately */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+                    <DashboardSections titles={['To-Do List', 'Schedule', 'Daily Habits', 'Prayer Times', 'Motivational Quote', 'Daily Check-In', 'Mood History', 'Quest Panel', 'Exams']}>
                         <SectionWrapper title="To-Do List">
                             <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
                         </SectionWrapper>
@@ -256,8 +256,8 @@ export default async function Home() {
                         <SectionWrapper title="Exams">
                             <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
                         </SectionWrapper>
-                    </div>
-                </DashboardSections>
+                    </DashboardSections>
+                </div>
             </div>
         </main>
     )

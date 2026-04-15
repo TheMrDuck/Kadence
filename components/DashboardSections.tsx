@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, ReactNode } from 'react'
+import { useState, useEffect, ReactNode, Children, isValidElement } from 'react'
 import {
     DndContext,
     closestCenter,
@@ -63,8 +63,28 @@ function SortableSection({ id, index, children, isLocked }: SortableSectionProps
 }
 
 export default function DashboardSections({ children, titles }: { children: ReactNode | ReactNode[], titles: (string | undefined)[] }) {
-    // Handle both single child and array of children
-    const childArray = Array.isArray(children) ? children : children ? [children] : []
+    // Handle children - extract all children from wrapper or use array
+    const childArray: ReactNode[] = []
+    if (children) {
+        if (Array.isArray(children)) {
+            Children.forEach(children, (child) => {
+                if (isValidElement(child)) {
+                    // If it's a wrapper div with children inside, extract those
+                    if ((child.props as { className?: string })?.className?.includes('grid')) {
+                        Children.forEach(child.props.children, (innerChild) => {
+                            if (isValidElement(innerChild)) {
+                                childArray.push(innerChild)
+                            }
+                        })
+                    } else {
+                        childArray.push(child)
+                    }
+                }
+            })
+        } else if (isValidElement(children)) {
+            childArray.push(children)
+        }
+    }
     const [isClient, setIsClient] = useState(false)
     const [isLocked, setIsLocked] = useState(true)
     const [order, setOrder] = useState<number[]>([])
