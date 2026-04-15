@@ -23,8 +23,11 @@ export default function FocusTimerWrapper() {
 
     if (!isClient) return null
 
+    // Only show when there's an active session
+    if (!hasActiveSession) return null
+
     return (
-        <div className="fixed bottom-20 right-4 z-50 md:bottom-4">
+        <div className="fixed bottom-28 left-4 z-40 md:bottom-4 md:left-auto md:right-20">
             <FocusTimer defaultMinutes={25} />
         </div>
     )

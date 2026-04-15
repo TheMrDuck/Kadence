@@ -223,7 +223,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                         hapticMedium()
                         setIsOpen(!isOpen)
                     }}
-                    className={`w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95 ${
+                    className={`fixed bottom-20 left-1/2 -translate-x-1/2 md:bottom-4 md:left-auto md:right-4 md:translate-x-0 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 ${
                         isOpen ? 'rotate-45' : ''
                     }`}
                     aria-label="Quick add"
