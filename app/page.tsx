@@ -224,7 +224,7 @@ export default async function Home() {
                 </div>
 
 {/* Main Grid - 2 columns on desktop */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6 overflow-hidden">
                     <SectionWrapper title="To-Do List">
                         <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
                     </SectionWrapper>
