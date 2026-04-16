@@ -18,6 +18,7 @@ import TodaysFocus from '@/components/planner/TodaysFocus'
 import ProgressInsights from '@/components/planner/ProgressInsights'
 import Link from 'next/link'
 import SectionWrapper from '@/components/SectionWrapper'
+import { ReorderProvider } from '@/components/ReorderProvider'
 import MotivationalQuote from '@/components/MotivationalQuote'
 import DailyCheckIn from '@/components/DailyCheckIn'
 import DailyAchievements from '@/components/DailyAchievements'
@@ -111,8 +112,9 @@ export default async function Home() {
     })
 
     return (
-        <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
-            <div className="max-w-6xl mx-auto space-y-6">
+        <ReorderProvider>
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
+                <div className="max-w-6xl mx-auto space-y-6">
                 {/* Header with Learning OS branding */}
                 <header className="text-center mb-4 animate-fade-in">
 <div className="flex items-center justify-center gap-4">
@@ -255,8 +257,9 @@ export default async function Home() {
                         <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
                     </SectionWrapper>
                 </div>
-            </div>
-        </main>
+</div>
+            </main>
+        </ReorderProvider>
     )
 }
 

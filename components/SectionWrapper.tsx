@@ -2,6 +2,8 @@
 
 import { ReactNode } from 'react'
 import ErrorBoundary from './ErrorBoundary'
+import { GripVertical } from 'lucide-react'
+import { useUnlocked } from './ReorderProvider'
 
 interface SectionWrapperProps {
     children: ReactNode
@@ -9,6 +11,8 @@ interface SectionWrapperProps {
 }
 
 export default function SectionWrapper({ children, title }: SectionWrapperProps) {
+    const isUnlocked = useUnlocked()
+
     return (
         <ErrorBoundary
             fallback={
@@ -31,7 +35,17 @@ export default function SectionWrapper({ children, title }: SectionWrapperProps)
                 </div>
             }
         >
-            {children}
+            <div className={`relative ${isUnlocked ? 'pl-6' : ''}`}>
+                {isUnlocked && (
+                    <span
+                        className="absolute left-1 top-2 cursor-grab text-muted-foreground hover:text-foreground z-10"
+                        title="Drag to reorder"
+                    >
+                        <GripVertical size={16} />
+                    </span>
+                )}
+                {children}
+            </div>
         </ErrorBoundary>
     )
 }
