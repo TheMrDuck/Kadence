@@ -32,10 +32,12 @@ export async function GET(request: NextRequest) {
         })
     } catch (error) {
         console.error('Error fetching todos:', error)
+        const message = error instanceof Error ? error.message : 'Unknown error'
         return NextResponse.json(
             {
                 success: false,
                 error: 'Failed to fetch todos',
+                details: message,
             },
             { status: 500 }
         )
