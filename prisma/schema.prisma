@@ -587,7 +587,8 @@ model DailyBlock {
 
   // Scheduling
   date      DateTime @db.Date
-  dayOfWeek String // "Monday", "Tuesday", etc.
+  dayOfWeek String // "Monday", "Tuesday", etc. (intended day)
+  completedDayOfWeek String? // Actual day completed (for hybrid tracking)
   order     Int      @default(0) // Order within the day
 
   // Time allocation

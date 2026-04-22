@@ -25,6 +25,7 @@ export interface PerformanceContext {
     averageCompletionLast4Weeks: number // Rolling average
     burnoutRisk: 'low' | 'medium' | 'high'
     energyLevel: 'low' | 'normal' | 'high'
+    lateCompletionRate?: number         // 0-1, how often tasks completed on different day
 }
 
 /** Goal with computed scores */

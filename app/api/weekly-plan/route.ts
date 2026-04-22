@@ -42,15 +42,37 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
 
     context.lastWeekBlocks = lastWeekBlocks as any
 
-    // Calculate completion rate
+    // Calculate completion rate (scheduled day based - for streaks)
     const totalBlocks = lastWeekBlocks.length
     const completedBlocks = lastWeekBlocks.filter(b => b.isCompleted).length
     context.lastWeekCompletionRate = totalBlocks > 0 ? completedBlocks / totalBlocks : 0.75
 
-    // Find missed days (days with no completed blocks)
+    // Scheduled day tracking (current behavior - rewards planning)
     const daysWithBlocks = new Set(lastWeekBlocks.filter(b => b.isCompleted).map(b => b.dayOfWeek))
+    
+    // Actual day tracking (new - for better analytics)
+    const actualDaysWithBlocks = new Set(
+        lastWeekBlocks
+            .filter(b => b.isCompleted && b.completedDayOfWeek)
+            .map(b => b.completedDayOfWeek!)
+    )
+
     const allDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    
+    // Hybrid missed days: use scheduled day BUT factor in actual completion for adaptation
     context.missedDays = allDays.filter(d => !daysWithBlocks.has(d))
+    
+    // Track late completions (completed on different day than scheduled)
+    const lateCompletions = lastWeekBlocks.filter(
+        b => b.isCompleted && b.completedDayOfWeek && b.dayOfWeek !== b.completedDayOfWeek
+    ).length
+    const lateCompletionRate = totalBlocks > 0 ? lateCompletions / totalBlocks : 0
+    context.lateCompletionRate = lateCompletionRate
+    
+    // Adjust burnout risk if user frequently completes late (struggling indicator)
+    if (lateCompletionRate > 0.3) {
+        context.burnoutRisk = context.burnoutRisk === 'low' ? 'medium' : context.burnoutRisk
+    }
 
     // Determine burnout risk based on completion
     if (context.lastWeekCompletionRate < 0.4) {

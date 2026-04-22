@@ -111,12 +111,14 @@ export async function PATCH(request: NextRequest) {
         }
 
         // Update block completion status
+        const todayDayOfWeek = new Date().toLocaleDateString('en-US', { weekday: 'long' })
         const updatedBlock = await prisma.dailyBlock.update({
             where: { id: blockId },
             data: {
                 isCompleted: isCompleted ?? true,
                 actualMinutes: actualMinutes ?? block.plannedMinutes,
                 completedAt: isCompleted ? new Date() : null,
+                completedDayOfWeek: isCompleted ? todayDayOfWeek : null,
             },
         })
 
