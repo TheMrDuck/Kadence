@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
 import { calculateStreak } from '@/lib/streak-calculator'
+import { updateHybridProgress } from '@/lib/services/goals'
 
 // PATCH /api/subgoals - Toggle subtask completion
 export async function PATCH(request: NextRequest) {
@@ -64,6 +65,11 @@ export async function PATCH(request: NextRequest) {
                 },
             })
 
+            // Update parent goal's hybrid progress
+            if (existing.goalId) {
+                await updateHybridProgress(existing.goalId).catch(console.error)
+            }
+
             return NextResponse.json({ success: true, data: updated })
         } else {
             const updated = await prisma.subGoal.update({
@@ -73,6 +79,11 @@ export async function PATCH(request: NextRequest) {
                     completedAt: null,
                 },
             })
+
+            // Update parent goal's hybrid progress
+            if (existing.goalId) {
+                await updateHybridProgress(existing.goalId).catch(console.error)
+            }
 
             return NextResponse.json({ success: true, data: updated })
         }

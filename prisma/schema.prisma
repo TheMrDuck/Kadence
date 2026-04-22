@@ -486,6 +486,10 @@ model Goal {
   progressType  ProgressType @default(COMPLETION)
   progressValue Float        @default(0)
   targetValue   Float? // e.g., 100% for courses, 500 sentences for translation
+  
+  // Hybrid progress tracking (NEW)
+  subGoalProgress Float @default(0) // 0-100, percentage from completed subGoals
+  useHybridProgress Boolean @default(true) // Use hybrid (subGoals + minutes) instead of just minutes
 
   // Milestones (for percentage-based goals)
   milestones Json? // { "25": false, "50": false, "75": false, "100": true }

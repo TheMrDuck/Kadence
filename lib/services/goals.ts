@@ -236,3 +236,41 @@ export async function updateWeekTemplate(
         },
     })
 }
+
+/**
+ * Calculate hybrid progress (subGoals + minutes)
+ */
+export async function calculateHybridProgress(goalId: string): Promise<number> {
+    const goal = await prisma.goal.findUnique({
+        where: { id: goalId },
+        include: { subGoals: true }
+    })
+    if (!goal || !goal.useHybridProgress) return goal?.progressValue || 0
+
+    const totalSubGoals = goal.subGoals.length
+    if (totalSubGoals === 0) return goal.progressValue
+
+    const completedSubGoals = goal.subGoals.filter(s => s.isCompleted).length
+    const subGoalPercent = (completedSubGoals / totalSubGoals) * 100
+
+    // Minutes contribution (60%) + subGoals contribution (40%)
+    const minutesPercent = goal.progressValue
+    const hybridProgress = (subGoalPercent * 0.4) + (minutesPercent * 0.6)
+
+    return Math.min(100, hybridProgress)
+}
+
+/**
+ * Recalculate and update goal's hybrid progress
+ */
+export async function updateHybridProgress(goalId: string): Promise<Goal> {
+    const hybridProgress = await calculateHybridProgress(goalId)
+    
+    return prisma.goal.update({
+        where: { id: goalId },
+        data: {
+            progressValue: hybridProgress,
+            subGoalProgress: hybridProgress > 0 ? hybridProgress : undefined,
+        },
+    }) as Promise<Goal>
+}

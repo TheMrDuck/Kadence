@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Goal" ADD COLUMN     "subGoalProgress" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "useHybridProgress" BOOLEAN NOT NULL DEFAULT true;
