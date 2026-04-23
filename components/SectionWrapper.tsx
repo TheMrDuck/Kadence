@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import ErrorBoundary from './ErrorBoundary'
@@ -16,11 +16,7 @@ interface SectionWrapperProps {
 export default function SectionWrapper({ children, title, id }: SectionWrapperProps) {
     const isUnlocked = useUnlocked()
     
-    const sortId = id || `section-${title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`
-    
-    useEffect(() => {
-        console.log('[SectionWrapper] Rendered:', sortId, 'isUnlocked:', isUnlocked)
-    }, [sortId, isUnlocked])
+    const sortId = `section-${id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`
 
     const {
         attributes,
@@ -31,18 +27,14 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
         isDragging,
     } = useSortable({ id: sortId })
 
-    useEffect(() => {
-        if (isDragging) {
-            console.log('[SectionWrapper] Dragging:', id)
-        }
-    }, [id, isDragging])
-
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
         opacity: isDragging ? 0.5 : 1,
         zIndex: isDragging ? 50 : 'auto',
     }
+
+    console.log('[SectionWrapper] Rendered:', id, '- isUnlocked:', isUnlocked, '- isDragging:', isDragging)
 
     return (
         <ErrorBoundary
@@ -54,23 +46,19 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                             {title || 'Section'} Error
                         </h3>
                         <p className="text-muted-foreground text-sm mb-4">
-                            This section encountered an error. Try refreshing the page.
+                            This section encountered an error.
                         </p>
                         <button
                             onClick={() => window.location.reload()}
-                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold"
+                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-semibold"
                         >
-                            Refresh Page
+                            Refresh
                         </button>
                     </div>
                 </div>
             }
         >
-            <div
-                ref={setNodeRef}
-                style={style}
-                className="relative"
-            >
+            <div ref={setNodeRef} style={style} className="relative">
                 {isUnlocked && (
                     <span
                         {...attributes}
@@ -81,7 +69,9 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                         <GripVertical size={16} />
                     </span>
                 )}
-                {children}
+                <div className={isUnlocked ? 'pl-4' : ''}>
+                    {children}
+                </div>
             </div>
         </ErrorBoundary>
     )
