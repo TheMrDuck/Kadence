@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback, Children, isValidElement } from 'react'
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react'
 import {
     DndContext,
     closestCenter,
@@ -50,31 +50,6 @@ export function useOrder() {
     return order
 }
 
-function getChildId(child: React.ReactElement): string {
-    const props = child.props as { id?: string; title?: string }
-    return props.id || `section-${props.title?.toLowerCase().replace(/\s+/g, '-')}`
-}
-
-function ReorderChildren({ children, order }: { children: ReactNode; order: string[] }) {
-    const childArray = Children.toArray(children)
-    
-    // Create a map of id -> child
-    const childMap = new Map<string, React.ReactElement>()
-    childArray.forEach((child) => {
-        if (isValidElement(child)) {
-            const id = getChildId(child as React.ReactElement)
-            childMap.set(id, child as React.ReactElement)
-        }
-    })
-    
-    // Render in order
-    const orderedChildren = order
-        .map(id => childMap.get(id))
-        .filter(Boolean)
-    
-    return <>{orderedChildren}</>
-}
-
 export function ReorderProvider({ children }: { children: ReactNode }) {
     const [isUnlocked, setIsUnlocked] = useState(false)
     const [mounted, setMounted] = useState(false)
@@ -116,12 +91,11 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event
-        console.log('[ReorderProvider] DragEnd:', { active: active.id, over: over?.id })
+        console.log('[ReorderProvider] DragEnd:', { active: active.id, over: over?.id, order })
 
         if (over && active.id !== over.id) {
             const oldIndex = order.indexOf(active.id as string)
             const newIndex = order.indexOf(over.id as string)
-            console.log('[ReorderProvider] Moving from', oldIndex, 'to', newIndex)
             
             if (oldIndex !== -1 && newIndex !== -1) {
                 const newOrder = arrayMove(order, oldIndex, newIndex)
@@ -135,6 +109,8 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         return <>{children}</>
     }
 
+    console.log('[ReorderProvider] Rendering. isUnlocked:', isUnlocked, 'order:', order)
+
     return (
         <ReorderContext.Provider value={{ isUnlocked, toggleLock, order, setOrder: setOrderHandler }}>
             <button
@@ -145,19 +121,19 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
                 <span>{isUnlocked ? 'Lock' : 'Reorder'}</span>
             </button>
 
-            {isUnlocked ? (
-                <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragEnd={handleDragEnd}
-                >
-                    <SortableContext items={order} strategy={verticalListSortingStrategy}>
-                        <ReorderChildren children={children} order={order} />
-                    </SortableContext>
-                </DndContext>
-            ) : (
-                <ReorderChildren children={children} order={order} />
-            )}
+            <SortableContext items={order} strategy={verticalListSortingStrategy}>
+                {isUnlocked ? (
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                    >
+                        {children}
+                    </DndContext>
+                ) : (
+                    children
+                )}
+            </SortableContext>
         </ReorderContext.Provider>
     )
 }

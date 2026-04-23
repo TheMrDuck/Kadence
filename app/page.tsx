@@ -17,13 +17,9 @@ import LearningOSNav from '@/components/LearningOSNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
 import ProgressInsights from '@/components/planner/ProgressInsights'
 import Link from 'next/link'
-import SectionWrapper from '@/components/SectionWrapper'
 import { ReorderProvider } from '@/components/ReorderProvider'
-import MotivationalQuote from '@/components/MotivationalQuote'
-import DailyCheckIn from '@/components/DailyCheckIn'
-import DailyAchievements from '@/components/DailyAchievements'
-import QuestPanel from '@/components/QuestPanel'
-import MoodHistory from '@/components/MoodHistory'
+import SectionWrapper from '@/components/SectionWrapper'
+import DashboardGrid from '@/components/DashboardGrid'
 import { DailyStreakCard } from '@/components/DailyStreakCard'
 
 export const dynamic = 'force-dynamic'
@@ -226,47 +222,15 @@ export default async function Home() {
                 </div>
 
 {/* Main Grid - 2 columns on desktop */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6 overflow-hidden">
-                    <SectionWrapper id="todo" title="To-Do List">
-                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
-                    </SectionWrapper>
-
-                    <SectionWrapper id="schedule" title="Schedule">
-                        <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
-                    </SectionWrapper>
-
-                    <SectionWrapper id="habits" title="Daily Habits">
-                        <div data-onboarding="habits">
-                            <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
-                        </div>
-                    </SectionWrapper>
-
-                    <SectionWrapper id="prayer" title="Prayer Times">
-                        <PrayerTimesSection initialData={prayerTimes} />
-                    </SectionWrapper>
-
-                    <SectionWrapper id="quote">
-                        <MotivationalQuote />
-                    </SectionWrapper>
-
-                    <SectionWrapper id="checkin">
-                        <DailyCheckIn />
-                    </SectionWrapper>
-
-                    <SectionWrapper id="mood">
-                        <MoodHistory />
-                    </SectionWrapper>
-
-                    <SectionWrapper id="quest">
-                        <QuestPanel />
-                    </SectionWrapper>
-
-                    <SectionWrapper id="exams" title="Exams">
-                        <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
-                    </SectionWrapper>
-                </div>
-</div>
-            </main>
+                <DashboardGrid
+                    todos={todos}
+                    scheduleItems={scheduleItems}
+                    habits={habits}
+                    prayerTimes={prayerTimes}
+                    examsData={examsData}
+                />
+            </div>
+        </main>
         </ReorderProvider>
     )
 }

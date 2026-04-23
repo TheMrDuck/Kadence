@@ -15,8 +15,9 @@ interface SectionWrapperProps {
 
 export default function SectionWrapper({ children, title, id }: SectionWrapperProps) {
     const isUnlocked = useUnlocked()
-    
-    const sortId = `section-${id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`
+    const sortId = id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'
+
+    console.log('[SectionWrapper] Mounted:', sortId, 'isUnlocked:', isUnlocked)
 
     const {
         attributes,
@@ -33,8 +34,6 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
         opacity: isDragging ? 0.5 : 1,
         zIndex: isDragging ? 50 : 'auto',
     }
-
-    console.log('[SectionWrapper] Rendered:', id, '- isUnlocked:', isUnlocked, '- isDragging:', isDragging)
 
     return (
         <ErrorBoundary
