@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react'
 import {
     DndContext,
     closestCenter,
@@ -30,7 +30,7 @@ interface ReorderContextType {
     isUnlocked: boolean
     toggleLock: () => void
     order: string[]
-    setOrder: (order: string[]) => void
+    setOrder: (order: string[] | ((prev: string[]) => string[])) => void
 }
 
 const ReorderContext = createContext<ReorderContextType>({
@@ -52,7 +52,9 @@ export function useUnlocked() {
 export function ReorderProvider({ children }: { children: ReactNode }) {
     const [isUnlocked, setIsUnlocked] = useState(false)
     const [mounted, setMounted] = useState(false)
-    const [order, setOrder] = useState<string[]>([...DEFAULT_SECTION_IDS])
+    const [order, setOrderState] = useState<string[]>([...DEFAULT_SECTION_IDS])
+
+    console.log('[ReorderProvider] Rendering, order:', order, 'isUnlocked:', isUnlocked)
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -70,6 +72,8 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         const storedLock = localStorage.getItem(LOCK_KEY)
         const storedOrder = localStorage.getItem(ORDER_KEY)
 
+        console.log('[ReorderProvider] Initializing, storedLock:', storedLock, 'storedOrder:', storedOrder)
+
         if (storedLock === 'true') {
             setIsUnlocked(true)
         }
@@ -77,11 +81,15 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         if (storedOrder) {
             try {
                 const parsed = JSON.parse(storedOrder) as string[]
+                console.log('[ReorderProvider] Parsed order:', parsed)
                 const valid = parsed.filter(id => DEFAULT_SECTION_IDS.includes(id as typeof DEFAULT_SECTION_IDS[number]))
                 const remaining = [...DEFAULT_SECTION_IDS].filter(id => !parsed.includes(id))
-                setOrder([...valid, ...remaining])
-            } catch {
-                setOrder([...DEFAULT_SECTION_IDS])
+                const newOrder = [...valid, ...remaining]
+                setOrderState(newOrder)
+                console.log('[ReorderProvider] Set initial order:', newOrder)
+            } catch (e) {
+                console.log('[ReorderProvider] Parse error, using default')
+                setOrderState([...DEFAULT_SECTION_IDS])
             }
         }
     }, [])
@@ -90,20 +98,48 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         const newValue = !isUnlocked
         setIsUnlocked(newValue)
         localStorage.setItem(LOCK_KEY, String(newValue))
+        console.log('[ReorderProvider] Toggle lock:', newValue)
     }
+
+    const setOrder = useCallback((newOrder: string[] | ((prev: string[]) => string[])) => {
+        if (typeof newOrder === 'function') {
+            setOrderState(prev => {
+                const result = newOrder(prev)
+                console.log('[ReorderProvider] setOrder callback result:', result)
+                localStorage.setItem(ORDER_KEY, JSON.stringify(result))
+                return result
+            })
+        } else {
+            console.log('[ReorderProvider] setOrder direct:', newOrder)
+            setOrderState(newOrder)
+            localStorage.setItem(ORDER_KEY, JSON.stringify(newOrder))
+        }
+    }, [])
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event
 
+        console.log('[ReorderProvider] DragEnd:', {
+            activeId: active.id,
+            overId: over?.id,
+            activeIndex: order.indexOf(active.id as string),
+            overIndex: over ? order.indexOf(over.id as string) : -1
+        })
+
         if (over && active.id !== over.id) {
             const oldIndex = order.indexOf(active.id as string)
             const newIndex = order.indexOf(over.id as string)
-            const newOrder = arrayMove(order, oldIndex, newIndex)
+            
+            console.log('[ReorderProvider] Moving from', oldIndex, 'to', newIndex)
 
-            setOrder(newOrder)
+            const newOrder = arrayMove(order, oldIndex, newIndex)
+            
+            console.log('[ReorderProvider] New order array:', newOrder)
+            
+            setOrderState(newOrder)
             localStorage.setItem(ORDER_KEY, JSON.stringify(newOrder))
 
-            console.log('[Reorder] New order:', newOrder)
+            console.log('[ReorderProvider] State updated, order is now:', newOrder)
         }
     }
 

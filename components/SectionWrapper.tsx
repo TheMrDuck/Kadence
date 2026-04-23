@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import ErrorBoundary from './ErrorBoundary'
@@ -17,6 +17,10 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
     const isUnlocked = useUnlocked()
     
     const sortId = id || `section-${title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`
+    
+    useEffect(() => {
+        console.log('[SectionWrapper] Rendered:', sortId, 'isUnlocked:', isUnlocked)
+    }, [sortId, isUnlocked])
 
     const {
         attributes,
@@ -25,7 +29,13 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
         transform,
         transition,
         isDragging,
-    } = useSortable({ id: isUnlocked ? sortId : 'disabled' })
+    } = useSortable({ id: sortId })
+
+    useEffect(() => {
+        if (isDragging) {
+            console.log('[SectionWrapper] Dragging:', id)
+        }
+    }, [id, isDragging])
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -59,7 +69,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
             <div
                 ref={setNodeRef}
                 style={style}
-                className={`relative ${isUnlocked ? 'pl-6' : ''}`}
+                className="relative"
             >
                 {isUnlocked && (
                     <span
