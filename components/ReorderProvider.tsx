@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback, isValidElement, Children, cloneElement } from 'react'
 import {
     DndContext,
     closestCenter,
@@ -147,6 +147,36 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         return <>{children}</>
     }
 
+    // Extract children into array and reorder based on order state
+    const childArray = Children.toArray(children)
+    const orderedChildren = order
+        .map((id) => {
+            const childIndex = childArray.findIndex((child) => {
+                if (isValidElement(child)) {
+                    const props = child.props as { id?: string; title?: string }
+                    const childId = props.id || `section-${props.title?.toLowerCase().replace(/\s+/g, '-')}`
+                    return childId === id
+                }
+                return false
+            })
+            return childIndex >= 0 ? childArray[childIndex] : null
+        })
+        .filter(Boolean)
+        .map((child) => cloneElement(child as React.ReactElement))
+
+    // Add missing children (in case new ones were added)
+    const remaining = childArray.filter((_, idx) => 
+        !order.map(id => {
+            const props = (childArray[idx] as any)?.props
+            const childId = props?.id || `section-${props?.title?.toLowerCase().replace(/\s+/g, '-')}`
+            return childId
+        }).includes(idx.toString())
+    )
+
+    const finalChildren = [...orderedChildren, ...remaining]
+
+    console.log('[ReorderProvider] Render children, order:', order, 'children count:', finalChildren.length)
+
     return (
         <ReorderContext.Provider value={{ isUnlocked, toggleLock, order, setOrder }}>
             <button
@@ -168,11 +198,11 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
                         items={order}
                         strategy={verticalListSortingStrategy}
                     >
-                        {children}
+                        {finalChildren}
                     </SortableContext>
                 </DndContext>
             ) : (
-                children
+                finalChildren
             )}
         </ReorderContext.Provider>
     )
