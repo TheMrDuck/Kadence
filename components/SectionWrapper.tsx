@@ -1,6 +1,8 @@
 'use client'
 
 import { ReactNode } from 'react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import ErrorBoundary from './ErrorBoundary'
 import { GripVertical } from 'lucide-react'
 import { useUnlocked } from './ReorderProvider'
@@ -8,10 +10,29 @@ import { useUnlocked } from './ReorderProvider'
 interface SectionWrapperProps {
     children: ReactNode
     title?: string
+    id?: string
 }
 
-export default function SectionWrapper({ children, title }: SectionWrapperProps) {
+export default function SectionWrapper({ children, title, id }: SectionWrapperProps) {
     const isUnlocked = useUnlocked()
+    
+    const sortId = id || `section-${title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`
+
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id: isUnlocked ? sortId : 'disabled' })
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+        zIndex: isDragging ? 50 : 'auto',
+    }
 
     return (
         <ErrorBoundary
@@ -35,10 +56,16 @@ export default function SectionWrapper({ children, title }: SectionWrapperProps)
                 </div>
             }
         >
-            <div className={`relative ${isUnlocked ? 'pl-6' : ''}`}>
+            <div
+                ref={setNodeRef}
+                style={style}
+                className={`relative ${isUnlocked ? 'pl-6' : ''}`}
+            >
                 {isUnlocked && (
                     <span
-                        className="absolute left-1 top-2 cursor-grab text-muted-foreground hover:text-foreground z-10"
+                        {...attributes}
+                        {...listeners}
+                        className="absolute left-1 top-2 cursor-grab text-muted-foreground hover:text-foreground z-10 touch-none"
                         title="Drag to reorder"
                     >
                         <GripVertical size={16} />

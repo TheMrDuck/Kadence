@@ -227,33 +227,41 @@ export default async function Home() {
 
 {/* Main Grid - 2 columns on desktop */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6 overflow-hidden">
-                    <SectionWrapper title="To-Do List">
+                    <SectionWrapper id="todo" title="To-Do List">
                         <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
                     </SectionWrapper>
 
-                    <SectionWrapper title="Schedule">
+                    <SectionWrapper id="schedule" title="Schedule">
                         <ScheduleSection items={JSON.parse(JSON.stringify(scheduleItems))} />
                     </SectionWrapper>
 
-                    <SectionWrapper title="Daily Habits">
+                    <SectionWrapper id="habits" title="Daily Habits">
                         <div data-onboarding="habits">
                             <HabitSection initialHabits={JSON.parse(JSON.stringify(habits))} />
                         </div>
                     </SectionWrapper>
 
-                    <SectionWrapper title="Prayer Times">
+                    <SectionWrapper id="prayer" title="Prayer Times">
                         <PrayerTimesSection initialData={prayerTimes} />
                     </SectionWrapper>
 
-                    <MotivationalQuote />
+                    <SectionWrapper id="quote">
+                        <MotivationalQuote />
+                    </SectionWrapper>
 
-                    <DailyCheckIn />
+                    <SectionWrapper id="checkin">
+                        <DailyCheckIn />
+                    </SectionWrapper>
 
-                    <MoodHistory />
+                    <SectionWrapper id="mood">
+                        <MoodHistory />
+                    </SectionWrapper>
 
-                    <QuestPanel />
+                    <SectionWrapper id="quest">
+                        <QuestPanel />
+                    </SectionWrapper>
 
-                    <SectionWrapper title="Exams">
+                    <SectionWrapper id="exams" title="Exams">
                         <ExamCountdownSection initialData={JSON.parse(JSON.stringify(examsData))} />
                     </SectionWrapper>
                 </div>
