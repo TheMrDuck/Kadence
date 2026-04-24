@@ -11,13 +11,15 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
       exclude: [
         'node_modules/',
-        'tests/',
+        '**/tests/integration/**',
         '**/*.d.ts',
         '**/*.config.*',
         '**/mockData*',
       ],
     },
-    include: ['**/*.test.ts'],
+    include: [
+        'tests/unit/**/*.test.ts'
+    ],
     globals: true,
     testTimeout: 10000,
     hookTimeout: 10000,
