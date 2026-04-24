@@ -27,9 +27,7 @@ export default function DashboardGrid({
     prayerTimes,
     examsData,
 }: DashboardGridProps) {
-    const order = useOrder()
-
-    console.log('[DashboardGrid] Order:', order)
+    const { order } = useOrder()
 
     const getComponent = (id: string) => {
         switch (id) {
@@ -46,16 +44,34 @@ export default function DashboardGrid({
         }
     }
 
+    const renderSection = (id: string) => (
+        <SectionWrapper key={id} id={id}>
+            {getComponent(id)}
+        </SectionWrapper>
+    )
+
+    // Split order into two columns (alternating)
+    const leftColumn: string[] = []
+    const rightColumn: string[] = []
+    
+    order.forEach((id, index) => {
+        if (index % 2 === 0) {
+            leftColumn.push(id)
+        } else {
+            rightColumn.push(id)
+        }
+    })
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6 overflow-hidden">
-            {order.map((id) => {
-                console.log('[DashboardGrid] Rendering:', id)
-                return (
-                    <SectionWrapper key={id} id={id}>
-                        {getComponent(id)}
-                    </SectionWrapper>
-                )
-            })}
+        <div className="flex flex-col md:flex-row gap-4 md:gap-6">
+            {/* Left Column */}
+            <div className="flex-1 flex flex-col gap-4">
+                {leftColumn.map((id) => renderSection(id))}
+            </div>
+            {/* Right Column */}
+            <div className="flex-1 flex flex-col gap-4">
+                {rightColumn.map((id) => renderSection(id))}
+            </div>
         </div>
     )
 }
