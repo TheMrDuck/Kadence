@@ -25,9 +25,7 @@ function FocusContent() {
                 </div>
 
                 {/* Timer */}
-                <div className="section-card p-8">
-                    <FocusTimer initialGoalId={goalId} />
-                </div>
+                <FocusTimer initialGoalId={goalId} />
 
                 {/* Back */}
                 <Link
@@ -45,9 +43,7 @@ export default function FocusPage() {
     return (
         <Suspense fallback={
             <div className="flex flex-col items-center justify-center min-h-[70vh] p-4">
-                <div className="section-card p-8">
-                    <div className="animate-pulse">Loading...</div>
-                </div>
+                <div className="animate-pulse">Loading...</div>
             </div>
         }>
             <FocusContent />

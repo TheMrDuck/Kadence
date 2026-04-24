@@ -41,9 +41,7 @@ export default async function GoalsPage() {
                 </div>
 
                 {/* Goal Management */}
-                <div className="section-card">
-                    <GoalManagement initialGoals={JSON.parse(JSON.stringify(goals))} />
-                </div>
+                <GoalManagement initialGoals={JSON.parse(JSON.stringify(goals))} />
             </div>
         </main>
     )
