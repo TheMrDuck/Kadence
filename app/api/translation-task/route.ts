@@ -97,6 +97,17 @@ export async function POST(request: NextRequest) {
             )
         }
 
+        // Ownership check - verify user owns this task
+        if (task.userId !== userId) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Unauthorized',
+                },
+                { status: 403 }
+            )
+        }
+
         // Check if already completed today
         if (isCompletedToday(task.lastCompletedAt)) {
             return NextResponse.json({

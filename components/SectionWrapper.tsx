@@ -1,11 +1,11 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import ErrorBoundary from './ErrorBoundary'
 import { GripVertical } from 'lucide-react'
-import { useUnlocked } from './ReorderProvider'
+import { useUnlocked, useOrder } from './ReorderProvider'
 
 interface SectionWrapperProps {
     children: ReactNode
@@ -13,11 +13,17 @@ interface SectionWrapperProps {
     id?: string
 }
 
+const SECTION_ORDER = ['today-focus', 'daily-streak', 'progress', 'todo', 'schedule', 'habits', 'prayer', 'quote', 'checkin', 'mood', 'quest', 'exams']
+
 export default function SectionWrapper({ children, title, id }: SectionWrapperProps) {
     const isUnlocked = useUnlocked()
+    const { order } = useOrder()
     const sortId = id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'
+    const [mounted, setMounted] = useState(false)
 
-    console.log('[SectionWrapper] Mounted:', sortId, 'isUnlocked:', isUnlocked)
+    useEffect(() => {
+        setMounted(true)
+    }, [])
 
     const {
         attributes,
@@ -31,14 +37,17 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
-        opacity: isDragging ? 0.5 : 1,
+        opacity: isDragging ? 0.6 : 1,
         zIndex: isDragging ? 50 : 'auto',
     }
+
+    const sectionIndex = order.indexOf(sortId)
+    const animationDelay = mounted ? Math.min(sectionIndex * 50, 300) : 0
 
     return (
         <ErrorBoundary
             fallback={
-                <div className="bg-card rounded-xl p-6 border border-destructive/50 shadow-md">
+                <div className="section-card p-6">
                     <div className="text-center">
                         <span className="text-4xl mb-4 block">⚠️</span>
                         <h3 className="text-lg font-semibold text-foreground mb-2">
@@ -49,7 +58,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                         </p>
                         <button
                             onClick={() => window.location.reload()}
-                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-semibold"
+                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium transition-colors"
                         >
                             Refresh
                         </button>
@@ -57,18 +66,39 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                 </div>
             }
         >
-            <div ref={setNodeRef} style={style} className="relative">
-                {isUnlocked && (
-                    <span
-                        {...attributes}
-                        {...listeners}
-                        className="absolute left-1 top-2 cursor-grab text-muted-foreground hover:text-foreground z-10 touch-none"
-                        title="Drag to reorder"
-                    >
-                        <GripVertical size={16} />
-                    </span>
+            <div 
+                ref={setNodeRef} 
+                style={{ ...style, animationDelay: `${animationDelay}ms` }}
+                className={`
+                    section-card transition-all duration-200
+                    ${isDragging ? 'shadow-xl ring-2 ring-primary/30' : 'hover-lift'}
+                    animate-fade-in-up
+                `}
+                data-section-id={sortId}
+            >
+                {/* Section Header */}
+                {title && (
+                    <div className="px-4 py-3 border-b border-border/40 bg-card/30">
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-semibold text-sm text-foreground/90 tracking-tight">
+                                {title}
+                            </h2>
+                            {isUnlocked && (
+                                <span
+                                    {...attributes}
+                                    {...listeners}
+                                    className="cursor-grab text-muted-foreground/50 hover:text-muted-foreground p-1 -m-1 rounded transition-colors"
+                                    title="Drag to reorder"
+                                >
+                                    <GripVertical size={14} />
+                                </span>
+                            )}
+                        </div>
+                    </div>
                 )}
-                <div className={isUnlocked ? 'pl-4' : ''}>
+                
+                {/* Section Content */}
+                <div className={title ? 'p-4' : ''}>
                     {children}
                 </div>
             </div>

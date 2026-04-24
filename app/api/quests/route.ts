@@ -166,6 +166,14 @@ export async function POST(request: NextRequest) {
                 )
             }
 
+            // Ownership check - verify user owns this quest
+            if (quest.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Unauthorized' },
+                    { status: 403 }
+                )
+            }
+
             // Check if already completed today
             const today = startOfDay(new Date())
             const todayCompletions = await prisma.questCompletion.count({
