@@ -301,11 +301,10 @@ Once Phase 6 is complete, Phase 1 should handle:
 
 | File | Purpose |
 |------|---------|
-| `tests/integration/collaborations.integration.test.ts` | End-to-end tests |
+| `tests/integration/collaborations.integration.test.ts` | End-to-end collaboration tests |
+| `tests/unit/api-security.test.ts` | Security logic & ownership verification tests |
 | `lib/api-errors.ts` | Error handling utilities |
 | `lib/ui-polish.tsx` | UI components & patterns |
-| `components/collaboration/` | Form & display components |
-| `app/api/collaborations/` | API route handlers |
 
 ## Support & Debugging
 
