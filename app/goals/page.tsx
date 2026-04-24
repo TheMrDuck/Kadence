@@ -8,14 +8,13 @@ import { getGoals } from '@/lib/services/goals'
 import { getUserIdFromCookies } from '@/lib/auth'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { Target } from 'lucide-react'
 
-// Force dynamic rendering to prevent build-time DB calls
 export const dynamic = 'force-dynamic'
 
 export default async function GoalsPage() {
     const { userId, authenticated } = await getUserIdFromCookies()
     
-    // Redirect to login if not authenticated
     if (!authenticated || !userId) {
         redirect('/login')
     }
@@ -23,17 +22,28 @@ export default async function GoalsPage() {
     const goals = await getGoals(userId)
 
     return (
-        <main className="min-h-screen bg-background text-foreground p-3 md:p-8">
-            <div className="max-w-6xl mx-auto">
-                {/* Navigation */}
-                <nav className="mb-4 md:mb-8 flex items-center justify-between">
-                    <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base">
-                        ← <span className="hidden md:inline">Back to Dashboard</span><span className="md:hidden">Home</span>
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
+            <div className="max-w-6xl mx-auto space-y-6">
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
+                            <Target className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                            <h1 className="text-xl font-bold text-foreground">Goals</h1>
+                            <p className="text-xs text-muted-foreground">Track your learning objectives</p>
+                        </div>
+                    </div>
+                    <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        ← Dashboard
                     </Link>
-                </nav>
+                </div>
 
                 {/* Goal Management */}
-                <GoalManagement initialGoals={JSON.parse(JSON.stringify(goals))} />
+                <div className="section-card">
+                    <GoalManagement initialGoals={JSON.parse(JSON.stringify(goals))} />
+                </div>
             </div>
         </main>
     )

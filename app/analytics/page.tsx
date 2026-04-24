@@ -76,15 +76,17 @@ export default function AnalyticsDashboard() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground p-8 transition-colors duration-300">
-      <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
-        <div>
-          <h1 className="text-4xl font-bold text-foreground mb-2">
-            Performance Analytics
-          </h1>
-          <p className="text-muted-foreground">
-            Track your collaboration metrics and performance trends
-          </p>
+    <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
+      <div className="max-w-6xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
+                <BarChart3 className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+                <h1 className="text-xl font-bold text-foreground">Analytics</h1>
+                <p className="text-xs text-muted-foreground">Track your performance</p>
+            </div>
         </div>
 
         {/* Main Stats Grid */}

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import useSWR from 'swr';
-import { Trophy, TrendingUp, Loader, AlertCircle, Medal } from 'lucide-react';
+import { Trophy, TrendingUp, Loader, AlertCircle, Medal, Award } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
@@ -90,24 +90,14 @@ export default function LeaderboardPage() {
             ← Back
           </Link>
 
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h1 className="text-4xl font-bold text-foreground flex items-center gap-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <Trophy className="w-8 h-8 text-primary" />
-                </div>
-                Leaderboard
-              </h1>
-              <p className="text-muted-foreground mt-2">
-                Top performers in the collaboration arena
-              </p>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
+              <Award className="w-5 h-5 text-primary" />
             </div>
-            <Link
-              href="/profile"
-              className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-semibold transition-colors whitespace-nowrap"
-            >
-              My Profile
-            </Link>
+            <div>
+              <h1 className="text-xl font-bold text-foreground">Leaderboard</h1>
+              <p className="text-xs text-muted-foreground">Top performers</p>
+            </div>
           </div>
         </div>
 
