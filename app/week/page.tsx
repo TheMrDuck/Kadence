@@ -4,6 +4,7 @@
  */
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 import WeeklyPlanner from '@/components/planner/WeeklyPlanner'
 import WeeklyReview from '@/components/planner/WeeklyReview'
@@ -68,14 +69,22 @@ async function getWeekPlan(weekStart: Date) {
 export default async function WeekPage({
     searchParams,
 }: {
-    searchParams: { week?: string }
+    searchParams: Promise<{ week?: string }>
 }) {
+    // Await searchParams for Next.js 16
+    const params = await searchParams
+    const weekParam = params.week
+    
+    // Debug log
+    console.log('[WeekPage] weekParam:', weekParam)
+    
     // Get the week from URL or use current week
     const now = new Date()
     let currentWeekStart: Date
 
-    if (searchParams.week) {
-        currentWeekStart = getWeekStart(new Date(searchParams.week))
+    if (weekParam) {
+        currentWeekStart = getWeekStart(new Date(weekParam + 'T00:00:00Z'))
+        console.log('[WeekPage] parsed weekStart:', currentWeekStart.toISOString())
     } else {
         currentWeekStart = getWeekStart(now)
     }
