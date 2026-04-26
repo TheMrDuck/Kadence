@@ -21,6 +21,7 @@ export interface UserJWTPayload {
     tokenId?: string // For token rotation
     type?: 'access' | 'refresh'
     dailyKey?: string // Changes daily for automatic rotation
+    rememberMe?: boolean // Skip daily rotation when true
 }
 
 /**
@@ -174,11 +175,15 @@ export async function requireAuth(request: NextRequest): Promise<string> {
         }
         
         // Check if token's dailyKey matches current day - enforce daily rotation
+        // Skip this check if rememberMe is true (persistent session)
         const tokenDailyKey = payload.dailyKey as string
-        const currentDailyKey = getDailyKey()
-        if (tokenDailyKey && tokenDailyKey !== currentDailyKey) {
-            console.warn('[AUTH] ✗ Token expired (daily rotation):', tokenDailyKey, 'vs current:', currentDailyKey)
-            throw new Error('Token expired - please log in again')
+        const tokenRememberMe = payload.rememberMe as boolean
+        if (!tokenRememberMe && tokenDailyKey) {
+            const currentDailyKey = getDailyKey()
+            if (tokenDailyKey !== currentDailyKey) {
+                console.warn('[AUTH] ✗ Token expired (daily rotation):', tokenDailyKey, 'vs current:', currentDailyKey)
+                throw new Error('Token expired - please log in again')
+            }
         }
         
         const userId = payload.userId as string
@@ -217,7 +222,7 @@ export async function requireAuth(request: NextRequest): Promise<string> {
 /**
  * Create JWT access token with user data
  */
-export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type' | 'dailyKey'>): Promise<string> {
+export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type' | 'dailyKey' | 'rememberMe'>, rememberMe?: boolean): Promise<string> {
     if (!JWT_SECRET) {
         throw new Error('JWT_SECRET not configured')
     }
@@ -225,7 +230,7 @@ export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type'
     const tokenId = generateTokenId()
     const dailyKey = getDailyKey()
 
-    return new SignJWT({ ...payload, tokenId, type: 'access', dailyKey } as any)
+    return new SignJWT({ ...payload, tokenId, type: 'access', dailyKey, rememberMe } as any)
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
         .setExpirationTime(JWT_EXPIRY)
@@ -276,6 +281,7 @@ export async function verifyRefreshToken(token: string): Promise<UserJWTPayload 
             authenticated: true,
             tokenId: payload.tokenId as string,
             type: 'refresh',
+            rememberMe: payload.rememberMe as boolean,
         }
     } catch {
         return null
@@ -291,10 +297,10 @@ export async function refreshAccessToken(refreshToken: string): Promise<{ access
         return null
     }
 
-    const { tokenId, type, ...userData } = payload
+    const { tokenId, type, rememberMe, ...userData } = payload
     
-    // Generate new tokens (rotation)
-    const accessToken = await createJWT(userData)
+    // Generate new tokens (rotation) - preserve rememberMe
+    const accessToken = await createJWT(userData, rememberMe)
     const newRefreshToken = await createRefreshToken(userData)
 
     return { accessToken, refreshToken: newRefreshToken }

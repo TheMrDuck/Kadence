@@ -203,7 +203,7 @@ async function createLoginResponse(user: { id: string; email: string; name: stri
         email: user.email,
         name: user.name || 'Anonymous',
         authenticated: true,
-    })
+    }, rememberMe)
 
     const response = NextResponse.json({
         success: true,
