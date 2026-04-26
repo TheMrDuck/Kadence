@@ -114,7 +114,10 @@ export default async function WeekPage({
                 {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
 
                 {/* Weekly Planner */}
-                <WeeklyPlanner initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null} />
+                <WeeklyPlanner 
+                    initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
+                    weekStart={currentWeekStart.toISOString().split('T')[0]}
+                />
             </div>
         </main>
     )

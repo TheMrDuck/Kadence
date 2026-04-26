@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 
 interface WeeklyPlannerProps {
     initialPlan: WeeklyPlanWithBlocks | null
+    weekStart?: string
 }
 
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -148,7 +149,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete }: Sor
     )
 }
 
-export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
+export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerProps) {
     const [plan, setPlan] = useState<WeeklyPlanWithBlocks | null>(initialPlan)
     const [isGenerating, setIsGenerating] = useState(false)
     const [showWizard, setShowWizard] = useState(false)
@@ -156,6 +157,17 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
     const { addXP, celebrateLevelUp, XP_REWARDS, levelInfo } = useXP()
+    
+    const currentWeekStart = weekStart || new Date().toISOString().split('T')[0]
+    
+    // Check if the viewed week is in the past (cannot generate plans for past weeks)
+    const getWeekStartDate = (d: string) => new Date(d)
+    const viewedWeekStart = getWeekStartDate(currentWeekStart)
+    const todayDate = new Date()
+    todayDate.setHours(0, 0, 0, 0)
+    const daysDiff = Math.floor((todayDate.getTime() - viewedWeekStart.getTime()) / (1000 * 60 * 60 * 24))
+    const weekOffset = Math.floor(daysDiff / 7)
+    const canGeneratePlan = weekOffset <= 0
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -213,21 +225,26 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
     }
 
     // Get today's day name
-    const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
+    const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' })
 
     const fetchPlan = async () => {
         try {
-            const response = await fetch('/api/weekly-plan')
-            // Check status before parsing to prevent "<!DOCTYPE" error
+            const url = weekStart 
+                ? `/api/weekly-plan?week=${weekStart}` 
+                : '/api/weekly-plan'
+            const response = await fetch(url)
             if (!response.ok) {
                 throw new Error(`Failed to fetch plan: ${response.status}`)
             }
             const data = await response.json()
             if (data.success && data.data) {
                 setPlan(data.data)
+            } else {
+                setPlan(null)
             }
         } catch (error) {
             console.error('Error fetching plan:', error)
+            setPlan(null)
         }
     }
 
@@ -239,6 +256,7 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...preferences,
+                    weekStart: currentWeekStart,
                 }),
             })
             const data = await response.json()
@@ -354,12 +372,13 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
 
                 <button
                     onClick={() => setShowWizard(true)}
-                    disabled={isGenerating}
+                    disabled={isGenerating || !canGeneratePlan}
+                    title={!canGeneratePlan ? 'Cannot generate plans for past weeks' : undefined}
                     className="bg-primary text-primary-foreground px-4 py-2 rounded-lg 
                         hover:bg-primary/90 transition-colors font-medium flex items-center gap-2
-                        disabled:opacity-50"
+                        disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    {isGenerating ? '⏳ Generating...' : plan ? '🔄 Regenerate' : '✨ Generate Week'}
+                    {isGenerating ? '⏳ Generating...' : !canGeneratePlan ? '⏹ Past Week' : plan ? '🔄 Regenerate' : '✨ Generate Week'}
                 </button>
             </div>
 
@@ -393,19 +412,32 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
             {!plan && (
                 <div className="text-center py-16 bg-secondary/30 rounded-2xl border border-dashed border-border">
                     <p className="text-5xl mb-4">🗓️</p>
-                    <h3 className="text-xl font-semibold text-foreground mb-2">
-                        No Plan for This Week
-                    </h3>
-                    <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                        Answer 3 quick questions and let the planner create your personalized week.
-                    </p>
-                    <button
-                        onClick={() => setShowWizard(true)}
-                        className="bg-primary text-primary-foreground px-6 py-3 rounded-xl 
-                            font-semibold hover:bg-primary/90 transition-colors text-lg"
-                    >
-                        ✨ Create My Week
-                    </button>
+                    {!canGeneratePlan ? (
+                        <>
+                            <h3 className="text-xl font-semibold text-foreground mb-2">
+                                Past Week - No Plan
+                            </h3>
+                            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                                No plan was generated for this week. You can only generate plans for current and future weeks.
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <h3 className="text-xl font-semibold text-foreground mb-2">
+                                No Plan for This Week
+                            </h3>
+                            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                                Answer 3 quick questions and let the planner create your personalized week.
+                            </p>
+                            <button
+                                onClick={() => setShowWizard(true)}
+                                className="bg-primary text-primary-foreground px-6 py-3 rounded-xl 
+                                    font-semibold hover:bg-primary/90 transition-colors text-lg"
+                            >
+                                ✨ Create My Week
+                            </button>
+                        </>
+                    )}
                 </div>
             )}
 
@@ -420,7 +452,7 @@ export default function WeeklyPlanner({ initialPlan }: WeeklyPlannerProps) {
                     <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
                         {DAYS_OF_WEEK.map(day => {
                             const blocks = blocksByDay[day]
-                            const isToday = day === today
+                            const isToday = day === todayName
                             const dayMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)
                             const dayCompleted = blocks.filter(b => b.isCompleted).length
 

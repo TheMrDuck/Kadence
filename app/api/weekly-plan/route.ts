@@ -11,6 +11,15 @@ import { generateWeeklyAdaptationAdvice } from '@/lib/services/goal-lifecycle'
 import { WeekTemplateStructure } from '@/types'
 import { requireAuth } from '@/lib/auth'
 
+function getWeekStart(date: Date): Date {
+    const day = date.getDay()
+    const daysToSubtract = day === 0 ? 6 : day - 1
+    const weekStart = new Date(date)
+    weekStart.setDate(date.getDate() - daysToSubtract)
+    weekStart.setHours(0, 0, 0, 0)
+    return weekStart
+}
+
 /**
  * Build PerformanceContext from last week's data
  * This is how the system "learns" from your performance
@@ -98,18 +107,27 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
     return context
 }
 
-// GET /api/weekly-plan - Get current week's plan
+// GET /api/weekly-plan - Get plan for a specific week
 export async function GET(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
-
-        // Get current week's start (Monday)
-        const now = new Date()
-        const day = now.getDay()
-        const daysToSubtract = day === 0 ? 6 : day - 1
-        const weekStart = new Date(now)
-        weekStart.setDate(now.getDate() - daysToSubtract)
-        weekStart.setHours(0, 0, 0, 0)
+        
+        // Get week from query param or use current week
+        const searchParams = request.nextUrl.searchParams
+        const weekParam = searchParams.get('week')
+        
+        let weekStart: Date
+        if (weekParam) {
+            weekStart = getWeekStart(new Date(weekParam))
+        } else {
+            // Get current week's start (Monday)
+            const now = new Date()
+            const day = now.getDay()
+            const daysToSubtract = day === 0 ? 6 : day - 1
+            weekStart = new Date(now)
+            weekStart.setDate(now.getDate() - daysToSubtract)
+            weekStart.setHours(0, 0, 0, 0)
+        }
 
         // Use a range query (±1 day) to handle timezone drift between
         // server environments (Vercel in UTC-5 vs user in UTC+3)
@@ -180,7 +198,21 @@ export async function POST(request: NextRequest) {
         const {
             timeAvailable = 'normal',
             energy = 'normal',
+            weekStart: weekStartParam,
         } = body
+        
+        // Determine which week to generate plan for
+        let weekStart: Date
+        if (weekStartParam) {
+            weekStart = getWeekStart(new Date(weekStartParam))
+        } else {
+            const now = new Date()
+            const day = now.getDay()
+            const daysToSubtract = day === 0 ? 6 : day - 1
+            weekStart = new Date(now)
+            weekStart.setDate(now.getDate() - daysToSubtract)
+            weekStart.setHours(0, 0, 0, 0)
+        }
 
         // Get goals
         const goals = await getActiveGoals(userId)
