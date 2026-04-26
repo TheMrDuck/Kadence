@@ -31,20 +31,18 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
     const goToPreviousWeek = () => {
         const params = new URLSearchParams()
         params.set('week', prevWeekStart.toISOString().split('T')[0])
-        router.push(`/week?${params.toString()}`)
-        router.refresh()
+        // Force full navigation to bypass any caching
+        window.location.href = `/week?${params.toString()}`
     }
 
     const goToNextWeek = () => {
         const params = new URLSearchParams()
         params.set('week', nextWeekStart.toISOString().split('T')[0])
-        router.push(`/week?${params.toString()}`)
-        router.refresh()
+        window.location.href = `/week?${params.toString()}`
     }
 
     const goToCurrentWeek = () => {
-        router.push('/week')
-        router.refresh()
+        window.location.href = '/week'
     }
 
     const isCurrentWeek = currentWeekStart.toDateString() === new Date().toDateString() ||
