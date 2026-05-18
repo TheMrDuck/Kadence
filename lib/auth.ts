@@ -228,7 +228,10 @@ export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type'
     }
 
     const tokenId = generateTokenId()
-    const dailyKey = getDailyKey()
+    
+    // Only include dailyKey for non-persistent sessions (daily rotation for security)
+    // For rememberMe sessions, omit dailyKey to allow 30-day sessions
+    const dailyKey = rememberMe ? undefined : getDailyKey()
 
     return new SignJWT({ ...payload, tokenId, type: 'access', dailyKey, rememberMe } as any)
         .setProtectedHeader({ alg: 'HS256' })

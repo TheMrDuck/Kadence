@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { ExamWithCountdown } from '@/types'
 import EmptyState from './EmptyState'
 import { GridSkeleton } from './Skeleton'
@@ -18,7 +18,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     const [exams, setExams] = useState<ExamWithCountdown[]>(initialData?.exams || [])
     const [hideSection, setHideSection] = useState(initialData?.hideSection || false)
     const [manuallyShown, setManuallyShown] = useState(false)
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true) // Start loading until we fetch latest from DB
 
     // Form state
     const [showForm, setShowForm] = useState(false)
@@ -33,6 +33,11 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     const [editDate, setEditDate] = useState('')
     const [editTime, setEditTime] = useState('')
     const [editType, setEditType] = useState<'mid' | 'final'>('mid')
+
+    // Fetch latest exams on mount to ensure sync with DB
+    useEffect(() => {
+        fetchExams()
+    }, [])
 
     const fetchExams = async () => {
         try {
