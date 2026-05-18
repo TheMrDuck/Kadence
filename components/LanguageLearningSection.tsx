@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { LearningPathWithStreak } from '@/types'
 import { isCompletedToday } from '@/lib/streak-calculator'
 import EmptyState from './EmptyState'
@@ -13,6 +13,12 @@ interface LanguageLearningSectionProps {
 
 export default function LanguageLearningSection({ initialData, isLoading = false }: LanguageLearningSectionProps) {
     const [learningPaths, setLearningPaths] = useState<LearningPathWithStreak[]>(initialData || [])
+    const [loading, setLoading] = useState(true)
+
+    // Fetch latest on mount to ensure sync with DB
+    useEffect(() => {
+        fetchLearningPaths()
+    }, [])
 
     const fetchLearningPaths = async () => {
         try {

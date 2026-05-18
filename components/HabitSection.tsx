@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createHabit, toggleHabit, deleteHabit } from '@/app/actions'
 import confetti from 'canvas-confetti'
 import EmptyState from './EmptyState'
@@ -25,6 +25,25 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
     const [isAdding, setIsAdding] = useState(false)
     const [newHabitTitle, setNewHabitTitle] = useState('')
     const [showTemplates, setShowTemplates] = useState(false)
+    const [loading, setLoading] = useState(true)
+
+    // Fetch latest habits on mount to ensure sync with DB
+    useEffect(() => {
+        const fetchHabits = async () => {
+            try {
+                const response = await fetch('/api/habits')
+                const data = await response.json()
+                if (data.success && data.data) {
+                    setHabits(data.data)
+                }
+            } catch (error) {
+                console.error('Error fetching habits:', error)
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchHabits()
+    }, [])
 
     const handleToggle = async (id: string, completed: boolean) => {
         setHabits(prev => prev.map(h =>

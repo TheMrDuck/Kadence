@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { TechnicalCourseWithStreak } from '@/types'
 import { isCompletedToday } from '@/lib/streak-calculator'
 import EmptyState from './EmptyState'
@@ -13,6 +13,12 @@ interface TechnicalCoursesSectionProps {
 
 export default function TechnicalCoursesSection({ initialData, isLoading = false }: TechnicalCoursesSectionProps) {
     const [courses, setCourses] = useState<TechnicalCourseWithStreak[]>(initialData || [])
+    const [loading, setLoading] = useState(true)
+
+    // Fetch latest on mount to ensure sync with DB
+    useEffect(() => {
+        fetchCourses()
+    }, [])
 
     const fetchCourses = async () => {
         try {
