@@ -21,7 +21,17 @@ export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     // Public paths that don't require auth
-    const publicPaths = ['/login', '/api/auth/login', '/_next', '/sw.js', '/manifest.json', '/icon-', '/api/']
+    const publicPaths = [
+        '/login',
+        '/api/auth/login',
+        '/api/auth/forgot-password',
+        '/api/auth/validate-reset-token',
+        '/api/health',
+        '/_next',
+        '/sw.js',
+        '/manifest.json',
+        '/icon-',
+    ]
 
     // Check if the current path is public
     const isPublicPath = publicPaths.some(path => pathname.startsWith(path))

@@ -1,4 +1,4 @@
-import { differenceInDays, startOfDay } from 'date-fns'
+import { differenceInDays } from 'date-fns'
 
 export interface StreakData {
     currentStreak: number
@@ -7,8 +7,16 @@ export interface StreakData {
 }
 
 /**
+ * Get start of day in UTC to avoid server timezone issues
+ * This ensures consistent streak calculation regardless of server location
+ */
+function startOfDayUTC(date: Date): Date {
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))
+}
+
+/**
  * Calculate streak based on last completion timestamp
- * A streak is maintained if completed within the last 24 hours
+ * A streak is maintained if completed within the last calendar day (UTC)
  * A streak breaks if more than 1 day has passed since last completion
  */
 export function calculateStreak(
@@ -16,7 +24,7 @@ export function calculateStreak(
     currentStreak: number,
     longestStreak: number
 ): StreakData {
-    const now = startOfDay(new Date())
+    const now = startOfDayUTC(new Date())
 
     if (!lastCompletedAt) {
         // First time completion
@@ -27,7 +35,7 @@ export function calculateStreak(
         }
     }
 
-    const lastCompleted = startOfDay(new Date(lastCompletedAt))
+    const lastCompleted = startOfDayUTC(new Date(lastCompletedAt))
     const daysSinceLastCompletion = differenceInDays(now, lastCompleted)
 
     if (daysSinceLastCompletion === 0) {
@@ -56,13 +64,13 @@ export function calculateStreak(
 }
 
 /**
- * Check if a task was completed today
+ * Check if a task was completed today (UTC)
  */
 export function isCompletedToday(lastCompletedAt: Date | null | undefined): boolean {
     if (!lastCompletedAt) return false
 
-    const now = startOfDay(new Date())
-    const lastCompleted = startOfDay(new Date(lastCompletedAt))
+    const now = startOfDayUTC(new Date())
+    const lastCompleted = startOfDayUTC(new Date(lastCompletedAt))
 
     return differenceInDays(now, lastCompleted) === 0
 }
@@ -77,7 +85,7 @@ export function calculateGlobalStreak(activityStreaks: number[]): number {
 }
 
 /**
- * Check if a streak should be reset due to missed days
+ * Check if a streak should be reset due to missed days (UTC)
  * Returns updated streak data if reset is needed, or null if no reset needed
  */
 export function checkAndResetStreak(
@@ -90,8 +98,8 @@ export function checkAndResetStreak(
         return null
     }
 
-    const now = startOfDay(new Date())
-    const lastCompleted = startOfDay(new Date(lastCompletedAt))
+    const now = startOfDayUTC(new Date())
+    const lastCompleted = startOfDayUTC(new Date(lastCompletedAt))
     const daysSinceLastCompletion = differenceInDays(now, lastCompleted)
 
     // If more than 1 day has passed, reset the streak

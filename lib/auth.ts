@@ -232,11 +232,14 @@ export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type'
     // Only include dailyKey for non-persistent sessions (daily rotation for security)
     // For rememberMe sessions, omit dailyKey to allow 30-day sessions
     const dailyKey = rememberMe ? undefined : getDailyKey()
+    
+    // Use 30-day expiration for rememberMe sessions, 1h for normal sessions
+    const expiry = rememberMe ? '30d' : JWT_EXPIRY
 
     return new SignJWT({ ...payload, tokenId, type: 'access', dailyKey, rememberMe } as any)
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt()
-        .setExpirationTime(JWT_EXPIRY)
+        .setExpirationTime(expiry)
         .sign(new TextEncoder().encode(JWT_SECRET))
 }
 

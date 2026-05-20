@@ -106,10 +106,9 @@ export async function POST(request: NextRequest) {
     } catch (error) {
         console.error('Error creating mood entry:', error)
         return NextResponse.json({
-            success: true,
-            data: null,
-            message: 'Mood entry not saved (database not ready)',
-        })
+            success: false,
+            error: 'Failed to save mood entry',
+        }, { status: 500 })
     }
 }
 
@@ -141,8 +140,8 @@ export async function DELETE(request: NextRequest) {
     } catch (error) {
         console.error('Error deleting mood entry:', error)
         return NextResponse.json({
-            success: true,
-            message: 'Mood entry not deleted (database not ready)',
-        })
+            success: false,
+            error: 'Failed to delete mood entry',
+        }, { status: 500 })
     }
 }

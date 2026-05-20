@@ -260,10 +260,9 @@ export async function POST(request: NextRequest) {
     } catch (error) {
         console.error('Error processing quest action:', error)
         return NextResponse.json({
-            success: true,
-            data: null,
-            message: 'Quest action failed (database not ready)',
-        })
+            success: false,
+            error: 'Quest action failed',
+        }, { status: 500 })
     }
 }
 
@@ -273,16 +272,30 @@ export async function DELETE(request: NextRequest) {
         const searchParams = request.nextUrl.searchParams
         const questId = searchParams.get('id')
 
-        if (questId) {
-            await prisma.quest.delete({ where: { id: questId, userId } })
+        if (!questId) {
+            return NextResponse.json(
+                { success: false, error: 'Quest ID is required' },
+                { status: 400 }
+            )
         }
 
-        return NextResponse.json({ success: true })
+        const deleted = await prisma.quest.deleteMany({
+            where: { id: questId, userId }
+        })
+
+        if (deleted.count === 0) {
+            return NextResponse.json(
+                { success: false, error: 'Quest not found or unauthorized' },
+                { status: 404 }
+            )
+        }
+
+        return NextResponse.json({ success: true, message: 'Quest deleted' })
     } catch (error) {
         console.error('Error deleting quest:', error)
         return NextResponse.json({
-            success: true,
-            message: 'Quest deletion failed (database not ready)',
-        })
+            success: false,
+            error: 'Quest deletion failed',
+        }, { status: 500 })
     }
 }

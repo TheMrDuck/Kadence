@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
+import { calculateStreak } from '@/lib/streak-calculator'
 
 interface FocusSessionData {
     durationMinutes: number
@@ -114,31 +115,25 @@ export async function POST(request: NextRequest) {
             const goal = await prisma.goal.findUnique({ where: { id: goalId } })
             if (goal) {
                 const now = new Date()
-                const lastWorked = goal.lastWorkedAt
-                const isConsecutiveDay = lastWorked &&
-                    (now.getTime() - lastWorked.getTime()) < 48 * 60 * 60 * 1000
-
-                // Calculate new total minutes
                 const currentTotalMinutes = goal.totalMinutes || 0
                 const newTotalMinutes = currentTotalMinutes + duration
 
                 // Calculate progress from totalMinutes
-                // If targetValue is set and represents total minutes needed
                 let progressValue = goal.progressValue
                 if (goal.targetValue && goal.targetValue > 0) {
                     const newProgress = Math.min((newTotalMinutes / goal.targetValue) * 100, 100)
                     progressValue = newProgress
                 }
 
+                // Use centralized streak calculator for consistency
+                const streakData = calculateStreak(goal.lastWorkedAt, goal.currentStreak, goal.longestStreak)
+
                 await prisma.goal.update({
                     where: { id: goalId },
                     data: {
                         lastWorkedAt: now,
-                        currentStreak: isConsecutiveDay ? goal.currentStreak + 1 : 1,
-                        longestStreak: Math.max(
-                            goal.longestStreak,
-                            isConsecutiveDay ? goal.currentStreak + 1 : 1
-                        ),
+                        currentStreak: streakData.currentStreak,
+                        longestStreak: streakData.longestStreak,
                         totalMinutes: newTotalMinutes,
                         progressValue,
                     }
