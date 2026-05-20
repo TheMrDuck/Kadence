@@ -298,38 +298,41 @@ This is a personal tracking application (Learning OS) designed to manage academi
 - /achievements page with tier separation
 - Progress cards showing stats
 
+### 36. Week Navigation & Past Week Review ✅
+- Prev/Next buttons navigate to any week via URL parameter (?week=YYYY-MM-DD)
+- Full page reload on navigation (Next.js 16 compatibility)
+- Past weeks view-only - cannot generate new plans for past weeks
+- Blocks API properly saves completions to the viewed week
+- Cross-device sync: all changes persist to database immediately
+
+### 37. Cross-Device Data Sync ✅
+- All sections fetch fresh data from DB on mount (useEffect)
+- ExamCountdownSection, HabitSection, TechnicalCoursesSection, LanguageLearningSection all sync on load
+- No stale localStorage data overriding DB state
+- TodoListSection uses SWR with 30s polling for continuous sync
+
+### 38. RememberMe Persistent Sessions ✅
+- JWT omits dailyKey when rememberMe=true (no daily rotation)
+- Cookie maxAge set to 30 days when rememberMe checked
+- Users stay logged in for 30 days without re-authentication
+- Non-rememberMe sessions still have 24h daily rotation for security
+
 ## Database Schema (32 Models) ✅
 User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, FocusSession, ScheduleItem, PrayerTime, Exam, LearningPath, LearningStreak, TechnicalCourse, TechnicalCourseProgress, TechnicalCourseStreak, TranslationTask, GlobalStreak, UserSettings, ActivityLog, Snapshot, MoodEntry, Quest, QuestCompletion, DailyCompletion, StreakSettings, CategoryStreak, **ExternalPlan, PlanWeek, PlanProject, PlanTask, PlanTaskTracking, Collaboration, Submission, CollaborationDecision, Notification, Friendship, Message**
 
-## API Routes (40+ Endpoints) ✅
-/auth/login, /blocks, /blocks/reorder, /daily-streak, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /reset-streaks, /schedule, /settings, /snapshots, /stats, /subgoals, /technical-courses, /todos, /translation-task, /weekly-plan, **`/api/external-plans`, `/api/plan-tasks/[taskId]/convert`, `/api/collaborations`, `/api/collaborations/[collabId]/rate`, `/api/collaborations/[collabId]/decide`, `/api/users/profile`, `/api/users/leaderboard`, `/api/users/history`, `/api/notifications`, `/api/search`, `/api/friendships`, `/api/achievements`, `/api/analytics`**
+## API Routes (41+ Endpoints) ✅
+/auth/login, /auth/logout, /auth/forgot-password, /auth/validate-reset-token, /blocks, /blocks/reorder, /daily-streak, /exams, /focus-sessions, /global-streak, /goals, /habits, /learning-paths, /lifecycle, /moods, /prayer-times, /quests, /reset-streaks, /schedule, /settings, /snapshots, /stats, /subgoals, /technical-courses, /todos, /translation-task, /weekly-plan, **`/api/external-plans`, `/api/plan-tasks/[taskId]/convert`, `/api/collaborations`, `/api/collaborations/[collabId]/rate`, `/api/collaborations/[collabId]/decide`, `/api/users/profile`, `/api/users/leaderboard`, `/api/users/history`, `/api/notifications`, `/api/search`, `/api/friendships`, `/api/achievements`, `/api/analytics`**
 
 ## Recent Changes (Git Commits)
-- feat: Add mobile UX improvements - haptics, swipe gestures, touch states
-- feat: Add daily completion streak system for dynamic weekly plans
-- feat: Add DailyStreakCard UI component showing streak + progress
-- feat: Add /api/daily-streak endpoint for streak tracking
-- feat: Add StreakSettings and CategoryStreak models for configurable streaks
-- refactor: Consolidate streak logic into lib/streak-calculator.ts (single source of truth)
-- refactor: Database normalization - UserSettings relation, remove FocusSession default, derive completionRate on-read
-- fix: Move viewport/themeColor from metadata to viewport export (Next.js 14+)
-- fix: Adaptive planner respects isDynamic for static goal scheduling
-- fix: Check-in cross-device sync via DB fetch and localStorage merge
-- fix: Rename useTimezone.ts to .tsx for JSX support
-- feat: Add timezone selector to settings
-- fix: Add Stats to mobile nav, fix static goal update
-- feat: Update PWA service worker and add timer sync
-- feat: Add static/dynamic scheduling option for goals
-- feat: Add quest dismiss, auto-complete, and check-in sync
-- fix: Add GET handler to blocks API and improve error handling
-- fix: Add explicit types to EmailDigest API responses
-- feat: Add secondary color picker to Theme Customizer (8 presets)
-- fix: Theme works with light/dark, tour shows tips, exam names fully visible
-- fix: Use explicit dateString (YYYY-MM-DD) for timezone-safe block rescheduling
-- fix: Use range query for weekStart to handle timezone drift on Vercel
-- feat: Multi-day schedule selector, stats reset to zero
-- fix: SmartRescheduler reschedule/dismiss buttons now functional (PUT /api/blocks)
-- feat: SubGoal subtasks in Today's Focus with expandable checklists
+- fix: add missing /api/habits route (404 error on habit fetch)
+- feat: redesign logo - spiral journey to graduation (unique cosmic design)
+- fix: sync data on mount for habits, courses, learning paths
+- fix: sync exams on mount + fix rememberMe for 30-day sessions
+- fix: use full page navigation for week changes
+- fix: debug week navigation and force dynamic rendering
+- fix: refresh page after week navigation
+- fix: support viewing/editing past weeks in weekly planner
+- fix: preserve rememberMe on login to support 30-day sessions
 
 ## Current Status ✅ COMPLETE
 
@@ -359,30 +362,12 @@ User, Goal, SubGoal, WeeklyPlan, DailyBlock, WeekTemplate, TodoItem, Habit, Focu
 - Accessibility (WCAG 2.2)
 
 ## Recent Fixes
+- Habits API: Created missing /api/habits route (GET, POST, PATCH, DELETE) - was causing 404 errors
+- Cross-Device Sync: Added useEffect mount fetch for ExamCountdownSection, HabitSection, TechnicalCoursesSection, LanguageLearningSection - always fetches fresh DB data on mount
+- Week Navigation: Uses window.location.href for full page reload (router.refresh() didn't trigger server re-render in Next.js 16)
+- Week Page: Supports viewing past weeks via URL ?week= parameter, blocks plan generation for past weeks
+- RememberMe: JWT omits dailyKey when rememberMe=true, enabling true 30-day persistent sessions
 - Mobile UX: Added haptic feedback hook (useHaptics), SwipeableBlock for gesture support, Touchable/Pressable components
-- Database Normalization: Added UserSettings → User relation with cascade delete, removed hardcoded FocusSession userId default, removed derived completionRate field (now calculated on-read)
-- Streak System: Consolidated duplicate streak logic into lib/streak-calculator.ts (single source of truth)
-- Daily Completion Streak: Integrated with block completion - records tasksCompleted/totalTasks/categories on each PATCH
-- Timezone Hook: Fixed build error by renaming useTimezone.ts to .tsx for JSX support
-- Timezone Settings: Added timezone selector to Settings page (12 major timezones)
-- Mobile Navbar: Added Stats/Analytics to bottom navigation for mobile
-- Static Goal Update: Fixed updateGoal to save isDynamic field properly
-- Quest System: Added dismiss (✕) button to remove unwanted quests
-- Quest Auto-complete: Early Bird, Streak Keeper, and Mood Tracker auto-complete based on user activity
-- Adaptive Planner: Phase 0 pre-schedules static goals (isDynamic=false) on preferredDays; dynamic goals fill remaining capacity
-- Check-in Sync: DailyCheckIn fetches from DB via GET /api/lifecycle?checkins=true and merges with localStorage for cross-device sync
-- Check-in Sync: Daily check-ins now sync to database via /api/lifecycle
-- PWA Service Worker: Updated to v6 to force cache refresh for new features
-- Focus Timer Sync: Added deviceId and isActive fields to track timer across devices
-- Theme Customizer: Uses `<style>` injection with `:root`/`.dark` selectors (light/dark compatible)
-- Theme Customizer: Added secondary color picker with 8 presets
-- Onboarding Tour: Navigates to dashboard on restart; only needs 2+ DOM targets
-- Exam Section: 2-column grid with `break-words` for full name display
-- SmartRescheduler: Reschedule/dismiss buttons now functional with PUT /api/blocks
-- Block Rescheduling: Uses explicit `dateString` (YYYY-MM-DD) + `dayOfWeek` to avoid timezone issues
-- Weekly Plan Queries: Use ±1 day date range to handle Vercel server vs user timezone drift
-- Schedule Editor: Multi-day circle selector for classes spanning multiple days
-- Goal Scheduling: Static goals stay on preferredDays, dynamic goals distribute across week
 
 ## Database Changes Required
 
@@ -477,7 +462,17 @@ All planned features have been implemented! Potential future enhancements:
 - `public/sw.js` - Service worker v6 with notifications
 - `public/manifest.json` - PWA manifest
 - `app/page.tsx` - Home dashboard
-- `app/week/page.tsx` - Week planner page (timezone-safe queries)
+- `app/week/page.tsx` - Week planner page (timezone-safe queries, supports ?week= URL param)
+- `components/planner/WeekNavigation.tsx` - Week prev/next navigation with full page reload
+- `components/planner/WeeklyPlanner.tsx` - Weekly planner with drag-drop, week param support
+- `app/api/habits/route.ts` - Habits CRUD API (GET, POST, PATCH, DELETE)
+- `components/ExamCountdownSection.tsx` - Exam countdown with DB sync on mount
+- `components/HabitSection.tsx` - Habits with DB sync on mount
+- `components/TechnicalCoursesSection.tsx` - Technical courses with DB sync on mount
+- `components/LanguageLearningSection.tsx` - Language learning with DB sync on mount
+- `lib/auth.ts` - JWT auth with rememberMe support (no dailyKey for 30-day sessions)
+- `app/api/auth/login/route.ts` - Login with rememberMe cookie maxAge (30d vs 24h)
+- `public/logo.svg` - Spiral journey logo (cosmic theme, graduation star)
 - `app/focus/page.tsx` - Focus timer page
 - `app/settings/page.tsx` - Settings with export/import
 - `app/api/blocks/route.ts` - Block CRUD + GET + timezone-safe rescheduling (PUT) + daily streak recording
