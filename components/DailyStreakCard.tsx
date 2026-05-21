@@ -42,6 +42,14 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
         }
 
         fetchStreak()
+
+        const handleRefresh = () => fetchStreak()
+        window.addEventListener('blockCompleted', handleRefresh)
+        window.addEventListener('streakRefresh', handleRefresh)
+        return () => {
+            window.removeEventListener('blockCompleted', handleRefresh)
+            window.removeEventListener('streakRefresh', handleRefresh)
+        }
     }, [userId])
 
     if (loading) {

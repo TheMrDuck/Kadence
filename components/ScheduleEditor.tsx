@@ -148,13 +148,13 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in p-4">
-            <div className="bg-card w-full max-w-2xl rounded-2xl shadow-2xl border border-border flex flex-col max-h-[90vh]">
-                <div className="p-6 border-b border-border flex justify-between items-center">
-                    <h2 className="text-2xl font-bold text-foreground">Manage Schedule</h2>
+            <div className="bg-card w-full max-w-2xl rounded-2xl shadow-2xl border border-border flex flex-col max-h-[85vh]">
+                <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
+                    <h2 className="font-serif text-xl text-foreground">Manage Schedule</h2>
                     <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl">✕</button>
                 </div>
 
-                <div className="p-6 overflow-y-auto flex-1">
+                <div className="p-5 overflow-y-auto flex-1 min-h-0">
                     {/* Form for Adding/Editing */}
                     <div className="bg-secondary/50 p-5 rounded-xl mb-8 border border-border">
                         <h3 className="font-semibold text-foreground mb-4">

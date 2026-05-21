@@ -19,7 +19,9 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
 
     const fetchProgress = useCallback(async () => {
         try {
-            const res = await fetch('/api/weekly-plan')
+            // Small delay to ensure database has updated
+            await new Promise(r => setTimeout(r, 300))
+            const res = await fetch('/api/weekly-plan', { cache: 'no-store' })
             if (res.ok) {
                 const data = await res.json()
                 if (data.success && data.data?.days) {
@@ -31,8 +33,8 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                     setCompletedMinutes(doneMin)
                 }
             }
-        } catch {
-            // Ignore
+        } catch (err) {
+            console.error('DayArc fetchProgress error:', err)
         }
     }, [])
 
@@ -43,7 +45,11 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
 
     // Listen for block completion events
     useEffect(() => {
-        const handleBlockComplete = () => fetchProgress()
+        const handleBlockComplete = () => {
+            fetchProgress()
+            // Also refresh the streak card
+            window.dispatchEvent(new CustomEvent('streakRefresh'))
+        }
         window.addEventListener('blockCompleted', handleBlockComplete)
         return () => window.removeEventListener('blockCompleted', handleBlockComplete)
     }, [fetchProgress])
@@ -82,6 +88,8 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
     const completionRate = totalBlocks > 0 ? completedBlocks / totalBlocks : 0
     const timePercentage = Math.round(timeProgress * 100)
     const completionPercentage = Math.round(completionRate * 100)
+    const displayCompleted = completedBlocks
+    const displayCompletedMinutes = completedMinutes
 
     const radius = 120
     const strokeWidth = 6

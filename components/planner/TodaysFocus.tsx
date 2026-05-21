@@ -273,44 +273,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
     return (
         <div>
-            {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
-                <div>
-                    <h2 className="font-serif text-xl text-foreground flex items-center gap-2">
-                        Today&apos;s Focus
-                        {isSyncing && (
-                            <span className="text-xs text-muted-foreground animate-sync-pulse ml-2">
-                                syncing
-                            </span>
-                        )}
-                    </h2>
-                    <p className="text-muted-foreground text-sm mt-0.5">
-                        {blocks.length > 0
-                            ? `${completedCount}/${blocks.length} · ${Math.round(completedMinutes / 60)}h of ${Math.round(totalMinutes / 60)}h`
-                            : 'No blocks scheduled'
-                        }
-                    </p>
-                </div>
-
-                <div className="flex gap-2">
-                    <Link
-                        href="/week"
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md border border-border/40 hover:border-border"
-                    >
-                        View Week
-                    </Link>
-                    <Link
-                        href="/goals"
-                        className="text-sm text-primary hover:text-primary/80 transition-colors px-3 py-1.5 rounded-md border border-primary/30 hover:border-primary/50"
-                    >
-                        Manage Goals
-                    </Link>
-                </div>
-            </div>
-
             {/* Progress Bar */}
             {blocks.length > 0 && (
-                <div className="mb-5">
+                <div className="mb-4">
                     <div className="w-full bg-muted/50 rounded-full h-1.5 overflow-hidden">
                         <div
                             className="h-full rounded-full ink-fill"
