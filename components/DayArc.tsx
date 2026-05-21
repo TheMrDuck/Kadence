@@ -145,8 +145,8 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                         )}
                         {timeProgress > 0 && timeProgress < 1 && (
                             <circle
-                                cx={10 + (240 * timeProgress)}
-                                cy={130 - Math.sin(Math.PI * timeProgress) * radius}
+                                cx={130 - radius * Math.cos(Math.PI * timeProgress)}
+                                cy={130 - radius * Math.sin(Math.PI * timeProgress)}
                                 r={4}
                                 fill="hsl(var(--primary))"
                                 className="pulse-glow"

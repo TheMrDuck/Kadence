@@ -22,6 +22,39 @@ const DAY_FULL: Record<string, string> = {
     'Fri': 'Friday',
 }
 
+// Hours and minutes arrays for locale-safe time picker
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
+const MINUTES = ['00', '15', '30', '45']
+
+/** Locale-safe time selector using two <select> elements instead of native <input type="time"> */
+function TimeSelect({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+    const [h, m] = value ? value.split(':') : ['08', '00']
+    return (
+        <div>
+            <label className="text-xs text-muted-foreground mb-1 block">{label}</label>
+            <div className="flex gap-1 items-center">
+                <select
+                    value={h || '08'}
+                    onChange={e => onChange(`${e.target.value}:${m || '00'}`)}
+                    className="flex-1 bg-input border border-input rounded-lg px-2 py-2 text-foreground text-sm"
+                    aria-label={`${label} hour`}
+                >
+                    {HOURS.map(hr => <option key={hr} value={hr}>{hr}</option>)}
+                </select>
+                <span className="text-muted-foreground font-bold text-lg">:</span>
+                <select
+                    value={m || '00'}
+                    onChange={e => onChange(`${h || '08'}:${e.target.value}`)}
+                    className="flex-1 bg-input border border-input rounded-lg px-2 py-2 text-foreground text-sm"
+                    aria-label={`${label} minute`}
+                >
+                    {MINUTES.map(mn => <option key={mn} value={mn}>{mn}</option>)}
+                </select>
+            </div>
+        </div>
+    )
+}
+
 export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) {
     const router = useRouter()
     const [editingItem, setEditingItem] = useState<Partial<ScheduleItem> | null>(null)
@@ -210,28 +243,18 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                 </div>
                             </div>
 
-                            {/* Time inputs */}
+                            {/* Time inputs - locale-safe custom selects */}
                             <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="text-xs text-muted-foreground mb-1 block">Start time</label>
-                                    <input
-                                        type="time"
-                                        className="bg-input border border-input rounded-lg px-4 py-2 text-foreground w-full"
-                                        value={editingItem?.startTime || ''}
-                                        onChange={e => setEditingItem({ ...editingItem, startTime: e.target.value })}
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs text-muted-foreground mb-1 block">End time</label>
-                                    <input
-                                        type="time"
-                                        className="bg-input border border-input rounded-lg px-4 py-2 text-foreground w-full"
-                                        value={editingItem?.endTime || ''}
-                                        onChange={e => setEditingItem({ ...editingItem, endTime: e.target.value })}
-                                        required
-                                    />
-                                </div>
+                                <TimeSelect
+                                    label="Start time"
+                                    value={editingItem?.startTime || '08:00'}
+                                    onChange={v => setEditingItem({ ...editingItem, startTime: v })}
+                                />
+                                <TimeSelect
+                                    label="End time"
+                                    value={editingItem?.endTime || '10:00'}
+                                    onChange={v => setEditingItem({ ...editingItem, endTime: v })}
+                                />
                             </div>
 
                             {/* Actions */}

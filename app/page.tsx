@@ -22,6 +22,7 @@ import SectionWrapper from '@/components/SectionWrapper'
 import DashboardGrid from '@/components/DashboardGrid'
 import { DailyStreakCard } from '@/components/DailyStreakCard'
 import DayArc from '@/components/DayArc'
+import ParchmentWrapper from '@/components/ParchmentWrapper'
 
 export const dynamic = 'force-dynamic'
 
@@ -101,7 +102,8 @@ export default async function Home() {
 
     return (
         <ReorderProvider>
-            <div className="max-w-6xl mx-auto space-y-8">
+            <ParchmentWrapper>
+                <div className="max-w-6xl mx-auto space-y-8">
                 {/* Day Arc — Hero */}
                 <div className="pt-2">
                     <DayArc
@@ -210,6 +212,7 @@ export default async function Home() {
                     examsData={examsData}
                 />
             </div>
+            </ParchmentWrapper>
         </ReorderProvider>
     )
 }

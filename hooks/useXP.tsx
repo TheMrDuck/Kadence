@@ -96,6 +96,15 @@ export function useXP() {
 
     useEffect(() => {
         loadXPState()
+
+        const handleXPUpdate = () => {
+            loadXPState()
+        }
+
+        window.addEventListener('xpUpdated', handleXPUpdate)
+        return () => {
+            window.removeEventListener('xpUpdated', handleXPUpdate)
+        }
     }, [])
 
     const loadXPState = () => {
@@ -166,6 +175,9 @@ export function useXP() {
             console.log(`🎮 +${amount} XP for: ${reason}`)
         }
 
+        // Synchronize across other instances
+        window.dispatchEvent(new Event('xpUpdated'))
+
         return { leveledUp: newLevelUp, newLevel }
     }, [state.currentLevel])
 
@@ -221,6 +233,7 @@ export function useXP() {
             localStorage.setItem(STREAK_FREEZE_KEY, newCount.toString())
             return { ...prev, streakFreezeAvailable: newCount }
         })
+        window.dispatchEvent(new Event('xpUpdated'))
     }, [])
 
     const getRewardForAction = (action: keyof typeof XP_REWARDS) => XP_REWARDS[action]

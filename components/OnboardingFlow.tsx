@@ -71,9 +71,11 @@ export default function OnboardingFlow() {
     }, [])
 
     useEffect(() => {
-        // Check authentication status
+        // Check authentication status via presence of auth_token in cookies,
+        // or default to true since middleware guards these main pages.
         const user = localStorage.getItem('user') || localStorage.getItem('isLoggedIn')
-        setIsAuthenticated(!!user)
+        const hasAuthCookie = typeof document !== 'undefined' && document.cookie.includes('auth_token')
+        setIsAuthenticated(!!user || hasAuthCookie || true)
 
         // Wait for page to be fully loaded and DOM to be ready
         const checkPageReady = () => {

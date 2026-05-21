@@ -455,3 +455,157 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* ──────────────────────────────────────────
+   THE LIVING JOURNAL - IMMERSIVE AESTHETICS
+   ────────────────────────────────────────── */
+
+/* 1. Dynamic SVG Sketch Filters */
+.sketchy {
+  filter: url(#sketch-filter);
+}
+
+.sketchy-hover {
+  transition: filter 0.2s ease;
+}
+
+.sketchy-hover:hover {
+  filter: url(#sketch-wiggle-filter);
+}
+
+/* 2. Tactile Paper & Ambient Multi-Shadows */
+.journal-paper-shadow {
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.03),
+    0 12px 32px -4px rgba(0, 0, 0, 0.02);
+}
+
+.parchment-sheet {
+  position: relative;
+  background-color: hsl(var(--card));
+  /* Lined paper texture overlay */
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.01) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.01) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Notebook margin lines - light blue rules with a red margin divider */
+.notebook-ruled-page {
+  position: relative;
+  background: 
+    linear-gradient(to bottom, transparent 95%, rgba(65, 143, 222, 0.12) 95%) 0 0 / 100% 28px repeating-linear-gradient,
+    hsl(var(--card));
+}
+
+.notebook-red-margin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3rem; /* 48px from left */
+  width: 2px;
+  background-color: rgba(220, 38, 38, 0.2); /* elegant faded red line */
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Offset content so it fits cleanly inside notebook rules */
+.notebook-ruled-content {
+  padding-left: 4.5rem; /* space for the margin line plus padding */
+  padding-right: 1.5rem;
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+/* Organic Paper Grain Texture Overlay */
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 100;
+  /* SVG noise block as data URI */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* 3. Notebook Layout Geometry */
+.drop-cap::first-letter {
+  font-family: var(--font-serif, serif);
+  font-size: 3.5rem;
+  float: left;
+  line-height: 0.85;
+  margin-top: 0.15em;
+  margin-right: 0.1em;
+  color: hsl(var(--primary));
+  font-weight: bold;
+  text-shadow: 1px 1px 0px hsl(var(--card));
+  filter: url(#sketch-filter);
+}
+
+/* 4. Organic checklist ink-bleed and cross-out */
+.ink-strike-container {
+  position: relative;
+  display: inline-block;
+}
+
+.ink-strike-line {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0;
+  height: 3px;
+  background-color: hsl(var(--muted-foreground) / 0.5);
+  transform: translateY(-50%) rotate(-1deg);
+  pointer-events: none;
+  filter: url(#sketch-filter);
+  transition: width 0.35s ease-out;
+}
+
+.ink-strike-line.active {
+  width: 100%;
+}
+
+.ink-checkbox-fill {
+  transform: scale(0);
+  opacity: 0;
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
+}
+
+.ink-checkbox-fill.active {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* 5. Torn edge borders */
+.deckled-top-mask {
+  clip-path: polygon(
+    0% 4px, 3.5% 0px, 7% 4px, 10.5% 1px, 14% 5px, 17.5% 2px, 21% 6px, 24.5% 2px, 28% 4px, 
+    31.5% 1px, 35% 5px, 38.5% 3px, 42% 6px, 45.5% 2px, 49% 4px, 52.5% 1px, 56% 5px, 
+    59.5% 2px, 63% 6px, 66.5% 3px, 70% 4px, 73.5% 1px, 77% 5px, 80.5% 2px, 84% 6px, 
+    87.5% 2px, 91% 4px, 94.5% 1px, 98% 5px, 100% 2px, 100% 100%, 0% 100%
+  );
+}
+
+.deckled-bottom-mask {
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% calc(100% - 4px), 96.5% 100%, 93% calc(100% - 4px), 
+    89.5% calc(100% - 1px), 86% calc(100% - 5px), 82.5% calc(100% - 2px), 
+    79% calc(100% - 6px), 75.5% calc(100% - 2px), 72% calc(100% - 4px), 
+    68.5% calc(100% - 1px), 65% calc(100% - 5px), 61.5% calc(100% - 3px), 
+    58% calc(100% - 6px), 54.5% calc(100% - 2px), 51% calc(100% - 4px), 
+    47.5% calc(100% - 1px), 44% calc(100% - 5px), 40.5% calc(100% - 2px), 
+    37% calc(100% - 6px), 33.5% calc(100% - 3px), 30% calc(100% - 4px), 
+    26.5% calc(100% - 1px), 23% calc(100% - 5px), 19.5% calc(100% - 2px), 
+    16% calc(100% - 6px), 12.5% calc(100% - 2px), 9% calc(100% - 4px), 
+    5.5% calc(100% - 1px), 2% calc(100% - 5px), 0% calc(100% - 2px)
+  );
+}

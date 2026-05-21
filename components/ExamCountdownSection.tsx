@@ -207,19 +207,21 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                         <div key={exam.id} className={`py-2.5 border-b border-border/20 last:border-0 ${exam.isCompleted ? 'opacity-50' : ''}`}>
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2">
-                                        <button onClick={() => handleToggleComplete(exam.id, exam.isCompleted)} className="flex-shrink-0" aria-label={`Mark ${exam.subject} as ${exam.isCompleted ? 'incomplete' : 'complete'}`}>
+                                    <div className="flex items-start gap-2">
+                                        <button onClick={() => handleToggleComplete(exam.id, exam.isCompleted)} className="flex-shrink-0 mt-0.5" aria-label={`Mark ${exam.subject} as ${exam.isCompleted ? 'incomplete' : 'complete'}`}>
                                             {exam.isCompleted
                                                 ? <Check size={12} className="text-emerald-500" />
                                                 : <Circle size={12} className="text-muted-foreground/30 hover:text-primary transition-colors" />
                                             }
                                         </button>
-                                        <span className={`text-xs ${exam.isCompleted ? 'line-through text-muted-foreground/50' : 'text-foreground/80'}`}>
-                                            {exam.subject}
-                                        </span>
-                                        <span className={`text-[10px] tabular-mono ${exam.examType === 'final' ? 'text-red-500/70' : 'text-amber-500/70'}`}>
-                                            {exam.examType === 'final' ? 'final' : 'mid'}
-                                        </span>
+                                        <div className="flex flex-wrap items-baseline gap-1.5 min-w-0 flex-1">
+                                            <span className={`text-xs break-words whitespace-pre-wrap ${exam.isCompleted ? 'line-through text-muted-foreground/50' : 'text-foreground/80'}`}>
+                                                {exam.subject}
+                                            </span>
+                                            <span className={`text-[10px] tabular-mono flex-shrink-0 ${exam.examType === 'final' ? 'text-red-500/70' : 'text-amber-500/70'}`}>
+                                                {exam.examType === 'final' ? 'final' : 'mid'}
+                                            </span>
+                                        </div>
                                     </div>
                                     <p className="text-[10px] text-muted-foreground/40 tabular-mono mt-0.5 ml-5">
                                         {new Date(exam.examDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}

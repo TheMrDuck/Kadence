@@ -78,10 +78,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 const newItems = arrayMove(items, oldIndex, newIndex)
 
                 // Optimistic update
-                // Calculate new orders. We want index 0 to have highest order? 
-                // Let's rely on array index for now.
-                // Or better: Assign order = length - index. So top item has highest number.
-
                 const updates = newItems.map((item, index) => ({
                     id: item.id,
                     order: newItems.length - index // Higher order first
@@ -131,6 +127,9 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 setNewTodoRecurrenceDays([])
                 // Helper to refresh current view
                 mutate(`/api/todos?filter=${filter}`)
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new Event('streakRefresh'))
+                }
             }
         } catch (error) {
             console.error('Error adding todo:', error)
@@ -152,6 +151,9 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             const data = await response.json()
             if (data.success) {
                 mutate(`/api/todos?filter=${filter}`)
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new Event('streakRefresh'))
+                }
             }
         } catch (error) {
             console.error('Error toggling todo:', error)
@@ -166,6 +168,9 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             const data = await response.json()
             if (data.success) {
                 mutate(`/api/todos?filter=${filter}`)
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new Event('streakRefresh'))
+                }
             }
         } catch (error) {
             console.error('Error deleting todo:', error)
@@ -183,14 +188,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             </div>
         )
     }
-
-    // Client-side filtering if we have 'all' data could be an optimization,
-    // but the API supports filtering, so let's stick to API for consistency unless we want to change architecture.
-    // For now, let's keep it simple: initialData is 'all'.
-
-    // NOTE: If we use initialData passed for 'all', we should probably do client-side filtering for better UX to avoid roundtrips for switching tabs if we already have the data.
-    // But since the API returns different datasets, let's stick to the fetch model for active/completed tabs for now, to ensure consistency with backend logic.
-    // We just optimized the initial 'all' load.
 
     const activeTodos = todos.filter(t => !t.isCompleted)
     const completedTodos = todos.filter(t => t.isCompleted)

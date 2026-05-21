@@ -248,7 +248,7 @@ export default function AIInsights() {
 
     if (loading) {
         return (
-            <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 rounded-xl border border-indigo-500/20 p-6">
+            <div className="glass-card rounded-xl border border-border p-6">
                 <div className="flex items-center justify-center py-12">
                     <div className="text-center">
                         <div className="text-4xl mb-4 animate-bounce">🤖</div>
@@ -265,7 +265,7 @@ export default function AIInsights() {
     }
 
     return (
-        <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 rounded-xl border border-indigo-500/20 p-6">
+        <div className="glass-card rounded-xl border border-border p-6">
             <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold flex items-center gap-2">
                     <span className="text-2xl">🤖</span>

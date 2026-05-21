@@ -27,7 +27,7 @@ export default function LoginPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        setLoading(false)
+        setLoading(true)
         setError('')
 
         // Email is always required
@@ -108,16 +108,16 @@ export default function LoginPage() {
                     </div>
 
                     {/* Mode Tabs */}
-                    <div className="flex gap-2 mb-8 bg-muted/30 p-1 rounded-lg border border-border">
+                    <div className="flex gap-1 mb-8 bg-muted/40 p-1 rounded-xl border border-border">
                         <button
                             onClick={() => {
                                 setMode('login')
                                 setError('')
                             }}
-                            className={`flex-1 py-2 rounded-md font-semibold transition-all flex items-center justify-center gap-2 text-sm ${
+                            className={`flex-1 py-2.5 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 text-sm ${
                                 mode === 'login'
                                     ? 'bg-primary text-primary-foreground shadow-md'
-                                    : 'text-muted-foreground hover:text-foreground'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                             }`}
                         >
                             <LogIn size={16} />
@@ -128,10 +128,10 @@ export default function LoginPage() {
                                 setMode('signup')
                                 setError('')
                             }}
-                            className={`flex-1 py-2 rounded-md font-semibold transition-all flex items-center justify-center gap-2 text-sm ${
+                            className={`flex-1 py-2.5 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 text-sm ${
                                 mode === 'signup'
                                     ? 'bg-primary text-primary-foreground shadow-md'
-                                    : 'text-muted-foreground hover:text-foreground'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                             }`}
                         >
                             <UserPlus size={16} />

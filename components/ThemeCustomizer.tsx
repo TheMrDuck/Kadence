@@ -32,6 +32,15 @@ interface ThemeCustomizerProps {
     compact?: boolean
 }
 
+function parseHsl(hslString: string) {
+    const parts = hslString.split(/\s+/)
+    if (parts.length < 3) return null
+    const h = parseFloat(parts[0])
+    const s = parseFloat(parts[1].replace('%', ''))
+    const l = parseFloat(parts[2].replace('%', ''))
+    return { h, s, l }
+}
+
 /**
  * Builds and injects the full accent <style> tag with both primary + secondary overrides.
  */
@@ -61,11 +70,43 @@ function injectThemeStyle(
         rootRules.push(`--secondary: ${secondaryLight} !important;`)
         rootRules.push(`--muted: ${secondaryLight} !important;`)
         rootRules.push(`--accent: ${secondaryLight} !important;`)
+        
+        const hsl = parseHsl(secondaryLight)
+        if (hsl) {
+            const { h, s, l } = hsl
+            const bgL = Math.max(90, Math.min(97, l))
+            const cardL = Math.min(99, bgL + 4)
+            const popoverL = cardL
+            const borderL = Math.max(65, l - 12)
+            const inputL = Math.max(70, l - 8)
+            
+            rootRules.push(`--background: ${h} ${s}% ${bgL}% !important;`)
+            rootRules.push(`--card: ${h} ${s}% ${cardL}% !important;`)
+            rootRules.push(`--popover: ${h} ${s}% ${popoverL}% !important;`)
+            rootRules.push(`--border: ${h} ${s}% ${borderL}% !important;`)
+            rootRules.push(`--input: ${h} ${s}% ${inputL}% !important;`)
+        }
     }
     if (secondaryDark) {
         darkRules.push(`--secondary: ${secondaryDark} !important;`)
         darkRules.push(`--muted: ${secondaryDark} !important;`)
         darkRules.push(`--accent: ${secondaryDark} !important;`)
+        
+        const hsl = parseHsl(secondaryDark)
+        if (hsl) {
+            const { h, s, l } = hsl
+            const bgL = Math.max(8, l - 5)
+            const cardL = l
+            const popoverL = Math.max(6, l - 3)
+            const borderL = Math.min(30, l + 8)
+            const inputL = Math.min(25, l + 3)
+            
+            darkRules.push(`--background: ${h} ${s}% ${bgL}% !important;`)
+            darkRules.push(`--card: ${h} ${s}% ${cardL}% !important;`)
+            darkRules.push(`--popover: ${h} ${s}% ${popoverL}% !important;`)
+            darkRules.push(`--border: ${h} ${s}% ${borderL}% !important;`)
+            darkRules.push(`--input: ${h} ${s}% ${inputL}% !important;`)
+        }
     }
 
     if (rootRules.length === 0 && darkRules.length === 0) {

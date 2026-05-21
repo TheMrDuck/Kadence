@@ -52,26 +52,32 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
             {/* Checkbox */}
             <button
                 onClick={() => onToggle(todo.id, todo.isCompleted)}
-                className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded-sm border flex items-center justify-center transition-colors
-                    ${todo.isCompleted
-                        ? 'bg-primary border-primary text-primary-foreground'
-                        : 'border-muted-foreground/30 hover:border-primary/50'
-                    }`}
+                className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1"
+                aria-label={todo.isCompleted ? "Mark task incomplete" : "Mark task complete"}
             >
-                {todo.isCompleted && (
-                    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                        <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                {/* Sketch Circle Border */}
+                <svg className="absolute inset-0 w-full h-full text-foreground/30 hover:text-primary/70 transition-colors pointer-events-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <circle cx="10" cy="10" r="8" className="sketchy" />
+                </svg>
+                
+                {/* Ink Fill inside the circle */}
+                <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-all duration-300 absolute flex items-center justify-center ink-checkbox-fill ${todo.isCompleted ? 'active' : ''}`}>
+                    <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="text-primary-foreground">
+                        <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="sketchy" />
                     </svg>
-                )}
+                </div>
             </button>
 
             {/* Content */}
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                        className={`text-sm ${todo.isCompleted ? 'line-through text-muted-foreground/60' : 'text-foreground'}`}
-                    >
-                        {todo.title}
+                    <span className="ink-strike-container text-sm">
+                        <span
+                            className={`${todo.isCompleted ? 'text-muted-foreground/45 italic' : 'text-foreground'} transition-colors duration-300`}
+                        >
+                            {todo.title}
+                        </span>
+                        <span className={`ink-strike-line ${todo.isCompleted ? 'active' : ''}`} />
                     </span>
                     <span className={`text-[10px] tabular-mono ${priorityColors[todo.priority as keyof typeof priorityColors] || 'text-muted-foreground'}`}>
                         {todo.priority}
@@ -84,9 +90,14 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                 </div>
 
                 {todo.description && (
-                    <p className={`text-xs text-muted-foreground mt-0.5 ${todo.isCompleted ? 'line-through' : ''}`}>
-                        {todo.description.replace(/#[\w-]+/g, '').trim()}
-                    </p>
+                    <div className="mt-0.5">
+                        <span className="ink-strike-container text-xs">
+                            <span className={`text-muted-foreground ${todo.isCompleted ? 'text-muted-foreground/35 italic' : ''} transition-colors duration-300`}>
+                                {todo.description.replace(/#[\w-]+/g, '').trim()}
+                            </span>
+                            <span className={`ink-strike-line ${todo.isCompleted ? 'active' : ''}`} />
+                        </span>
+                    </div>
                 )}
 
                 {todo.dueDate && !todo.isCompleted && (

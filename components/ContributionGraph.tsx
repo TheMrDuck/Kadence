@@ -32,28 +32,22 @@ export default function ContributionGraph({ data }: ContributionGraphProps) {
     }
 
     return (
-        <div className="glass-card rounded-xl p-6 animate-slide-up">
-            <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                <span className="text-3xl">📊</span> Activity History
-            </h2>
-
-            <div className="w-full">
-                <ActivityCalendar
-                    data={displayData}
-                    theme={theme}
-                    labels={{
-                        legend: {
-                            less: 'Less',
-                            more: 'More',
-                        },
-                    }}
-                    showWeekdayLabels
-                    blockRadius={4}
-                    blockSize={10}
-                    blockMargin={3}
-                    fontSize={12}
-                />
-            </div>
+        <div className="w-full">
+            <ActivityCalendar
+                data={displayData}
+                theme={theme}
+                labels={{
+                    legend: {
+                        less: 'Less',
+                        more: 'More',
+                    },
+                }}
+                showWeekdayLabels
+                blockRadius={4}
+                blockSize={10}
+                blockMargin={3}
+                fontSize={12}
+            />
         </div>
     )
 }

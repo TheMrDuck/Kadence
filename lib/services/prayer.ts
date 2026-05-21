@@ -35,6 +35,17 @@ export async function getPrayerTimes() {
             }
             const times = result.prayerTimes
 
+            // Ensure the system user exists before upserting prayer times
+            await prisma.user.upsert({
+                where: { id: GLOBAL_USER_ID },
+                update: {},
+                create: {
+                    id: GLOBAL_USER_ID,
+                    email: 'system-prayer-times@system.local',
+                    name: 'System Prayer Times User',
+                },
+            })
+
             prayerTime = await prisma.prayerTime.upsert({
                 where: {
                     userId_date: { userId: GLOBAL_USER_ID, date: today },

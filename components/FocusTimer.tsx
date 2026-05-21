@@ -472,7 +472,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             </div>
 
             {/* Controls */}
-            <div className="flex gap-4">
+            <div className="flex gap-3 items-center">
                 <button
                     onClick={toggleTimer}
                     className={`px-8 py-3 rounded-full text-lg font-bold transition-all ${isActive
@@ -485,20 +485,21 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 {isActive && (
                     <button
                         onClick={stopAndSave}
-                        className="px-6 py-3 rounded-full bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 font-medium transition-all"
+                        className="px-6 py-3 rounded-full bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 font-medium transition-all border border-amber-500/30"
                     >
                         ⏹ Stop & Save
                     </button>
                 )}
                 <button
                     onClick={resetTimer}
-                    className="px-6 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium"
+                    className="px-6 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium border border-border transition-all"
                 >
                     Reset
                 </button>
                 <button
                     onClick={() => setShowSettings(!showSettings)}
-                    className="px-6 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+                    className="px-4 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium border border-border transition-all"
+                    title="Settings"
                 >
                     ⚙️
                 </button>

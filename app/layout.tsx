@@ -104,6 +104,21 @@ export default function RootLayout({
                     <ThemeInitializer />
                     <ServiceWorkerRegistration />
                     <Toaster />
+                    {/* Dynamic 'The Living Journal' hand-drawn sketch filters */}
+                    <svg className="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }}>
+                        <defs>
+                            <filter id="sketch-filter" x="-10%" y="-10%" width="120%" height="120%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" result="noise" />
+                                <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+                            </filter>
+                            <filter id="sketch-wiggle-filter" x="-10%" y="-10%" width="120%" height="120%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise" />
+                                <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G">
+                                    <animate attributeName="scale" values="3;5;3;4;3" dur="0.9s" repeatCount="indefinite" />
+                                </feDisplacementMap>
+                            </filter>
+                        </defs>
+                    </svg>
                 </ThemeProvider>
             </body>
         </html>

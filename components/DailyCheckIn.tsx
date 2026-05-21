@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
 import { Check, Flame, Sparkles } from 'lucide-react'
+import { useXP } from '@/hooks/useXP'
 
 interface CheckInDay {
     date: string
@@ -11,6 +12,7 @@ interface CheckInDay {
 }
 
 export default function DailyCheckIn() {
+    const { addXP, XP_REWARDS } = useXP()
     const [checkIns, setCheckIns] = useState<CheckInDay[]>([])
     const [todayChecked, setTodayChecked] = useState(false)
     const [streak, setStreak] = useState(0)
@@ -109,6 +111,7 @@ export default function DailyCheckIn() {
 
         setStreak(streak + 1)
         setShowReward(true)
+        addXP(XP_REWARDS.DAILY_CHECK_IN, 'Daily Check-in')
 
         confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
 

@@ -21,7 +21,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
     const todayItems = items.filter(item => item.dayOfWeek === today)
 
-    const days = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
     const weeklyData = days.map(day => ({
         day,
         items: items.filter(item => item.dayOfWeek === day)
