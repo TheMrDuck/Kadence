@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useXP } from '@/hooks/useXP'
 import { toast } from 'sonner'
+import Portal from './Portal'
 
 interface StreakFreezeModalProps {
     isOpen: boolean
@@ -38,7 +39,8 @@ export default function StreakFreezeModal({ isOpen, onClose, goalName, onConfirm
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <Portal>
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
             
             <div className="relative bg-card border border-blue-500/30 rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-in zoom-in-95 fade-in duration-200">
@@ -86,7 +88,8 @@ export default function StreakFreezeModal({ isOpen, onClose, goalName, onConfirm
                     </div>
                 </div>
             </div>
-        </div>
+            </div>
+        </Portal>
     )
 }
 

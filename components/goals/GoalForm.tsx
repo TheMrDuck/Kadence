@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Goal, GoalType, CognitiveLoad, ProgressType } from '@/types'
+import Portal from '../Portal'
 
 interface GoalFormProps {
     goal?: Goal | null
@@ -91,8 +92,9 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
     }
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-background rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-border shadow-xl">
+        <Portal>
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto journal-card-sketch journal-paper-shadow scrollbar-ink relative paper-grain">
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold text-foreground">
@@ -117,8 +119,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder="e.g., AWS Solutions Architect"
-                                className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
-                                    focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                className="journal-input w-full"
                                 required
                             />
                         </div>
@@ -133,8 +134,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 onChange={(e) => setDescription(e.target.value)}
                                 placeholder="Brief description of the goal..."
                                 rows={2}
-                                className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
-                                    focus:outline-none focus:ring-2 focus:ring-primary text-foreground resize-none"
+                                className="journal-input w-full resize-none"
                             />
                         </div>
 
@@ -213,8 +213,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 <select
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
-                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
-                                        focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                    className="journal-select w-full"
                                 >
                                     <option value="">Select...</option>
                                     {CATEGORIES.map(cat => (
@@ -233,8 +232,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     min={15}
                                     max={240}
                                     step={15}
-                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5
-                                        focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                    className="journal-input w-full"
                                 />
                             </div>
                         </div>
@@ -251,8 +249,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     onChange={(e) => setTotalModules(Number(e.target.value))}
                                     min={0}
                                     placeholder="0 = manual entry"
-                                    className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5
-                                        focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                    className="journal-input w-full"
                                 />
                                 <p className="text-xs text-muted-foreground mt-1">
                                     Leave at 0 to manually enter progress. Set to auto-calculate from modules.
@@ -293,8 +290,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                         value={targetValue}
                                         onChange={(e) => setTargetValue(Number(e.target.value))}
                                         placeholder={progressType === 'PERCENTAGE' ? '100' : 'Target count'}
-                                        className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
-                                            focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                                        className="journal-input w-full"
                                     />
                                 </div>
                             )}
@@ -389,6 +385,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     </form>
                 </div>
             </div>
-        </div>
+            </div>
+        </Portal>
     )
 }

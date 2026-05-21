@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
 import { Check, Flame, Sparkles } from 'lucide-react'
 import { useXP } from '@/hooks/useXP'
+import Portal from './Portal'
 
 interface CheckInDay {
     date: string
@@ -225,33 +226,35 @@ export default function DailyCheckIn() {
             </div>
 
             {showReward && (
-                <div 
-                    className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
-                    onClick={() => setShowReward(false)}
-                >
+                <Portal>
                     <div 
-                        className="bg-card border border-primary/30 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
-                        onClick={e => e.stopPropagation()}
+                        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+                        onClick={() => setShowReward(false)}
                     >
-                        <div className="text-6xl mb-4 animate-bounce flex items-center justify-center">
-                            <Sparkles className="text-primary fire-glow" size={48} />
-                        </div>
-                        <h2 className="font-serif text-xl text-foreground mb-2 italic">Daily Check-in!</h2>
-                        <p className="text-muted-foreground/70 text-sm mb-4">
-                            You&apos;ve checked in for today. Keep the streak alive!
-                        </p>
-                        <div className="flex items-center justify-center gap-2 text-2xl font-bold text-primary mb-6 fire-glow">
-                            <Flame size={24} className="text-amber-500" />
-                            <span className="tabular-mono">{streak} Day{streak !== 1 ? 's' : ''}</span>
-                        </div>
-                        <button
-                            onClick={() => setShowReward(false)}
-                            className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl font-medium text-sm hover:bg-primary/90 transition-all"
+                        <div 
+                            className="bg-card border border-primary/30 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
+                            onClick={e => e.stopPropagation()}
                         >
-                            Continue
-                        </button>
+                            <div className="text-6xl mb-4 animate-bounce flex items-center justify-center">
+                                <Sparkles className="text-primary fire-glow" size={48} />
+                            </div>
+                            <h2 className="font-serif text-xl text-foreground mb-2 italic">Daily Check-in!</h2>
+                            <p className="text-muted-foreground/70 text-sm mb-4">
+                                You&apos;ve checked in for today. Keep the streak alive!
+                            </p>
+                            <div className="flex items-center justify-center gap-2 text-2xl font-bold text-primary mb-6 fire-glow">
+                                <Flame size={24} className="text-amber-500" />
+                                <span className="tabular-mono">{streak} Day{streak !== 1 ? 's' : ''}</span>
+                            </div>
+                            <button
+                                onClick={() => setShowReward(false)}
+                                className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl font-medium text-sm hover:bg-primary/90 transition-all"
+                            >
+                                Continue
+                            </button>
+                        </div>
                     </div>
-                </div>
+                </Portal>
             )}
         </>
     )

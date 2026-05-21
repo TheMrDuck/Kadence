@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import Portal from './Portal'
 
 interface QuickAddModalProps {
     isOpen: boolean
@@ -80,113 +81,115 @@ export default function QuickAddModal({ isOpen, onClose, initialType = 'todo' }:
     if (!isOpen) return null
 
     return (
-        <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={onClose}
-        >
+        <Portal>
             <div
-                className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-xl animate-scale-in"
-                onClick={e => e.stopPropagation()}
+                className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                onClick={onClose}
             >
-                {/* Header */}
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold text-lg">Quick Add</h3>
-                    <button
-                        onClick={onClose}
-                        className="text-muted-foreground hover:text-foreground"
-                    >
-                        ✕
-                    </button>
-                </div>
-
-                {/* Tabs */}
-                <div className="flex gap-2 mb-4">
-                    <button
-                        onClick={() => setActiveTab('todo')}
-                        className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
-                            activeTab === 'todo'
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-secondary text-muted-foreground'
-                        }`}
-                    >
-                        📝 Todo
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('goal')}
-                        className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
-                            activeTab === 'goal'
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-secondary text-muted-foreground'
-                        }`}
-                    >
-                        🎯 Goal
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('timer')}
-                        className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
-                            activeTab === 'timer'
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-secondary text-muted-foreground'
-                        }`}
-                    >
-                        ⏱️ Timer
-                    </button>
-                </div>
-
-                {/* Form */}
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium mb-1">
-                            {activeTab === 'todo' ? 'Task' : activeTab === 'goal' ? 'Goal Name' : 'Session Tag'}
-                        </label>
-                        <input
-                            type="text"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            placeholder={activeTab === 'timer' ? 'What are you focusing on?' : 'Enter title...'}
-                            className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                            autoFocus
-                        />
+                <div
+                    className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-xl animate-scale-in"
+                    onClick={e => e.stopPropagation()}
+                >
+                    {/* Header */}
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-bold text-lg">Quick Add</h3>
+                        <button
+                            onClick={onClose}
+                            className="text-muted-foreground hover:text-foreground"
+                        >
+                            ✕
+                        </button>
                     </div>
 
-                    {activeTab !== 'timer' && (
+                    {/* Tabs */}
+                    <div className="flex gap-2 mb-4">
+                        <button
+                            onClick={() => setActiveTab('todo')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
+                                activeTab === 'todo'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-secondary text-muted-foreground'
+                            }`}
+                        >
+                            📝 Todo
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('goal')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
+                                activeTab === 'goal'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-secondary text-muted-foreground'
+                            }`}
+                        >
+                            🎯 Goal
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('timer')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
+                                activeTab === 'timer'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-secondary text-muted-foreground'
+                            }`}
+                        >
+                            ⏱️ Timer
+                        </button>
+                    </div>
+
+                    {/* Form */}
+                    <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium mb-1">
-                                Description (optional)
+                                {activeTab === 'todo' ? 'Task' : activeTab === 'goal' ? 'Goal Name' : 'Session Tag'}
                             </label>
-                            <textarea
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                placeholder="Add details..."
-                                className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-                                rows={2}
+                            <input
+                                type="text"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                placeholder={activeTab === 'timer' ? 'What are you focusing on?' : 'Enter title...'}
+                                className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                                autoFocus
                             />
                         </div>
-                    )}
 
-                    <div className="flex gap-2">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="flex-1 py-2 px-4 border border-border rounded-lg text-sm font-medium hover:bg-secondary transition-colors"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={loading || !title.trim()}
-                            className="flex-1 py-2 px-4 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-                        >
-                            {loading ? 'Adding...' : 'Add'}
-                        </button>
-                    </div>
-                </form>
+                        {activeTab !== 'timer' && (
+                            <div>
+                                <label className="block text-sm font-medium mb-1">
+                                    Description (optional)
+                                </label>
+                                <textarea
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                    placeholder="Add details..."
+                                    className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                                    rows={2}
+                                />
+                            </div>
+                        )}
 
-                {/* Keyboard shortcut hint */}
-                <p className="text-xs text-muted-foreground mt-3 text-center">
-                    Press <kbd className="px-1.5 py-0.5 bg-secondary rounded text-[10px]">Esc</kbd> to close
-                </p>
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="flex-1 py-2 px-4 border border-border rounded-lg text-sm font-medium hover:bg-secondary transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={loading || !title.trim()}
+                                className="flex-1 py-2 px-4 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                            >
+                                {loading ? 'Adding...' : 'Add'}
+                            </button>
+                        </div>
+                    </form>
+
+                    {/* Keyboard shortcut hint */}
+                    <p className="text-xs text-muted-foreground mt-3 text-center">
+                        Press <kbd className="px-1.5 py-0.5 bg-secondary rounded text-[10px]">Esc</kbd> to close
+                    </p>
+                </div>
             </div>
-        </div>
+        </Portal>
     )
 }

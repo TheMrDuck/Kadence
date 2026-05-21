@@ -36,7 +36,7 @@ function TimeSelect({ value, onChange, label }: { value: string; onChange: (v: s
                 <select
                     value={h || '08'}
                     onChange={e => onChange(`${e.target.value}:${m || '00'}`)}
-                    className="flex-1 bg-input border border-input rounded-lg px-2 py-2 text-foreground text-sm"
+                    className="flex-1 journal-select"
                     aria-label={`${label} hour`}
                 >
                     {HOURS.map(hr => <option key={hr} value={hr}>{hr}</option>)}
@@ -45,7 +45,7 @@ function TimeSelect({ value, onChange, label }: { value: string; onChange: (v: s
                 <select
                     value={m || '00'}
                     onChange={e => onChange(`${h || '08'}:${e.target.value}`)}
-                    className="flex-1 bg-input border border-input rounded-lg px-2 py-2 text-foreground text-sm"
+                    className="flex-1 journal-select"
                     aria-label={`${label} minute`}
                 >
                     {MINUTES.map(mn => <option key={mn} value={mn}>{mn}</option>)}
@@ -182,7 +182,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in p-4">
-            <div className="bg-card w-full max-w-2xl rounded-2xl shadow-2xl border border-border flex flex-col max-h-[85vh]">
+            <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh]">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
                     <h2 className="font-serif text-xl text-foreground">Manage Schedule</h2>
                     <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl" aria-label="Close schedule editor">✕</button>
@@ -198,14 +198,14 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                             {/* Title and Type row */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <input
-                                    className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
+                                    className="journal-input"
                                     placeholder="Title (e.g., AI Lecture)"
                                     value={editingItem?.title || ''}
                                     onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
                                     required
                                 />
                                 <select
-                                    className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
+                                    className="journal-select"
                                     value={editingItem?.type || 'lecture'}
                                     onChange={e => setEditingItem({ ...editingItem, type: e.target.value })}
                                     aria-label="Class type"

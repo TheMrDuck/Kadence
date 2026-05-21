@@ -444,7 +444,7 @@ export default function SettingsPage() {
                         value={pin}
                         onChange={(e) => setPin(e.target.value)}
                         placeholder="Enter new 4-digit PIN"
-                        className="w-full p-2 rounded-lg bg-secondary border border-border"
+                        className="journal-input"
                         maxLength={4}
                     />
                     <p className="text-xs text-muted-foreground mt-1">Leave empty to keep current PIN.</p>
@@ -463,7 +463,7 @@ export default function SettingsPage() {
                             type="number"
                             value={pomodoroWork}
                             onChange={(e) => setPomodoroWork(Number(e.target.value))}
-                            className="w-full p-2 rounded-lg bg-secondary border border-border"
+                            className="journal-input"
                             min={1}
                             max={120}
                         />
@@ -474,7 +474,7 @@ export default function SettingsPage() {
                             type="number"
                             value={pomodoroBreak}
                             onChange={(e) => setPomodoroBreak(Number(e.target.value))}
-                            className="w-full p-2 rounded-lg bg-secondary border border-border"
+                            className="journal-input"
                             min={1}
                             max={30}
                         />
@@ -492,7 +492,7 @@ export default function SettingsPage() {
                     <select
                         value={syncInterval}
                         onChange={(e) => setSyncInterval(Number(e.target.value))}
-                        className="w-full p-2 rounded-lg bg-secondary border border-border"
+                        className="journal-select"
                     >
                         <option value={15}>15 seconds</option>
                         <option value={30}>30 seconds</option>
@@ -585,7 +585,7 @@ export default function SettingsPage() {
                                             type="time"
                                             value={reminderTime}
                                             onChange={(e) => setReminderTime(e.target.value)}
-                                            className="w-full p-2 rounded-lg bg-secondary border border-border"
+                                            className="journal-input"
                                         />
                                     </div>
                                 )}
@@ -619,7 +619,7 @@ export default function SettingsPage() {
                                 <select
                                     value={notificationSound}
                                     onChange={(e) => setNotificationSound(e.target.value)}
-                                    className="flex-1 p-2 rounded-lg bg-secondary border border-border"
+                                    className="journal-select flex-1"
                                 >
                                     <option value="bell">🔔 Bell</option>
                                     <option value="chime">🎵 Chime</option>
@@ -720,8 +720,7 @@ export default function SettingsPage() {
                             localStorage.setItem('userTimezone', e.target.value)
                             toast.success('Timezone updated!')
                         }}
-                        className="w-full bg-secondary border border-border rounded-lg px-4 py-2.5 
-                            focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                        className="journal-select"
                     >
                         <option value="">Auto-detect</option>
                         {TIMEZONES.map(tz => (

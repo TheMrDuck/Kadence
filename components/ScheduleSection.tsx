@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 import EmptyState from './EmptyState'
 import { Skeleton } from './Skeleton'
 import { Clock, Plus, CalendarDays, ChevronRight } from 'lucide-react'
+import Portal from './Portal'
 
 const ScheduleEditor = dynamic(() => import('./ScheduleEditor'), { ssr: false })
 
@@ -107,7 +108,9 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
             </div>
 
             {showEditor && (
-                <ScheduleEditor items={items} onClose={() => setShowEditor(false)} />
+                <Portal>
+                    <ScheduleEditor items={items} onClose={() => setShowEditor(false)} />
+                </Portal>
             )}
         </>
     )

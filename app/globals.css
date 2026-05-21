@@ -609,3 +609,59 @@
     5.5% calc(100% - 1px), 2% calc(100% - 5px), 0% calc(100% - 2px)
   );
 }
+
+/* Thin Elegant Ink Scrollbars */
+.scrollbar-ink {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+}
+
+.scrollbar-ink::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-ink::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-ink::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.25);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+}
+
+.scrollbar-ink::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+}
+
+/* Handwritten Form Controls sitting flush on notebook lines */
+.journal-input, .journal-select {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 2px dashed hsl(var(--border) / 0.8) !important;
+  padding: 0.5rem 0.25rem !important;
+  color: hsl(var(--foreground)) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.journal-input:focus, .journal-select:focus {
+  outline: none !important;
+  border-bottom: 2px solid hsl(var(--primary)) !important;
+  box-shadow: none !important;
+  filter: url(#sketch-wiggle-filter) !important;
+}
+
+/* Double-Sketched Index Card Outlines */
+.journal-card-sketch {
+  border: 2px dashed hsl(var(--border) / 0.7);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  transition: border-color 0.2s ease, border-radius 0.2s ease;
+}
+
+.journal-card-sketch:hover {
+  border-color: hsl(var(--primary) / 0.6);
+  border-radius: 225px 15px 255px 15px / 15px 255px 15px 225px;
+}
+
