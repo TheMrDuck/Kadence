@@ -13,6 +13,7 @@ import WeekNavigation from '@/components/planner/WeekNavigation'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
 import Link from 'next/link'
+import { ArrowLeft, CalendarDays } from 'lucide-react'
 
 function getWeekStart(date: Date): Date {
     const day = date.getDay()
@@ -35,8 +36,6 @@ async function getWeekPlan(weekStart: Date) {
     const { userId } = await getUserIdFromCookies()
     if (!userId) return null
     
-    // Use a range query (±1 day) to handle timezone drift between
-    // server environments (Vercel in UTC-5 vs user in UTC+3)
     const rangeStart = new Date(weekStart)
     rangeStart.setDate(rangeStart.getDate() - 1)
     const rangeEnd = new Date(weekStart)
@@ -71,20 +70,14 @@ export default async function WeekPage({
 }: {
     searchParams: Promise<{ week?: string }>
 }) {
-    // Await searchParams for Next.js 16
     const params = await searchParams
     const weekParam = params.week
     
-    // Debug log
-    console.log('[WeekPage] weekParam:', weekParam)
-    
-    // Get the week from URL or use current week
     const now = new Date()
     let currentWeekStart: Date
 
     if (weekParam) {
         currentWeekStart = getWeekStart(new Date(weekParam + 'T00:00:00Z'))
-        console.log('[WeekPage] parsed weekStart:', currentWeekStart.toISOString())
     } else {
         currentWeekStart = getWeekStart(now)
     }
@@ -95,40 +88,48 @@ export default async function WeekPage({
     const plan = await getWeekPlan(currentWeekStart)
 
     return (
-        <main className="min-h-screen bg-background text-foreground p-3 md:p-8">
-            <div className="max-w-6xl mx-auto space-y-4 md:space-y-6">
-                {/* Navigation */}
-                <nav className="flex items-center justify-between">
-                    <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base">
-                        ← <span className="hidden md:inline">Back to Dashboard</span><span className="md:hidden">Home</span>
-                    </Link>
-                    <div className="flex items-center gap-2">
-                        {plan && <WeeklyReview weeklyPlanId={plan.id} />}
-                        <span className="text-xs text-muted-foreground hidden md:inline">
-                            Press <kbd className="px-1 bg-secondary rounded">?</kbd> for shortcuts
-                        </span>
+        <div className="max-w-6xl mx-auto space-y-6">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
+                        <CalendarDays className="w-5 h-5 text-primary" />
                     </div>
-                </nav>
-
-                {/* Week Navigation */}
-                <div className="flex justify-center">
-                    <WeekNavigation
-                        currentWeekStart={currentWeekStart}
-                        weekNumber={weekNumber}
-                        year={year}
-                    />
+                    <div>
+                        <h1 className="font-serif text-2xl text-foreground italic">Weekly Plan</h1>
+                        <p className="text-xs text-muted-foreground/60 tabular-mono">Week {weekNumber} · {year}</p>
+                    </div>
                 </div>
+                <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
+                    <ArrowLeft size={14} />
+                    Dashboard
+                </Link>
+            </div>
 
-                {/* Smart Rescheduler - Shows missed blocks */}
-                {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
-
-                {/* Weekly Planner */}
-                <WeeklyPlanner 
-                    initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
-                    weekStart={currentWeekStart.toISOString().split('T')[0]}
+            {/* Week Navigation */}
+            <div className="flex justify-center">
+                <WeekNavigation
+                    currentWeekStart={currentWeekStart}
+                    weekNumber={weekNumber}
+                    year={year}
                 />
             </div>
-        </main>
+
+            {/* Smart Rescheduler */}
+            {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
+
+            {/* Weekly Planner */}
+            <WeeklyPlanner 
+                initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
+                weekStart={currentWeekStart.toISOString().split('T')[0]}
+            />
+
+            {/* Weekly Review */}
+            {plan && (
+                <div className="section-card p-5">
+                    <WeeklyReview weeklyPlanId={plan.id} />
+                </div>
+            )}
+        </div>
     )
 }
-

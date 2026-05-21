@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 
 interface DayArcProps {
     completedBlocks: number
@@ -9,15 +9,46 @@ interface DayArcProps {
     totalMinutes: number
 }
 
-export default function DayArc({ completedBlocks, totalBlocks, completedMinutes, totalMinutes }: DayArcProps) {
+export default function DayArc({ completedBlocks: initialCompleted, totalBlocks, completedMinutes: initialCompletedMinutes, totalMinutes }: DayArcProps) {
     const [mounted, setMounted] = useState(false)
     const [timeProgress, setTimeProgress] = useState(0)
     const [currentTime, setCurrentTime] = useState('')
     const [currentDate, setCurrentDate] = useState('')
+    const [completedBlocks, setCompletedBlocks] = useState(initialCompleted)
+    const [completedMinutes, setCompletedMinutes] = useState(initialCompletedMinutes)
+
+    const fetchProgress = useCallback(async () => {
+        try {
+            const res = await fetch('/api/weekly-plan')
+            if (res.ok) {
+                const data = await res.json()
+                if (data.success && data.data?.days) {
+                    const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
+                    const todaysBlocks = data.data.days.filter((b: any) => b.dayOfWeek === today)
+                    const done = todaysBlocks.filter((b: any) => b.isCompleted).length
+                    const doneMin = todaysBlocks.filter((b: any) => b.isCompleted).reduce((sum: number, b: any) => sum + (b.plannedMinutes || 60), 0)
+                    setCompletedBlocks(done)
+                    setCompletedMinutes(doneMin)
+                }
+            }
+        } catch {
+            // Ignore
+        }
+    }, [])
 
     useEffect(() => {
         setMounted(true)
+        fetchProgress()
+    }, [fetchProgress])
 
+    // Listen for block completion events
+    useEffect(() => {
+        const handleBlockComplete = () => fetchProgress()
+        window.addEventListener('blockCompleted', handleBlockComplete)
+        return () => window.removeEventListener('blockCompleted', handleBlockComplete)
+    }, [fetchProgress])
+
+    useEffect(() => {
         const updateTime = () => {
             const now = new Date()
             const startOfDay = new Date(now)
@@ -52,7 +83,6 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
     const timePercentage = Math.round(timeProgress * 100)
     const completionPercentage = Math.round(completionRate * 100)
 
-    // Arc geometry
     const radius = 120
     const strokeWidth = 6
     const circumference = Math.PI * radius
@@ -61,7 +91,6 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
 
     return (
         <div className={`relative animate-fade-in-up ${mounted ? '' : 'opacity-0'}`}>
-            {/* Date Header */}
             <div className="mb-4">
                 <h1 className="font-serif text-3xl md:text-4xl text-foreground">
                     {currentDate}
@@ -71,16 +100,9 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
                 </p>
             </div>
 
-            {/* Arc Visualization */}
             <div className="relative flex items-end gap-6">
-                {/* SVG Arc */}
                 <div className="relative w-48 h-28 md:w-56 md:h-32 flex-shrink-0">
-                    <svg
-                        viewBox="0 0 260 140"
-                        className="w-full h-full"
-                        style={{ overflow: 'visible' }}
-                    >
-                        {/* Background arc */}
+                    <svg viewBox="0 0 260 140" className="w-full h-full" style={{ overflow: 'visible' }}>
                         <path
                             d={`M 10 130 A ${radius} ${radius} 0 0 1 250 130`}
                             fill="none"
@@ -88,8 +110,6 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
                             strokeWidth={strokeWidth}
                             strokeLinecap="round"
                         />
-
-                        {/* Time progress arc */}
                         {timeProgress > 0 && (
                             <path
                                 d={`M 10 130 A ${radius} ${radius} 0 0 1 250 130`}
@@ -103,8 +123,6 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
                                 style={{ strokeDasharray: circumference, strokeDashoffset: circumference - timeArcLength }}
                             />
                         )}
-
-                        {/* Completion arc (brighter, on top) */}
                         {completionRate > 0 && (
                             <path
                                 d={`M 10 130 A ${radius} ${radius} 0 0 1 250 130`}
@@ -117,8 +135,6 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
                                 style={{ transition: 'stroke-dashoffset 800ms cubic-bezier(0.34, 1.56, 0.64, 1)' }}
                             />
                         )}
-
-                        {/* Sun position indicator */}
                         {timeProgress > 0 && timeProgress < 1 && (
                             <circle
                                 cx={10 + (240 * timeProgress)}
@@ -131,7 +147,6 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
                     </svg>
                 </div>
 
-                {/* Stats */}
                 <div className="flex-1 flex flex-col justify-end pb-1 gap-3">
                     <div>
                         <div className="flex items-baseline gap-2">
@@ -157,7 +172,6 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
                         </div>
                     </div>
 
-                    {/* Time progress bar */}
                     <div className="mt-2">
                         <div className="flex justify-between text-xs text-muted-foreground mb-1">
                             <span>6 AM</span>
@@ -167,10 +181,7 @@ export default function DayArc({ completedBlocks, totalBlocks, completedMinutes,
                         <div className="h-1 bg-muted rounded-full overflow-hidden">
                             <div
                                 className="h-full bg-primary/40 rounded-full"
-                                style={{
-                                    width: `${timePercentage}%`,
-                                    transition: 'width 600ms ease-out'
-                                }}
+                                style={{ width: `${timePercentage}%`, transition: 'width 600ms ease-out' }}
                             />
                         </div>
                     </div>

@@ -252,6 +252,9 @@ export default function FocusTimer({
         setIsRunning(true)
         setIsPaused(false)
         
+        // Dispatch storage event for cross-tab sync
+        window.dispatchEvent(new StorageEvent('storage', { key: TIMER_START_KEY }))
+        
         // Sync with server
         syncActiveSession('start', minutes, selectedGoalId || undefined)
     }
@@ -270,6 +273,9 @@ export default function FocusTimer({
         localStorage.removeItem(TIMER_START_KEY)
         localStorage.removeItem(TIMER_DURATION_KEY)
         localStorage.removeItem(TIMER_GOAL_KEY)
+        
+        // Dispatch storage event for cross-tab sync
+        window.dispatchEvent(new StorageEvent('storage', { key: TIMER_START_KEY }))
         
         // Sync with server
         syncActiveSession('stop')

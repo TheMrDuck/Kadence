@@ -1,6 +1,6 @@
 'use client'
 
-import FocusTimer from '@/components/planner/FocusTimer'
+import UniversalFocusTimer from '@/components/UniversalFocusTimer'
 import { useState, useEffect } from 'react'
 
 export default function FocusTimerWrapper() {
@@ -9,7 +9,6 @@ export default function FocusTimerWrapper() {
 
     useEffect(() => {
         setIsClient(true)
-        // Check for active session
         const startTime = localStorage.getItem('focusTimerStartTime')
         const duration = localStorage.getItem('focusTimerDuration')
         if (startTime && duration) {
@@ -21,14 +20,27 @@ export default function FocusTimerWrapper() {
         }
     }, [])
 
-    if (!isClient) return null
+    // Listen for storage changes (when timer starts on another tab)
+    useEffect(() => {
+        const handleStorage = (e: StorageEvent) => {
+            if (e.key === 'focusTimerStartTime' || e.key === 'focusTimerDuration') {
+                const startTime = localStorage.getItem('focusTimerStartTime')
+                const duration = localStorage.getItem('focusTimerDuration')
+                if (startTime && duration) {
+                    const elapsed = Math.floor((Date.now() - parseInt(startTime)) / 1000)
+                    const total = parseInt(duration) * 60
+                    setHasActiveSession(elapsed < total)
+                } else {
+                    setHasActiveSession(false)
+                }
+            }
+        }
+        window.addEventListener('storage', handleStorage)
+        return () => window.removeEventListener('storage', handleStorage)
+    }, [])
 
-    // Only show when there's an active session
+    if (!isClient) return null
     if (!hasActiveSession) return null
 
-    return (
-        <div className="fixed bottom-28 left-4 z-40 md:bottom-4 md:left-auto md:right-20">
-            <FocusTimer defaultMinutes={25} />
-        </div>
-    )
+    return <UniversalFocusTimer onClose={() => setHasActiveSession(false)} />
 }

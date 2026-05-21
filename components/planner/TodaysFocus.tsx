@@ -142,6 +142,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             playSoundIfEnabled('complete')
             toast.success('Block completed! 🎉')
 
+            // Dispatch event for DayArc sync
+            window.dispatchEvent(new CustomEvent('blockCompleted'))
+
             // Check if all blocks are complete
             const updatedBlocks = blocks.map(b => b.id === blockId ? { ...b, isCompleted: true } : b)
             const allComplete = updatedBlocks.every(b => b.isCompleted)
