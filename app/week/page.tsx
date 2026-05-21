@@ -14,6 +14,7 @@ import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
 import Link from 'next/link'
 import { ArrowLeft, CalendarDays } from 'lucide-react'
+import ParchmentWrapper from '@/components/ParchmentWrapper'
 
 function getWeekStart(date: Date): Date {
     const day = date.getDay()
@@ -88,48 +89,50 @@ export default async function WeekPage({
     const plan = await getWeekPlan(currentWeekStart)
 
     return (
-        <div className="max-w-6xl mx-auto space-y-6">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
-                        <CalendarDays className="w-5 h-5 text-primary" />
+        <ParchmentWrapper>
+            <div className="max-w-6xl mx-auto space-y-6">
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
+                            <CalendarDays className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                            <h1 className="font-serif text-2xl text-foreground italic">Weekly Plan</h1>
+                            <p className="text-xs text-muted-foreground/60 tabular-mono">Week {weekNumber} · {year}</p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="font-serif text-2xl text-foreground italic">Weekly Plan</h1>
-                        <p className="text-xs text-muted-foreground/60 tabular-mono">Week {weekNumber} · {year}</p>
-                    </div>
+                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
+                        <ArrowLeft size={14} />
+                        Dashboard
+                    </Link>
                 </div>
-                <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
-                    <ArrowLeft size={14} />
-                    Dashboard
-                </Link>
-            </div>
 
-            {/* Week Navigation */}
-            <div className="flex justify-center">
-                <WeekNavigation
-                    currentWeekStart={currentWeekStart}
-                    weekNumber={weekNumber}
-                    year={year}
+                {/* Week Navigation */}
+                <div className="flex justify-center">
+                    <WeekNavigation
+                        currentWeekStart={currentWeekStart}
+                        weekNumber={weekNumber}
+                        year={year}
+                    />
+                </div>
+
+                {/* Smart Rescheduler */}
+                {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
+
+                {/* Weekly Planner */}
+                <WeeklyPlanner 
+                    initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
+                    weekStart={currentWeekStart.toISOString().split('T')[0]}
                 />
+
+                {/* Weekly Review */}
+                {plan && (
+                    <div className="section-card p-5">
+                        <WeeklyReview weeklyPlanId={plan.id} />
+                    </div>
+                )}
             </div>
-
-            {/* Smart Rescheduler */}
-            {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
-
-            {/* Weekly Planner */}
-            <WeeklyPlanner 
-                initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
-                weekStart={currentWeekStart.toISOString().split('T')[0]}
-            />
-
-            {/* Weekly Review */}
-            {plan && (
-                <div className="section-card p-5">
-                    <WeeklyReview weeklyPlanId={plan.id} />
-                </div>
-            )}
-        </div>
+        </ParchmentWrapper>
     )
 }

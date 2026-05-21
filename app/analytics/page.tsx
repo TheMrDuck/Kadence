@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { BarChart3, TrendingUp, Target, Zap, Loader, Sparkles, Brain, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react'
+import { BarChart3, TrendingUp, Target, Zap, Loader, Sparkles, Brain, ArrowUpRight, ArrowDownRight, Minus, ArrowLeft } from 'lucide-react'
+import ParchmentWrapper from '@/components/ParchmentWrapper'
+import Link from 'next/link'
 
 interface UserAnalytics {
     totalCollaborations: number
@@ -107,20 +109,24 @@ export default function AnalyticsDashboard() {
 
     if (loading) {
         return (
-            <div className="max-w-5xl mx-auto py-8 flex items-center justify-center min-h-[60vh]">
-                <div className="text-center">
-                    <Loader className="w-8 h-8 text-primary animate-spin mx-auto mb-4" />
-                    <p className="text-sm text-muted-foreground">Loading analytics...</p>
+            <ParchmentWrapper>
+                <div className="max-w-5xl mx-auto py-8 flex items-center justify-center min-h-[60vh]">
+                    <div className="text-center">
+                        <Loader className="w-8 h-8 text-primary animate-spin mx-auto mb-4" />
+                        <p className="text-sm text-muted-foreground">Loading analytics...</p>
+                    </div>
                 </div>
-            </div>
+            </ParchmentWrapper>
         )
     }
 
     if (!analytics) {
         return (
-            <div className="max-w-5xl mx-auto py-8">
-                <p className="text-sm text-muted-foreground">Failed to load analytics</p>
-            </div>
+            <ParchmentWrapper>
+                <div className="max-w-5xl mx-auto py-8">
+                    <p className="text-sm text-muted-foreground">Failed to load analytics</p>
+                </div>
+            </ParchmentWrapper>
         )
     }
 
@@ -128,17 +134,24 @@ export default function AnalyticsDashboard() {
     const avgScore = (analytics.avgReadabilityScore + analytics.avgRobustnessScore + analytics.avgSimplicityScore) / 3
 
     return (
-        <div className="max-w-5xl mx-auto space-y-6">
-            {/* Header */}
-            <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
-                    <BarChart3 className="w-5 h-5 text-primary" />
+        <ParchmentWrapper>
+            <div className="max-w-5xl mx-auto space-y-6">
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
+                            <BarChart3 className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                            <h1 className="font-serif text-2xl text-foreground italic">Analytics</h1>
+                            <p className="text-xs text-muted-foreground/60 tabular-mono">Performance overview & insights</p>
+                        </div>
+                    </div>
+                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
+                        <ArrowLeft size={14} />
+                        Dashboard
+                    </Link>
                 </div>
-                <div>
-                    <h1 className="font-serif text-2xl text-foreground italic">Analytics</h1>
-                    <p className="text-xs text-muted-foreground/60 tabular-mono">Performance overview & insights</p>
-                </div>
-            </div>
 
             {/* Main Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -232,6 +245,7 @@ export default function AnalyticsDashboard() {
                     Avg: {analytics.recentPerformance.lastTenAverage.toFixed(1)}/100
                 </p>
             </div>
-        </div>
+            </div>
+        </ParchmentWrapper>
     )
 }

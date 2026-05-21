@@ -10,6 +10,9 @@ import { enableNotifications, sendNotification } from '@/hooks/usePWA'
 import CalendarExport from '@/components/CalendarExport'
 import EmailDigest from '@/components/EmailDigest'
 import ThemeCustomizer from '@/components/ThemeCustomizer'
+import ParchmentWrapper from '@/components/ParchmentWrapper'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 
 interface ArchivedGoal {
     id: string
@@ -397,19 +400,37 @@ export default function SettingsPage() {
 
     if (loading) {
         return (
-            <div className="max-w-2xl mx-auto p-3 md:p-4">
-                <div className="animate-pulse space-y-4">
-                    <div className="h-8 bg-secondary rounded w-1/4"></div>
-                    <div className="h-40 bg-secondary rounded"></div>
-                    <div className="h-40 bg-secondary rounded"></div>
+            <ParchmentWrapper>
+                <div className="max-w-2xl mx-auto p-3 md:p-4">
+                    <div className="animate-pulse space-y-4">
+                        <div className="h-8 bg-secondary rounded w-1/4"></div>
+                        <div className="h-40 bg-secondary rounded"></div>
+                        <div className="h-40 bg-secondary rounded"></div>
+                    </div>
                 </div>
-            </div>
+            </ParchmentWrapper>
         )
     }
 
     return (
-        <div className="max-w-2xl mx-auto space-y-4 md:space-y-8 p-3 md:p-4">
-            <h1 className="text-2xl md:text-3xl font-bold">Settings</h1>
+        <ParchmentWrapper>
+            <div className="max-w-2xl mx-auto space-y-4 md:space-y-8 p-3 md:p-4">
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
+                            <span className="text-lg">⚙️</span>
+                        </div>
+                        <div>
+                            <h1 className="font-serif text-2xl text-foreground italic">Settings</h1>
+                            <p className="text-xs text-muted-foreground/60 tabular-mono">App configurations</p>
+                        </div>
+                    </div>
+                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
+                        <ArrowLeft size={14} />
+                        Dashboard
+                    </Link>
+                </div>
 
             {/* Security */}
             <div className="space-y-4 bg-card p-4 md:p-6 rounded-xl border border-border">
@@ -846,6 +867,7 @@ export default function SettingsPage() {
             >
                 {saving ? 'Saving...' : '💾 Save Changes'}
             </button>
-        </div>
+            </div>
+        </ParchmentWrapper>
     )
 }

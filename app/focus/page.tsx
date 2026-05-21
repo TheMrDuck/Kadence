@@ -5,6 +5,7 @@ import FocusTimer from '@/components/FocusTimer'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { Zap, ArrowLeft } from 'lucide-react'
+import ParchmentWrapper from '@/components/ParchmentWrapper'
 
 function FocusContent() {
     const searchParams = useSearchParams()
@@ -39,12 +40,15 @@ function FocusContent() {
 
 export default function FocusPage() {
     return (
-        <Suspense fallback={
-            <div className="flex flex-col items-center justify-center min-h-[70vh]">
-                <div className="animate-pulse text-sm text-muted-foreground">Loading...</div>
-            </div>
-        }>
-            <FocusContent />
-        </Suspense>
+        <ParchmentWrapper>
+            <Suspense fallback={
+                <div className="flex flex-col items-center justify-center min-h-[70vh]">
+                    <div className="animate-pulse text-sm text-muted-foreground">Loading...</div>
+                </div>
+            }>
+                <FocusContent />
+            </Suspense>
+        </ParchmentWrapper>
     )
 }
+
