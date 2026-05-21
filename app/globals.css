@@ -610,30 +610,31 @@
   );
 }
 
-/* Thin Elegant Ink Scrollbars */
-.scrollbar-ink {
+/* Thin Elegant Ink Scrollbars - Applied globally to html, body and explicitly via class */
+html, body, .scrollbar-ink {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
 }
 
-.scrollbar-ink::-webkit-scrollbar {
+html::-webkit-scrollbar, body::-webkit-scrollbar, .scrollbar-ink::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.scrollbar-ink::-webkit-scrollbar-track {
+html::-webkit-scrollbar-track, body::-webkit-scrollbar-track, .scrollbar-ink::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.scrollbar-ink::-webkit-scrollbar-thumb {
+html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .scrollbar-ink::-webkit-scrollbar-thumb {
   background: hsl(var(--muted-foreground) / 0.25);
   border-radius: 9999px;
   border: 1px solid transparent;
 }
 
-.scrollbar-ink::-webkit-scrollbar-thumb:hover {
+html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrollbar-ink::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.4);
 }
+
 
 /* Handwritten Form Controls sitting flush on notebook lines */
 .journal-input, .journal-select {

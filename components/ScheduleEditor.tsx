@@ -185,12 +185,12 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh]">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
                     <h2 className="font-serif text-xl text-foreground">Manage Schedule</h2>
-                    <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl" aria-label="Close schedule editor">✕</button>
+                    <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl btn-press" aria-label="Close schedule editor">✕</button>
                 </div>
 
-                <div className="p-5 overflow-y-auto flex-1 min-h-0">
+                <div className="p-5 overflow-y-auto flex-1 min-h-0 scrollbar-ink">
                     {/* Form for Adding/Editing */}
-                    <div className="bg-secondary/50 p-5 rounded-xl mb-8 border border-border">
+                    <div className="bg-secondary/20 p-5 journal-card-sketch mb-8 border border-border paper-grain relative overflow-hidden">
                         <h3 className="font-semibold text-foreground mb-4">
                             {editingItem?.id ? 'Edit Class' : 'Add New Class'}
                         </h3>
@@ -230,7 +230,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                                 key={dayShort}
                                                 type="button"
                                                 onClick={() => toggleDay(dayShort)}
-                                                className={`w-10 h-10 rounded-full text-xs font-semibold transition-all duration-200
+                                                className={`w-10 h-10 rounded-full text-xs font-semibold transition-all duration-200 btn-press
                                                     ${isSelected
                                                         ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 scale-110'
                                                         : 'bg-secondary/80 text-muted-foreground hover:bg-secondary hover:text-foreground hover:scale-105'
@@ -263,14 +263,14 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     <button
                                         type="button"
                                         onClick={() => { setEditingItem(null); setSelectedDays([]) }}
-                                        className="px-4 py-2 text-muted-foreground hover:text-foreground rounded-lg"
+                                        className="px-4 py-2 text-muted-foreground hover:text-foreground rounded-lg btn-press"
                                     >
                                         Cancel
                                     </button>
                                 )}
                                 <button
                                     type="submit"
-                                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50 transition-all"
+                                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50 transition-all sketchy btn-press"
                                     disabled={loading || (!editingItem?.id && selectedDays.length === 0)}
                                 >
                                     {loading ? 'Saving...' : (editingItem?.id ? 'Update' : `Add Class${selectedDays.length > 1 ? ` (${selectedDays.length} days)` : ''}`)}
@@ -282,7 +282,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                     {/* List of Existing Items */}
                     <div className="space-y-2">
                         {Object.values(groupedItems).map(item => (
-                            <div key={item.id} className="flex items-center justify-between p-3 bg-card border border-border rounded-lg group">
+                            <div key={item.id} className="flex items-center justify-between p-3 bg-card border journal-card-sketch journal-paper-shadow paper-grain relative group transition-all duration-200">
                                 <div>
                                     <div className="font-semibold text-foreground">{item.title}</div>
                                     <div className="text-xs text-muted-foreground">
@@ -295,14 +295,14 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         onClick={() => handleEdit(item)}
-                                        className="p-2 text-blue-400 hover:bg-blue-400/10 rounded"
+                                        className="p-2 text-blue-400 hover:bg-blue-400/10 rounded btn-press"
                                         aria-label={`Edit ${item.title}`}
                                     >
                                         <Pencil size={14} />
                                     </button>
                                     <button
                                         onClick={() => handleDelete(item.id)}
-                                        className="p-2 text-red-400 hover:bg-red-400/10 rounded"
+                                        className="p-2 text-red-400 hover:bg-red-400/10 rounded btn-press"
                                         aria-label={`Delete ${item.title}`}
                                     >
                                         <Trash2 size={14} />
