@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import useSWR from 'swr'
 import { TodoItem } from '@/types'
 import {
@@ -14,12 +14,12 @@ import {
 import {
     arrayMove,
     SortableContext,
-    sortableKeyboardCoordinates,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { SortableTodoItem } from './SortableTodoItem'
 import ClientOnly from './ClientOnly'
 import EmptyState from './EmptyState'
+import { ListTodo, Plus, AlignLeft, Calendar, Repeat, ChevronDown, Filter } from 'lucide-react'
 
 const fetcher = (url: string) => fetch(url).then(res => res.json())
 
@@ -227,66 +227,83 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
     return (
         <ClientOnly>
-            <div className="bg-card rounded-xl p-6 border border-border shadow-md">
-                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                    <span className="text-3xl">✅</span>
-                    To-Do List
-                </h2>
+            <div className="bg-card rounded-xl border border-border/50 shadow-sm overflow-hidden">
+                {/* Header */}
+                <div className="px-6 pt-5 pb-4 border-b border-border/30">
+                    <h2 className="text-xl font-serif italic text-foreground flex items-center gap-2">
+                        <ListTodo size={18} className="text-muted-foreground/60" />
+                        Tasks
+                    </h2>
+                    <p className="text-xs text-muted-foreground/60 mt-1 tabular-mono">
+                        {todos.filter(t => !t.isCompleted).length} remaining · {todos.filter(t => t.isCompleted).length} done
+                    </p>
+                </div>
 
                 {/* Add Todo Form */}
-                <form onSubmit={handleAddTodo} className="mb-6">
+                <form onSubmit={handleAddTodo} className="px-6 py-4 border-b border-border/30 bg-muted/20">
                     <div className="space-y-3">
-                        <input
-                            type="text"
-                            aria-label="New task title"
-                            value={newTodoTitle}
-                            onChange={(e) => setNewTodoTitle(e.target.value)}
-                            placeholder="Add a new task..."
-                            className="w-full px-4 py-3 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                        />
-                        <div className="flex flex-col sm:flex-row gap-2 flex-wrap sm:flex-nowrap items-stretch sm:items-center">
+                        <div className="relative">
                             <input
                                 type="text"
-                                aria-label="Task description"
-                                value={newTodoDescription}
-                                onChange={(e) => setNewTodoDescription(e.target.value)}
-                                placeholder="Description (optional)"
-                                className="min-w-0 flex-1 px-4 py-2 bg-input text-foreground border border-input rounded-lg placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+                                aria-label="New task title"
+                                value={newTodoTitle}
+                                onChange={(e) => setNewTodoTitle(e.target.value)}
+                                placeholder="Add a new task..."
+                                className="w-full pl-4 pr-4 py-2.5 bg-background/50 text-foreground border border-border/50 rounded-lg placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 text-sm font-medium transition-all"
                             />
-                            <select
-                                aria-label="Task priority"
-                                value={newTodoPriority}
-                                onChange={(e) => setNewTodoPriority(e.target.value)}
-                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring whitespace-nowrap"
-                            >
-                                <option value="low">Low</option>
-                                <option value="medium">Medium</option>
-                                <option value="high">High</option>
-                            </select>
-                            <input
-                                type="date"
-                                aria-label="Due date"
-                                value={newTodoDueDate}
-                                onChange={(e) => setNewTodoDueDate(e.target.value)}
-                                className="px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring whitespace-nowrap"
-                            />
-                            {/* Recurring Toggle */}
+                        </div>
+                        <div className="flex flex-wrap gap-2 items-center">
+                            <div className="relative flex-1 min-w-[140px]">
+                                <AlignLeft size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
+                                <input
+                                    type="text"
+                                    aria-label="Task description"
+                                    value={newTodoDescription}
+                                    onChange={(e) => setNewTodoDescription(e.target.value)}
+                                    placeholder="Description"
+                                    className="w-full pl-8 pr-3 py-2 bg-background/50 text-foreground border border-border/50 rounded-lg placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/30 text-xs transition-all"
+                                />
+                            </div>
+                            <div className="relative">
+                                <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/40 pointer-events-none" />
+                                <select
+                                    aria-label="Task priority"
+                                    value={newTodoPriority}
+                                    onChange={(e) => setNewTodoPriority(e.target.value)}
+                                    className="appearance-none pl-3 pr-7 py-2 bg-background/50 text-foreground border border-border/50 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                                >
+                                    <option value="low">Low</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div className="relative">
+                                <Calendar size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
+                                <input
+                                    type="date"
+                                    aria-label="Due date"
+                                    value={newTodoDueDate}
+                                    onChange={(e) => setNewTodoDueDate(e.target.value)}
+                                    className="pl-8 pr-3 py-2 bg-background/50 text-foreground border border-border/50 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                                />
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => setNewTodoRecurring(!newTodoRecurring)}
-                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors shrink-0 ${
+                                className={`p-2 rounded-lg transition-all ${
                                     newTodoRecurring
-                                        ? 'bg-blue-500 text-white'
-                                        : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
+                                        ? 'bg-primary/10 text-primary border border-primary/20'
+                                        : 'bg-background/50 text-muted-foreground/40 border border-border/50 hover:text-muted-foreground'
                                 }`}
                                 title="Recurring task"
                             >
-                                🔄
+                                <Repeat size={14} />
                             </button>
                             <button
                                 type="submit"
-                                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-300 hover:bg-primary/90 font-semibold shrink-0"
+                                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-200 hover:bg-primary/90 text-xs font-medium flex items-center gap-1.5"
                             >
+                                <Plus size={14} />
                                 Add
                             </button>
                         </div>
@@ -294,45 +311,46 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 </form>
 
                 {/* Filter Buttons */}
-                <div className="flex flex-wrap gap-2 mb-4">
+                <div className="px-6 py-3 flex items-center gap-2 border-b border-border/30">
+                    <Filter size={12} className="text-muted-foreground/40" />
                     <button
                         onClick={() => setFilter('all')}
-                        className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'all'
-                            ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'all'
+                            ? 'bg-primary/10 text-primary border border-primary/20'
+                            : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
                             }`}
                     >
-                        All ({todos.length})
+                        All
                     </button>
                     <button
                         onClick={() => setFilter('active')}
-                        className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'active'
-                            ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'active'
+                            ? 'bg-primary/10 text-primary border border-primary/20'
+                            : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
                             }`}
                     >
-                        Active ({todos.filter(t => !t.isCompleted).length})
+                        Active
                     </button>
                     <button
                         onClick={() => setFilter('completed')}
-                        className={`px-4 py-1 rounded-lg text-sm font-semibold transition-all ${filter === 'completed'
-                            ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'completed'
+                            ? 'bg-primary/10 text-primary border border-primary/20'
+                            : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
                             }`}
                     >
-                        Completed ({todos.filter(t => t.isCompleted).length})
+                        Done
                     </button>
                 </div>
 
                 {/* Todo List */}
-                <div className="space-y-2">
+                <div className="px-6 py-2">
                     {displayTodos.length === 0 ? (
-                        <div className="py-8">
+                        <div className="py-10">
                             {filter === 'all' ? (
                                 <EmptyState
-                                    icon="📝"
+                                    icon={<ListTodo size={32} className="text-muted-foreground/30" />}
                                     title="No tasks yet"
-                                    description="Add your first task to get started!"
+                                    description="Add your first task to get started"
                                     action={{
                                         label: 'Add Task',
                                         onClick: () => document.querySelector<HTMLInputElement>('input[aria-label="New task title"]')?.focus()
@@ -340,15 +358,15 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 />
                             ) : filter === 'active' ? (
                                 <EmptyState
-                                    icon="🎉"
-                                    title="All done!"
-                                    description="You've completed all your tasks. Great job!"
+                                    icon={<ListTodo size={32} className="text-muted-foreground/30" />}
+                                    title="All caught up"
+                                    description="You've completed all your tasks"
                                 />
                             ) : (
                                 <EmptyState
-                                    icon="📋"
+                                    icon={<ListTodo size={32} className="text-muted-foreground/30" />}
                                     title="No completed tasks"
-                                    description="Complete some tasks to see them here!"
+                                    description="Complete some tasks to see them here"
                                 />
                             )}
                         </div>

@@ -24,8 +24,9 @@ const ORDER_KEY = 'dashboard_section_order'
 const LOCK_KEY = 'dashboard_sections_unlocked'
 
 export const DEFAULT_ORDER = [
-    'todo', 'habits', 'quote', 'mood',
-    'schedule', 'prayer', 'checkin', 'quest', 'exams'
+    'todays-focus', 'daily-streak', 'progress-insights',
+    'todo', 'schedule', 'habits', 'prayer', 'exams',
+    'quote', 'checkin', 'mood', 'quest'
 ]
 
 interface ReorderContextType {

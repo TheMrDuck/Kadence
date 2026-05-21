@@ -118,19 +118,19 @@ export default async function Home() {
                 </div>
 
                 {/* Today's Focus */}
-                <SectionWrapper title="Today's Focus">
+                <SectionWrapper title="Today's Focus" id="todays-focus">
                     <div data-onboarding="today-focus">
                         <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
                     </div>
                 </SectionWrapper>
 
                 {/* Daily Streak */}
-                <SectionWrapper title="Daily Streak">
+                <SectionWrapper title="Daily Streak" id="daily-streak">
                     <DailyStreakCard />
                 </SectionWrapper>
 
                 {/* Progress Insights */}
-                <SectionWrapper title="Progress Insights">
+                <SectionWrapper title="Progress Insights" id="progress-insights">
                     <ProgressInsights />
                 </SectionWrapper>
 

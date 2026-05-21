@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
+import { Check, Flame } from 'lucide-react'
 
 interface CheckInDay {
     date: string
@@ -16,7 +17,6 @@ export default function DailyCheckIn() {
     const [showReward, setShowReward] = useState(false)
     const [showMoodSelector, setShowMoodSelector] = useState(false)
     const [todayMood, setTodayMood] = useState<number | null>(null)
-    const [showMoodSaved, setShowMoodSaved] = useState(false)
 
     useEffect(() => {
         loadCheckIns()
@@ -24,39 +24,27 @@ export default function DailyCheckIn() {
     }, [])
 
     const loadCheckIns = async () => {
-        // Load from localStorage first (instant)
         const stored = localStorage.getItem('dailyCheckIns')
         let localCheckIns: CheckInDay[] = stored ? JSON.parse(stored) : []
 
-        // Fetch from database for cross-device sync
         try {
             const response = await fetch('/api/lifecycle?checkins=true')
             const data = await response.json()
             if (data.success && data.data?.dates) {
-                const dbDates: string[] = data.data.dates
-                // Merge DB dates into local check-ins (union by date)
-                for (const dateStr of dbDates) {
+                for (const dateStr of data.data.dates) {
                     if (!localCheckIns.some(c => c.date === dateStr)) {
                         localCheckIns.push({ date: dateStr, checked: true })
-                    } else {
-                        // Ensure existing entry is marked as checked
-                        const existing = localCheckIns.find(c => c.date === dateStr)
-                        if (existing) existing.checked = true
                     }
                 }
-                // Save merged result back to localStorage
                 localStorage.setItem('dailyCheckIns', JSON.stringify(localCheckIns))
             }
-        } catch (error) {
-            console.log('Check-in sync fetch failed, using local data')
+        } catch {
+            // Use local data
         }
 
         const todayDate = getDateString(new Date())
-        const todayCheckIn = localCheckIns.find(c => c.date === todayDate)
-        setTodayChecked(!!todayCheckIn?.checked)
+        setTodayChecked(!!localCheckIns.find(c => c.date === todayDate)?.checked)
         setCheckIns(localCheckIns)
-        
-        // Calculate streak
         calculateStreak(localCheckIns)
     }
 
@@ -67,14 +55,12 @@ export default function DailyCheckIn() {
             if (data.success && data.data.entries.length > 0) {
                 setTodayMood(data.data.entries[0].mood)
             }
-        } catch (error) {
-            console.error('Error loading today mood:', error)
+        } catch {
+            // Ignore
         }
     }
 
-    const getDateString = (date: Date) => {
-        return date.toISOString().split('T')[0]
-    }
+    const getDateString = (date: Date) => date.toISOString().split('T')[0]
 
     const calculateStreak = (checkIns: CheckInDay[]) => {
         const sorted = [...checkIns]
@@ -86,22 +72,14 @@ export default function DailyCheckIn() {
         const yesterday = getDateString(new Date(Date.now() - 86400000))
         
         for (let i = 0; i < sorted.length; i++) {
-            const checkDate = sorted[i].date
-            if (i === 0 && (checkDate === today || checkDate === yesterday)) {
+            if (i === 0 && (sorted[i].date === today || sorted[i].date === yesterday)) {
                 currentStreak++
             } else if (i > 0) {
-                const prevDate = new Date(sorted[i - 1].date)
-                const currDate = new Date(checkDate)
-                const diffDays = (prevDate.getTime() - currDate.getTime()) / 86400000
-                
-                if (diffDays === 1) {
-                    currentStreak++
-                } else {
-                    break
-                }
+                const diffDays = (new Date(sorted[i - 1].date).getTime() - new Date(sorted[i].date).getTime()) / 86400000
+                if (diffDays === 1) currentStreak++
+                else break
             }
         }
-        
         setStreak(currentStreak)
     }
 
@@ -112,60 +90,37 @@ export default function DailyCheckIn() {
         const newCheckIns = [...checkIns]
         const existingIndex = newCheckIns.findIndex(c => c.date === todayDateStr)
         
-        if (existingIndex >= 0) {
-            newCheckIns[existingIndex].checked = true
-        } else {
-            newCheckIns.push({ date: todayDateStr, checked: true })
-        }
+        if (existingIndex >= 0) newCheckIns[existingIndex].checked = true
+        else newCheckIns.push({ date: todayDateStr, checked: true })
 
         localStorage.setItem('dailyCheckIns', JSON.stringify(newCheckIns))
         setCheckIns(newCheckIns)
         setTodayChecked(true)
 
-        // Try to sync check-in to database
         try {
             await fetch('/api/lifecycle', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'checkin', date: todayDateStr }),
             })
-        } catch (e) {
-            console.log('Check-in sync failed, saved locally')
+        } catch {
+            // Saved locally
         }
 
-        // Check if this extends the streak
-        const newStreak = streak + 1
-        setStreak(newStreak)
+        setStreak(streak + 1)
         setShowReward(true)
 
-        // Mini celebration
-        confetti({
-            particleCount: 50,
-            spread: 60,
-            origin: { y: 0.7 },
-        })
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
 
-        // Save check-in celebration
         const lastCelebration = localStorage.getItem('lastCheckInCelebration')
-        
         if (!lastCelebration || lastCelebration !== todayDateStr) {
             localStorage.setItem('lastCheckInCelebration', todayDateStr)
-            
             setTimeout(() => {
-                confetti({
-                    particleCount: 80,
-                    spread: 100,
-                    origin: { y: 0.6 },
-                })
+                confetti({ particleCount: 80, spread: 100, origin: { y: 0.6 } })
             }, 500)
         }
     }
 
-    const closeReward = () => {
-        setShowReward(false)
-    }
-
-    // Get last 7 days for display
     const last7Days = Array.from({ length: 7 }, (_, i) => {
         const date = new Date()
         date.setDate(date.getDate() - (6 - i))
@@ -178,75 +133,68 @@ export default function DailyCheckIn() {
         }
     })
 
-    const getMotivationalMessage = () => {
-        if (streak === 0) return "Start your daily check-in streak today!"
-        if (streak === 1) return "Great start! Keep it going tomorrow!"
-        if (streak < 7) return `${streak} days strong! You're building a habit!`
-        if (streak < 30) return `Amazing! ${streak} days of consistency!`
-        return `Incredible ${streak}-day streak! You're unstoppable!`
-    }
-
     return (
         <>
             <div>
-                <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs text-muted-foreground">Check-in</span>
-                    <span className={`text-sm tabular-mono ${streak > 0 ? 'text-amber-500 fire-glow' : 'text-muted-foreground'}`}>
-                        {streak}d
-                    </span>
+                <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                        <Flame size={16} className={streak > 0 ? 'text-amber-500 fire-glow' : 'text-muted-foreground/40'} />
+                        <span className={`font-serif text-2xl tabular-mono ${streak > 0 ? 'fire-glow text-primary' : 'text-muted-foreground/60'}`}>
+                            {streak}
+                        </span>
+                        <span className="text-xs text-muted-foreground/60">
+                            {streak === 1 ? 'day' : 'days'}
+                        </span>
+                    </div>
+                    <button
+                        onClick={handleCheckIn}
+                        disabled={todayChecked}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                            todayChecked
+                                ? 'bg-primary/10 text-primary border border-primary/20'
+                                : 'bg-primary text-primary-foreground hover:bg-primary/90 border border-primary'
+                        }`}
+                    >
+                        {todayChecked ? (
+                            <><Check size={12} /> Checked in</>
+                        ) : 'Check in'}
+                    </button>
                 </div>
 
-                {/* 7-day calendar */}
-                <div className="grid grid-cols-7 gap-1 mb-3">
+                <div className="grid grid-cols-7 gap-1.5 mb-4">
                     {last7Days.map((day) => (
                         <div
                             key={day.date}
-                            className={`aspect-square rounded-sm flex flex-col items-center justify-center text-[10px]
+                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] transition-all
                                 ${day.checked
-                                    ? 'bg-primary text-primary-foreground'
+                                    ? 'bg-primary/15 text-primary border border-primary/20'
                                     : day.isToday
-                                        ? 'bg-primary/10 border border-primary/30'
-                                        : 'bg-muted/30 text-muted-foreground/50'
+                                        ? 'bg-primary/5 border border-primary/30 text-primary/70'
+                                        : 'bg-muted/20 text-muted-foreground/40 border border-border/30'
                                 }`}
                         >
-                            <span className="text-[8px] leading-none">{day.dayName.charAt(0)}</span>
-                            <span className="font-medium leading-none mt-0.5">{day.dayNum}</span>
+                            <span className="text-[8px] leading-none opacity-60">{day.dayName.charAt(0)}</span>
+                            <span className="font-medium leading-none mt-0.5 tabular-mono">{day.dayNum}</span>
                         </div>
                     ))}
                 </div>
 
-                {/* Check-in button */}
-                <button
-                    onClick={handleCheckIn}
-                    disabled={todayChecked}
-                    className={`w-full py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-                        todayChecked
-                            ? 'bg-primary/10 text-primary cursor-default'
-                            : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                    }`}
-                >
-                    {todayChecked ? 'Checked in' : 'Check in'}
-                </button>
-
-                {/* Mood Selector */}
-                <div className="mt-3 pt-3 border-t border-border/30">
+                <div className="pt-3 border-t border-border/30">
                     {!todayMood ? (
                         <>
                             <button
                                 onClick={() => setShowMoodSelector(!showMoodSelector)}
-                                className="w-full flex items-center justify-between text-xs text-muted-foreground hover:text-foreground transition-colors"
+                                className="w-full flex items-center justify-between text-xs text-muted-foreground/60 hover:text-foreground transition-colors"
                             >
                                 <span>How are you feeling?</span>
-                                <span>{showMoodSelector ? '▲' : '▼'}</span>
+                                <span className="text-muted-foreground/40">{showMoodSelector ? '▲' : '▼'}</span>
                             </button>
-
                             {showMoodSelector && (
-                                <div className="mt-2 animate-fade-in">
+                                <div className="mt-3 animate-fade-in">
                                     <MoodSelector
                                         onMoodSelected={(mood) => {
                                             setTodayMood(mood)
                                             setShowMoodSelector(false)
-                                            setShowMoodSaved(true)
                                         }}
                                     />
                                 </div>
@@ -254,13 +202,13 @@ export default function DailyCheckIn() {
                         </>
                     ) : (
                         <div className="flex items-center justify-between">
-                            <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                                <span>{MOODS[todayMood - 1].emoji}</span>
+                            <span className="text-xs text-muted-foreground/60 flex items-center gap-2">
+                                <span className="text-sm">{MOODS[todayMood - 1].emoji}</span>
                                 <span>{MOODS[todayMood - 1].label}</span>
                             </span>
                             <button
                                 onClick={() => { setTodayMood(null); setShowMoodSelector(true) }}
-                                className="text-[10px] text-muted-foreground hover:text-foreground"
+                                className="text-[10px] text-muted-foreground/40 hover:text-foreground transition-colors"
                             >
                                 Change
                             </button>
@@ -269,31 +217,29 @@ export default function DailyCheckIn() {
                 </div>
             </div>
 
-            {/* Check-in celebration */}
             {showReward && (
                 <div 
                     className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
-                    onClick={closeReward}
+                    onClick={() => setShowReward(false)}
                 >
                     <div 
-                        className="bg-card border border-green-500/50 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl animate-scale-in"
+                        className="bg-card border border-primary/30 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
                         onClick={e => e.stopPropagation()}
                     >
-                        <div className="text-7xl mb-4 animate-bounce">🎉</div>
-                        <h2 className="text-2xl font-bold mb-2">Daily Check-in!</h2>
-                        <p className="text-muted-foreground mb-4">
+                        <div className="text-6xl mb-4 animate-bounce"></div>
+                        <h2 className="font-serif text-xl text-foreground mb-2 italic">Daily Check-in!</h2>
+                        <p className="text-muted-foreground/70 text-sm mb-4">
                             You&apos;ve checked in for today. Keep the streak alive!
                         </p>
-                        <div className="flex items-center justify-center gap-2 text-3xl font-bold text-green-400 mb-6">
-                            <span>🔥</span>
-                            <span>{streak} Day{streak !== 1 ? 's' : ''}</span>
+                        <div className="flex items-center justify-center gap-2 text-2xl font-bold text-primary mb-6 fire-glow">
+                            <Flame size={24} className="text-amber-500" />
+                            <span className="tabular-mono">{streak} Day{streak !== 1 ? 's' : ''}</span>
                         </div>
                         <button
-                            onClick={closeReward}
-                            className="w-full py-3 px-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl 
-                                font-bold text-lg hover:scale-105 transition-transform shadow-lg"
+                            onClick={() => setShowReward(false)}
+                            className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl font-medium text-sm hover:bg-primary/90 transition-all"
                         >
-                            Thanks! 💪
+                            Continue
                         </button>
                     </div>
                 </div>

@@ -1,7 +1,9 @@
 'use client'
 
+import { ReactNode } from 'react'
+
 interface EmptyStateProps {
-    icon?: string
+    icon?: string | ReactNode
     title: string
     description?: string
     action?: {
@@ -18,23 +20,25 @@ export default function EmptyState({
     action,
     className = '' 
 }: EmptyStateProps) {
+    const isReactNode = typeof icon !== 'string'
+
     return (
-        <div className={`flex flex-col items-center justify-center py-12 px-4 text-center ${className}`}>
-            <div className="text-5xl mb-4 animate-bounce">
+        <div className={`flex flex-col items-center justify-center py-10 px-4 text-center ${className}`}>
+            <div className={`${isReactNode ? 'mb-3 text-muted-foreground/30' : 'text-5xl mb-4 animate-bounce'}`}>
                 {icon}
             </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">
+            <h3 className="text-sm font-serif italic text-foreground/80 mb-1">
                 {title}
             </h3>
             {description && (
-                <p className="text-sm text-muted-foreground max-w-sm mb-4">
+                <p className="text-xs text-muted-foreground/50 max-w-xs">
                     {description}
                 </p>
             )}
             {action && (
                 <button
                     onClick={action.onClick}
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
+                    className="mt-4 px-4 py-1.5 bg-primary/10 text-primary rounded-lg text-xs font-medium hover:bg-primary/20 transition-colors border border-primary/20"
                 >
                     {action.label}
                 </button>

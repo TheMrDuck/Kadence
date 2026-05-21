@@ -5,7 +5,7 @@ import { ExamWithCountdown } from '@/types'
 import EmptyState from './EmptyState'
 import { GridSkeleton } from './Skeleton'
 import { toast } from 'sonner'
-import { Plus, X, Calendar, Pencil, Trash2, Check, Circle } from 'lucide-react'
+import { Plus, X, Calendar, Pencil, Trash2, Check, Circle, GraduationCap } from 'lucide-react'
 
 interface ExamCountdownSectionProps {
     initialData: {
@@ -43,8 +43,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 setExams(data.data.exams || [])
                 setHideSection(data.data.hideSection || false)
             }
-        } catch (error) {
-            console.error('Error fetching exams:', error)
+        } catch {
+            // Ignore
         } finally {
             setLoading(false)
         }
@@ -69,8 +69,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 setShowForm(false)
                 fetchExams()
             }
-        } catch (error) {
-            console.error('Error adding exam:', error)
+        } catch {
+            // Ignore
         } finally {
             setLoading(false)
         }
@@ -82,8 +82,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             const response = await fetch(`/api/exams?examId=${examId}`, { method: 'DELETE' })
             const data = await response.json()
             if (data.success) fetchExams()
-        } catch (error) {
-            console.error('Error deleting exam:', error)
+        } catch {
+            // Ignore
         }
     }
 
@@ -96,8 +96,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             })
             const data = await response.json()
             if (data.success) fetchExams()
-        } catch (error) {
-            console.error('Error updating exam:', error)
+        } catch {
+            // Ignore
         }
     }
 
@@ -126,8 +126,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             const data = await response.json()
             if (data.success) { setEditingExam(null); fetchExams(); toast.success('Exam updated') }
             else toast.error(data.error || 'Failed to update')
-        } catch (error) {
-            console.error('Error updating exam:', error)
+        } catch {
             toast.error('Failed to update')
         } finally { setLoading(false) }
     }
@@ -136,7 +135,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
         return (
             <button
                 onClick={() => setManuallyShown(true)}
-                className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
+                className="w-full text-sm text-muted-foreground/50 hover:text-foreground transition-colors flex items-center gap-2"
             >
                 <Calendar size={14} />
                 Show exams
@@ -146,43 +145,46 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
 
     return (
         <div>
-            <div className="flex justify-end mb-2">
+            <div className="flex justify-between items-center mb-3">
+                <span className="text-[10px] text-muted-foreground/50 tabular-mono uppercase tracking-wider">
+                    Upcoming Exams
+                </span>
                 <button
                     onClick={() => setShowForm(!showForm)}
-                    className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                    className="text-muted-foreground/40 hover:text-foreground transition-colors p-1"
                 >
-                    {showForm ? <X size={16} /> : <Plus size={16} />}
+                    {showForm ? <X size={14} /> : <Plus size={14} />}
                 </button>
             </div>
 
             {showForm && (
-                <form onSubmit={handleAddExam} className="mb-4 space-y-2">
+                <form onSubmit={handleAddExam} className="mb-4 space-y-2 p-3 bg-muted/20 rounded-lg border border-border/30">
                     <input
                         type="text"
                         value={newExamSubject}
                         onChange={(e) => setNewExamSubject(e.target.value)}
                         placeholder="Subject"
-                        className="w-full px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
+                        className="w-full px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
                         required
                     />
                     <div className="grid grid-cols-2 gap-2">
                         <input type="date" value={newExamDate} onChange={(e) => setNewExamDate(e.target.value)}
-                            className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" required />
+                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" required />
                         <input type="time" value={newExamTime} onChange={(e) => setNewExamTime(e.target.value)}
-                            className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" />
                     </div>
                     <div className="flex gap-3 text-xs">
-                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground">
+                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground/70">
                             <input type="radio" name="examType" value="mid" checked={newExamType === 'mid'} onChange={() => setNewExamType('mid')} />
                             Mid
                         </label>
-                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground">
+                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground/70">
                             <input type="radio" name="examType" value="final" checked={newExamType === 'final'} onChange={() => setNewExamType('final')} />
                             Final
                         </label>
                     </div>
-                    <button type="submit" className="w-full py-1.5 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90 transition-colors">
-                        Add
+                    <button type="submit" className="w-full py-2 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90 transition-colors">
+                        Add Exam
                     </button>
                 </form>
             )}
@@ -190,40 +192,47 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             {isLoading ? (
                 <GridSkeleton items={3} />
             ) : exams.length === 0 ? (
-                <EmptyState icon="📝" title="No exams" description="Add your first exam" action={{ label: 'Add', onClick: () => setShowForm(true) }} />
+                <div className="py-4">
+                    <EmptyState 
+                        icon={<GraduationCap size={20} className="text-muted-foreground/30" />} 
+                        title="No exams" 
+                        description="Add your first exam" 
+                        action={{ label: 'Add', onClick: () => setShowForm(true) }} 
+                    />
+                </div>
             ) : (
                 <div className="space-y-0">
                     {exams.map((exam) => (
-                        <div key={exam.id} className={`py-3 border-b border-border/30 last:border-0 ${exam.isCompleted ? 'opacity-50' : ''}`}>
+                        <div key={exam.id} className={`py-2.5 border-b border-border/20 last:border-0 ${exam.isCompleted ? 'opacity-50' : ''}`}>
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2">
                                         <button onClick={() => handleToggleComplete(exam.id, exam.isCompleted)} className="flex-shrink-0">
                                             {exam.isCompleted
-                                                ? <Check size={14} className="text-emerald-500" />
-                                                : <Circle size={14} className="text-muted-foreground/40 hover:text-primary transition-colors" />
+                                                ? <Check size={12} className="text-emerald-500" />
+                                                : <Circle size={12} className="text-muted-foreground/30 hover:text-primary transition-colors" />
                                             }
                                         </button>
-                                        <span className={`text-sm ${exam.isCompleted ? 'line-through text-muted-foreground/60' : 'text-foreground'}`}>
+                                        <span className={`text-xs ${exam.isCompleted ? 'line-through text-muted-foreground/50' : 'text-foreground/80'}`}>
                                             {exam.subject}
                                         </span>
-                                        <span className={`text-[10px] tabular-mono ${exam.examType === 'final' ? 'text-red-500' : 'text-amber-500'}`}>
+                                        <span className={`text-[10px] tabular-mono ${exam.examType === 'final' ? 'text-red-500/70' : 'text-amber-500/70'}`}>
                                             {exam.examType === 'final' ? 'final' : 'mid'}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-muted-foreground tabular-mono mt-0.5 ml-6">
+                                    <p className="text-[10px] text-muted-foreground/40 tabular-mono mt-0.5 ml-5">
                                         {new Date(exam.examDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                         {!exam.isCompleted && (
-                                            <span className="ml-2 text-foreground">{exam.daysUntil}d left</span>
+                                            <span className="ml-2 text-foreground/60">{exam.daysUntil}d left</span>
                                         )}
                                     </p>
                                 </div>
                                 <div className="flex gap-1 flex-shrink-0">
-                                    <button onClick={() => startEditExam(exam)} className="text-muted-foreground/30 hover:text-foreground transition-colors p-1">
-                                        <Pencil size={12} />
+                                    <button onClick={() => startEditExam(exam)} className="text-muted-foreground/20 hover:text-foreground transition-colors p-1">
+                                        <Pencil size={10} />
                                     </button>
-                                    <button onClick={() => handleDeleteExam(exam.id)} className="text-muted-foreground/30 hover:text-red-500 transition-colors p-1">
-                                        <Trash2 size={12} />
+                                    <button onClick={() => handleDeleteExam(exam.id)} className="text-muted-foreground/20 hover:text-red-500 transition-colors p-1">
+                                        <Trash2 size={10} />
                                     </button>
                                 </div>
                             </div>
@@ -232,7 +241,6 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 </div>
             )}
 
-            {/* Edit Modal */}
             {editingExam && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                     <div className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-2xl animate-scale-up">

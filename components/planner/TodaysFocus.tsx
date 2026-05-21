@@ -219,7 +219,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                     ...sg,
                                     isCompleted: newCompleted,
                                     completedAt: newCompleted ? new Date().toISOString() : null,
-                                    currentStreak: newCompleted ? sg.currentStreak + 1 : sg.currentStreak,
+                                    currentStreak: newCompleted ? sg.currentStreak + 1 : Math.max(0, sg.currentStreak - 1),
                                 }
                                 : sg
                         ),

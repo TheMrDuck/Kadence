@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, Moon, Sun, CloudSun, Sunset, MoonStar } from 'lucide-react'
 
 interface PrayerTimes {
     fajr: string
@@ -14,6 +14,14 @@ interface PrayerTimes {
 
 interface PrayerTimesSectionProps {
     initialData: PrayerTimes | null
+}
+
+const prayerIcons = {
+    fajr: Moon,
+    dhuhr: Sun,
+    asr: CloudSun,
+    maghrib: Sunset,
+    isha: MoonStar,
 }
 
 export default function PrayerTimesSection({ initialData }: PrayerTimesSectionProps) {
@@ -45,39 +53,48 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
     }
 
     const prayers = [
-        { name: 'Fajr', time: prayerTimes?.fajr || '--:--' },
-        { name: 'Dhuhr', time: prayerTimes?.dhuhr || '--:--' },
-        { name: 'Asr', time: prayerTimes?.asr || '--:--' },
-        { name: 'Maghrib', time: prayerTimes?.maghrib || '--:--' },
-        { name: 'Isha', time: prayerTimes?.isha || '--:--' },
+        { name: 'Fajr', time: prayerTimes?.fajr || '--:--', icon: prayerIcons.fajr },
+        { name: 'Dhuhr', time: prayerTimes?.dhuhr || '--:--', icon: prayerIcons.dhuhr },
+        { name: 'Asr', time: prayerTimes?.asr || '--:--', icon: prayerIcons.asr },
+        { name: 'Maghrib', time: prayerTimes?.maghrib || '--:--', icon: prayerIcons.maghrib },
+        { name: 'Isha', time: prayerTimes?.isha || '--:--', icon: prayerIcons.isha },
     ]
 
     return (
         <div>
-            <div className="flex justify-end mb-2">
+            <div className="flex justify-between items-center mb-3">
+                <span className="text-[10px] text-muted-foreground/50 tabular-mono uppercase tracking-wider">
+                    Prayer Times
+                </span>
                 <button
                     onClick={handleRefresh}
                     disabled={refreshing}
-                    className="text-muted-foreground hover:text-foreground transition-colors p-1 disabled:opacity-50"
+                    className="text-muted-foreground/40 hover:text-foreground transition-colors p-1 disabled:opacity-50"
                 >
-                    <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+                    <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
                 </button>
             </div>
 
             <div className="space-y-0">
-                {prayers.map((prayer) => (
-                    <div
-                        key={prayer.name}
-                        className="flex items-center justify-between py-2 border-b border-border/30 last:border-0"
-                    >
-                        <span className="text-sm text-foreground">{prayer.name}</span>
-                        <span className="text-sm tabular-mono text-foreground">{prayer.time}</span>
-                    </div>
-                ))}
+                {prayers.map((prayer) => {
+                    const Icon = prayer.icon
+                    return (
+                        <div
+                            key={prayer.name}
+                            className="flex items-center justify-between py-2 border-b border-border/20 last:border-0 group"
+                        >
+                            <div className="flex items-center gap-2.5">
+                                <Icon size={12} className="text-muted-foreground/30 group-hover:text-muted-foreground/50 transition-colors" />
+                                <span className="text-xs text-foreground/70">{prayer.name}</span>
+                            </div>
+                            <span className="text-xs tabular-mono text-muted-foreground/60">{prayer.time}</span>
+                        </div>
+                    )
+                })}
             </div>
 
             {prayerTimes?.lastUpdated && (
-                <p className="text-muted-foreground text-xs mt-3 tabular-mono">
+                <p className="text-[10px] text-muted-foreground/40 mt-2 tabular-mono">
                     {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                 </p>
             )}

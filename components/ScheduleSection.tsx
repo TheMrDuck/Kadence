@@ -5,7 +5,7 @@ import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import EmptyState from './EmptyState'
 import { Skeleton } from './Skeleton'
-import { Clock, Plus } from 'lucide-react'
+import { Clock, Plus, CalendarDays, ChevronRight } from 'lucide-react'
 
 const ScheduleEditor = dynamic(() => import('./ScheduleEditor'), { ssr: false })
 
@@ -30,49 +30,54 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
     return (
         <>
             <div>
-                <div className="flex justify-between items-center mb-3">
-                    <div className="flex gap-1 bg-secondary/50 rounded-md p-0.5">
+                <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                        <CalendarDays size={14} className="text-muted-foreground/40" />
+                        <span className="text-xs text-muted-foreground/60 tabular-mono">{today}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                        <div className="flex gap-0.5 bg-muted/30 rounded-lg p-0.5">
+                            <button
+                                onClick={() => setView('day')}
+                                className={`px-2.5 py-1 rounded-md text-[10px] font-medium transition-all tabular-mono
+                                    ${view === 'day' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
+                            >
+                                Today
+                            </button>
+                            <button
+                                onClick={() => setView('week')}
+                                className={`px-2.5 py-1 rounded-md text-[10px] font-medium transition-all tabular-mono
+                                    ${view === 'week' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
+                            >
+                                Week
+                            </button>
+                        </div>
                         <button
-                            onClick={() => setView('day')}
-                            className={`px-3 py-1 rounded text-xs font-medium transition-colors
-                                ${view === 'day' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                            onClick={() => setShowEditor(true)}
+                            className="text-muted-foreground/40 hover:text-foreground transition-colors p-1"
+                            title="Manage Schedule"
                         >
-                            Today
-                        </button>
-                        <button
-                            onClick={() => setView('week')}
-                            className={`px-3 py-1 rounded text-xs font-medium transition-colors
-                                ${view === 'week' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                        >
-                            Week
+                            <Plus size={14} />
                         </button>
                     </div>
-                    <button
-                        onClick={() => setShowEditor(true)}
-                        className="text-muted-foreground hover:text-foreground transition-colors p-1"
-                        title="Manage Schedule"
-                    >
-                        <Plus size={16} />
-                    </button>
                 </div>
 
                 {isLoading ? (
-                    <div className="space-y-3">
-                        <Skeleton className="h-12 w-full" />
-                        <Skeleton className="h-12 w-full" />
-                        <Skeleton className="h-12 w-full" />
+                    <div className="space-y-2">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
                     </div>
                 ) : view === 'day' ? (
                     todayItems.length === 0 ? (
-                        <EmptyState
-                            icon="📅"
-                            title="No classes today"
-                            description={`Enjoy your day off — ${today}`}
-                            action={{
-                                label: 'Manage Schedule',
-                                onClick: () => setShowEditor(true)
-                            }}
-                        />
+                        <div className="py-6 text-center">
+                            <EmptyState
+                                icon={<CalendarDays size={24} className="text-muted-foreground/30" />}
+                                title="No classes today"
+                                description={`Enjoy your day off — ${today}`}
+                                action={{ label: 'Manage Schedule', onClick: () => setShowEditor(true) }}
+                            />
+                        </div>
                     ) : (
                         <div className="space-y-0">
                             {todayItems.map((item) => (
@@ -81,16 +86,16 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         </div>
                     )
                 ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                         {weeklyData.filter(d => d.items.length > 0).map(({ day, items }) => (
                             <div key={day}>
-                                <p className="text-xs text-muted-foreground tabular-mono mb-1.5">{day}</p>
+                                <p className="text-[10px] text-muted-foreground/50 tabular-mono mb-1.5 uppercase tracking-wider">{day}</p>
                                 <div className="space-y-0">
                                     {items.map(item => (
-                                        <div key={item.id} className="flex items-center gap-3 py-2 border-b border-border/30 last:border-0">
-                                            <Clock size={12} className="text-muted-foreground/40 flex-shrink-0" />
-                                            <span className="text-sm text-foreground flex-1">{item.title}</span>
-                                            <span className="text-xs text-muted-foreground tabular-mono">{item.startTime}</span>
+                                        <div key={item.id} className="flex items-center gap-3 py-2 border-b border-border/20 last:border-0">
+                                            <Clock size={12} className="text-muted-foreground/30 flex-shrink-0" />
+                                            <span className="text-xs text-foreground/80 flex-1">{item.title}</span>
+                                            <span className="text-[10px] text-muted-foreground/50 tabular-mono">{item.startTime}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -101,10 +106,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
             </div>
 
             {showEditor && (
-                <ScheduleEditor
-                    items={items}
-                    onClose={() => setShowEditor(false)}
-                />
+                <ScheduleEditor items={items} onClose={() => setShowEditor(false)} />
             )}
         </>
     )
@@ -112,14 +114,16 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
 
 function ScheduleItemCard({ item }: { item: ScheduleItem }) {
     return (
-        <div className="flex items-center gap-3 py-2.5 border-b border-border/30 last:border-0">
-            <Clock size={14} className="text-muted-foreground/40 flex-shrink-0" />
+        <div className="flex items-center gap-3 py-2.5 border-b border-border/20 last:border-0 group">
+            <div className="w-1 h-8 rounded-full bg-primary/20 flex-shrink-0" />
+            <Clock size={12} className="text-muted-foreground/30 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-                <p className="text-sm text-foreground">{item.title}</p>
+                <p className="text-xs text-foreground/80">{item.title}</p>
             </div>
-            <span className="text-xs text-muted-foreground tabular-mono">
+            <span className="text-[10px] text-muted-foreground/50 tabular-mono">
                 {item.startTime}–{item.endTime}
             </span>
+            <ChevronRight size={12} className="text-muted-foreground/20 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
     )
 }
