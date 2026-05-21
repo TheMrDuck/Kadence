@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 
 // Generic Habit Management
 
-export async function createHabit(title: string, category: string = 'General', userId: string = 'default-user') {
+export async function createHabit(title: string, category: string = 'General', userId: string) {
     try {
         await prisma.habit.create({
             data: {
@@ -23,7 +23,7 @@ export async function createHabit(title: string, category: string = 'General', u
     }
 }
 
-export async function deleteHabit(id: string, userId: string = 'default-user') {
+export async function deleteHabit(id: string, userId: string) {
     try {
         await prisma.habit.delete({
             where: { id, userId }
@@ -36,7 +36,7 @@ export async function deleteHabit(id: string, userId: string = 'default-user') {
     }
 }
 
-export async function toggleHabit(id: string, completed: boolean, userId: string = 'default-user') {
+export async function toggleHabit(id: string, completed: boolean, userId: string) {
     try {
         const habit = await prisma.habit.findUnique({
             where: { id, userId }
@@ -101,7 +101,7 @@ export async function toggleHabit(id: string, completed: boolean, userId: string
  * Maintenance function to check and reset streaks for all activities.
  * This effectively separates the "write" side-effect from the "read" operations.
  */
-export async function maintainStreaks(userId: string = 'default-user') {
+export async function maintainStreaks(userId: string) {
     let hasUpdates = false
 
     try {

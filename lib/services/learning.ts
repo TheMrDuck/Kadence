@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 /**
  * Get learning paths with their streaks
  */
-export async function getLearningPathsWithStreaks(userId: string = 'default-user') {
+export async function getLearningPathsWithStreaks(userId: string) {
     try {
         const learningPaths = await prisma.learningPath.findMany({
             where: { userId },
@@ -19,7 +19,7 @@ export async function getLearningPathsWithStreaks(userId: string = 'default-user
 /**
  * Get technical courses with their streaks
  */
-export async function getTechnicalCoursesWithStreaks(userId: string = 'default-user') {
+export async function getTechnicalCoursesWithStreaks(userId: string) {
     try {
         const courses = await prisma.technicalCourse.findMany({
             where: { userId },

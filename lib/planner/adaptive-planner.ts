@@ -117,10 +117,6 @@ const SCORING_WEIGHTS = {
     cognitiveBalance: 0.20,
 }
 
-// High-priority keywords for automatic boost
-const GRADUATION_KEYWORDS = ['ibm', 'python', 'capstone', 'full stack', 'coursera', 'certification']
-const JAPAN_KEYWORDS = ['japanese', 'japan', 'renshuu', 'shinobi', 'gaijin']
-
 // ============================================================================
 // SCORING ENGINE
 // ============================================================================
@@ -182,27 +178,13 @@ function calculatePriorityScore(
     // Type bonus: CORE goals are higher priority
     if (goal.type === 'CORE') score += 20
 
-    // 🎓 GRADUATION BOOST: Goals related to your July 2026 graduation
-    // IBM Full Stack, Python Capstone - these are critical for your career
-    const goalNameLower = goal.name.toLowerCase()
-    const isGraduationGoal = GRADUATION_KEYWORDS.some(k => goalNameLower.includes(k))
-    if (isGraduationGoal) {
-        score += 25 // Major boost for graduation-critical goals
-    }
-
-    // 🗾 JAPAN BOOST: Japanese language for your post-graduation trip
-    const isJapanGoal = JAPAN_KEYWORDS.some(k => goalNameLower.includes(k))
-    if (isJapanGoal) {
-        score += 15 // Strong boost for Japanese
-    }
-
     // Deadline urgency (more urgent = higher score)
     if (goal.deadline) {
         const daysUntil = Math.floor((new Date(goal.deadline).getTime() - Date.now()) / 86400000)
         if (daysUntil < 0) score += 30 // Overdue!
         else if (daysUntil < 7) score += 20
         else if (daysUntil < 30) score += 10
-        else if (daysUntil < 90) score += 5 // Graduation is ~5 months away
+        else if (daysUntil < 90) score += 5
     }
 
     // If other goals have deadlines, this goal's relative priority decreases
@@ -527,7 +509,6 @@ export function generateAdaptivePlan(
         let order = preplacedBlocks.length
 
         // Get available DYNAMIC goals for this day (static goals already placed above)
-        // Special handling: prioritize Japanese as it's your 2nd priority
         let availableGoals = dynamicGoals.filter(sg => {
             const timesScheduled = scheduledGoals.get(sg.goal.id) || 0
             const prefersDay = sg.goal.preferredDays?.includes(dayOfWeek) ?? true
@@ -535,39 +516,23 @@ export function generateAdaptivePlan(
             return timesScheduled < maxTimes && (prefersDay || timesScheduled < maxTimes - 1)
         })
 
-        // Your priority: Graduation (CORE) > Japanese > other satellites
-        // Sort available goals: Japanese first if not scheduled enough
-        const japaneseScheduled = scheduledGoals.get(availableGoals.find(g => isJapaneseGoal(g.goal))?.goal.id || '') || 0
-
-        if (japaneseScheduled < 3) {
-            // Sort: Japanese first, then by weight
-            availableGoals.sort((a, b) => {
-                const aIsJapan = isJapaneseGoal(a.goal)
-                const bIsJapan = isJapaneseGoal(b.goal)
-                if (aIsJapan && !bIsJapan) return -1
-                if (!aIsJapan && bIsJapan) return 1
-                return b.finalWeight - a.finalWeight
-            })
-        }
+        // Sort by final weight (highest priority first)
+        availableGoals.sort((a, b) => b.finalWeight - a.finalWeight)
 
         // PRIMARY BLOCK: Highest weighted goal
         if (availableGoals.length > 0 && dayMinutes < config.dailyMinutes) {
             const primary = availableGoals[0]
             const load = primary.cognitiveLoadScore
-            const isJapanese = isJapaneseGoal(primary.goal)
 
             // Smart load management: Don't stack 2 HEAVY goals on same day
-            // Leave room for Japanese (your 2nd priority)
             const alreadyHasHeavy = dayBlocks.some(b => b.cognitiveLoad >= 7)
-            if (alreadyHasHeavy && primary.cognitiveLoadScore >= 7 && !isJapanese) {
-                // Skip this heavy goal, try to fit Japanese instead
-                // Move Japanese to primary if available
-                const japaneseIdx = availableGoals.findIndex(g => isJapaneseGoal(g.goal))
-                if (japaneseIdx > 0) {
-                    // Swap Japanese to primary
-                    const temp = availableGoals[0]
-                    availableGoals[0] = availableGoals[japaneseIdx]
-                    availableGoals[japaneseIdx] = temp
+            if (alreadyHasHeavy && primary.cognitiveLoadScore >= 7) {
+                // Skip this heavy goal, try a lighter one instead
+                availableGoals = availableGoals.filter(g => g.cognitiveLoadScore < 7)
+                if (availableGoals.length === 0) {
+                    // No lighter goals available, skip this day
+                    previousDayLoad = dayLoad
+                    continue
                 }
             }
 
@@ -592,17 +557,12 @@ export function generateAdaptivePlan(
         }
 
         // SECONDARY BLOCKS: Fill remaining time with lighter tasks
-        // Allow Japanese even on heavy days since it's your 2nd priority
         for (let i = 1; i < availableGoals.length && i < 5; i++) {
             const sg = availableGoals[i]
             const load = sg.cognitiveLoadScore
 
-            // Allow Japanese (MEDIUM load) even on heavy days
-            const isJapanese = isJapaneseGoal(sg.goal)
-            const maxLoadToday = isJapanese ? config.maxCognitiveLoad + 3 : config.maxCognitiveLoad
-
             if (dayMinutes + (sg.goal.estimatedMinutes || 30) > config.dailyMinutes) break
-            if (dayLoad + load > maxLoadToday) break
+            if (dayLoad + load > config.maxCognitiveLoad) break
 
             const reasoning = generateBlockReasoning(sg, dayOfWeek, scheduledGoals, 'secondary')
             dayBlocks.push({
@@ -688,24 +648,13 @@ function getMaxScheduledTimes(
     totalGoals: number,
     intensity: 'light' | 'normal' | 'intense'
 ): number {
-    // Your priorities: CORE (graduation) > Japanese > other satellites
-    // Ensure Japanese gets at least 2-3 slots per week
-
+    // CORE goals get more slots per week, satellites get fewer
     if (goalType === 'CORE') {
         return intensity === 'light' ? 2 : intensity === 'normal' ? 3 : 4
     }
 
     // Satellite: normal = 2, intense = 3, light = 1
-    // But we'll boost this in the actual scheduling logic for Japanese
     return intensity === 'light' ? 1 : intensity === 'normal' ? 2 : 3
-}
-
-/**
- * Check if goal is Japanese (your 2nd priority after graduation)
- */
-function isJapaneseGoal(goal: Goal): boolean {
-    const name = goal.name.toLowerCase()
-    return name.includes('japanese') || name.includes('japan')
 }
 
 function shouldBeRecoveryDay(

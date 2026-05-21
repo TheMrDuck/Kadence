@@ -406,13 +406,13 @@ export async function generateWeeklyAdaptationAdvice(userId: string): Promise<{
 // MAIN FUNCTION FOR TESTING
 // ============================================================================
 
-export async function runLifecycleAnalysis(userId: string = 'default-user'): Promise<LifecycleReport> {
+export async function runLifecycleAnalysis(userId: string): Promise<LifecycleReport> {
     return analyzeAndSuggest(userId)
 }
 
 // Run if called directly
 if (require.main === module) {
-    runLifecycleAnalysis()
+    runLifecycleAnalysis('default-user')
         .then(report => {
             console.log('📊 LIFECYCLE ANALYSIS')
             console.log('='.repeat(50))

@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 /**
  * Get all habits for a user
  */
-export async function getHabits(userId: string = 'default-user') {
+export async function getHabits(userId: string) {
     try {
         const habits = await prisma.habit.findMany({
             where: { userId },

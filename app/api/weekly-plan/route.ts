@@ -227,11 +227,18 @@ export async function POST(request: NextRequest) {
         // Build performance context from last week
         const performance = await buildPerformanceContext(userId)
 
+        // Get user settings for rest days
+        const settings = await prisma.userSettings.findUnique({
+            where: { userId },
+            select: { restDays: true },
+        })
+        const restDays = settings?.restDays || ['Friday']
+
         // Generate adaptive plan
         const adaptivePlan = generateAdaptivePlan(goals, performance, {
             timeAvailable,
             energy,
-            restDays: ['Sunday']
+            restDays
         })
 
         // Convert to legacy format for database compatibility

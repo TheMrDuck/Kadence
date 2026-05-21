@@ -3,6 +3,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { TodoItem } from '@/types'
+import { GripVertical, Trash2 } from 'lucide-react'
 
 interface SortableTodoItemProps {
     todo: TodoItem
@@ -26,101 +27,91 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
         opacity: isDragging ? 0.5 : 1,
     }
 
+    const priorityColors = {
+        high: 'text-red-500',
+        medium: 'text-amber-500',
+        low: 'text-emerald-500',
+    }
+
     return (
         <div
             ref={setNodeRef}
             style={style}
             {...attributes}
-            className={`p-4 rounded-xl border transition-all duration-300 hover:scale-[1.01] bg-card border-l-4 border-l-primary border-y-border border-r-border shadow-sm group`}
+            className="flex items-start gap-3 py-3 px-1 border-b border-border/30 last:border-0 group"
         >
-            <div className="flex items-start gap-3">
-                {/* Drag Handle */}
-                <div
-                    {...listeners}
-                    className="mt-1.5 text-muted-foreground/30 hover:text-foreground cursor-grab active:cursor-grabbing touch-none"
-                    title="Drag to reorder"
-                >
-                    ⋮⋮
-                </div>
-
-                <input
-                    type="checkbox"
-                    checked={todo.isCompleted}
-                    onChange={() => onToggle(todo.id, todo.isCompleted)}
-                    className="mt-1 w-5 h-5 rounded border-input bg-input checked:bg-primary cursor-pointer"
-                />
-                <div className="flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <h3
-                            className={`font-semibold text-foreground ${todo.isCompleted ? 'line-through text-muted-foreground' : ''
-                                }`}
-                        >
-                            {todo.title}
-                        </h3>
-                        {/* Priority Badge */}
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider ${todo.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
-                            todo.priority === 'low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
-                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
-                            }`}>
-                            {todo.priority}
-                        </span>
-                        {/* Recurring Badge */}
-                        {todo.isRecurring && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                                🔄 {todo.recurrenceType}
-                            </span>
-                        )}
-                    </div>
-
-                    {todo.description && (
-                        <div className="mt-1">
-                            <p
-                                className={`text-sm text-muted-foreground ${todo.isCompleted ? 'line-through' : ''
-                                    }`}
-                            >
-                                {todo.description.replace(/#[\w-]+/g, '').trim()}
-                            </p>
-                            {/* Tags */}
-                            {(todo.description.match(/#[\w-]+/g) || []).length > 0 && (
-                                <div className="flex gap-1 mt-2 flex-wrap">
-                                    {(todo.description.match(/#[\w-]+/g) || []).map((tag, i) => (
-                                        <span key={i} className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-md font-medium">
-                                            {tag}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    )}
-                    {todo.completedAt && (
-                        <p className="text-xs text-green-600 dark:text-green-400 mt-2">
-                            Completed: {new Date(todo.completedAt).toLocaleDateString()}
-                        </p>
-                    )}
-                    {/* Due Date */}
-                    {todo.dueDate && !todo.isCompleted && (
-                        <p className={`text-xs mt-2 flex items-center gap-1 ${
-                            new Date(todo.dueDate) < new Date()
-                                ? 'text-red-600 dark:text-red-400 font-semibold'
-                                : new Date(todo.dueDate) <= new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
-                                    ? 'text-orange-500 dark:text-orange-400'
-                                : 'text-muted-foreground'
-                        }`}>
-                            <span>📅</span>
-                            Due: {new Date(todo.dueDate).toLocaleDateString()}
-                            {new Date(todo.dueDate) < new Date() && <span className="ml-1">(Overdue!)</span>}
-                        </p>
-                    )}
-                </div>
-                <button
-                    onClick={() => onDelete(todo.id)}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    className="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors p-1"
-                    title="Delete task"
-                >
-                    🗑️
-                </button>
+            {/* Drag Handle */}
+            <div
+                {...listeners}
+                className="mt-0.5 text-muted-foreground/20 hover:text-muted-foreground/50 cursor-grab active:cursor-grabbing touch-none flex-shrink-0"
+                title="Drag to reorder"
+            >
+                <GripVertical size={14} />
             </div>
+
+            {/* Checkbox */}
+            <button
+                onClick={() => onToggle(todo.id, todo.isCompleted)}
+                className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded-sm border flex items-center justify-center transition-colors
+                    ${todo.isCompleted
+                        ? 'bg-primary border-primary text-primary-foreground'
+                        : 'border-muted-foreground/30 hover:border-primary/50'
+                    }`}
+            >
+                {todo.isCompleted && (
+                    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                        <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                )}
+            </button>
+
+            {/* Content */}
+            <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                        className={`text-sm ${todo.isCompleted ? 'line-through text-muted-foreground/60' : 'text-foreground'}`}
+                    >
+                        {todo.title}
+                    </span>
+                    <span className={`text-[10px] tabular-mono ${priorityColors[todo.priority as keyof typeof priorityColors] || 'text-muted-foreground'}`}>
+                        {todo.priority}
+                    </span>
+                    {todo.isRecurring && (
+                        <span className="text-[10px] text-muted-foreground tabular-mono">
+                            {todo.recurrenceType}
+                        </span>
+                    )}
+                </div>
+
+                {todo.description && (
+                    <p className={`text-xs text-muted-foreground mt-0.5 ${todo.isCompleted ? 'line-through' : ''}`}>
+                        {todo.description.replace(/#[\w-]+/g, '').trim()}
+                    </p>
+                )}
+
+                {todo.dueDate && !todo.isCompleted && (
+                    <p className={`text-xs mt-1 tabular-mono ${
+                        new Date(todo.dueDate) < new Date()
+                            ? 'text-red-500'
+                            : new Date(todo.dueDate) <= new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
+                                ? 'text-amber-500'
+                                : 'text-muted-foreground/60'
+                    }`}>
+                        {new Date(todo.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {new Date(todo.dueDate) < new Date() && ' · overdue'}
+                    </p>
+                )}
+            </div>
+
+            {/* Delete */}
+            <button
+                onClick={() => onDelete(todo.id)}
+                onPointerDown={(e) => e.stopPropagation()}
+                className="text-muted-foreground/20 hover:text-red-500 transition-colors p-1 flex-shrink-0 opacity-0 group-hover:opacity-100"
+                title="Delete task"
+            >
+                <Trash2 size={14} />
+            </button>
         </div>
     )
 }

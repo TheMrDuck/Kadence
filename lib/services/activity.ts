@@ -11,7 +11,7 @@ interface ActivityData {
 /**
  * Get activity history for contribution graph
  */
-export async function getActivityHistory(userId: string = 'default-user'): Promise<ActivityData[]> {
+export async function getActivityHistory(userId: string): Promise<ActivityData[]> {
     try {
         const allLogs = await prisma.activityLog.findMany({
             where: { userId },

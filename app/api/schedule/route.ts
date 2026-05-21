@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { format } from 'date-fns'
 import { getSchedule } from '@/lib/data'
 import { requireAuth } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 
 export const dynamic = 'force-dynamic'
-
-const UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
 
 export async function GET(request: NextRequest) {
     try {

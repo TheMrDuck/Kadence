@@ -33,6 +33,8 @@ const TIMEZONES = [
     { value: 'Australia/Sydney', label: 'Sydney (AEST)', offset: '+11' },
 ]
 
+const DAYS_OF_WEEK = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+
 export default function SettingsPage() {
     const [pin, setPin] = useState('')
     const [pomodoroWork, setPomodoroWork] = useState(25)
@@ -40,6 +42,8 @@ export default function SettingsPage() {
     const [syncInterval, setSyncInterval] = useState(30)
     const [notificationSound, setNotificationSound] = useState('bell')
     const [timezone, setTimezone] = useState('')
+    const [universityDays, setUniversityDays] = useState<string[]>(['Saturday', 'Sunday', 'Monday', 'Tuesday'])
+    const [restDays, setRestDays] = useState<string[]>(['Friday'])
 
     const [notificationsEnabled, setNotificationsEnabled] = useState(false)
     const [dailyReminder, setDailyReminder] = useState(true)
@@ -61,6 +65,8 @@ export default function SettingsPage() {
                     setPomodoroBreak(data.data.pomodoroBreak || 5)
                     setSyncInterval(data.data.syncInterval || 30)
                     setNotificationSound(data.data.notificationSound || 'bell')
+                    if (data.data.universityDays) setUniversityDays(data.data.universityDays)
+                    if (data.data.restDays) setRestDays(data.data.restDays)
                 }
             })
             .finally(() => setLoading(false))
@@ -114,6 +120,8 @@ export default function SettingsPage() {
                     pomodoroBreak,
                     syncInterval,
                     notificationSound,
+                    universityDays,
+                    restDays,
                 })
             })
             if (res.ok) {
@@ -285,6 +293,38 @@ export default function SettingsPage() {
         }
     }
 
+    const toggleDay = (list: string[], setList: (v: string[]) => void, day: string) => {
+        if (list.includes(day)) {
+            if (list.length > 1) {
+                setList(list.filter(d => d !== day))
+            }
+        } else {
+            setList([...list, day])
+        }
+    }
+
+    const DaySelector = ({ label, description, days, setDays }: { label: string; description: string; days: string[]; setDays: (v: string[]) => void }) => (
+        <div>
+            <label className="block text-sm font-medium mb-2">{label}</label>
+            <p className="text-xs text-muted-foreground mb-3">{description}</p>
+            <div className="flex flex-wrap gap-2">
+                {DAYS_OF_WEEK.map(day => (
+                    <button
+                        key={day}
+                        onClick={() => toggleDay(days, setDays, day)}
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+                            days.includes(day)
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
+                        }`}
+                    >
+                        {day.slice(0, 3)}
+                    </button>
+                ))}
+            </div>
+        </div>
+    )
+
     const handleLogout = async () => {
         if (!confirm('Are you sure you want to logout?')) {
             return
@@ -442,6 +482,27 @@ export default function SettingsPage() {
                     <p className="text-xs text-muted-foreground mt-1">
                         How often to check for updates from other devices
                     </p>
+                </div>
+            </div>
+
+            {/* Schedule Settings */}
+            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    📅 Schedule Settings
+                </h2>
+                <DaySelector
+                    label="University Days"
+                    description="Days when you have university classes. Schedule section will only show on these days."
+                    days={universityDays}
+                    setDays={setUniversityDays}
+                />
+                <div className="mt-4">
+                    <DaySelector
+                        label="Rest Days"
+                        description="Days when no study goals are scheduled. Use these for recovery and personal time."
+                        days={restDays}
+                        setDays={setRestDays}
+                    />
                 </div>
             </div>
 

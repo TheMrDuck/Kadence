@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 /**
  * Get todos with optional filter
  */
-export async function getTodos(userId: string = 'default-user', filter: string = 'active') {
+export async function getTodos(userId: string, filter: string = 'active') {
     try {
         const where: { userId: string; isCompleted?: boolean } = { userId }
 

@@ -1,17 +1,24 @@
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
-import { UNIVERSITY_DAYS } from '@/lib/constants'
+
+const DEFAULT_UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
 
 /**
  * Get schedule for a specific day (defaults to today)
  */
-export async function getSchedule(userId: string = 'default-user') {
+export async function getSchedule(userId: string) {
     try {
         const now = new Date()
         const dayOfWeek = format(now, 'EEEE')
 
-        // Type assertion to check inclusion in readonly array
-        if (!(UNIVERSITY_DAYS as readonly string[]).includes(dayOfWeek)) {
+        const settings = await prisma.userSettings.findUnique({
+            where: { userId },
+            select: { universityDays: true },
+        })
+
+        const universityDays = settings?.universityDays || DEFAULT_UNIVERSITY_DAYS
+
+        if (!universityDays.includes(dayOfWeek)) {
             return {
                 items: [],
                 dayOfWeek,
@@ -37,7 +44,7 @@ export async function getSchedule(userId: string = 'default-user') {
 /**
  * Get all schedule items for all days
  */
-export async function getAllScheduleItems(userId: string = 'default-user') {
+export async function getAllScheduleItems(userId: string) {
     try {
         const items = await prisma.scheduleItem.findMany({
             where: { userId },

@@ -5,7 +5,7 @@ import { Exam } from '@/types'
 /**
  * Get exams with countdown days
  */
-export async function getExamsWithCountdown(userId: string = 'default-user') {
+export async function getExamsWithCountdown(userId: string) {
     try {
         const now = startOfDay(new Date())
 

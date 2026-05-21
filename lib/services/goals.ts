@@ -6,8 +6,6 @@ import { prisma } from '@/lib/prisma'
 import { Goal, GoalWithSubGoals, GoalType, CognitiveLoad, GoalStatus, ProgressType } from '@/types'
 import { checkAndResetStreak, calculateStreak } from '@/lib/streak-calculator'
 
-const DEFAULT_USER_ID = 'default-user'
-
 /**
  * Check and reset goal streaks if they've gone stale (>1 day gap)
  * Uses centralized streak-calculator service
@@ -33,7 +31,7 @@ async function checkAndResetGoalStreaks(goals: { id: string; lastWorkedAt: Date 
 /**
  * Get all goals for a user
  */
-export async function getGoals(userId: string = DEFAULT_USER_ID, status?: GoalStatus): Promise<GoalWithSubGoals[]> {
+export async function getGoals(userId: string, status?: GoalStatus): Promise<GoalWithSubGoals[]> {
     const goals = await prisma.goal.findMany({
         where: { userId, ...(status && { status }) },
         include: { subGoals: { orderBy: { order: 'asc' } } },
@@ -52,7 +50,7 @@ export async function getGoals(userId: string = DEFAULT_USER_ID, status?: GoalSt
 /**
  * Get active goals only
  */
-export async function getActiveGoals(userId: string = DEFAULT_USER_ID): Promise<Goal[]> {
+export async function getActiveGoals(userId: string): Promise<Goal[]> {
     const goals = await prisma.goal.findMany({
         where: { userId, status: 'ACTIVE' },
         orderBy: [{ type: 'asc' }, { createdAt: 'asc' }],
@@ -79,7 +77,7 @@ export async function getGoalById(goalId: string): Promise<GoalWithSubGoals | nu
  * Create a new goal
  */
 export async function createGoal(data: {
-    userId?: string
+    userId: string
     name: string
     description?: string
     category?: string
@@ -93,11 +91,9 @@ export async function createGoal(data: {
     estimatedMinutes?: number
     deadline?: Date
 }): Promise<Goal> {
-    const userId = data.userId || DEFAULT_USER_ID
-
     return prisma.goal.create({
         data: {
-            userId,
+            userId: data.userId,
             name: data.name,
             description: data.description,
             category: data.category,
@@ -211,7 +207,7 @@ export async function deleteGoal(goalId: string): Promise<void> {
 /**
  * Get week template for user
  */
-export async function getWeekTemplate(userId: string = DEFAULT_USER_ID) {
+export async function getWeekTemplate(userId: string) {
     const template = await prisma.weekTemplate.findFirst({
         where: { userId, isActive: true },
     })
@@ -222,7 +218,7 @@ export async function getWeekTemplate(userId: string = DEFAULT_USER_ID) {
  * Update week template
  */
 export async function updateWeekTemplate(
-    userId: string = DEFAULT_USER_ID,
+    userId: string,
     structure: Record<string, { primary?: string | null; secondary?: string | null; recovery?: string | null }>
 ) {
     return prisma.weekTemplate.upsert({

@@ -20,7 +20,7 @@ interface DailyStreakCardProps {
     userId?: string
 }
 
-export function DailyStreakCard({ userId = 'default-user' }: DailyStreakCardProps) {
+export function DailyStreakCard({ userId }: DailyStreakCardProps) {
     const [streak, setStreak] = useState<DailyStreakData | null>(null)
     const [todayProgress, setTodayProgress] = useState<TodayProgress | null>(null)
     const [loading, setLoading] = useState(true)
@@ -46,71 +46,78 @@ export function DailyStreakCard({ userId = 'default-user' }: DailyStreakCardProp
 
     if (loading) {
         return (
-            <div className="bg-card rounded-xl border border-border p-4 animate-pulse">
-                <div className="h-16 bg-muted rounded-lg"></div>
+            <div className="animate-pulse">
+                <div className="h-20 bg-muted/50 rounded-md"></div>
             </div>
         )
     }
 
     const progress = todayProgress?.completionRate || 0
     const isComplete = progress >= 1
+    const currentStreak = streak?.currentStreak || 0
+    const longestStreak = streak?.longestStreak || 0
 
     return (
-        <div className="bg-card rounded-xl border border-border p-4">
-            <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                    <span className="text-2xl">{streak?.currentStreak && streak.currentStreak > 0 ? '🔥' : '💤'}</span>
-                    <div>
-                        <p className="text-lg font-bold">
-                            {streak?.currentStreak || 0} day streak
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                            Best: {streak?.longestStreak || 0} days
-                        </p>
-                    </div>
+        <div className="flex items-center gap-6">
+            {/* Streak Number */}
+            <div className="flex-shrink-0 text-center">
+                <div className={`font-serif text-5xl tabular-mono ${currentStreak > 0 ? 'fire-glow text-primary' : 'text-muted-foreground'}`}>
+                    {currentStreak}
                 </div>
-                {isComplete && (
-                    <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="text-green-500 text-sm font-medium"
-                    >
-                        ✓ Complete!
-                    </motion.div>
-                )}
-            </div>
-
-            {/* Progress bar */}
-            <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">
-                        Today&apos;s progress
-                    </span>
-                    <span className="font-medium">
-                        {todayProgress?.tasksCompleted || 0} / {todayProgress?.totalTasks || 0}
-                    </span>
-                </div>
-                <div className="h-3 bg-muted rounded-full overflow-hidden">
-                    <motion.div
-                        className={`h-full rounded-full ${
-                            isComplete 
-                                ? 'bg-green-500' 
-                                : progress >= 0.5 
-                                    ? 'bg-amber-500' 
-                                    : 'bg-primary'
-                        }`}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(progress * 100, 100)}%` }}
-                        transition={{ duration: 0.5, ease: 'easeOut' }}
-                    />
-                </div>
-                <p className="text-xs text-muted-foreground text-center">
-                    {isComplete 
-                        ? 'Great job! You completed your daily plan.' 
-                        : `${Math.round(progress * 100)}% complete - keep going!`
-                    }
+                <p className="text-xs text-muted-foreground mt-0.5">
+                    {currentStreak === 1 ? 'day' : 'days'}
                 </p>
             </div>
+
+            {/* Divider */}
+            <div className="w-px h-12 bg-border" />
+
+            {/* Progress */}
+            <div className="flex-1 min-w-0">
+                <div className="flex items-baseline justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">Today</span>
+                    <span className="font-mono text-sm tabular-mono text-foreground">
+                        {todayProgress?.tasksCompleted || 0}<span className="text-muted-foreground">/{todayProgress?.totalTasks || 0}</span>
+                    </span>
+                </div>
+
+                {/* Progress bar — ink fill style */}
+                <div className="h-2 bg-muted/50 rounded-full overflow-hidden">
+                    <motion.div
+                        className="h-full rounded-full ink-fill"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(progress * 100, 100)}%` }}
+                        transition={{ duration: 0.6, ease: 'easeOut' }}
+                    />
+                </div>
+
+                <div className="flex items-center justify-between mt-2">
+                    <p className="text-xs text-muted-foreground">
+                        {isComplete
+                            ? 'All done.'
+                            : `${Math.round(progress * 100)}%`}
+                    </p>
+                    {longestStreak > 0 && (
+                        <p className="text-xs text-muted-foreground">
+                            Best: {longestStreak}
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            {/* Complete Badge */}
+            {isComplete && (
+                <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                    className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center"
+                >
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <path d="M2 7L5.5 10.5L12 3.5" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                </motion.div>
+            )}
         </div>
     )
 }

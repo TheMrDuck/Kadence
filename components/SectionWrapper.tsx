@@ -42,7 +42,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
     }
 
     const sectionIndex = order.indexOf(sortId)
-    const animationDelay = mounted ? Math.min(sectionIndex * 50, 300) : 0
+    const animationDelay = mounted ? Math.min(sectionIndex * 80, 400) : 0
 
     return (
         <ErrorBoundary
@@ -50,7 +50,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                 <div className="section-card p-6">
                     <div className="text-center">
                         <span className="text-4xl mb-4 block">⚠️</span>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
+                        <h3 className="font-serif text-lg text-foreground mb-2">
                             {title || 'Section'} Error
                         </h3>
                         <p className="text-muted-foreground text-sm mb-4">
@@ -58,7 +58,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                         </p>
                         <button
                             onClick={() => window.location.reload()}
-                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium transition-colors"
+                            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-sans text-sm font-medium transition-colors"
                         >
                             Refresh
                         </button>
@@ -66,8 +66,8 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                 </div>
             }
         >
-            <div 
-                ref={setNodeRef} 
+            <div
+                ref={setNodeRef}
                 style={{ ...style, animationDelay: `${animationDelay}ms` }}
                 className={`
                     section-card transition-all duration-200
@@ -76,27 +76,28 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                 `}
                 data-section-id={sortId}
             >
-                {/* Section Header */}
+                {/* Section Header — Editorial Style */}
                 {title && (
-                    <div className="px-4 py-3 border-b border-border/40 bg-card/30">
-                        <div className="flex items-center justify-between">
-                            <h2 className="font-semibold text-sm text-foreground/90 tracking-tight">
-                                {title}
-                            </h2>
-                            {isUnlocked && (
-                                <span
-                                    {...attributes}
-                                    {...listeners}
-                                    className="cursor-grab text-muted-foreground/50 hover:text-muted-foreground p-1 -m-1 rounded transition-colors"
-                                    title="Drag to reorder"
-                                >
-                                    <GripVertical size={14} />
-                                </span>
-                            )}
-                        </div>
+                    <div className="px-4 py-2.5 flex items-center justify-between">
+                        <h2 className="font-serif text-base text-foreground/90 italic">
+                            {title}
+                        </h2>
+                        {isUnlocked && (
+                            <span
+                                {...attributes}
+                                {...listeners}
+                                className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground p-1 -m-1 rounded transition-colors"
+                                title="Drag to reorder"
+                            >
+                                <GripVertical size={14} />
+                            </span>
+                        )}
                     </div>
                 )}
-                
+
+                {/* Decorative Rule */}
+                {title && <div className="rule-line mx-4" />}
+
                 {/* Section Content */}
                 <div className={title ? 'p-4' : ''}>
                     {children}

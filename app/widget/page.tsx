@@ -3,11 +3,15 @@ import {
     getTodos,
     getHabits
 } from '@/lib/data'
+import { getUserIdFromCookies } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 export default async function WidgetPage() {
-    const userId = 'default-user'
+    const { userId } = await getUserIdFromCookies()
+    if (!userId) {
+        return <div className="min-h-screen bg-background text-foreground flex items-center justify-center">Please log in to view your widget</div>
+    }
 
     const [prayerTimes, todos, habits] = await Promise.all([
         getPrayerTimes(),

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import confetti from 'canvas-confetti'
 import { toast } from 'sonner'
+import { X, Check } from 'lucide-react'
 
 interface Quest {
     id: string
@@ -24,25 +25,11 @@ interface QuestCardProps {
     onDismiss?: (questId: string) => void
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-    focus: 'bg-blue-500/20 text-blue-400',
-    health: 'bg-green-500/20 text-green-400',
-    learning: 'bg-purple-500/20 text-purple-400',
-    social: 'bg-orange-500/20 text-orange-400',
-}
-
-const DIFFICULTY_COLORS: Record<string, { bg: string; text: string }> = {
-    easy: { bg: 'bg-green-500/20', text: 'text-green-400' },
-    medium: { bg: 'bg-yellow-500/20', text: 'text-yellow-400' },
-    hard: { bg: 'bg-red-500/20', text: 'text-red-400' },
-}
-
 export default function QuestCard({ quest, onComplete, onDismiss }: QuestCardProps) {
     const [isCompleting, setIsCompleting] = useState(false)
 
     const handleDismiss = async () => {
         if (!onDismiss) return
-        
         try {
             await fetch(`/api/quests?id=${quest.id}`, { method: 'DELETE' })
             onDismiss(quest.id)
@@ -55,45 +42,23 @@ export default function QuestCard({ quest, onComplete, onDismiss }: QuestCardPro
 
     const handleComplete = async () => {
         if (isCompleting || quest.isComplete) return
-
         setIsCompleting(true)
         try {
             const response = await fetch('/api/quests', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'complete',
-                    questId: quest.id,
-                }),
+                body: JSON.stringify({ action: 'complete', questId: quest.id }),
             })
-
             const data = await response.json()
-
             if (data.success) {
-                // Trigger confetti for completion
-                confetti({
-                    particleCount: 50,
-                    spread: 60,
-                    origin: { y: 0.7 },
-                })
-
-                toast.success(`+${quest.xpReward} XP earned!`, {
-                    description: quest.title,
-                })
-
+                confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
+                toast.success(`+${quest.xpReward} XP`)
                 if (data.data.questComplete) {
                     setTimeout(() => {
-                        confetti({
-                            particleCount: 100,
-                            spread: 100,
-                            origin: { y: 0.6 },
-                        })
-                        toast.success('🏆 Mastery Quest Complete!', {
-                            description: 'You\'ve earned a badge!',
-                        })
+                        confetti({ particleCount: 100, spread: 100, origin: { y: 0.6 } })
+                        toast.success('Mastery Quest Complete!')
                     }, 500)
                 }
-
                 onComplete?.(quest.id, quest.xpReward)
             } else {
                 toast.error(data.error || 'Failed to complete quest')
@@ -106,91 +71,45 @@ export default function QuestCard({ quest, onComplete, onDismiss }: QuestCardPro
         }
     }
 
-    const categoryColor = CATEGORY_COLORS[quest.category || 'learning']
-    const difficultyStyle = DIFFICULTY_COLORS[quest.difficulty] || DIFFICULTY_COLORS.medium
-
     return (
-        <div
-            className={`relative bg-card rounded-xl p-4 border transition-all ${
-                quest.isComplete
-                    ? 'border-green-500/50 bg-green-500/5'
-                    : 'border-border hover:border-primary/50'
-            }`}
-        >
-            {/* Header */}
-            <div className="flex items-start justify-between mb-2">
-                <div className="flex items-center gap-2">
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${quest.type === 'daily' ? 'bg-primary/20 text-primary' : 'bg-amber-500/20 text-amber-400'}`}>
-                        {quest.type === 'daily' ? '📅 Daily' : '🏆 Mastery'}
-                    </span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${categoryColor}`}>
-                        {quest.category}
-                    </span>
+        <div className={`py-2.5 border-b border-border/30 last:border-0 ${quest.isComplete ? 'opacity-50' : ''}`}>
+            <div className="flex items-start justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                        <span className={`text-xs tabular-mono ${quest.type === 'daily' ? 'text-primary' : 'text-amber-500'}`}>
+                            {quest.type === 'daily' ? 'daily' : 'mastery'}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground tabular-mono">{quest.difficulty}</span>
+                    </div>
+                    <p className={`text-sm ${quest.isComplete ? 'line-through text-muted-foreground/60' : 'text-foreground'}`}>
+                        {quest.title}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                        <span className="text-xs text-muted-foreground tabular-mono">
+                            {quest.progress}/{quest.targetCount}
+                        </span>
+                        <span className="text-xs text-amber-500 tabular-mono">+{quest.xpReward} XP</span>
+                    </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={handleDismiss}
-                        className="text-muted-foreground hover:text-foreground text-xs p-1 rounded hover:bg-secondary/50"
-                        title="Dismiss quest"
-                    >
-                        ✕
+                <div className="flex gap-1 flex-shrink-0">
+                    {!quest.isComplete && (
+                        <button
+                            onClick={handleComplete}
+                            disabled={isCompleting}
+                            className="p-1 text-muted-foreground/40 hover:text-emerald-500 transition-colors"
+                        >
+                            {isCompleting ? (
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3"><animateTransform attributeName="transform" type="rotate" from="0 7 7" to="360 7 7" dur="0.8s" repeatCount="indefinite"/></circle></svg>
+                            ) : (
+                                <Check size={14} />
+                            )}
+                        </button>
+                    )}
+                    <button onClick={handleDismiss} className="p-1 text-muted-foreground/20 hover:text-red-500 transition-colors">
+                        <X size={12} />
                     </button>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${difficultyStyle.bg} ${difficultyStyle.text}`}>
-                        {quest.difficulty}
-                    </span>
                 </div>
             </div>
-
-            {/* Title & Description */}
-            <h4 className="font-semibold text-sm mb-1">{quest.title}</h4>
-            {quest.description && (
-                <p className="text-xs text-muted-foreground mb-3">{quest.description}</p>
-            )}
-
-            {/* Progress */}
-            <div className="mb-3">
-                <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span className="font-medium">
-                        {quest.progress}/{quest.targetCount}
-                    </span>
-                </div>
-                <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                    <div
-                        className={`h-full transition-all duration-300 ${
-                            quest.isComplete ? 'bg-green-500' : 'bg-primary'
-                        }`}
-                        style={{ width: `${Math.min((quest.todayCompletions / quest.targetCount) * 100, 100)}%` }}
-                    />
-                </div>
-            </div>
-
-            {/* Footer */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1 text-sm">
-                    <span className="text-amber-500">⭐</span>
-                    <span className="font-bold text-amber-500">+{quest.xpReward} XP</span>
-                </div>
-
-                <button
-                    onClick={handleComplete}
-                    disabled={isCompleting || quest.isComplete}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                        quest.isComplete
-                            ? 'bg-green-500/20 text-green-400 cursor-default'
-                            : 'bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
-                    }`}
-                >
-                    {quest.isComplete ? '✓ Complete' : isCompleting ? '...' : 'Mark Done'}
-                </button>
-            </div>
-
-            {/* Complete badge */}
-            {quest.isComplete && (
-                <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">
-                    ✓
-                </div>
-            )}
         </div>
     )
 }

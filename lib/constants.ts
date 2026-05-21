@@ -2,9 +2,6 @@
  * Application-wide constants
  */
 
-// Days the user attends university
-export const UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday'] as const
-
 // Activity level thresholds for contribution graph
 export const ACTIVITY_LEVELS = {
     NONE: 0,
@@ -13,9 +10,6 @@ export const ACTIVITY_LEVELS = {
     HIGH: 5,     // 5-7 activities
     MAX: 8,      // 8+ activities
 } as const
-
-// Default user ID for single-user mode
-export const DEFAULT_USER_ID = 'default-user'
 
 // Priority levels for todos
 export const PRIORITIES = ['low', 'medium', 'high'] as const

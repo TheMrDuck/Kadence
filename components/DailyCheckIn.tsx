@@ -188,77 +188,60 @@ export default function DailyCheckIn() {
 
     return (
         <>
-            <div className="bg-card rounded-2xl p-5 border border-border">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold text-lg flex items-center gap-2">
-                        <span>📅</span> Daily Check-in
-                    </h3>
-                    <div className="flex items-center gap-2">
-                        <span className="text-2xl">🔥</span>
-                        <span className="font-bold text-lg">{streak}</span>
-                    </div>
+            <div>
+                <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs text-muted-foreground">Check-in</span>
+                    <span className={`text-sm tabular-mono ${streak > 0 ? 'text-amber-500 fire-glow' : 'text-muted-foreground'}`}>
+                        {streak}d
+                    </span>
                 </div>
 
                 {/* 7-day calendar */}
-                <div className="grid grid-cols-7 gap-1 mb-4">
+                <div className="grid grid-cols-7 gap-1 mb-3">
                     {last7Days.map((day) => (
                         <div
                             key={day.date}
-                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs
-                                ${day.checked 
-                                    ? 'bg-green-500 text-white' 
-                                    : day.isToday 
-                                        ? 'bg-primary/20 border-2 border-primary' 
-                                        : 'bg-secondary/50 text-muted-foreground'
+                            className={`aspect-square rounded-sm flex flex-col items-center justify-center text-[10px]
+                                ${day.checked
+                                    ? 'bg-primary text-primary-foreground'
+                                    : day.isToday
+                                        ? 'bg-primary/10 border border-primary/30'
+                                        : 'bg-muted/30 text-muted-foreground/50'
                                 }`}
                         >
-                            <span className="text-[10px]">{day.dayName}</span>
-                            <span className="font-bold">{day.dayNum}</span>
-                            {day.checked && <span className="text-sm">✓</span>}
+                            <span className="text-[8px] leading-none">{day.dayName.charAt(0)}</span>
+                            <span className="font-medium leading-none mt-0.5">{day.dayNum}</span>
                         </div>
                     ))}
                 </div>
-
-                {/* Motivational message */}
-                <p className="text-sm text-muted-foreground mb-4 text-center">
-                    {getMotivationalMessage()}
-                </p>
 
                 {/* Check-in button */}
                 <button
                     onClick={handleCheckIn}
                     disabled={todayChecked}
-                    className={`w-full py-3 px-6 rounded-xl font-bold text-lg transition-all duration-300 ${
+                    className={`w-full py-2 px-4 rounded-md text-sm font-medium transition-colors ${
                         todayChecked
-                            ? 'bg-green-500/20 text-green-400 cursor-default'
-                            : 'bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:scale-105 shadow-lg hover:shadow-green-500/25'
+                            ? 'bg-primary/10 text-primary cursor-default'
+                            : 'bg-primary text-primary-foreground hover:bg-primary/90'
                     }`}
                 >
-                    {todayChecked ? '✓ Checked In Today!' : '✅ Check In Today'}
+                    {todayChecked ? 'Checked in' : 'Check in'}
                 </button>
 
-                {!todayChecked && (
-                    <p className="text-xs text-muted-foreground mt-2 text-center">
-                        Check in daily to maintain your streak!
-                    </p>
-                )}
-
                 {/* Mood Selector */}
-                <div className="mt-4 pt-4 border-t border-border">
+                <div className="mt-3 pt-3 border-t border-border/30">
                     {!todayMood ? (
                         <>
                             <button
                                 onClick={() => setShowMoodSelector(!showMoodSelector)}
-                                className="w-full flex items-center justify-between text-sm text-muted-foreground hover:text-foreground transition-colors"
+                                className="w-full flex items-center justify-between text-xs text-muted-foreground hover:text-foreground transition-colors"
                             >
-                                <span className="flex items-center gap-2">
-                                    <span>🧠</span> How are you feeling today?
-                                </span>
+                                <span>How are you feeling?</span>
                                 <span>{showMoodSelector ? '▲' : '▼'}</span>
                             </button>
-                            
+
                             {showMoodSelector && (
-                                <div className="mt-3 animate-fade-in">
+                                <div className="mt-2 animate-fade-in">
                                     <MoodSelector
                                         onMoodSelected={(mood) => {
                                             setTodayMood(mood)
@@ -271,19 +254,13 @@ export default function DailyCheckIn() {
                         </>
                     ) : (
                         <div className="flex items-center justify-between">
-                            <span className="text-sm text-muted-foreground flex items-center gap-2">
-                                <span>Today&apos;s mood:</span>
-                                <span className="text-xl">
-                                    {MOODS[todayMood - 1].emoji}
-                                </span>
+                            <span className="text-xs text-muted-foreground flex items-center gap-1.5">
+                                <span>{MOODS[todayMood - 1].emoji}</span>
                                 <span>{MOODS[todayMood - 1].label}</span>
                             </span>
                             <button
-                                onClick={() => {
-                                    setTodayMood(null)
-                                    setShowMoodSelector(true)
-                                }}
-                                className="text-xs text-muted-foreground hover:text-foreground"
+                                onClick={() => { setTodayMood(null); setShowMoodSelector(true) }}
+                                className="text-[10px] text-muted-foreground hover:text-foreground"
                             >
                                 Change
                             </button>

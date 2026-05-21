@@ -21,6 +21,7 @@ import { ReorderProvider } from '@/components/ReorderProvider'
 import SectionWrapper from '@/components/SectionWrapper'
 import DashboardGrid from '@/components/DashboardGrid'
 import { DailyStreakCard } from '@/components/DailyStreakCard'
+import DayArc from '@/components/DayArc'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,7 +29,6 @@ async function getTodaysBlocks(userId: string) {
     const now = new Date()
     const today = now.toLocaleDateString('en-US', { weekday: 'long' })
 
-    // Get current week's Monday (using UTC to match database storage)
     const day = now.getUTCDay()
     const daysToSubtract = day === 0 ? 6 : day - 1
     const weekStart = new Date(Date.UTC(
@@ -38,7 +38,6 @@ async function getTodaysBlocks(userId: string) {
         0, 0, 0, 0
     ))
 
-    // Use range query to handle timezone drift between server and client
     const rangeStart = new Date(weekStart)
     rangeStart.setUTCDate(rangeStart.getUTCDate() - 1)
     const rangeEnd = new Date(weekStart)
@@ -71,17 +70,14 @@ async function getTodaysBlocks(userId: string) {
 export default async function Home() {
     const { userId, authenticated } = await getUserIdFromCookies()
 
-    // Redirect to login if not authenticated
     if (!authenticated || !userId) {
         // For SSR fallback, show empty state
     }
 
-    // 1. Maintain Data Integrity (Reset streaks if needed) - only if authenticated
     if (userId) {
         await maintainStreaks(userId)
     }
 
-    // 2. Parallel data fetching
     const [
         scheduleItems,
         prayerTimes,
@@ -92,7 +88,7 @@ export default async function Home() {
         activeGoals,
     ] = await Promise.all([
         getAllScheduleItems(userId),
-        getPrayerTimes(),  // No userId - system-wide for all users
+        getPrayerTimes(),
         getExamsWithCountdown(userId),
         getTodos(userId),
         getHabits(userId),
@@ -100,42 +96,35 @@ export default async function Home() {
         getActiveGoals(userId),
     ])
 
-    const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
-    const formattedDate = new Date().toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-    })
+    const totalBlocks = todaysBlocks.length
+    const totalMinutes = todaysBlocks.reduce((sum: number, b: any) => sum + (b.estimatedMinutes || 60), 0)
 
     return (
         <ReorderProvider>
-            <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
-                <div className="max-w-6xl mx-auto space-y-6">
-                {/* Header with Learning OS branding */}
-                <header className="text-center mb-4 animate-fade-in">
-<div className="flex items-center justify-center gap-4">
-                        <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-                            Personal Learning OS
-                        </h1>
-                    </div>
-                    <p className="text-muted-foreground text-sm md:text-base mt-2">
-                        {today} · {formattedDate}
-                    </p>
-                </header>
+            <div className="max-w-6xl mx-auto space-y-8">
+                {/* Day Arc — Hero */}
+                <div className="pt-2">
+                    <DayArc
+                        completedBlocks={0}
+                        totalBlocks={totalBlocks}
+                        completedMinutes={0}
+                        totalMinutes={totalMinutes}
+                    />
+                </div>
 
-                {/* Learning OS Navigation */}
+                {/* Navigation */}
                 <div data-onboarding="nav">
                     <LearningOSNav />
                 </div>
 
-                {/* Today's Focus - Interactive Component */}
+                {/* Today's Focus */}
                 <SectionWrapper title="Today's Focus">
                     <div data-onboarding="today-focus">
                         <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
                     </div>
                 </SectionWrapper>
 
-                {/* Daily Streak Card */}
+                {/* Daily Streak */}
                 <SectionWrapper title="Daily Streak">
                     <DailyStreakCard />
                 </SectionWrapper>
@@ -145,71 +134,62 @@ export default async function Home() {
                     <ProgressInsights />
                 </SectionWrapper>
 
-                {/* New Features Showcase */}
-                <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl p-6 border border-blue-500/20">
-                    <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-                        <span>✨</span> New Features
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <Link href="/plans" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-blue-400/30 hover:border-blue-400 transition">
-                            <div className="text-xl mb-1">📚</div>
-                            <div className="text-sm font-medium text-foreground">8-Week Plan</div>
-                            <div className="text-xs text-muted-foreground">View curriculum & collaborate</div>
-                        </Link>
-                        <Link href="/collaborations" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-purple-400/30 hover:border-purple-400 transition">
-                            <div className="text-xl mb-1">👥</div>
-                            <div className="text-sm font-medium text-foreground">Collaborations</div>
-                            <div className="text-xs text-muted-foreground">Work with peers & compete</div>
-                        </Link>
-                        <Link href="/analytics" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-pink-400/30 hover:border-pink-400 transition">
-                            <div className="text-xl mb-1">📊</div>
-                            <div className="text-sm font-medium text-foreground">Analytics</div>
-                            <div className="text-xs text-muted-foreground">Track performance & trends</div>
-                        </Link>
-                        <Link href="/achievements" className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-amber-400/30 hover:border-amber-400 transition">
-                            <div className="text-xl mb-1">🏆</div>
-                            <div className="text-sm font-medium text-foreground">Achievements</div>
-                            <div className="text-xs text-muted-foreground">Unlock badges & tiers</div>
-                        </Link>
+                {/* Quick Links — Editorial Style */}
+                <div className="section-card p-5">
+                    <h3 className="font-serif text-base text-foreground/90 italic mb-4">Explore</h3>
+                    <div className="rule-line mb-4" />
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        {[
+                            { href: '/plans', label: '8-Week Plan', desc: 'Curriculum & collaboration' },
+                            { href: '/collaborations', label: 'Collaborations', desc: 'Work with peers' },
+                            { href: '/analytics', label: 'Analytics', desc: 'Performance & trends' },
+                            { href: '/achievements', label: 'Achievements', desc: 'Badges & tiers' },
+                        ].map(link => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className="group p-3 rounded-md border border-border/40 hover:border-primary/40 bg-secondary/30 hover:bg-secondary/50 transition-all"
+                            >
+                                <div className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                                    {link.label}
+                                </div>
+                                <div className="text-xs text-muted-foreground mt-0.5">
+                                    {link.desc}
+                                </div>
+                            </Link>
+                        ))}
                     </div>
-                    <div className="flex gap-2 mt-4 text-xs text-muted-foreground">
-                        <Link href="/social" className="text-primary hover:underline">
-                            👋 Meet users
-                        </Link>
-                        <span>•</span>
-                        <Link href="/leaderboard" className="text-primary hover:underline">
-                            🏅 Leaderboard
-                        </Link>
-                        <span>•</span>
-                        <Link href="/profile" className="text-primary hover:underline">
-                            👤 My Profile
-                        </Link>
+                    <div className="flex gap-3 mt-4 text-xs text-muted-foreground">
+                        <Link href="/social" className="text-primary hover:underline">Social</Link>
+                        <span className="text-border">·</span>
+                        <Link href="/leaderboard" className="text-primary hover:underline">Leaderboard</Link>
+                        <span className="text-border">·</span>
+                        <Link href="/profile" className="text-primary hover:underline">Profile</Link>
                     </div>
                 </div>
 
-                {/* Goals Overview */}
-                <div className="bg-secondary/30 rounded-2xl p-4 border border-border">
+                {/* Active Goals */}
+                <div className="section-card p-5">
                     <div className="flex justify-between items-center mb-3">
-                        <h3 className="font-semibold text-foreground flex items-center gap-2">
-                            <span>🎯</span> Active Goals
-                        </h3>
-                        <Link href="/goals" className="text-primary text-sm hover:underline">
+                        <h3 className="font-serif text-base text-foreground/90 italic">Active Goals</h3>
+                        <Link href="/goals" className="text-primary text-sm hover:underline font-sans">
                             View all →
                         </Link>
                     </div>
+                    <div className="rule-line mb-3" />
                     <div className="flex flex-wrap gap-2">
                         {activeGoals.slice(0, 6).map((goal: any) => (
                             <div
                                 key={goal.id}
-                                className={`px-3 py-1.5 rounded-full text-sm font-medium border
+                                className={`px-3 py-1.5 rounded-md text-sm border
                                     ${goal.type === 'CORE'
-                                        ? 'bg-blue-500/10 text-blue-400 border-blue-500/30'
-                                        : 'bg-purple-500/10 text-purple-400 border-purple-500/30'
+                                        ? 'bg-primary/10 text-primary border-primary/20'
+                                        : 'bg-secondary text-foreground/70 border-border/50'
                                     }`}
                             >
-                                {goal.type === 'CORE' ? '🎯' : '🛰️'} {goal.name}
+                                {goal.name}
                                 {goal.currentStreak > 0 && (
-                                    <span className="ml-1 text-amber-500">🔥{goal.currentStreak}</span>
+                                    <span className="ml-1 text-amber-500 fire-glow">{goal.currentStreak}</span>
                                 )}
                             </div>
                         ))}
@@ -221,7 +201,7 @@ export default async function Home() {
                     </div>
                 </div>
 
-{/* Main Grid - 2 columns on desktop */}
+                {/* Main Grid */}
                 <DashboardGrid
                     todos={todos}
                     scheduleItems={scheduleItems}
@@ -230,8 +210,6 @@ export default async function Home() {
                     examsData={examsData}
                 />
             </div>
-        </main>
         </ReorderProvider>
     )
 }
-

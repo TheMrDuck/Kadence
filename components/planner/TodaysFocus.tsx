@@ -269,24 +269,22 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     }
 
     return (
-        <div className="bg-gradient-to-br from-primary/10 to-secondary/30 rounded-2xl p-6 border border-primary/20">
+        <div>
             {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
                 <div>
-                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-                        <span className="text-2xl">🎯</span>
+                    <h2 className="font-serif text-xl text-foreground flex items-center gap-2">
                         Today&apos;s Focus
-                        {/* Sync indicator */}
                         {isSyncing && (
                             <span className="text-xs text-muted-foreground animate-sync-pulse ml-2">
-                                ↻ syncing
+                                syncing
                             </span>
                         )}
                     </h2>
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-muted-foreground text-sm mt-0.5">
                         {blocks.length > 0
-                            ? `${completedCount}/${blocks.length} completed · ${Math.round(completedMinutes / 60)}h of ${Math.round(totalMinutes / 60)}h`
-                            : 'No blocks scheduled for today'
+                            ? `${completedCount}/${blocks.length} · ${Math.round(completedMinutes / 60)}h of ${Math.round(totalMinutes / 60)}h`
+                            : 'No blocks scheduled'
                         }
                     </p>
                 </div>
@@ -294,27 +292,25 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 <div className="flex gap-2">
                     <Link
                         href="/week"
-                        className="bg-secondary text-foreground px-4 py-2 rounded-lg 
-                            hover:bg-secondary/80 transition-colors font-medium text-sm"
+                        className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md border border-border/40 hover:border-border"
                     >
-                        📅 View Week
+                        View Week
                     </Link>
                     <Link
                         href="/goals"
-                        className="bg-primary text-primary-foreground px-4 py-2 rounded-lg 
-                            hover:bg-primary/90 transition-colors font-medium text-sm"
+                        className="text-sm text-primary hover:text-primary/80 transition-colors px-3 py-1.5 rounded-md border border-primary/30 hover:border-primary/50"
                     >
-                        🚀 Manage Goals
+                        Manage Goals
                     </Link>
                 </div>
             </div>
 
             {/* Progress Bar */}
             {blocks.length > 0 && (
-                <div className="mb-4">
-                    <div className="w-full bg-muted-foreground/20 rounded-full h-2 overflow-hidden">
+                <div className="mb-5">
+                    <div className="w-full bg-muted/50 rounded-full h-1.5 overflow-hidden">
                         <div
-                            className="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full rounded-full transition-all duration-500"
+                            className="h-full rounded-full ink-fill"
                             style={{ width: `${progress}%` }}
                         />
                     </div>
@@ -333,40 +329,40 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                         return (
                             <div
                                 key={block.id}
-                                className={`rounded-xl border transition-all group
+                                className={`rounded-md border transition-all group
                                     ${block.isCompleted
-                                        ? 'bg-emerald-500/10 border-emerald-500/30'
+                                        ? 'bg-primary/5 border-primary/20'
                                         : block.blockType === 'PRIMARY'
-                                            ? 'bg-background border-primary/30 hover:border-primary/60'
-                                            : 'bg-background/80 border-border hover:border-primary/30'
+                                            ? 'bg-card border-primary/20 hover:border-primary/40'
+                                            : 'bg-card border-border/50 hover:border-border'
                                     }`}
                             >
                                 {/* Block Header */}
-                                <div className="p-4">
+                                <div className="p-3.5">
                                     <div className="flex items-start justify-between">
                                         <div
                                             className={`flex-1 min-w-0 ${hasSubGoals ? 'cursor-pointer' : ''}`}
                                             onClick={() => hasSubGoals && toggleExpand(block.id)}
                                         >
-                                            <p className={`font-medium truncate ${block.isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
+                                            <p className={`font-medium text-sm truncate ${block.isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
                                                 {hasSubGoals && (
-                                                    <span className="mr-1 text-muted-foreground text-xs">
-                                                        {isExpanded ? '▼' : '▶'}
+                                                    <span className="mr-1 text-muted-foreground/50 text-xs">
+                                                        {isExpanded ? '▾' : '▸'}
                                                     </span>
                                                 )}
                                                 {block.goal?.name || 'Task'}
                                             </p>
-                                            <p className="text-muted-foreground text-sm mt-1">
+                                            <p className="text-muted-foreground text-xs mt-1 tabular-mono">
                                                 {block.plannedMinutes} min
                                                 {block.blockType === 'PRIMARY' && (
-                                                    <span className="text-primary ml-2">● Primary</span>
+                                                    <span className="text-primary ml-1.5">primary</span>
                                                 )}
                                                 {block.goal?.cognitiveLoad === 'HEAVY' && (
-                                                    <span className="text-amber-500 ml-2">🧠 Heavy</span>
+                                                    <span className="text-amber-500 ml-1.5">heavy</span>
                                                 )}
                                                 {hasSubGoals && (
-                                                    <span className={`ml-2 ${subDoneToday === subGoals.length ? 'text-emerald-500' : 'text-muted-foreground'}`}>
-                                                        {subDoneToday}/{subGoals.length} subtasks
+                                                    <span className={`ml-1.5 ${subDoneToday === subGoals.length ? 'text-emerald-500' : ''}`}>
+                                                        {subDoneToday}/{subGoals.length}
                                                     </span>
                                                 )}
                                             </p>
@@ -377,36 +373,38 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                             <button
                                                 onClick={() => handleUndo(block.id)}
                                                 disabled={completing === block.id}
-                                                className="text-emerald-500 hover:text-muted-foreground 
-                                                    transition-colors text-xl p-1"
+                                                className="text-primary hover:text-muted-foreground transition-colors p-1"
                                                 title="Undo completion"
                                             >
-                                                {completing === block.id ? '⏳' : '✓'}
+                                                {completing === block.id ? (
+                                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/></circle></svg>
+                                                ) : (
+                                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                                )}
                                             </button>
                                         ) : (
                                             <div className="flex items-center gap-1">
-                                                {/* Start Focus Button */}
                                                 {block.goal && (
                                                     <Link
                                                         href={`/focus?goalId=${block.goalId}`}
-                                                        className="text-muted-foreground hover:text-primary 
-                                                            transition-colors text-sm p-1 
-                                                            opacity-0 group-hover:opacity-100"
+                                                        className="text-muted-foreground/50 hover:text-primary transition-colors p-1 opacity-0 group-hover:opacity-100"
                                                         title="Start focus session"
                                                     >
-                                                        ⏱️
+                                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2"/><path d="M7 4V7L9 8.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>
                                                     </Link>
                                                 )}
                                                 {!hasSubGoals && (
                                                     <button
                                                         onClick={() => handleComplete(block.id)}
                                                         disabled={completing === block.id}
-                                                        className="text-muted-foreground hover:text-emerald-500 
-                                                            transition-colors text-xl p-1 
-                                                            opacity-50 group-hover:opacity-100"
+                                                        className="text-muted-foreground/50 hover:text-emerald-500 transition-colors p-1 opacity-50 group-hover:opacity-100"
                                                         title="Mark as complete"
                                                     >
-                                                        {completing === block.id ? '⏳' : '○'}
+                                                        {completing === block.id ? (
+                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/></circle></svg>
+                                                        ) : (
+                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5"/></svg>
+                                                        )}
                                                     </button>
                                                 )}
                                             </div>
@@ -416,7 +414,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
                                 {/* Subtasks Checklist */}
                                 {hasSubGoals && isExpanded && (
-                                    <div className="border-t border-border/50 px-4 pb-3 pt-2 space-y-1.5">
+                                    <div className="border-t border-border/30 px-3.5 pb-3 pt-2 space-y-1">
                                         {subGoals.map(sg => {
                                             const isDoneToday = isCompletedToday(sg.completedAt)
                                             return (
@@ -424,33 +422,30 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                     key={sg.id}
                                                     onClick={() => handleSubGoalToggle(block.id, sg)}
                                                     disabled={completingSubGoal === sg.id || block.isCompleted}
-                                                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm transition-all
+                                                    className={`w-full flex items-center gap-2 px-2 py-1 rounded text-xs transition-all
                                                         ${isDoneToday
-                                                            ? 'bg-emerald-500/10 text-muted-foreground'
+                                                            ? 'bg-primary/5 text-muted-foreground'
                                                             : 'hover:bg-secondary/50 text-foreground'
                                                         }
                                                         ${block.isCompleted ? 'opacity-50' : ''}
                                                     `}
                                                 >
-                                                    {/* Checkbox */}
-                                                    <span className={`flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center text-[10px]
+                                                    <span className={`flex-shrink-0 w-3.5 h-3.5 rounded-sm border flex items-center justify-center
                                                         ${isDoneToday
-                                                            ? 'bg-emerald-500 border-emerald-500 text-white'
-                                                            : 'border-muted-foreground/40'
+                                                            ? 'bg-primary border-primary text-primary-foreground'
+                                                            : 'border-muted-foreground/30'
                                                         }
                                                     `}>
-                                                        {completingSubGoal === sg.id ? '·' : isDoneToday ? '✓' : ''}
+                                                        {completingSubGoal === sg.id ? '' : isDoneToday ? (
+                                                            <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                                        ) : ''}
                                                     </span>
-
-                                                    {/* Name */}
                                                     <span className={`flex-1 text-left ${isDoneToday ? 'line-through' : ''}`}>
                                                         {sg.name}
                                                     </span>
-
-                                                    {/* Streak badge */}
                                                     {sg.currentStreak > 0 && (
-                                                        <span className="text-amber-500 text-xs flex-shrink-0">
-                                                            🔥{sg.currentStreak}
+                                                        <span className="text-amber-500 text-[10px] tabular-mono flex-shrink-0">
+                                                            {sg.currentStreak}
                                                         </span>
                                                     )}
                                                 </button>
@@ -478,10 +473,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             {/* All Done Message */}
             {blocks.length > 0 && completedCount === blocks.length && (
-                <div className="mt-4 text-center py-4 bg-emerald-500/20 rounded-xl border border-emerald-500/30">
-                    <p className="text-2xl mb-1">🎉</p>
-                    <p className="text-emerald-400 font-semibold">All done for today!</p>
-                    <p className="text-muted-foreground text-sm">Great work! Rest and recharge.</p>
+                <div className="mt-5 text-center py-4 bg-primary/5 rounded-md border border-primary/20">
+                    <p className="font-serif text-foreground">All done for today.</p>
+                    <p className="text-muted-foreground text-sm mt-0.5">Rest and recharge.</p>
                 </div>
             )}
         </div>

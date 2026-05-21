@@ -1,94 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Light Mode (Clean Editorial) */
-    --background: 210 40% 98%;
-    --foreground: 222.2 84% 4.9%;
+    /* Light Mode — Cream Paper */
+    --background: 40 33% 94%;
+    --foreground: 25 7% 10%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 50 60% 99%;
+    --card-foreground: 25 7% 10%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 50 60% 99%;
+    --popover-foreground: 25 7% 10%;
 
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 24 70% 42%;
+    --primary-foreground: 50 60% 99%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 40 20% 90%;
+    --secondary-foreground: 25 7% 10%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 40 15% 88%;
+    --muted-foreground: 30 8% 45%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 24 50% 92%;
+    --accent-foreground: 25 7% 10%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --border: 30 15% 85%;
+    --input: 30 15% 85%;
+    --ring: 24 70% 42%;
 
-    --radius: 0.875rem;
+    --radius: 0.5rem;
   }
 
   .dark {
-    /* Deep Space Command Center */
-    --background: 222 47% 5%;
-    /* #050810 - Near black with blue undertone */
-    --foreground: 210 40% 96%;
+    /* Dark Mode — Warm Charcoal */
+    --background: 25 7% 10%;
+    --foreground: 40 33% 94%;
 
-    --card: 217 33% 10%;
-    /* #0d1520 */
-    --card-foreground: 210 40% 96%;
+    --card: 30 10% 13%;
+    --card-foreground: 40 33% 94%;
 
-    --popover: 217 33% 8%;
-    --popover-foreground: 210 40% 96%;
+    --popover: 30 10% 11%;
+    --popover-foreground: 40 33% 94%;
 
-    --primary: 245 80% 60%;
-    /* #5b5cf6 - Refined indigo */
-    --primary-foreground: 0 0% 100%;
+    --primary: 24 65% 47%;
+    --primary-foreground: 40 33% 94%;
 
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 210 40% 90%;
+    --secondary: 30 13% 15%;
+    --secondary-foreground: 40 20% 85%;
 
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 15% 60%;
+    --muted: 30 10% 15%;
+    --muted-foreground: 30 7% 50%;
 
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 90%;
+    --accent: 24 50% 18%;
+    --accent-foreground: 40 33% 94%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 217 33% 18%;
-    --input: 217 33% 14%;
-    --ring: 245 80% 60%;
+    --border: 30 10% 21%;
+    --input: 30 10% 15%;
+    --ring: 24 65% 47%;
 
-    --radius: 0.875rem;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      @apply px-3;
+    }
   }
 }
 
 @layer utilities {
-  /* Command Center Aesthetic */
+  /* ── Section Cards — Journal Style ── */
   .section-card {
-    @apply bg-card rounded-lg border border-border/60 overflow-hidden;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    @apply bg-card border border-border/60 overflow-hidden;
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   }
 
   .section-card-elevated {
     @apply section-card;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
   }
 
-  /* Glass morphism with refinement */
+  /* Glass with warmth */
   .glass-card {
-    @apply bg-card/30 backdrop-blur-md border border-white/5;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    @apply bg-card/40 backdrop-blur-md border border-white/[0.06];
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   }
 
   .glass-card-hover {
@@ -96,10 +113,10 @@
   }
 
   .glass-card-hover:hover {
-    @apply bg-card/40 border-white/10;
+    @apply bg-card/50 border-white/[0.1];
   }
 
-  /* Button press with haptic feel */
+  /* ── Buttons ── */
   .btn-press {
     transition: transform 80ms ease, box-shadow 80ms ease;
   }
@@ -108,9 +125,8 @@
     transform: scale(0.975);
   }
 
-  /* Hover lift with subtle shadow */
   .hover-lift {
-    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), 
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -119,7 +135,7 @@
     box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.15);
   }
 
-  /* Status indicators */
+  /* ── Status Indicators ── */
   .status-dot {
     @apply w-2 h-2 rounded-full;
   }
@@ -139,12 +155,12 @@
     box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
   }
 
-  /* Shimmer loading effect */
+  /* ── Shimmer Loading ── */
   .animate-shimmer {
     background: linear-gradient(
       90deg,
       hsl(var(--muted)) 0%,
-      hsl(var(--muted-foreground) / 0.15) 50%,
+      hsl(var(--muted-foreground) / 0.12) 50%,
       hsl(var(--muted)) 100%
     );
     background-size: 200% 100%;
@@ -156,52 +172,52 @@
     100% { background-position: -200% 0; }
   }
 
-  /* Staggered fade in */
+  /* ── Section Entrance — Spring Physics ── */
   .animate-fade-in-up {
-    animation: fade-in-up 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: fade-in-up 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     opacity: 0;
   }
 
   @keyframes fade-in-up {
-    from { 
-      opacity: 0; 
-      transform: translateY(8px); 
+    from {
+      opacity: 0;
+      transform: translateY(12px);
     }
-    to { 
-      opacity: 1; 
-      transform: translateY(0); 
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 
-  /* Pulse glow for active states */
+  /* ── Warm Pulse for Active States ── */
   .pulse-glow {
     animation: pulse-glow 2s ease-in-out infinite;
   }
 
   @keyframes pulse-glow {
-    0%, 100% { 
-      box-shadow: 0 0 8px -2px rgba(99, 102, 241, 0.4);
+    0%, 100% {
+      box-shadow: 0 0 8px -2px hsl(var(--primary) / 0.3);
     }
-    50% { 
-      box-shadow: 0 0 20px -4px rgba(99, 102, 241, 0.6);
+    50% {
+      box-shadow: 0 0 20px -4px hsl(var(--primary) / 0.5);
     }
   }
 
-  /* Fire glow for streaks */
+  /* ── Streak Ember Glow ── */
   .fire-glow {
     animation: fire-glow 1.5s ease-in-out infinite;
   }
 
   @keyframes fire-glow {
-    0%, 100% { 
-      text-shadow: 0 0 8px #f59e0b, 0 0 12px #ef4444; 
+    0%, 100% {
+      text-shadow: 0 0 8px hsl(24 80% 50% / 0.6), 0 0 12px hsl(15 70% 45% / 0.4);
     }
-    50% { 
-      text-shadow: 0 0 16px #fbbf24, 0 0 24px #f59e0b; 
+    50% {
+      text-shadow: 0 0 16px hsl(24 80% 55% / 0.7), 0 0 24px hsl(24 80% 50% / 0.5);
     }
   }
 
-  /* Bounce in for notifications */
+  /* ── Bounce In ── */
   .bounce-in {
     animation: bounce-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   }
@@ -212,7 +228,7 @@
     100% { transform: scale(1); }
   }
 
-  /* Slide up for modals */
+  /* ── Slide Up ── */
   .slide-up {
     animation: slide-up 300ms cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -222,7 +238,7 @@
     to { transform: translateY(0); opacity: 1; }
   }
 
-  /* Wiggle for alerts */
+  /* ── Wiggle ── */
   .wiggle {
     animation: wiggle 500ms ease-in-out;
   }
@@ -235,7 +251,7 @@
     80% { transform: rotate(4deg); }
   }
 
-  /* Pop in for tooltips */
+  /* ── Pop In ── */
   .pop-in {
     animation: pop-in 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
@@ -245,32 +261,53 @@
     to { transform: scale(1); opacity: 1; }
   }
 
-  /* Grid pattern background */
-  .bg-grid {
-    background-image: 
-      linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
-  /* Radial glow background */
-  .bg-glow {
-    background: 
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent),
+  /* ── Paper Texture Background ── */
+  .bg-paper {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.06), transparent),
       var(--background);
   }
 
-  /* Noise texture overlay */
-  .noise-overlay::before {
+  .dark .bg-paper,
+  .dark.bg-paper {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.08), transparent),
+      var(--background);
+  }
+
+  /* ── Grain Overlay ── */
+  .grain-overlay::before {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.02;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    opacity: 0.025;
     pointer-events: none;
+    mix-blend-mode: overlay;
   }
 
-  /* Focus ring refinement */
+  /* ── Timeline Line ── */
+  .timeline-line {
+    position: relative;
+  }
+
+  .timeline-line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      hsl(var(--border) / 0.5) 10%,
+      hsl(var(--border) / 0.5) 90%,
+      transparent
+    );
+  }
+
+  /* ── Focus Ring ── */
   .focus-ring {
     @apply outline-none ring-2 ring-offset-2 ring-offset-background;
   }
@@ -278,39 +315,41 @@
   .focus-ring:focus-visible {
     @apply ring-primary/50;
   }
+
+  /* ── Rule Line (decorative divider) ── */
+  .rule-line {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      hsl(var(--border) / 0.6) 10%,
+      hsl(var(--border) / 0.6) 90%,
+      transparent
+    );
+  }
+
+  /* ── Ink Fill Progress ── */
+  .ink-fill {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--primary) / 0.8) 100%
+    );
+    transition: width 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* ── Monospace Numbers ── */
+  .tabular-mono {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-  }
-  
-  /* Mobile-first responsive adjustments */
-  @media (max-width: 768px) {
-    .container {
-      @apply px-3;
-    }
-  }
-}
-
-/* Safe area for bottom navigation on notched devices */
-@supports (padding-bottom: env(safe-area-inset-bottom)) {
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-}
-
-/* Toast slide-in animation */
 @keyframes slide-in {
   from {
     opacity: 0;
     transform: translateX(100%);
   }
-
   to {
     opacity: 1;
     transform: translateX(0);
@@ -321,19 +360,46 @@
   animation: slide-in 0.3s ease-out forwards;
 }
 
-/* Sync pulse animation */
 @keyframes sync-pulse {
-
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-
-  50% {
-    opacity: 1;
-  }
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }
 
 .animate-sync-pulse {
   animation: sync-pulse 1s ease-in-out infinite;
+}
+
+/* ── Day Arc Animation ── */
+@keyframes arc-draw {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.arc-draw {
+  animation: arc-draw 1200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ── Count Up Number ── */
+@keyframes count-reveal {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.count-reveal {
+  animation: count-reveal 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ── Safe Area ── */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

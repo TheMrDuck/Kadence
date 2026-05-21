@@ -20,6 +20,8 @@ interface DashboardGridProps {
     examsData: any
 }
 
+const SIDEBAR_IDS = ['quote', 'checkin', 'mood', 'quest']
+
 export default function DashboardGrid({
     todos,
     scheduleItems,
@@ -50,27 +52,19 @@ export default function DashboardGrid({
         </SectionWrapper>
     )
 
-    // Split order into two columns (alternating)
-    const leftColumn: string[] = []
-    const rightColumn: string[] = []
-    
-    order.forEach((id, index) => {
-        if (index % 2 === 0) {
-            leftColumn.push(id)
-        } else {
-            rightColumn.push(id)
-        }
-    })
+    // Asymmetric layout: main content vs sidebar
+    const mainContent = order.filter(id => !SIDEBAR_IDS.includes(id))
+    const sidebarContent = order.filter(id => SIDEBAR_IDS.includes(id))
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
-            {/* Left Column */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 lg:gap-5">
+            {/* Main Column */}
             <div className="flex flex-col gap-4 lg:gap-5">
-                {leftColumn.map((id) => renderSection(id))}
+                {mainContent.map((id) => renderSection(id))}
             </div>
-            {/* Right Column */}
+            {/* Sidebar Column */}
             <div className="flex flex-col gap-4 lg:gap-5">
-                {rightColumn.map((id) => renderSection(id))}
+                {sidebarContent.map((id) => renderSection(id))}
             </div>
         </div>
     )

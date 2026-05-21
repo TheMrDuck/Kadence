@@ -5,15 +5,15 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import ThemeToggle from './ThemeToggle'
+import { Menu, X } from 'lucide-react'
 
 export default function NavigationBar() {
     const pathname = usePathname()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
-    // Simple navigation items
     const navItems = [
         { name: 'Dashboard', href: '/' },
-        { name: 'Focus Mode', href: '/focus' },
+        { name: 'Focus', href: '/focus' },
         { name: 'Analytics', href: '/stats' },
         { name: 'Settings', href: '/settings' },
     ]
@@ -21,19 +21,25 @@ export default function NavigationBar() {
     return (
         <>
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-                {navItems.map((item) => (
-                    <Link
-                        key={item.href}
-                        href={item.href}
-                        className={cn(
-                            "transition-colors hover:text-foreground/80",
-                            pathname === item.href ? "text-foreground font-bold" : "text-foreground/60"
-                        )}
-                    >
-                        {item.name}
-                    </Link>
-                ))}
+            <nav className="hidden md:flex items-center space-x-6 text-sm">
+                {navItems.map((item) => {
+                    const isActive = pathname === item.href
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            className={cn(
+                                "relative pb-0.5 transition-colors hover:text-foreground/80",
+                                isActive ? "text-foreground" : "text-foreground/50"
+                            )}
+                        >
+                            {item.name}
+                            {isActive && (
+                                <span className="absolute bottom-0 left-0 right-0 h-px bg-primary" />
+                            )}
+                        </Link>
+                    )
+                })}
             </nav>
 
             {/* Mobile Nav Toggle */}
@@ -42,14 +48,9 @@ export default function NavigationBar() {
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Toggle Menu"
             >
-                {isMobileMenuOpen ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 18 12" /></svg>
-                ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
-                )}
+                {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
 
-            {/* Mobile Menu Dropdown */}
             {/* Mobile Menu Overlay */}
             {isMobileMenuOpen && (
                 <div className="fixed inset-0 top-[3.5rem] z-50 bg-background p-6 md:hidden flex flex-col space-y-6 shadow-lg animate-in slide-in-from-top-5">
@@ -59,7 +60,7 @@ export default function NavigationBar() {
                             href={item.href}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={cn(
-                                "text-xl font-semibold transition-colors hover:text-primary py-3 border-b border-border/40",
+                                "font-serif text-xl transition-colors py-3 border-b border-border/40",
                                 pathname === item.href ? "text-primary" : "text-foreground/80"
                             )}
                         >

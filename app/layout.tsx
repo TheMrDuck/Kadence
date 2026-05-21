@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Outfit } from 'next/font/google'
+import { DM_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -17,13 +17,25 @@ import { XPDisplay, DailyXPCounter } from '@/hooks/useXP'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 
-const outfit = Outfit({ subsets: ['latin'] })
+// Body font — humanist sans
+const dmSans = DM_Sans({
+    subsets: ['latin'],
+    variable: '--font-sans',
+    display: 'swap',
+})
+
+// Numbers — monospace
+const jetbrainsMono = JetBrains_Mono({
+    subsets: ['latin'],
+    variable: '--font-mono',
+    display: 'swap',
+})
 
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
     maximumScale: 1,
-    themeColor: '#6366f1',
+    themeColor: '#b5551f',
 }
 
 export const metadata: Metadata = {
@@ -48,7 +60,7 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={`${outfit.className} min-h-screen bg-background text-foreground transition-colors duration-300 pb-20 md:pb-0`}>
+            <body className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-background text-foreground transition-colors duration-300 pb-20 md:pb-0`}>
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                     <SkipLink />
                     <AccessibilityAnnouncer />
@@ -56,8 +68,8 @@ export default function RootLayout({
                     <div className="flex flex-col min-h-screen">
                         <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden" role="banner">
                             <div className="flex h-14 items-center justify-between px-4">
-                                <a className="font-bold flex items-center space-x-2" href="/" aria-label="EduDash Home">
-                                    🎓 <span>EduDash</span>
+                                <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="EduDash Home">
+                                    <span>EduDash</span>
                                 </a>
                                 <ThemeToggle />
                             </div>
@@ -65,8 +77,8 @@ export default function RootLayout({
                         <header className="hidden md:flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" role="banner">
                             <div className="container flex h-14 items-center justify-between">
                                 <div className="flex items-center gap-4 md:gap-6">
-                                    <a className="font-bold flex items-center space-x-2" href="/" aria-label="EduDash Home">
-                                        🎓 <span className="hidden md:inline">EduDash</span>
+                                    <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="EduDash Home">
+                                        <span className="hidden md:inline">EduDash</span>
                                     </a>
                                     <NavigationBar />
                                 </div>
