@@ -146,18 +146,18 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
             </div>
 
             {isAdding && (
-                <form onSubmit={handleCreate} className="mb-4 flex gap-2 animate-fade-in">
+                <form onSubmit={handleCreate} className="mb-4 flex gap-3 animate-fade-in items-end">
                     <input
                         type="text"
                         value={newHabitTitle}
                         onChange={(e) => setNewHabitTitle(e.target.value)}
                         placeholder="habit name"
-                        className="flex-1 bg-secondary/50 border border-border/50 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50"
+                        className="flex-1 journal-input text-sm"
                         autoFocus
                     />
                     <button
                         type="submit"
-                        className="bg-primary text-primary-foreground px-3 py-1.5 rounded-md text-sm hover:bg-primary/90 transition-colors"
+                        className="bg-primary text-primary-foreground px-4 py-1.5 rounded-lg text-sm hover:bg-primary/90 transition-colors sketchy btn-press"
                     >
                         Save
                     </button>
@@ -191,20 +191,26 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                                 <div className="flex items-center gap-3">
                                     <button
                                         onClick={() => handleToggle(habit.id, !habit.completed)}
-                                        className={`w-4 h-4 rounded-sm border flex items-center justify-center transition-colors flex-shrink-0
-                                            ${habit.completed
-                                                ? 'bg-primary border-primary text-primary-foreground'
-                                                : 'border-muted-foreground/30 hover:border-primary/50'
-                                            }`}
+                                        className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1"
+                                        aria-label={habit.completed ? "Mark habit incomplete" : "Mark habit complete"}
                                     >
-                                        {habit.completed && (
-                                            <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                                                <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        {/* Sketch Circle Border */}
+                                        <svg className="absolute inset-0 w-full h-full text-foreground/30 hover:text-primary/70 transition-colors pointer-events-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <circle cx="10" cy="10" r="8" className="sketchy" />
+                                        </svg>
+                                        
+                                        {/* Ink Fill inside the circle */}
+                                        <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-all duration-300 absolute flex items-center justify-center ink-checkbox-fill ${habit.completed ? 'active' : ''}`}>
+                                            <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="text-primary-foreground">
+                                                <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="sketchy" />
                                             </svg>
-                                        )}
+                                        </div>
                                     </button>
-                                    <span className={`text-sm ${habit.completed ? 'line-through text-muted-foreground/60' : 'text-foreground'}`}>
-                                        {habit.title}
+                                    <span className="ink-strike-container text-sm">
+                                        <span className={`${habit.completed ? 'text-muted-foreground/45 italic' : 'text-foreground'} transition-colors duration-300`}>
+                                            {habit.title}
+                                        </span>
+                                        <span className={`ink-strike-line ${habit.completed ? 'active' : ''}`} />
                                     </span>
                                 </div>
 

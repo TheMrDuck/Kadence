@@ -16,21 +16,21 @@ interface GoalCardProps {
 
 const TYPE_STYLES: Record<GoalType, { bg: string; badge: string; icon: string }> = {
     CORE: {
-        bg: 'bg-gradient-to-br from-blue-500/10 to-indigo-500/10',
-        badge: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+        bg: 'hover:border-blue-500/50',
+        badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30',
         icon: '🎯',
     },
     SATELLITE: {
-        bg: 'bg-gradient-to-br from-purple-500/10 to-pink-500/10',
-        badge: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+        bg: 'hover:border-purple-500/50',
+        badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30',
         icon: '🛰️',
     },
 }
 
 const LOAD_STYLES: Record<CognitiveLoad, { badge: string; label: string }> = {
-    LIGHT: { badge: 'bg-green-500/20 text-green-400 border-green-500/30', label: 'Light' },
-    MEDIUM: { badge: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30', label: 'Medium' },
-    HEAVY: { badge: 'bg-orange-500/20 text-orange-400 border-orange-500/30', label: 'Heavy' },
+    LIGHT: { badge: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30', label: 'Light' },
+    MEDIUM: { badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30', label: 'Medium' },
+    HEAVY: { badge: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30', label: 'Heavy' },
 }
 
 const STATUS_STYLES: Record<GoalStatus, { opacity: string; label: string }> = {
@@ -58,8 +58,8 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
 
     return (
         <div
-            className={`${typeStyle.bg} ${statusStyle.opacity} rounded-xl p-5 border border-border 
-                hover:border-primary/30 transition-all duration-300 group`}
+            className={`bg-card journal-card-sketch journal-paper-shadow paper-grain relative overflow-hidden p-5 
+                ${typeStyle.bg} ${statusStyle.opacity} hover:bg-card/95 transition-all duration-300 group`}
         >
             {/* Header */}
             <div className="flex justify-between items-start mb-3">
@@ -114,7 +114,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                             </div>
                             <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden mb-1">
                                 <div
-                                    className="bg-primary h-full rounded-full transition-all duration-500"
+                                    className="ink-fill h-full rounded-full"
                                     style={{ width: `${Math.min(progress, 100)}%` }}
                                 />
                             </div>
@@ -132,7 +132,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                             </div>
                             <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden">
                                 <div
-                                    className="bg-primary h-full rounded-full transition-all duration-500"
+                                    className="ink-fill h-full rounded-full"
                                     style={{ width: `${Math.min(progress, 100)}%` }}
                                 />
                             </div>
@@ -182,12 +182,12 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
 
             {/* Action Buttons */}
             {showActions && goal.status === 'ACTIVE' && (
-                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity mt-4 pt-4 border-t border-dashed border-border/40">
                     {onEdit && (
                         <button
                             onClick={() => onEdit(goal)}
                             className="flex-1 py-2 px-3 rounded-lg bg-secondary hover:bg-secondary/80 
-                                text-foreground text-sm font-medium transition-colors"
+                                text-foreground text-sm font-medium transition-all duration-200 sketchy btn-press"
                         >
                             ✏️ Edit
                         </button>
@@ -196,7 +196,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                         <button
                             onClick={() => onComplete(goal.id)}
                             className="flex-1 py-2 px-3 rounded-lg bg-green-500/20 hover:bg-green-500/30 
-                                text-green-400 text-sm font-medium transition-colors"
+                                text-green-600 dark:text-green-400 text-sm font-medium transition-all duration-200 sketchy btn-press"
                         >
                             ✓ Complete
                         </button>
@@ -205,7 +205,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                         <button
                             onClick={() => onArchive(goal.id)}
                             className="py-2 px-3 rounded-lg bg-muted hover:bg-muted/80 
-                                text-muted-foreground text-sm transition-colors"
+                                text-muted-foreground text-sm transition-all duration-200 sketchy btn-press"
                         >
                             📦
                         </button>

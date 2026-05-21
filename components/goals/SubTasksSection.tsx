@@ -150,28 +150,38 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                     <button
                                         onClick={() => handleToggleSubTask(subTask.id, subTask.isCompleted)}
                                         disabled={completingId === subTask.id}
-                                        className="flex-shrink-0 transition-all"
+                                        className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1 disabled:opacity-50"
+                                        aria-label={subTask.isCompleted ? "Mark subtask incomplete" : "Mark subtask complete"}
                                     >
-                                        {subTask.isCompleted ? (
-                                            <CheckCircle2 className="w-5 h-5 text-emerald-500 transition-colors" />
-                                        ) : (
-                                            <Circle className="w-5 h-5 text-muted-foreground/40 hover:text-muted-foreground transition-colors" />
-                                        )}
+                                        {/* Sketch Circle Border */}
+                                        <svg className="absolute inset-0 w-full h-full text-foreground/30 hover:text-primary/70 transition-colors pointer-events-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                            <circle cx="10" cy="10" r="8" className="sketchy" />
+                                        </svg>
+                                        
+                                        {/* Ink Fill inside the circle */}
+                                        <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-all duration-300 absolute flex items-center justify-center ink-checkbox-fill ${subTask.isCompleted ? 'active' : ''}`}>
+                                            <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="text-primary-foreground">
+                                                <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="sketchy" />
+                                            </svg>
+                                        </div>
                                     </button>
 
                                     {/* Subtask Name & Description */}
                                     <div className="flex-1 min-w-0">
-                                        <p
-                                            className={`text-sm transition-all ${
-                                                subTask.isCompleted
-                                                    ? 'line-through text-muted-foreground'
-                                                    : 'text-foreground'
-                                            }`}
-                                        >
-                                            {subTask.name}
-                                        </p>
+                                        <div className="ink-strike-container text-sm block">
+                                            <span
+                                                className={`transition-colors duration-300 ${
+                                                    subTask.isCompleted
+                                                        ? 'text-muted-foreground/45 italic'
+                                                        : 'text-foreground'
+                                                }`}
+                                            >
+                                                {subTask.name}
+                                            </span>
+                                            <span className={`ink-strike-line ${subTask.isCompleted ? 'active' : ''}`} />
+                                        </div>
                                         {subTask.description && (
-                                            <p className="text-xs text-muted-foreground line-clamp-1">
+                                            <p className="text-xs text-muted-foreground/60 line-clamp-1 mt-0.5">
                                                 {subTask.description}
                                             </p>
                                         )}
@@ -203,26 +213,26 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
 
                     {/* Add Subtask Form */}
                     {isAdding ? (
-                        <form onSubmit={handleAddSubTask} className="space-y-2 p-3 bg-muted/30 rounded-lg border border-border/50">
+                        <form onSubmit={handleAddSubTask} className="space-y-4 p-4 journal-card-sketch journal-paper-shadow bg-card relative overflow-hidden paper-grain mb-3">
                             <input
                                 type="text"
                                 placeholder="Subtask name..."
                                 value={newSubTaskName}
                                 onChange={e => setNewSubTaskName(e.target.value)}
-                                className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                                className="w-full journal-input text-sm"
                                 autoFocus
                             />
                             <textarea
                                 placeholder="Description (optional)..."
                                 value={newSubTaskDesc}
                                 onChange={e => setNewSubTaskDesc(e.target.value)}
-                                className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-none h-16"
+                                className="w-full journal-input text-sm resize-none h-16"
                             />
-                            <div className="flex gap-2">
+                            <div className="flex gap-3 pt-2">
                                 <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="flex-1 px-3 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50"
+                                    className="flex-1 px-3 py-1.5 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50 sketchy btn-press"
                                 >
                                     {isLoading ? 'Adding...' : 'Add'}
                                 </button>
@@ -233,7 +243,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                         setNewSubTaskName('')
                                         setNewSubTaskDesc('')
                                     }}
-                                    className="flex-1 px-3 py-2 text-sm font-medium bg-muted text-muted-foreground hover:bg-muted/80 rounded-lg transition-colors"
+                                    className="flex-1 px-3 py-1.5 text-sm font-medium bg-muted text-muted-foreground hover:bg-muted/80 rounded-lg transition-colors sketchy btn-press"
                                 >
                                     Cancel
                                 </button>
@@ -242,7 +252,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                     ) : (
                         <button
                             onClick={() => setIsAdding(true)}
-                            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10 rounded-lg border border-dashed border-primary/30 transition-colors"
+                            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/15 transition-all duration-200 sketchy btn-press border border-dashed border-primary/45 rounded-lg"
                         >
                             <Plus className="w-4 h-4" />
                             Add Subtask

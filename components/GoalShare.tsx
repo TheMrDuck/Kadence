@@ -84,7 +84,7 @@ Track my progress: ${generateShareUrl()}`
         <>
             <button
                 onClick={() => shareViaWebShare()}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-all duration-200 sketchy btn-press"
             >
                 <span>📤</span>
                 Share Progress
@@ -93,25 +93,25 @@ Track my progress: ${generateShareUrl()}`
             {/* Share Modal */}
             {showShareModal && (
                 <div
-                    className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                    className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
                     onClick={() => setShowShareModal(false)}
                 >
                     <div
-                        className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-xl"
+                        className="bg-card journal-card-sketch journal-paper-shadow p-6 max-w-md w-full relative overflow-hidden paper-grain"
                         onClick={e => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="font-bold text-lg">Share Goal Progress</h3>
                             <button
                                 onClick={() => setShowShareModal(false)}
-                                className="text-muted-foreground hover:text-foreground"
+                                className="text-muted-foreground hover:text-foreground touch-target-sm font-semibold"
                             >
                                 ✕
                             </button>
                         </div>
 
                         {/* Preview */}
-                        <div className="bg-secondary/50 rounded-xl p-4 mb-4">
+                        <div className="bg-secondary/40 border border-dashed border-border/80 rounded-xl p-4 mb-4">
                             <pre className="text-xs whitespace-pre-wrap text-muted-foreground font-mono">
                                 {generateShareText()}
                             </pre>
@@ -121,7 +121,7 @@ Track my progress: ${generateShareUrl()}`
                         <div className="space-y-3">
                             <button
                                 onClick={copyToClipboard}
-                                className={`w-full py-3 px-4 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                                className={`w-full py-3 px-4 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 sketchy btn-press ${
                                     copied
                                         ? 'bg-green-500 text-white'
                                         : 'bg-primary text-primary-foreground hover:bg-primary/90'
@@ -135,7 +135,7 @@ Track my progress: ${generateShareUrl()}`
                                     onClick={() => {
                                         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 py-2 px-3 bg-[#1DA1F2]/20 text-[#1DA1F2] rounded-lg text-sm font-medium hover:bg-[#1DA1F2]/30 transition-colors"
+                                    className="flex-1 py-2 px-3 bg-[#1DA1F2]/20 text-[#1DA1F2] rounded-lg text-sm font-medium hover:bg-[#1DA1F2]/30 transition-all duration-200 sketchy btn-press"
                                 >
                                     𝕏 Twitter
                                 </button>
@@ -143,7 +143,7 @@ Track my progress: ${generateShareUrl()}`
                                     onClick={() => {
                                         window.open(`https://wa.me/?text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 py-2 px-3 bg-[#25D366]/20 text-[#25D366] rounded-lg text-sm font-medium hover:bg-[#25D366]/30 transition-colors"
+                                    className="flex-1 py-2 px-3 bg-[#25D366]/20 text-[#25D366] rounded-lg text-sm font-medium hover:bg-[#25D366]/30 transition-all duration-200 sketchy btn-press"
                                 >
                                     📱 WhatsApp
                                 </button>
@@ -151,7 +151,7 @@ Track my progress: ${generateShareUrl()}`
                                     onClick={() => {
                                         window.open(`https://t.me/share/url?url=${encodeURIComponent(generateShareUrl())}&text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 py-2 px-3 bg-[#0088cc]/20 text-[#0088cc] rounded-lg text-sm font-medium hover:bg-[#0088cc]/30 transition-colors"
+                                    className="flex-1 py-2 px-3 bg-[#0088cc]/20 text-[#0088cc] rounded-lg text-sm font-medium hover:bg-[#0088cc]/30 transition-all duration-200 sketchy btn-press"
                                 >
                                     ✈️ Telegram
                                 </button>
@@ -159,7 +159,7 @@ Track my progress: ${generateShareUrl()}`
                         </div>
 
                         {/* QR Code placeholder */}
-                        <div className="mt-4 pt-4 border-t border-border text-center">
+                        <div className="mt-4 pt-4 border-t border-dashed border-border/40 text-center">
                             <p className="text-xs text-muted-foreground">
                                 Generate a QR code with a third-party tool to share offline
                             </p>

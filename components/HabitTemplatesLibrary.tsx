@@ -214,9 +214,9 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
                     placeholder="Search templates..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-4 py-2 pl-10 bg-secondary border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full pl-10 journal-input text-sm"
                 />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <span className="absolute left-3 bottom-2 text-muted-foreground">
                     🔍
                 </span>
             </div>
@@ -249,11 +249,11 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
             </div>
 
             {/* Templates Grid */}
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
                 {filteredTemplates.map(template => (
                     <div
                         key={template.id}
-                        className="bg-card border border-border rounded-xl p-4 hover:border-primary/50 transition-colors group"
+                        className="bg-card journal-card-sketch journal-paper-shadow p-4 transition-colors group paper-grain relative overflow-hidden"
                     >
                         <div className="flex items-start gap-3 mb-2">
                             <span className="text-2xl">{template.icon}</span>
@@ -278,7 +278,7 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
                             </div>
                             <button
                                 onClick={() => handleCreateHabit(template)}
-                                className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/20"
+                                className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/20 sketchy btn-press"
                             >
                                 + Add
                             </button>
