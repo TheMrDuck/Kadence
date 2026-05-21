@@ -70,6 +70,7 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
                     onClick={handleRefresh}
                     disabled={refreshing}
                     className="text-muted-foreground/40 hover:text-foreground transition-colors p-1 disabled:opacity-50"
+                    aria-label="Refresh prayer times"
                 >
                     <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
                 </button>

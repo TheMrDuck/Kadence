@@ -59,6 +59,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                         <button
                             onClick={() => window.location.reload()}
                             className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-sans text-sm font-medium transition-colors"
+                            aria-label="Refresh page"
                         >
                             Refresh
                         </button>
@@ -88,6 +89,9 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                                 {...listeners}
                                 className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground p-1 -m-1 rounded transition-colors"
                                 title="Drag to reorder"
+                                role="button"
+                                aria-label="Drag to reorder section"
+                                tabIndex={0}
                             >
                                 <GripVertical size={14} />
                             </span>

@@ -104,6 +104,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             <button
                 onClick={() => setIsMinimized(false)}
                 className="fixed bottom-20 left-4 z-50 md:bottom-4 md:left-auto md:right-20 flex items-center gap-2 px-3 py-2 bg-card border border-border/50 rounded-full shadow-lg hover:shadow-xl transition-all"
+                aria-label="Expand focus timer"
             >
                 <Timer size={14} className={isBreak ? 'text-emerald-500' : 'text-primary'} />
                 <span className="text-xs tabular-mono font-medium">{formatTime(timeLeft)}</span>
@@ -127,6 +128,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                         onClick={() => setIsMinimized(true)}
                         className="p-1 text-muted-foreground/40 hover:text-foreground transition-colors"
                         title="Minimize"
+                        aria-label="Minimize timer"
                     >
                         <X size={12} />
                     </button>
@@ -139,7 +141,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     {formatTime(timeLeft)}
                 </div>
                 {/* Progress bar */}
-                <div className="mt-2 h-1 bg-muted/50 rounded-full overflow-hidden">
+                <div className="mt-2 h-1 bg-muted/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Timer progress">
                     <div
                         className={`h-full rounded-full transition-all duration-1000 ${isBreak ? 'bg-emerald-500' : 'ink-fill'}`}
                         style={{ width: `${progress}%` }}
@@ -153,6 +155,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     <button
                         onClick={handlePause}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/50 rounded-lg text-xs font-medium hover:bg-muted transition-colors"
+                        aria-label="Pause timer"
                     >
                         <Pause size={12} />
                         Pause
@@ -161,6 +164,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     <button
                         onClick={handleResume}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors"
+                        aria-label="Resume timer"
                     >
                         <Play size={12} />
                         Resume
@@ -169,6 +173,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 <button
                     onClick={handleStop}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                    aria-label="Stop timer"
                 >
                     <Square size={12} />
                     Stop

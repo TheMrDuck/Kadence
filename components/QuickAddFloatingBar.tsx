@@ -116,6 +116,8 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                         <button
                             onClick={() => { hapticSelection(); setShowGoalForm(!showGoalForm); setShowTodoForm(false) }}
                             className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left"
+                            aria-expanded={showGoalForm}
+                            aria-controls="goal-form"
                         >
                             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <Target size={16} className="text-primary" />
@@ -127,7 +129,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                         </button>
 
                         {showGoalForm && (
-                            <div className="p-3 bg-secondary/30 rounded-lg space-y-3 border border-border/30">
+                            <div id="goal-form" className="p-3 bg-secondary/30 rounded-lg space-y-3 border border-border/30">
                                 <input
                                     type="text"
                                     value={goalName}
@@ -149,6 +151,8 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                                                         ? `${type.color} text-white shadow-sm`
                                                         : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                                                 }`}
+                                                aria-pressed={goalType === type.value}
+                                                aria-label={`Set goal type to ${type.label}`}
                                             >
                                                 <Icon size={12} />
                                                 {type.label}
@@ -169,6 +173,8 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                         <button
                             onClick={() => { hapticSelection(); setShowTodoForm(!showTodoForm); setShowGoalForm(false) }}
                             className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left"
+                            aria-expanded={showTodoForm}
+                            aria-controls="todo-form"
                         >
                             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <CheckSquare size={16} className="text-primary" />
@@ -180,7 +186,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                         </button>
 
                         {showTodoForm && (
-                            <div className="p-3 bg-secondary/30 rounded-lg space-y-3 border border-border/30">
+                            <div id="todo-form" className="p-3 bg-secondary/30 rounded-lg space-y-3 border border-border/30">
                                 <input
                                     type="text"
                                     value={todoText}

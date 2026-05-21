@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ScheduleItem } from '@/types'
 import { toast } from 'sonner'
+import { BookOpen, Car, Monitor, X, Pencil, Trash2 } from 'lucide-react'
 
 interface ScheduleEditorProps {
     items: ScheduleItem[]
@@ -151,7 +152,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             <div className="bg-card w-full max-w-2xl rounded-2xl shadow-2xl border border-border flex flex-col max-h-[85vh]">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
                     <h2 className="font-serif text-xl text-foreground">Manage Schedule</h2>
-                    <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl">✕</button>
+                    <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl" aria-label="Close schedule editor">✕</button>
                 </div>
 
                 <div className="p-5 overflow-y-auto flex-1 min-h-0">
@@ -174,10 +175,11 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     className="bg-input border border-input rounded-lg px-4 py-2 text-foreground"
                                     value={editingItem?.type || 'lecture'}
                                     onChange={e => setEditingItem({ ...editingItem, type: e.target.value })}
+                                    aria-label="Class type"
                                 >
-                                    <option value="lecture">📚 Lecture</option>
-                                    <option value="transportation">🚗 Transportation</option>
-                                    <option value="lab">💻 Lab</option>
+                                    <option value="lecture"><BookOpen size={14} className="inline mr-1" /> Lecture</option>
+                                    <option value="transportation"><Car size={14} className="inline mr-1" /> Transportation</option>
+                                    <option value="lab"><Monitor size={14} className="inline mr-1" /> Lab</option>
                                 </select>
                             </div>
 
@@ -267,18 +269,20 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                         } • {item.startTime} - {item.endTime}
                                     </div>
                                 </div>
-                                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         onClick={() => handleEdit(item)}
                                         className="p-2 text-blue-400 hover:bg-blue-400/10 rounded"
+                                        aria-label={`Edit ${item.title}`}
                                     >
-                                        ✎
+                                        <Pencil size={14} />
                                     </button>
                                     <button
                                         onClick={() => handleDelete(item.id)}
                                         className="p-2 text-red-400 hover:bg-red-400/10 rounded"
+                                        aria-label={`Delete ${item.title}`}
                                     >
-                                        🗑
+                                        <Trash2 size={14} />
                                     </button>
                                 </div>
                             </div>

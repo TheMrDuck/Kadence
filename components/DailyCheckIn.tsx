@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
-import { Check, Flame } from 'lucide-react'
+import { Check, Flame, Sparkles } from 'lucide-react'
 
 interface CheckInDay {
     date: string
@@ -154,6 +154,7 @@ export default function DailyCheckIn() {
                                 ? 'bg-primary/10 text-primary border border-primary/20'
                                 : 'bg-primary text-primary-foreground hover:bg-primary/90 border border-primary'
                         }`}
+                        aria-label={todayChecked ? 'Checked in today' : 'Check in for today'}
                     >
                         {todayChecked ? (
                             <><Check size={12} /> Checked in</>
@@ -185,12 +186,14 @@ export default function DailyCheckIn() {
                             <button
                                 onClick={() => setShowMoodSelector(!showMoodSelector)}
                                 className="w-full flex items-center justify-between text-xs text-muted-foreground/60 hover:text-foreground transition-colors"
+                                aria-expanded={showMoodSelector}
+                                aria-controls="mood-selector"
                             >
                                 <span>How are you feeling?</span>
                                 <span className="text-muted-foreground/40">{showMoodSelector ? '▲' : '▼'}</span>
                             </button>
                             {showMoodSelector && (
-                                <div className="mt-3 animate-fade-in">
+                                <div id="mood-selector" className="mt-3 animate-fade-in">
                                     <MoodSelector
                                         onMoodSelected={(mood) => {
                                             setTodayMood(mood)
@@ -209,6 +212,7 @@ export default function DailyCheckIn() {
                             <button
                                 onClick={() => { setTodayMood(null); setShowMoodSelector(true) }}
                                 className="text-[10px] text-muted-foreground/40 hover:text-foreground transition-colors"
+                                aria-label="Change mood"
                             >
                                 Change
                             </button>
@@ -226,7 +230,9 @@ export default function DailyCheckIn() {
                         className="bg-card border border-primary/30 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
                         onClick={e => e.stopPropagation()}
                     >
-                        <div className="text-6xl mb-4 animate-bounce"></div>
+                        <div className="text-6xl mb-4 animate-bounce flex items-center justify-center">
+                            <Sparkles className="text-primary fire-glow" size={48} />
+                        </div>
                         <h2 className="font-serif text-xl text-foreground mb-2 italic">Daily Check-in!</h2>
                         <p className="text-muted-foreground/70 text-sm mb-4">
                             You&apos;ve checked in for today. Keep the streak alive!

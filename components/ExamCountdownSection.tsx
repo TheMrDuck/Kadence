@@ -152,6 +152,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 <button
                     onClick={() => setShowForm(!showForm)}
                     className="text-muted-foreground/40 hover:text-foreground transition-colors p-1"
+                    aria-label={showForm ? 'Close exam form' : 'Add exam'}
                 >
                     {showForm ? <X size={14} /> : <Plus size={14} />}
                 </button>
@@ -207,7 +208,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <button onClick={() => handleToggleComplete(exam.id, exam.isCompleted)} className="flex-shrink-0">
+                                        <button onClick={() => handleToggleComplete(exam.id, exam.isCompleted)} className="flex-shrink-0" aria-label={`Mark ${exam.subject} as ${exam.isCompleted ? 'incomplete' : 'complete'}`}>
                                             {exam.isCompleted
                                                 ? <Check size={12} className="text-emerald-500" />
                                                 : <Circle size={12} className="text-muted-foreground/30 hover:text-primary transition-colors" />
@@ -228,10 +229,10 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                     </p>
                                 </div>
                                 <div className="flex gap-1 flex-shrink-0">
-                                    <button onClick={() => startEditExam(exam)} className="text-muted-foreground/20 hover:text-foreground transition-colors p-1">
+                                    <button onClick={() => startEditExam(exam)} className="text-muted-foreground/20 hover:text-foreground transition-colors p-1" aria-label={`Edit ${exam.subject}`}>
                                         <Pencil size={10} />
                                     </button>
-                                    <button onClick={() => handleDeleteExam(exam.id)} className="text-muted-foreground/20 hover:text-red-500 transition-colors p-1">
+                                    <button onClick={() => handleDeleteExam(exam.id)} className="text-muted-foreground/20 hover:text-red-500 transition-colors p-1" aria-label={`Delete ${exam.subject}`}>
                                         <Trash2 size={10} />
                                     </button>
                                 </div>
@@ -246,7 +247,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                     <div className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-2xl animate-scale-up">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="font-serif text-base text-foreground">Edit Exam</h3>
-                            <button onClick={() => setEditingExam(null)} className="text-muted-foreground hover:text-foreground"><X size={16} /></button>
+                            <button onClick={() => setEditingExam(null)} className="text-muted-foreground hover:text-foreground" aria-label="Close edit exam"><X size={16} /></button>
                         </div>
                         <form onSubmit={handleEditExam} className="space-y-3">
                             <input type="text" value={editSubject} onChange={(e) => setEditSubject(e.target.value)}

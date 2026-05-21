@@ -60,10 +60,15 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
         )
     }
 
-    const progress = todayProgress?.completionRate || 0
-    const isComplete = progress >= 1
+    const progress = todayProgress?.totalTasks && todayProgress.totalTasks > 0
+        ? todayProgress.completionRate
+        : 0
+    const isComplete = progress >= 0.99
     const currentStreak = streak?.currentStreak || 0
     const longestStreak = streak?.longestStreak || 0
+    const displayPercentage = todayProgress?.totalTasks && todayProgress.totalTasks > 0
+        ? Math.round(progress * 100)
+        : 0
 
     return (
         <div className="flex items-center gap-6">
@@ -90,20 +95,22 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                 </div>
 
                 {/* Progress bar — ink fill style */}
-                <div className="h-2 bg-muted/50 rounded-full overflow-hidden">
+                <div className="h-2 bg-muted/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={displayPercentage} aria-valuemin={0} aria-valuemax={100} aria-label="Today's progress">
                     <motion.div
                         className="h-full rounded-full ink-fill"
                         initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(progress * 100, 100)}%` }}
+                        animate={{ width: `${Math.min(displayPercentage, 100)}%` }}
                         transition={{ duration: 0.6, ease: 'easeOut' }}
                     />
                 </div>
 
                 <div className="flex items-center justify-between mt-2">
                     <p className="text-xs text-muted-foreground">
-                        {isComplete
+                        {isComplete && todayProgress?.totalTasks
                             ? 'All done.'
-                            : `${Math.round(progress * 100)}%`}
+                            : todayProgress?.totalTasks
+                                ? `${displayPercentage}%`
+                                : 'No tasks yet'}
                     </p>
                     {longestStreak > 0 && (
                         <p className="text-xs text-muted-foreground">

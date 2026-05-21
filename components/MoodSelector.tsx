@@ -64,6 +64,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                             ${selectedMood === mood.value ? 'ring-2 ring-primary scale-110' : ''}
                             disabled:opacity-50`}
                         title={mood.label}
+                        aria-label={`Mood: ${mood.label}`}
                     >
                         {mood.emoji}
                     </button>
@@ -83,6 +84,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                         className={`flex flex-col items-center p-3 rounded-xl transition-all ${mood.color}
                             ${selectedMood === mood.value ? 'ring-2 ring-primary scale-105' : ''}
                             disabled:opacity-50 disabled:cursor-not-allowed`}
+                        aria-label={`Mood: ${mood.label}`}
                     >
                         <span className="text-3xl">{mood.emoji}</span>
                         <span className="text-xs text-muted-foreground mt-1">{mood.label}</span>

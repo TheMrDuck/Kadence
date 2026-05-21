@@ -56,6 +56,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                             onClick={() => setShowEditor(true)}
                             className="text-muted-foreground/40 hover:text-foreground transition-colors p-1"
                             title="Manage Schedule"
+                            aria-label="Manage schedule"
                         >
                             <Plus size={14} />
                         </button>
