@@ -93,18 +93,27 @@ export async function calculateDailyStreak(userId: string): Promise<StreakResult
     const useTimeThreshold = settings.useTimeThreshold
     const timeThreshold = settings.timeThreshold
 
+    // Filter completions to only include days where tasks were scheduled (totalTasks > 0)
+    // Days with 0 tasks are "rest days" and act as a bridge (weekend freeze)
+    const activeCompletions = completions.filter(day => day.totalTasks > 0)
+
+    if (activeCompletions.length === 0) {
+        return {
+            currentStreak: 0,
+            longestStreak: 0,
+            lastActiveDate: null,
+            streakActiveToday: false,
+        }
+    }
+
     let currentStreak = 0
     let longestStreak = 0
     let tempStreak = 0
     let lastDate: string | null = null
     let streakActiveToday = false
-    let freezesUsedThisWeek = 0
 
-    const now = new Date()
-    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-
-    for (let i = 0; i < completions.length; i++) {
-        const day = completions[i]
+    for (let i = 0; i < activeCompletions.length; i++) {
+        const day = activeCompletions[i]
         const completionRate = day.totalTasks > 0 ? day.tasksCompleted / day.totalTasks : 0
         const meetsThreshold = completionRate >= minRate && day.tasksCompleted >= minTasks
 
@@ -116,41 +125,37 @@ export async function calculateDailyStreak(userId: string): Promise<StreakResult
 
         const fullyMeetsThreshold = meetsThreshold && meetsTimeThreshold
 
-        // Check for freeze use (simplified: check if this week)
-        if (day.date >= format(weekAgo, 'yyyy-MM-dd') && !fullyMeetsThreshold) {
-            freezesUsedThisWeek++
-        }
-
         if (!lastDate) {
-            // First day in list (most recent)
+            // First active day in list (most recent active day)
             if (fullyMeetsThreshold) {
                 tempStreak = 1
                 // Check if this is today or yesterday
                 if (day.date === today || day.date === yesterday) {
                     currentStreak = 1
-                    streakActiveToday = day.date === today
+                    streakActiveToday = true
+                } else {
+                    // Check if all days between day.date and today are rest days
+                    const daysBetweenActiveAndToday = completions.filter(c => c.date > day.date && c.date <= today)
+                    const anyIncompleteActiveDays = daysBetweenActiveAndToday.some(c => c.totalTasks > 0)
+                    
+                    if (!anyIncompleteActiveDays) {
+                        currentStreak = 1
+                        streakActiveToday = true
+                    }
                 }
             }
         } else {
-            const dayDiff = daysBetween(lastDate, day.date)
-
-            if (dayDiff === 1) {
-                // Consecutive day
-                if (fullyMeetsThreshold) {
-                    tempStreak++
-                    if (currentStreak > 0) {
-                        currentStreak++
-                    }
+            // Consecutive active days are treated as adjacent elements in the filtered array
+            if (fullyMeetsThreshold) {
+                tempStreak++
+                if (currentStreak > 0) {
+                    currentStreak++
                 }
-                // Gap day (incomplete) doesn't break streak if yesterday was complete
             } else {
-                // Gap > 1 day = streak broken
+                // Active day is incomplete -> streak broken
                 longestStreak = Math.max(longestStreak, tempStreak)
-                tempStreak = fullyMeetsThreshold ? 1 : 0
-
-                if (currentStreak > 0 && tempStreak === 0) {
-                    currentStreak = 0
-                }
+                tempStreak = 0
+                currentStreak = 0
             }
         }
 
@@ -159,26 +164,109 @@ export async function calculateDailyStreak(userId: string): Promise<StreakResult
 
     longestStreak = Math.max(longestStreak, tempStreak)
 
-    // If current streak is from yesterday and today is not complete, check grace period
-    if (currentStreak > 0 && !streakActiveToday) {
-        const lastComplete = completions[0]
-        const daysSinceLastComplete = daysBetween(lastComplete.date, today)
+    // Verify if streak is still active today
+    if (currentStreak > 0) {
+        const todayCompletion = completions.find(c => c.date === today)
+        const yesterdayCompletion = completions.find(c => c.date === yesterday)
+
+        const todayIsActiveIncomplete = todayCompletion && todayCompletion.totalTasks > 0 && 
+            !( (todayCompletion.tasksCompleted / todayCompletion.totalTasks >= minRate) && todayCompletion.tasksCompleted >= minTasks )
         
-        if (daysSinceLastComplete <= DEFAULT_GRACE_PERIOD) {
-            // Still in grace period, keep streak alive
+        const yesterdayIsActiveIncomplete = yesterdayCompletion && yesterdayCompletion.totalTasks > 0 &&
+            !( (yesterdayCompletion.tasksCompleted / yesterdayCompletion.totalTasks >= minRate) && yesterdayCompletion.tasksCompleted >= minTasks )
+
+        if (yesterdayIsActiveIncomplete) {
+            currentStreak = 0
+            streakActiveToday = false
+        } else if (todayIsActiveIncomplete) {
             streakActiveToday = false
         } else {
-            currentStreak = 0
+            streakActiveToday = true
         }
     }
 
     return {
         currentStreak,
         longestStreak,
-        lastActiveDate: lastDate,
+        lastActiveDate: activeCompletions[0]?.date || null,
         streakActiveToday,
     }
 }
+
+export async function recalculateGoalStreak(goalId: string): Promise<{ currentStreak: number; longestStreak: number }> {
+    const today = getUserDateString()
+
+    const goal = await prisma.goal.findUnique({
+        where: { id: goalId },
+        include: { dailyBlocks: true }
+    })
+
+    if (!goal) {
+        return { currentStreak: 0, longestStreak: 0 }
+    }
+
+    const blocks = goal.dailyBlocks
+
+    if (blocks.length === 0) {
+        await prisma.goal.update({
+            where: { id: goalId },
+            data: { currentStreak: 0, longestStreak: 0 }
+        })
+        return { currentStreak: 0, longestStreak: 0 }
+    }
+
+    // Group blocks by date (YYYY-MM-DD)
+    const blocksByDate: Record<string, typeof blocks> = {}
+    for (const block of blocks) {
+        const dateStr = format(block.date, 'yyyy-MM-dd')
+        if (!blocksByDate[dateStr]) {
+            blocksByDate[dateStr] = []
+        }
+        blocksByDate[dateStr].push(block)
+    }
+
+    // Sort dates ascending
+    const sortedDates = Object.keys(blocksByDate).sort()
+
+    let currentStreak = 0
+    let longestStreak = goal.longestStreak || 0
+    let lastWorkedAt: Date | null = goal.lastWorkedAt
+
+    for (const dateStr of sortedDates) {
+        const dayBlocks = blocksByDate[dateStr]
+        const allCompleted = dayBlocks.every(b => b.isCompleted)
+
+        if (allCompleted) {
+            currentStreak++
+            longestStreak = Math.max(longestStreak, currentStreak)
+            const maxCompletedAt = dayBlocks.reduce((latest, b) => {
+                if (!b.completedAt) return latest
+                if (!latest) return b.completedAt
+                return b.completedAt.getTime() > latest.getTime() ? b.completedAt : latest
+            }, null as Date | null)
+            if (maxCompletedAt) {
+                lastWorkedAt = maxCompletedAt
+            }
+        } else {
+            if (dateStr < today) {
+                // Strictly in the past -> Missed! Streak breaks.
+                currentStreak = 0
+            }
+        }
+    }
+
+    await prisma.goal.update({
+        where: { id: goalId },
+        data: {
+            currentStreak,
+            longestStreak,
+            lastWorkedAt,
+        }
+    })
+
+    return { currentStreak, longestStreak }
+}
+
 
 export async function recordDailyCompletion(
     userId: string,
@@ -274,6 +362,50 @@ export async function updateCategoryStreak(userId: string, category: string): Pr
     })
 }
 
+export async function calculateCheckInStreak(userId: string): Promise<{ currentStreak: number }> {
+    const today = getUserDateString()
+    const yesterday = getYesterdayString()
+
+    const logs = await prisma.activityLog.findMany({
+        where: {
+            userId,
+            action: 'DAILY_CHECKIN'
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100 // Last 100 check-ins
+    })
+
+    const dates = logs
+        .map(log => {
+            const meta = log.metadata as any
+            return meta?.date || null
+        })
+        .filter((d): d is string => d !== null)
+
+    const uniqueSortedDates = [...new Set(dates)].sort((a, b) => b.localeCompare(a)) // Sort desc
+
+    if (uniqueSortedDates.length === 0) {
+        return { currentStreak: 0 }
+    }
+
+    let currentStreak = 0
+    if (uniqueSortedDates[0] === today || uniqueSortedDates[0] === yesterday) {
+        currentStreak = 1
+        for (let i = 1; i < uniqueSortedDates.length; i++) {
+            const d1 = parseISO(uniqueSortedDates[i - 1])
+            const d2 = parseISO(uniqueSortedDates[i])
+            const diff = differenceInDays(d1, d2)
+            if (diff === 1) {
+                currentStreak++
+            } else {
+                break
+            }
+        }
+    }
+
+    return { currentStreak }
+}
+
 export async function getCategoryStreaks(userId: string) {
     return prisma.categoryStreak.findMany({
         where: { userId },
@@ -282,7 +414,7 @@ export async function getCategoryStreaks(userId: string) {
 }
 
 export async function getStreakStatus(userId: string): Promise<any> {
-    const [dailyStreak, categoryStreaks, settings, recentCompletions] = await Promise.all([
+    const [dailyStreak, categoryStreaks, settings, recentCompletions, checkInStreak] = await Promise.all([
         calculateDailyStreak(userId),
         getCategoryStreaks(userId),
         getStreakSettings(userId),
@@ -291,6 +423,7 @@ export async function getStreakStatus(userId: string): Promise<any> {
             orderBy: { date: 'desc' },
             take: 7,
         }),
+        calculateCheckInStreak(userId),
     ])
 
     const today = getUserDateString()
@@ -298,6 +431,7 @@ export async function getStreakStatus(userId: string): Promise<any> {
 
     return {
         dailyStreak,
+        checkInStreak: checkInStreak.currentStreak,
         categoryStreaks,
         settings,
         todayProgress: todayCompletion ? {

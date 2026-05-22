@@ -26,6 +26,7 @@ export interface PerformanceContext {
     burnoutRisk: 'low' | 'medium' | 'high'
     energyLevel: 'low' | 'normal' | 'high'
     lateCompletionRate?: number         // 0-1, how often tasks completed on different day
+    weekdayCompletionRates?: Record<string, number> // Dynamic load calibration rates
 }
 
 /** Goal with computed scores */
@@ -451,9 +452,15 @@ export function generateAdaptivePlan(
             const goalMinutes = sg.goal.estimatedMinutes || 60
             const goalLoad = sg.cognitiveLoadScore
 
+            // Dynamic capacity calibration based on historical weekday completion rates
+            const dayRate = performance.weekdayCompletionRates?.[day]
+            const isFailingDay = dayRate !== undefined && dayRate < 0.45
+            const dayMaxMins = isFailingDay ? Math.round(config.dailyMinutes * 0.65) : config.dailyMinutes
+            const dayMaxLd = isFailingDay ? Math.round(config.maxCognitiveLoad * 0.65) : config.maxCognitiveLoad
+
             // Only add if it fits in the daily budget
-            if (currentMinutes + goalMinutes <= config.dailyMinutes &&
-                currentLoad + goalLoad <= config.maxCognitiveLoad) {
+            if (currentMinutes + goalMinutes <= dayMaxMins &&
+                currentLoad + goalLoad <= dayMaxLd) {
                 existingBlocks.push({
                     goal: sg.goal,
                     blockType: existingBlocks.length === 0 ? 'PRIMARY' : 'SECONDARY',
@@ -476,6 +483,22 @@ export function generateAdaptivePlan(
     for (const dayOfWeek of DAYS_OF_WEEK) {
         const isRestDay = restDays.includes(dayOfWeek)
         const date = getDateForDay(weekStart, dayOfWeek)
+
+        // Dynamic capacity calibration based on historical weekday completion rates
+        const weekdayRate = performance.weekdayCompletionRates?.[dayOfWeek]
+        const isFailingWeekday = weekdayRate !== undefined && weekdayRate < 0.45
+        const dayMaxMinutes = isFailingWeekday ? Math.round(config.dailyMinutes * 0.65) : config.dailyMinutes
+        const dayMaxLoad = isFailingWeekday ? Math.round(config.maxCognitiveLoad * 0.65) : config.maxCognitiveLoad
+
+        if (isFailingWeekday) {
+            if (!adjustments.some(a => a.type === 'reduced_intensity' && a.reason.includes(dayOfWeek))) {
+                adjustments.push({
+                    type: 'reduced_intensity',
+                    reason: `Dynamic load calibration: Reduced capacity on ${dayOfWeek} by 35% due to low historical completion (${Math.round(weekdayRate * 100)}%).`,
+                    affectedGoals: []
+                })
+            }
+        }
 
         // Determine if this should be a recovery day
         const isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads)
@@ -520,7 +543,7 @@ export function generateAdaptivePlan(
         availableGoals.sort((a, b) => b.finalWeight - a.finalWeight)
 
         // PRIMARY BLOCK: Highest weighted goal
-        if (availableGoals.length > 0 && dayMinutes < config.dailyMinutes) {
+        if (availableGoals.length > 0 && dayMinutes < dayMaxMinutes) {
             const primary = availableGoals[0]
             const load = primary.cognitiveLoadScore
 
@@ -540,7 +563,7 @@ export function generateAdaptivePlan(
             const finalLoad = finalPrimary.cognitiveLoadScore
 
             // Check if adding this would overload the day
-            if (dayLoad + finalLoad <= config.maxCognitiveLoad) {
+            if (dayLoad + finalLoad <= dayMaxLoad) {
                 const reasoning = generateBlockReasoning(primary, dayOfWeek, scheduledGoals, 'primary')
                 dayBlocks.push({
                     goal: primary.goal,
@@ -561,8 +584,8 @@ export function generateAdaptivePlan(
             const sg = availableGoals[i]
             const load = sg.cognitiveLoadScore
 
-            if (dayMinutes + (sg.goal.estimatedMinutes || 30) > config.dailyMinutes) break
-            if (dayLoad + load > config.maxCognitiveLoad) break
+            if (dayMinutes + (sg.goal.estimatedMinutes || 30) > dayMaxMinutes) break
+            if (dayLoad + load > dayMaxLoad) break
 
             const reasoning = generateBlockReasoning(sg, dayOfWeek, scheduledGoals, 'secondary')
             dayBlocks.push({
@@ -599,7 +622,52 @@ export function generateAdaptivePlan(
     }
 
     // 5. Calculate metrics
-    const metrics = calculateWeekMetrics(days, adjustments, burnoutRisk)
+    let metrics = calculateWeekMetrics(days, adjustments, burnoutRisk)
+
+    // 5.5. Buffer & Margin Scrap recovery block injection for high-stress days
+    if (burnoutRisk === 'high' || metrics.completionRatePrediction < 0.70) {
+        const bufferGoalObj = goals.find(g => g.name === 'Buffer & Margin Scrap')
+        if (bufferGoalObj) {
+            // Find active non-rest day with the highest cognitive load
+            let targetDay: AdaptiveDay | null = null
+            let maxLoad = -1
+
+            for (const day of days) {
+                const isRest = restDays.includes(day.dayOfWeek)
+                if (!isRest && day.cognitiveLoadSum > maxLoad) {
+                    maxLoad = day.cognitiveLoadSum
+                    targetDay = day
+                }
+            }
+
+            if (targetDay) {
+                const alreadyHasBuffer = targetDay.blocks.some(b => b.goal.name === 'Buffer & Margin Scrap')
+                if (!alreadyHasBuffer) {
+                    targetDay.blocks.push({
+                        goal: bufferGoalObj,
+                        blockType: 'RECOVERY',
+                        plannedMinutes: 30,
+                        cognitiveLoad: 0,
+                        order: targetDay.blocks.length,
+                        reasoning: 'AI Margin Buffer: 30-min recovery window to catch up and handle cognitive fatigue.'
+                    })
+                    targetDay.totalMinutes += 30
+                    // Note: cognitiveLoadSum remains same as recovery load is 0
+                    
+                    if (!adjustments.some(a => a.type === 'catch_up' && a.reason.includes('Buffer & Margin Scrap'))) {
+                        adjustments.push({
+                            type: 'catch_up',
+                            reason: `Injected 30-min Buffer & Margin Scrap recovery block on ${targetDay.dayOfWeek} (highest load day) to prevent burnout.`,
+                            affectedGoals: [bufferGoalObj.name]
+                        })
+                    }
+
+                    // Re-calculate metrics with updated day structure and adjustments
+                    metrics = calculateWeekMetrics(days, adjustments, burnoutRisk)
+                }
+            }
+        }
+    }
 
     // 6. Generate explanation
     const explanation = generateExplanation(days, metrics, adjustments, burnoutRisk)
@@ -812,7 +880,8 @@ export function createDefaultPerformanceContext(): PerformanceContext {
         missedDays: [],
         averageCompletionLast4Weeks: 0.75,
         burnoutRisk: 'low',
-        energyLevel: 'normal'
+        energyLevel: 'normal',
+        weekdayCompletionRates: {}
     }
 }
 

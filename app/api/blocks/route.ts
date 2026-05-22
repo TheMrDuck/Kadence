@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
-import { recordDailyCompletion } from '@/lib/services/streaks'
+import { recordDailyCompletion, recalculateGoalStreak } from '@/lib/services/streaks'
 
 // GET - Fetch blocks for a date range
 export async function GET(request: NextRequest) {
@@ -126,33 +126,9 @@ export async function PATCH(request: NextRequest) {
             },
         })
 
-        // If marking complete, update the goal's streak
-        if (isCompleted && block.goal) {
-            const today = new Date()
-            const lastWorked = block.goal.lastWorkedAt
-            let newStreak = block.goal.currentStreak
-
-            // Check if this is a consecutive day
-            if (lastWorked) {
-                const diffDays = Math.floor((today.getTime() - lastWorked.getTime()) / (1000 * 60 * 60 * 24))
-                if (diffDays === 1) {
-                    newStreak += 1
-                } else if (diffDays > 1) {
-                    newStreak = 1 // Reset if gap
-                }
-                // If same day, don't change streak
-            } else {
-                newStreak = 1
-            }
-
-            await prisma.goal.update({
-                where: { id: block.goal.id },
-                data: {
-                    lastWorkedAt: today,
-                    currentStreak: newStreak,
-                    longestStreak: Math.max(newStreak, block.goal.longestStreak),
-                },
-            })
+        // Recalculate goal-specific agenda-aware streak
+        if (block.goalId) {
+            await recalculateGoalStreak(block.goalId)
         }
 
         // Update weekly plan actual hours
@@ -296,6 +272,10 @@ export async function PUT(request: NextRequest) {
             },
             include: { goal: true },
         })
+
+        if (updatedBlock.goalId) {
+            await recalculateGoalStreak(updatedBlock.goalId)
+        }
 
         return NextResponse.json({
             success: true,

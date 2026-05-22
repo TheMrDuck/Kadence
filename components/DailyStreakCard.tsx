@@ -20,80 +20,122 @@ interface DailyStreakCardProps {
     userId?: string
 }
 
-function LivingJournalFlame({ streak, active }: { streak: number; active: boolean }) {
-    let level = 0
-    if (active && streak > 0) {
-        level = 1
-        if (streak >= 7) level = 2
-        if (streak >= 30) level = 3
-        if (streak >= 100) level = 4
+function LivingJournalFlame({ 
+    learningStreak, 
+    checkInStreak 
+}: { 
+    learningStreak: number; 
+    checkInStreak: number; 
+}) {
+    const isLearningActive = learningStreak > 0
+    const isCheckInActive = checkInStreak > 0
+    const hasHarmony = isLearningActive && isCheckInActive
+
+    // Level calculations for sizes/effects
+    let learningLevel = 0
+    if (isLearningActive) {
+        learningLevel = 1
+        if (learningStreak >= 7) learningLevel = 2
+        if (learningStreak >= 30) learningLevel = 3
+        if (learningStreak >= 100) learningLevel = 4
     }
 
-    const colorMap = {
-        0: { outer: 'var(--muted-foreground)', inner: 'var(--muted)', core: 'var(--muted)', glow: 'transparent' },
-        1: { outer: '#f97316', inner: '#f59e0b', core: '#fef08a', glow: 'rgba(249, 115, 22, 0.2)' },
-        2: { outer: '#ef4444', inner: '#f97316', core: '#fef08a', glow: 'rgba(239, 68, 68, 0.35)' },
-        3: { outer: '#ec4899', inner: '#f43f5e', core: '#ffedd5', glow: 'rgba(236, 72, 153, 0.45)' },
-        4: { outer: '#fbbf24', inner: '#f59e0b', core: '#ffffff', glow: 'rgba(251, 191, 36, 0.6)' },
+    let checkInLevel = 0
+    if (isCheckInActive) {
+        checkInLevel = 1
+        if (checkInStreak >= 7) checkInLevel = 2
+        if (checkInStreak >= 30) checkInLevel = 3
+        if (checkInStreak >= 100) checkInLevel = 4
     }
-    const flameColors = colorMap[level as keyof typeof colorMap] || colorMap[0]
+
+    // Colors mapping for wabi-sabi aesthetics
+    // Learning (Outer Flame): Terracotta & Rust Clay HSL hues
+    const learningColorMap = {
+        0: '#a8a29e', // stone grey (inactive)
+        1: '#c38e70', // soft terracotta clay
+        2: '#b05b4b', // deep rust clay
+        3: '#993f35', // dark crimson clay
+        4: '#802f27', // rich iron oxide
+    }
+
+    // Check-in (Inner Core): Warm Amber & Gold HSL hues
+    const checkInColorMap = {
+        0: 'transparent',
+        1: '#fbbf24', // soft warm gold
+        2: '#f59e0b', // vibrant amber
+        3: '#d97706', // deep bronze amber
+        4: '#b45309', // honey amber
+    }
+
+    const outerColor = learningColorMap[learningLevel as keyof typeof learningColorMap] || learningColorMap[0]
+    const innerColor = checkInColorMap[checkInLevel as keyof typeof checkInColorMap] || checkInColorMap[0]
 
     return (
-        <div className="relative group cursor-pointer flex items-center justify-center">
-            {/* Ambient Aura Glow */}
-            {active && (
+        <div className="relative flex items-center justify-center">
+            {/* Ambient Harmony Aura Glow (if both streaks are active) */}
+            {hasHarmony && (
                 <div 
-                    className="absolute inset-0 rounded-full blur-xl transition-all duration-1000 group-hover:scale-125"
+                    className="absolute inset-0 rounded-full blur-xl animate-pulse transition-all duration-1000 bg-gradient-to-br from-amber-400/20 to-orange-500/20"
                     style={{ 
-                        backgroundColor: flameColors.glow,
-                        width: level >= 3 ? '52px' : '40px',
-                        height: level >= 3 ? '52px' : '40px',
+                        width: '54px',
+                        height: '54px',
                     }}
                 />
             )}
+            {/* Outer learning glow if check-in is inactive */}
+            {!hasHarmony && isLearningActive && (
+                <div 
+                    className="absolute inset-0 rounded-full blur-xl opacity-75 bg-[#c38e70]/15"
+                    style={{ 
+                        width: '44px',
+                        height: '44px',
+                    }}
+                />
+            )}
+
             <svg 
-                width={level >= 3 ? '60' : '48'} 
-                height={level >= 3 ? '60' : '48'} 
+                width="56" 
+                height="56" 
                 viewBox="0 0 100 100" 
                 fill="none" 
-                className={`relative z-10 transition-transform duration-500 hover:scale-110 active:scale-95 ${active ? 'animate-pulse' : ''}`}
+                className={`relative z-10 transition-transform duration-500 hover:scale-110 active:scale-95 ${isLearningActive ? 'animate-pulse' : ''}`}
             >
-                {/* Outer Flame Lick */}
+                {/* Outer Flame (Deep Work / Learning Streak) */}
                 <path 
-                    d="M50,15 C55,30 70,45 70,62 C70,77.5 58.8,85 50,85 C41.2,85 30,77.5 30,62 C30,45 45,30 50,15 Z" 
-                    fill={flameColors.outer}
-                    opacity="0.85"
+                    d="M50,12 C55,28 72,44 72,62 C72,78 59,86 50,86 C41,86 28,78 28,62 C28,44 45,28 50,12 Z" 
+                    fill={outerColor}
+                    opacity={isLearningActive ? "0.85" : "0.3"}
                     className="origin-bottom transition-all duration-700"
-                    style={{ transformOrigin: '50px 85px' }}
+                    style={{ transformOrigin: '50px 86px' }}
                 />
                 
-                {/* Middle Flame Lick */}
-                {level >= 1 && (
+                {/* Inner Flame (Mindfulness / Check-In Streak) */}
+                {isCheckInActive && (
                     <path 
-                        d="M50,32 C53,42 62,52 62,65 C62,74.5 56.6,79 50,79 C43.4,79 38,74.5 38,65 C38,52 47,42 50,32 Z" 
-                        fill={flameColors.inner}
+                        d="M50,30 C53,40 64,50 64,65 C64,75 56,79 50,79 C44,79 36,75 36,65 C36,50 47,40 50,30 Z" 
+                        fill={innerColor}
                         opacity="0.9"
-                        className="origin-bottom transition-all duration-500 animate-wiggle"
+                        className="origin-bottom transition-all duration-500"
                         style={{ transformOrigin: '50px 79px' }}
                     />
                 )}
 
-                {/* Core/Hotcenter */}
-                {level >= 2 && (
+                {/* Hot Center / Heart Core (Radiant balance element) */}
+                {hasHarmony && (
                     <path 
-                        d="M50,48 C52,55 56,61 56,68 C56,73.5 53.4,75 50,75 C46.6,75 44,73.5 44,68 C44,61 48,55 50,48 Z" 
-                        fill={flameColors.core}
+                        d="M50,46 C52,53 56,59 56,66 C56,71 53,73 50,73 C47,73 44,71 44,66 C44,59 48,53 50,46 Z" 
+                        fill="#fef08a" // glowing pale yellow core
                         className="origin-bottom transition-all duration-300"
-                        style={{ transformOrigin: '50px 75px' }}
+                        style={{ transformOrigin: '50px 73px' }}
                     />
                 )}
 
-                {/* Sparkling Embers */}
-                {level >= 3 && (
+                {/* Sparkling Harmony Embers */}
+                {hasHarmony && (
                     <>
-                        <circle cx="28" cy="48" r="2" fill={flameColors.inner} className="animate-bounce" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
-                        <circle cx="72" cy="52" r="1.5" fill={flameColors.outer} className="animate-bounce" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
-                        <circle cx="50" cy="22" r="1" fill={flameColors.core} className="animate-bounce" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
+                        <circle cx="24" cy="46" r="2" fill="#fbbf24" className="animate-bounce" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
+                        <circle cx="76" cy="50" r="1.5" fill="#c38e70" className="animate-bounce" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
+                        <circle cx="50" cy="20" r="1" fill="#fef08a" className="animate-bounce" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
                     </>
                 )}
             </svg>
@@ -103,6 +145,7 @@ function LivingJournalFlame({ streak, active }: { streak: number; active: boolea
 
 export function DailyStreakCard({ userId }: DailyStreakCardProps) {
     const [streak, setStreak] = useState<DailyStreakData | null>(null)
+    const [checkInStreak, setCheckInStreak] = useState<number>(0)
     const [todayProgress, setTodayProgress] = useState<TodayProgress | null>(null)
     const [recentCompletions, setRecentCompletions] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
@@ -114,6 +157,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                 if (res.ok) {
                     const data = await res.json()
                     setStreak(data.dailyStreak)
+                    setCheckInStreak(data.checkInStreak || 0)
                     setTodayProgress(data.todayProgress)
                     setRecentCompletions(data.recentCompletions || [])
                 }
@@ -178,11 +222,12 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
 
     return (
         <div className="space-y-4">
-            {/* Top Row: SVG Flame & Progress */}
+            {/* Top Row: SVG Double-Flame & Progress */}
             <div className="flex items-center gap-5">
-                {/* Flame Illustration */}
-                <div className="flex-shrink-0 flex flex-col items-center justify-center">
-                    <LivingJournalFlame streak={currentStreak} active={currentStreak > 0} />
+                {/* Flame Illustration with Hover Parchment Legend */}
+                <div className="relative flex-shrink-0 flex flex-col items-center justify-center group/flame">
+                    <LivingJournalFlame learningStreak={currentStreak} checkInStreak={checkInStreak} />
+                    
                     <div className="text-center mt-1">
                         <span className={`font-serif text-3xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-muted-foreground/60'}`}>
                             {currentStreak}
@@ -190,6 +235,42 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                         <p className="text-[10px] text-muted-foreground/50 font-medium uppercase tracking-wider mt-0.5 leading-none">
                             {currentStreak === 1 ? 'day' : 'days'}
                         </p>
+                    </div>
+
+                    {/* Interactive Wabi-Sabi Parchment Legend Popup */}
+                    <div className="absolute left-1/2 bottom-full mb-3 z-50 hidden group-hover/flame:block w-64 p-4 bg-[#fdfaf2] text-[#2c2621] border border-[#d2c2ad] rounded-lg shadow-xl font-serif text-xs leading-relaxed transform -translate-x-1/2 border-l-4 border-l-[#c38e70] pointer-events-none">
+                        <div className="border-b border-[#ebdcb9] pb-1.5 mb-2 font-bold text-center flex items-center justify-between text-stone-800">
+                            <span>Double-Flame Harmony</span>
+                            <span className="text-[10px] text-amber-800 bg-[#ebdcb9]/40 px-1.5 py-0.5 rounded">Alignment</span>
+                        </div>
+                        <div className="space-y-2.5">
+                            <div className="flex items-start gap-2">
+                                <span className="text-lg leading-none mt-0.5">🔥</span>
+                                <div>
+                                    <strong className="text-[#a26b4c]">Outer Clay Flame:</strong>
+                                    <p className="text-[11px] font-sans mt-0.5 text-stone-600">Deep Work Streak ({currentStreak}d). Fuelled by completing daily scheduled blocks.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-2">
+                                <span className="text-lg leading-none mt-0.5">✨</span>
+                                <div>
+                                    <strong className="text-amber-700">Inner Gold Core:</strong>
+                                    <p className="text-[11px] font-sans mt-0.5 text-stone-600">Mindfulness Streak ({checkInStreak}d). Maintained through consecutive daily check-ins.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-2 border-t border-[#ebdcb9]/50 pt-2">
+                                <span className="text-lg leading-none mt-0.5">🌿</span>
+                                <div>
+                                    <strong className="text-stone-800">Harmony Aura:</strong>
+                                    <p className="text-[11px] font-sans mt-0.5 text-stone-600">Unified gold glow. Ignites when action (Deep Work) and reflection (Check-In) are in absolute balance.</p>
+                                </div>
+                            </div>
+                            <div className="border-t border-[#ebdcb9] pt-2 mt-1 text-[10px] text-stone-500 italic text-center leading-normal">
+                                "Wabi-sabi wisdom: Speed is nothing without direction; action is empty without reflection."
+                            </div>
+                        </div>
+                        {/* Downward triangle arrow */}
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-[#fdfaf2] filter drop-shadow-[0_1px_0_rgba(210,194,173,0.5)]" />
                     </div>
                 </div>
 

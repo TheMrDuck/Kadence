@@ -104,6 +104,34 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
         context.energyLevel = 'normal'
     }
 
+    // Calculate weekday completion rates for dynamic calibration
+    const weekdayCompletionRates: Record<string, number> = {}
+    const weekdayTotal: Record<string, number> = {}
+    const weekdayCompleted: Record<string, number> = {}
+    const allDaysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    
+    for (const d of allDaysOfWeek) {
+        weekdayTotal[d] = 0
+        weekdayCompleted[d] = 0
+    }
+
+    for (const block of lastWeekBlocks) {
+        const d = block.dayOfWeek
+        weekdayTotal[d] = (weekdayTotal[d] || 0) + 1
+        if (block.isCompleted) {
+            weekdayCompleted[d] = (weekdayCompleted[d] || 0) + 1
+        }
+    }
+
+    for (const d of allDaysOfWeek) {
+        if (weekdayTotal[d] > 0) {
+            weekdayCompletionRates[d] = weekdayCompleted[d] / weekdayTotal[d]
+        } else {
+            weekdayCompletionRates[d] = 1.0 // If nothing scheduled, assume 100% capacity
+        }
+    }
+    context.weekdayCompletionRates = weekdayCompletionRates
+
     return context
 }
 
@@ -170,7 +198,8 @@ export async function GET(request: NextRequest) {
                     lastWeekCompletionRate: performance.lastWeekCompletionRate,
                     missedDays: performance.missedDays,
                     burnoutRisk: performance.burnoutRisk,
-                    energyLevel: performance.energyLevel
+                    energyLevel: performance.energyLevel,
+                    weekdayCompletionRates: performance.weekdayCompletionRates
                 }
             })
         }
@@ -214,14 +243,42 @@ export async function POST(request: NextRequest) {
             weekStart.setHours(0, 0, 0, 0)
         }
 
+        // Check if Buffer & Margin Scrap goal exists for the user; if not, create it
+        let bufferGoal = await prisma.goal.findFirst({
+            where: { userId, name: 'Buffer & Margin Scrap' }
+        })
+
+        if (!bufferGoal) {
+            bufferGoal = await prisma.goal.create({
+                data: {
+                    userId,
+                    name: 'Buffer & Margin Scrap',
+                    description: 'AI catch-up margin buffer for high-stress recovery.',
+                    category: 'Mindfulness',
+                    type: 'SATELLITE',
+                    cognitiveLoad: 'LIGHT',
+                    status: 'ACTIVE',
+                    progressType: 'COMPLETION',
+                    isDynamic: true,
+                    estimatedMinutes: 30,
+                    preferredDays: []
+                }
+            })
+        }
+
         // Get goals
-        const goals = await getActiveGoals(userId)
+        let goals = await getActiveGoals(userId)
 
         if (goals.length === 0) {
             return NextResponse.json(
                 { success: false, error: 'No active goals found. Create goals first.' },
                 { status: 400 }
             )
+        }
+
+        // Ensure Buffer & Margin Scrap is in the goals array for scheduling if it is active
+        if (bufferGoal.status === 'ACTIVE' && !goals.some(g => g.id === bufferGoal!.id)) {
+            goals.push(bufferGoal as any)
         }
 
         // Build performance context from last week
@@ -321,7 +378,8 @@ export async function POST(request: NextRequest) {
                     lastWeekCompletionRate: performance.lastWeekCompletionRate,
                     missedDays: performance.missedDays,
                     burnoutRisk: performance.burnoutRisk,
-                    energyLevel: performance.energyLevel
+                    energyLevel: performance.energyLevel,
+                    weekdayCompletionRates: performance.weekdayCompletionRates
                 }
             }
         })

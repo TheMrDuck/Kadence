@@ -151,6 +151,8 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete }: Sor
 
 export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerProps) {
     const [plan, setPlan] = useState<WeeklyPlanWithBlocks | null>(initialPlan)
+    const [performance, setPerformance] = useState<any>(null)
+    const [adaptive, setAdaptive] = useState<any>(null)
     const [isGenerating, setIsGenerating] = useState(false)
     const [showWizard, setShowWizard] = useState(false)
     const [markingComplete, setMarkingComplete] = useState<string | null>(null)
@@ -239,6 +241,12 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             const data = await response.json()
             if (data.success && data.data) {
                 setPlan(data.data)
+                if (data.performance) {
+                    setPerformance(data.performance)
+                }
+                if (data.adaptive) {
+                    setAdaptive(data.adaptive)
+                }
             } else {
                 setPlan(null)
             }
@@ -262,6 +270,12 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             const data = await response.json()
             if (data.success && data.data) {
                 setPlan(data.data)
+                if (data.performance) {
+                    setPerformance(data.performance)
+                }
+                if (data.adaptive) {
+                    setAdaptive(data.adaptive)
+                }
             }
         } catch (error) {
             console.error('Error generating plan:', error)
@@ -270,6 +284,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             setShowWizard(false)
         }
     }
+
+    useEffect(() => {
+        fetchPlan()
+    }, [weekStart])
 
     const handleCompleteBlock = async (blockId: string) => {
         setMarkingComplete(blockId)
@@ -456,6 +474,47 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             const dayMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)
                             const dayCompleted = blocks.filter(b => b.isCompleted).length
 
+                            // Cognitive load scoring
+                            const COGNITIVE_LOAD_MAP: Record<string, number> = {
+                                'LIGHT': 2,
+                                'MEDIUM': 5,
+                                'HEAVY': 8
+                            }
+                            const cognitiveLoadSum = blocks.reduce((sum, b) => {
+                                if (b.blockType === 'RECOVERY' || b.goal?.name === 'Buffer & Margin Scrap') return sum
+                                return sum + (COGNITIVE_LOAD_MAP[b.goal?.cognitiveLoad] || 5)
+                            }, 0)
+
+                            // Dynamic capacity calibration based on historical weekday completion rates
+                            const dayRate = performance?.weekdayCompletionRates?.[day]
+                            const isFailingDay = dayRate !== undefined && dayRate < 0.45
+                            const maxCognitiveLoad = isFailingDay ? 13 : 20 // 65% of 20 is 13
+                            const loadPercentage = Math.min(100, Math.round((cognitiveLoadSum / maxCognitiveLoad) * 100))
+
+                            // HSL tailored colors for wabi-sabi aesthetics
+                            let barometerColor = 'bg-[#8f9e8b]' // moss green
+                            let textLoadColor = 'text-[#606e5c]'
+                            let loadLabel = 'Balanced'
+                            if (cognitiveLoadSum > maxCognitiveLoad) {
+                                barometerColor = 'bg-[#b05b4b]' // overload rust red
+                                textLoadColor = 'text-[#b05b4b]'
+                                loadLabel = 'Overloaded'
+                            } else if (cognitiveLoadSum >= Math.round(maxCognitiveLoad * 0.75)) {
+                                barometerColor = 'bg-[#c38e70]' // heavy rust clay
+                                textLoadColor = 'text-[#a26b4c]'
+                                loadLabel = 'Heavy'
+                            } else if (cognitiveLoadSum >= Math.round(maxCognitiveLoad * 0.4)) {
+                                barometerColor = 'bg-[#d4a373]' // moderate terracotta sand
+                                textLoadColor = 'text-[#b87f4c]'
+                                loadLabel = 'Moderate'
+                            } else {
+                                barometerColor = 'bg-[#8f9e8b]' // light moss green
+                                textLoadColor = 'text-[#606e5c]'
+                                loadLabel = 'Light'
+                            }
+
+                            const hasBufferBlock = blocks.some(b => b.goal?.name === 'Buffer & Margin Scrap')
+
                             return (
                                 <div
                                     key={day}
@@ -482,6 +541,50 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                             <span className="text-xs text-muted-foreground">
                                                 {Math.round(dayMinutes / 60)}h
                                             </span>
+                                            {blocks.length > 0 && (
+                                                <div className="relative group/baro">
+                                                    {/* The vertical wabi-sabi HSL fluid-fill cognitive load barometer */}
+                                                    <div className="w-2.5 h-7 rounded-full bg-[#f4ebd0] dark:bg-stone-800 border border-stone-400/40 relative overflow-hidden cursor-help shadow-[inset_0_1px_2px_rgba(0,0,0,0.1)]">
+                                                        <div 
+                                                            className={`absolute bottom-0 left-0 right-0 rounded-b-full transition-all duration-700 ${barometerColor}`}
+                                                            style={{ height: `${loadPercentage}%` }}
+                                                        />
+                                                    </div>
+
+                                                    {/* Hover details overlay (parchment handwritten-style) */}
+                                                    <div className="absolute right-0 top-8 z-50 hidden group-hover/baro:block w-52 p-3 bg-[#fdfaf2] text-[#2c2621] border border-[#d2c2ad] rounded-lg shadow-xl font-serif text-xs leading-relaxed transform translate-x-12 sm:translate-x-0 border-l-4 border-l-[#c38e70]">
+                                                        <div className="border-b border-[#ebdcb9] pb-1 mb-1 font-bold flex items-center justify-between">
+                                                            <span>Cognitive Load</span>
+                                                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] text-stone-100 ${barometerColor}`}>
+                                                                {loadLabel}
+                                                            </span>
+                                                        </div>
+                                                        <div className="space-y-1.5 text-left">
+                                                            <div className="flex justify-between">
+                                                                <span>Current Load:</span>
+                                                                <span className="font-mono font-bold">{cognitiveLoadSum} pts</span>
+                                                            </div>
+                                                            <div className="flex justify-between">
+                                                                <span>Day Capacity:</span>
+                                                                <span className="font-mono">{maxCognitiveLoad} pts</span>
+                                                            </div>
+                                                            {isFailingDay && (
+                                                                <div className="text-[10px] text-amber-700 italic border-t border-[#ebdcb9]/40 pt-1 mt-1 font-sans">
+                                                                    ⚠️ Reduced by 35% based on low historical completion ({Math.round((dayRate || 0) * 100)}%).
+                                                                </div>
+                                                            )}
+                                                            {hasBufferBlock && (
+                                                                <div className="text-[10px] text-emerald-700 italic border-t border-[#ebdcb9]/40 pt-1 font-sans">
+                                                                    🌿 30-m Buffer block injected to prevent fatigue.
+                                                                </div>
+                                                            )}
+                                                            <div className="border-t border-[#ebdcb9] pt-1 mt-1 text-[9px] text-stone-500 italic text-center font-serif leading-tight">
+                                                                "Rest is not a void; it is the soil from which focus grows."
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
 
