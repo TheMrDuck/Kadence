@@ -33,10 +33,10 @@ export default async function GoalsPage() {
                         </div>
                         <div>
                             <h1 className="font-serif text-2xl text-foreground italic">Goals</h1>
-                            <p className="text-xs text-muted-foreground/60 tabular-mono">Track your learning objectives</p>
+                            <p className="text-xs text-foreground/60 tabular-mono">Track your learning objectives</p>
                         </div>
                     </div>
-                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
+                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors min-h-[44px] py-2">
                         <ArrowLeft size={14} />
                         Dashboard
                     </Link>

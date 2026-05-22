@@ -23,10 +23,10 @@ export default function StatsPage() {
                         </div>
                         <div>
                             <h1 className="font-serif text-2xl text-foreground italic">Stats</h1>
-                            <p className="text-xs text-muted-foreground/60 tabular-mono">Performance insights</p>
+                            <p className="text-xs text-foreground/60 tabular-mono">Performance insights</p>
                         </div>
                     </div>
-                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
+                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors min-h-[44px] py-2">
                         <ArrowLeft size={14} />
                         Dashboard
                     </Link>

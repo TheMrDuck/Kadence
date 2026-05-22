@@ -108,7 +108,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         <ReorderContext.Provider value={{ isUnlocked, toggleLock, order }}>
             <button
                 onClick={toggleLock}
-                className="fixed top-20 right-4 z-50 flex items-center gap-1 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-lg border border-border"
+                className="fixed top-20 right-4 z-50 flex items-center gap-1 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-lg border border-border min-h-[44px]"
                 aria-label={isUnlocked ? 'Lock section order' : 'Unlock section order for reordering'}
             >
                 {isUnlocked ? <Lock size={14} /> : <Unlock size={14} />}

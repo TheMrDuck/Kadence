@@ -153,7 +153,7 @@ export default function DailyCheckIn() {
                     <button
                         onClick={handleCheckIn}
                         disabled={todayChecked}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                        className={`touch-target-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                             todayChecked
                                 ? 'bg-primary/10 text-primary border border-primary/20'
                                 : 'bg-primary text-primary-foreground hover:bg-primary/90 border border-primary'
@@ -161,7 +161,7 @@ export default function DailyCheckIn() {
                         aria-label={todayChecked ? 'Checked in today' : 'Check in for today'}
                     >
                         {todayChecked ? (
-                            <><Check size={12} /> Checked in</>
+                            <><Check size={14} /> Checked in</>
                         ) : 'Check in'}
                     </button>
                 </div>
@@ -215,7 +215,7 @@ export default function DailyCheckIn() {
                             </span>
                             <button
                                 onClick={() => { setTodayMood(null); setShowMoodSelector(true) }}
-                                className="text-[10px] text-muted-foreground/40 hover:text-foreground transition-colors"
+                                className="text-xs text-muted-foreground/40 hover:text-foreground transition-colors py-1"
                                 aria-label="Change mood"
                             >
                                 Change

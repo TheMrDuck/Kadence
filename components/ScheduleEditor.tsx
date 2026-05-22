@@ -230,7 +230,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                                 key={dayShort}
                                                 type="button"
                                                 onClick={() => toggleDay(dayShort)}
-                                                className={`w-10 h-10 rounded-full text-xs font-semibold transition-all duration-200 btn-press
+                                                className={`w-11 h-11 rounded-full text-xs font-semibold transition-all duration-200 btn-press
                                                     ${isSelected
                                                         ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 scale-110'
                                                         : 'bg-secondary/80 text-muted-foreground hover:bg-secondary hover:text-foreground hover:scale-105'
@@ -295,14 +295,14 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         onClick={() => handleEdit(item)}
-                                        className="p-2 text-blue-400 hover:bg-blue-400/10 rounded btn-press"
+                                        className="touch-target-sm text-blue-400 hover:bg-blue-400/10 rounded btn-press"
                                         aria-label={`Edit ${item.title}`}
                                     >
                                         <Pencil size={14} />
                                     </button>
                                     <button
                                         onClick={() => handleDelete(item.id)}
-                                        className="p-2 text-red-400 hover:bg-red-400/10 rounded btn-press"
+                                        className="touch-target-sm text-red-400 hover:bg-red-400/10 rounded btn-press"
                                         aria-label={`Delete ${item.title}`}
                                     >
                                         <Trash2 size={14} />

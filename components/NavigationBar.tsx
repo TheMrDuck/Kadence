@@ -29,7 +29,7 @@ export default function NavigationBar() {
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                "relative pb-0.5 transition-colors hover:text-foreground/80",
+                                "relative inline-flex items-center min-h-[44px] transition-colors hover:text-foreground/80",
                                 isActive ? "text-foreground" : "text-foreground/50"
                             )}
                         >
@@ -44,7 +44,7 @@ export default function NavigationBar() {
 
             {/* Mobile Nav Toggle */}
             <button
-                className="md:hidden p-2 text-foreground hover:bg-secondary/80 rounded-md transition-colors"
+                className="md:hidden p-2 text-foreground hover:bg-secondary/80 rounded-md transition-colors touch-target"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Toggle Menu"
             >

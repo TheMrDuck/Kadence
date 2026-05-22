@@ -63,16 +63,16 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
     return (
         <div>
             <div className="flex justify-between items-center mb-3">
-                <span className="text-[10px] text-muted-foreground/50 tabular-mono uppercase tracking-wider">
+                <span className="text-[10px] text-foreground/60 tabular-mono uppercase tracking-wider">
                     Prayer Times
                 </span>
                 <button
                     onClick={handleRefresh}
                     disabled={refreshing}
-                    className="text-muted-foreground/40 hover:text-foreground transition-colors p-1 disabled:opacity-50"
+                    className="text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm disabled:opacity-50"
                     aria-label="Refresh prayer times"
                 >
-                    <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} />
+                    <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
                 </button>
             </div>
 

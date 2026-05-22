@@ -87,7 +87,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                             <span
                                 {...attributes}
                                 {...listeners}
-                                className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground p-1 -m-1 rounded transition-colors"
+                                className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground touch-target-sm rounded transition-colors"
                                 title="Drag to reorder"
                                 role="button"
                                 aria-label="Drag to reorder section"

@@ -53,7 +53,7 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
         <div className="flex items-center gap-2">
             <button
                 onClick={goToPreviousWeek}
-                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition-colors"
+                className="min-h-[44px] px-3 py-1.5 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition-colors"
                 title="Previous week"
             >
                 ← Prev
@@ -63,14 +63,14 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
                 <span className="text-sm font-medium">
                     Week {weekNumber}, {year}
                 </span>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-foreground/60">
                     {formatWeekRange(currentWeekStart)}
                 </p>
             </div>
 
             <button
                 onClick={goToNextWeek}
-                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition-colors"
+                className="min-h-[44px] px-3 py-1.5 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition-colors"
                 title="Next week"
             >
                 Next →
@@ -79,7 +79,7 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
             {!isCurrentWeek && (
                 <button
                     onClick={goToCurrentWeek}
-                    className="px-3 py-1.5 bg-primary/20 hover:bg-primary/30 text-primary rounded-lg text-sm transition-colors ml-2"
+                    className="min-h-[44px] px-3 py-1.5 bg-primary/20 hover:bg-primary/30 text-primary rounded-lg text-sm transition-colors ml-2"
                 >
                     Today
                 </button>

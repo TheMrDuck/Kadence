@@ -60,7 +60,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                         key={mood.value}
                         onClick={() => handleMoodSelect(mood.value)}
                         disabled={isSubmitting}
-                        className={`text-2xl p-1.5 rounded-lg transition-all ${mood.color}
+                        className={`text-2xl p-2 rounded-lg transition-all ${mood.color}
                             ${selectedMood === mood.value ? 'ring-2 ring-primary scale-110' : ''}
                             disabled:opacity-50`}
                         title={mood.label}

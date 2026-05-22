@@ -315,10 +315,10 @@ export default function SettingsPage() {
                     <button
                         key={day}
                         onClick={() => toggleDay(days, setDays, day)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+                        className={`min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-medium transition ${
                             days.includes(day)
                                 ? 'bg-primary text-primary-foreground'
-                                : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
+                                : 'bg-secondary text-foreground/70 hover:bg-secondary/80'
                         }`}
                     >
                         {day.slice(0, 3)}
@@ -423,10 +423,10 @@ export default function SettingsPage() {
                         </div>
                         <div>
                             <h1 className="font-serif text-2xl text-foreground italic">Settings</h1>
-                            <p className="text-xs text-muted-foreground/60 tabular-mono">App configurations</p>
+                            <p className="text-xs text-foreground/60 tabular-mono">App configurations</p>
                         </div>
                     </div>
-                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors">
+                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors min-h-[44px] py-2">
                         <ArrowLeft size={14} />
                         Dashboard
                     </Link>
@@ -438,7 +438,7 @@ export default function SettingsPage() {
                     🔒 Security
                 </h2>
                 <div>
-                    <label className="block text-sm font-medium mb-1">Update PIN</label>
+                    <label className="block text-sm font-medium text-foreground mb-1">Update PIN</label>
                     <input
                         type="password"
                         value={pin}
@@ -458,7 +458,7 @@ export default function SettingsPage() {
                 </h2>
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1">Work Duration (min)</label>
+                            <label className="block text-sm font-medium text-foreground mb-1">Work Duration (min)</label>
                         <input
                             type="number"
                             value={pomodoroWork}
@@ -469,7 +469,7 @@ export default function SettingsPage() {
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium mb-1">Break Duration (min)</label>
+                            <label className="block text-sm font-medium text-foreground mb-1">Break Duration (min)</label>
                         <input
                             type="number"
                             value={pomodoroBreak}
@@ -488,7 +488,7 @@ export default function SettingsPage() {
                     🔄 Sync Settings
                 </h2>
                 <div>
-                    <label className="block text-sm font-medium mb-1">Auto-refresh interval (seconds)</label>
+                    <label className="block text-sm font-medium text-foreground mb-1">Auto-refresh interval (seconds)</label>
                     <select
                         value={syncInterval}
                         onChange={(e) => setSyncInterval(Number(e.target.value))}
@@ -543,7 +543,7 @@ export default function SettingsPage() {
                             className="w-full px-4 py-3 bg-primary text-primary-foreground rounded-lg 
                                 hover:bg-primary/90 transition font-medium"
                         >
-                            🔔 Enable Push Notifications
+                            Enable Push Notifications
                         </button>
                     </div>
                 ) : (
@@ -580,7 +580,7 @@ export default function SettingsPage() {
 
                                 {dailyReminder && (
                                     <div>
-                                        <label className="block text-sm font-medium mb-1">Reminder Time</label>
+                                        <label className="block text-sm font-medium text-foreground mb-1">Reminder Time</label>
                                         <input
                                             type="time"
                                             value={reminderTime}
@@ -614,7 +614,7 @@ export default function SettingsPage() {
                         )}
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Timer Complete Sound</label>
+                            <label className="block text-sm font-medium text-foreground mb-1">Timer Complete Sound</label>
                             <div className="flex gap-2">
                                 <select
                                     value={notificationSound}
@@ -628,7 +628,7 @@ export default function SettingsPage() {
                                 </select>
                                 <button
                                     onClick={playTestSound}
-                                    className="px-4 py-2 bg-secondary rounded-lg hover:bg-secondary/80 transition"
+                                    className="px-4 py-2 bg-secondary text-foreground rounded-lg hover:bg-secondary/80 transition"
                                 >
                                     Test
                                 </button>

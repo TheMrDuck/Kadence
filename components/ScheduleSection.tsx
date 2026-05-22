@@ -40,14 +40,14 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         <div className="flex gap-0.5 bg-muted/30 rounded-lg p-0.5">
                             <button
                                 onClick={() => setView('day')}
-                                className={`px-2.5 py-1 rounded-md text-[10px] font-medium transition-all tabular-mono
+                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] font-medium transition-all tabular-mono
                                     ${view === 'day' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
                             >
                                 Today
                             </button>
                             <button
                                 onClick={() => setView('week')}
-                                className={`px-2.5 py-1 rounded-md text-[10px] font-medium transition-all tabular-mono
+                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] font-medium transition-all tabular-mono
                                     ${view === 'week' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
                             >
                                 Week
@@ -55,7 +55,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         </div>
                         <button
                             onClick={() => setShowEditor(true)}
-                            className="text-muted-foreground/40 hover:text-foreground transition-colors p-1"
+                            className="text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm"
                             title="Manage Schedule"
                             aria-label="Manage schedule"
                         >
@@ -91,7 +91,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                     <div className="space-y-3">
                         {weeklyData.filter(d => d.items.length > 0).map(({ day, items }) => (
                             <div key={day}>
-                                <p className="text-[10px] text-muted-foreground/50 tabular-mono mb-1.5 uppercase tracking-wider">{day}</p>
+                                <p className="text-[10px] text-foreground/60 tabular-mono mb-1.5 uppercase tracking-wider">{day}</p>
                                 <div className="space-y-0">
                                     {items.map(item => (
                                         <div key={item.id} className="flex items-center gap-3 py-2 border-b border-border/20 last:border-0">

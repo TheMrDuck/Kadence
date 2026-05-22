@@ -96,7 +96,7 @@ export default function QuestCard({ quest, onComplete, onDismiss }: QuestCardPro
                         <button
                             onClick={handleComplete}
                             disabled={isCompleting}
-                            className="p-1 text-muted-foreground/40 hover:text-emerald-500 transition-colors"
+                            className="touch-target-sm text-muted-foreground/40 hover:text-emerald-500 transition-colors"
                         >
                             {isCompleting ? (
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3"><animateTransform attributeName="transform" type="rotate" from="0 7 7" to="360 7 7" dur="0.8s" repeatCount="indefinite"/></circle></svg>
@@ -105,8 +105,8 @@ export default function QuestCard({ quest, onComplete, onDismiss }: QuestCardPro
                             )}
                         </button>
                     )}
-                    <button onClick={handleDismiss} className="p-1 text-muted-foreground/20 hover:text-red-500 transition-colors">
-                        <X size={12} />
+                    <button onClick={handleDismiss} className="touch-target-sm text-muted-foreground/20 hover:text-red-500 transition-colors">
+                        <X size={14} />
                     </button>
                 </div>
             </div>

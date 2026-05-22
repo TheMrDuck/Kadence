@@ -115,7 +115,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                     <div className="absolute bottom-16 right-0 w-72 bg-card border border-border/50 rounded-xl shadow-xl p-2 space-y-1 animate-in slide-in-from-bottom-2 fade-in duration-200">
                         <button
                             onClick={() => { hapticSelection(); setShowGoalForm(!showGoalForm); setShowTodoForm(false) }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left"
+                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left min-h-[44px]"
                             aria-expanded={showGoalForm}
                             aria-controls="goal-form"
                         >
@@ -124,7 +124,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                             </div>
                             <div>
                                 <p className="font-medium text-sm text-foreground">Add Goal</p>
-                                <p className="text-xs text-muted-foreground">Track a new learning goal</p>
+                                <p className="text-xs text-foreground/60">Track a new learning goal</p>
                             </div>
                         </button>
 
@@ -172,7 +172,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
 
                         <button
                             onClick={() => { hapticSelection(); setShowTodoForm(!showTodoForm); setShowGoalForm(false) }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left"
+                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left min-h-[44px]"
                             aria-expanded={showTodoForm}
                             aria-controls="todo-form"
                         >
@@ -181,7 +181,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                             </div>
                             <div>
                                 <p className="font-medium text-sm text-foreground">Add Todo</p>
-                                <p className="text-xs text-muted-foreground">Quick task to remember</p>
+                                <p className="text-xs text-foreground/60">Quick task to remember</p>
                             </div>
                         </button>
 
@@ -208,14 +208,14 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
 
                         <button
                             onClick={() => { hapticMedium(); handleStartTimer() }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left"
+                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left min-h-[44px]"
                         >
                             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <Timer size={16} className="text-primary" />
                             </div>
                             <div>
                                 <p className="font-medium text-sm text-foreground">Start Timer</p>
-                                <p className="text-xs text-muted-foreground">Begin a focus session</p>
+                                <p className="text-xs text-foreground/60">Begin a focus session</p>
                             </div>
                         </button>
                     </div>

@@ -31,7 +31,7 @@ export default function BottomNav() {
               href={item.href}
               onClick={() => hapticSelection()}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-md transition-all min-w-[52px]",
+                "flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-md transition-all min-w-[52px] min-h-[44px]",
                 isActive
                   ? "text-primary"
                   : "text-muted-foreground/50 hover:text-muted-foreground"
