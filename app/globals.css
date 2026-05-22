@@ -671,10 +671,56 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
   border: 2px dashed hsl(var(--border) / 0.7);
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   transition: border-color 0.2s ease, border-radius 0.2s ease;
+  overflow: hidden;
 }
 
 .journal-card-sketch:hover {
   border-color: hsl(var(--primary) / 0.6);
   border-radius: 225px 15px 255px 15px / 15px 255px 15px 225px;
+}
+
+/* Tighter Wobbly Outline Card for Small/Medium List Items */
+.journal-card-sketch-sm {
+  border: 2px dashed hsl(var(--border) / 0.7);
+  border-radius: 40px 10px 35px 10px / 10px 35px 10px 40px;
+  transition: border-color 0.2s ease, border-radius 0.2s ease;
+  overflow: hidden;
+}
+
+.journal-card-sketch-sm:hover {
+  border-color: hsl(var(--primary) / 0.6);
+  border-radius: 35px 10px 40px 10px / 10px 40px 10px 35px;
+}
+
+/* Micro Wobbly Outline Card for Buttons and Small Date/Mood Chips */
+.journal-card-sketch-xs {
+  border: 1.5px dashed hsl(var(--border) / 0.6);
+  border-radius: 12px 4px 10px 4px / 4px 10px 4px 12px;
+  transition: border-color 0.2s ease, border-radius 0.2s ease;
+  overflow: hidden;
+}
+
+.journal-card-sketch-xs:hover {
+  border-color: hsl(var(--primary) / 0.6);
+  border-radius: 10px 4px 12px 4px / 4px 12px 4px 10px;
+}
+
+/* Organic Hand-Sketched Buttons */
+.btn-sketchy {
+  border: 2px solid hsl(var(--border) / 0.8);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background-color: hsl(var(--card));
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.1s ease;
+  filter: url(#sketch-filter);
+}
+
+.btn-sketchy:hover {
+  border-color: hsl(var(--primary));
+  background-color: hsl(var(--primary) / 0.05);
+  filter: url(#sketch-wiggle-filter);
+}
+
+.btn-sketchy:active {
+  transform: scale(0.97);
 }
 

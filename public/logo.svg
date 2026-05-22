@@ -1,143 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <!-- Deep cosmic background -->
-    <radialGradient id="cosmos" cx="50%" cy="40%" r="70%">
-      <stop offset="0%" stop-color="#1a1a2e"/>
-      <stop offset="60%" stop-color="#0f0f1a"/>
-      <stop offset="100%" stop-color="#050508"/>
-    </radialGradient>
-    
-    <!-- Gold achievement -->
-    <linearGradient id="gold" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#b45309"/>
-      <stop offset="30%" stop-color="#f59e0b"/>
-      <stop offset="70%" stop-color="#fcd34d"/>
-      <stop offset="100%" stop-color="#fef3c7"/>
-    </linearGradient>
-    
-    <!-- Emerald growth -->
-    <linearGradient id="growth" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#064e3b"/>
-      <stop offset="40%" stop-color="#059669"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-    
-    <!-- Purple XP -->
-    <linearGradient id="xp" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#581c87"/>
-      <stop offset="50%" stop-color="#7c3aed"/>
-      <stop offset="100%" stop-color="#c084fc"/>
-    </linearGradient>
-    
-    <!-- Glow filters -->
-    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    
-    <filter id="pulseGlow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="6" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    
-    <!-- Star shape -->
-    <polygon id="star" points="0,-20 5,-7 19,-7 9,2 12,16 0,9 -12,16 -9,2 -19,-7 -5,-7"/>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <style>
+    .bg { fill: #f5f1e6; }
+    .ink { stroke: #2d2724; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .terracotta { stroke: #b5551f; fill: none; stroke-linecap: round; }
+    .accent { fill: #b5551f; }
+    .gold { fill: #e6a875; stroke: #e6a875; }
+  </style>
+
+  <!-- Outer warm paper wobbly card background -->
+  <path class="bg ink" stroke-width="10" d="M 50,60 Q 256,40 462,60 Q 482,256 462,452 Q 256,472 50,452 Q 30,256 50,60 Z" />
+           
+  <!-- Inner sketch line to make it double-sketched -->
+  <path class="ink" stroke-width="4" stroke-opacity="0.4" d="M 60,70 Q 256,52 452,70 Q 470,256 452,442 Q 256,460 60,442 Q 42,256 60,70 Z" />
+
+  <!-- Detailed open journal in the center -->
+  <!-- Left Page -->
+  <path class="bg ink" stroke-width="8" d="M 120,150 Q 190,145 250,160 L 250,380 Q 190,365 120,370 Z" />
+  <!-- Right Page -->
+  <path class="bg ink" stroke-width="8" d="M 392,150 Q 322,145 262,160 L 262,380 Q 322,365 392,370 Z" />
+           
+  <!-- Spiral bindings in terracotta -->
+  <path class="terracotta" stroke-width="6" d="M 245,180 Q 256,170 267,180" />
+  <path class="terracotta" stroke-width="6" d="M 245,220 Q 256,210 267,220" />
+  <path class="terracotta" stroke-width="6" d="M 245,260 Q 256,250 267,260" />
+  <path class="terracotta" stroke-width="6" d="M 245,300 Q 256,290 267,300" />
+  <path class="terracotta" stroke-width="6" d="M 245,340 Q 256,330 267,340" />
+
+  <!-- Left page details: sketched todo items -->
+  <line class="ink" stroke-width="4" stroke-opacity="0.5" x1="145" y1="190" x2="225" y2="190" />
   
-  <!-- Background -->
-  <rect width="512" height="512" rx="64" fill="url(#cosmos)"/>
+  <rect class="ink" stroke-width="4" x="145" y="225" width="16" height="16" rx="3" />
+  <line class="ink" stroke-width="4" stroke-opacity="0.5" x1="170" y1="233" x2="225" y2="233" />
   
-  <!-- Distant stars -->
-  <circle cx="50" cy="80" r="1.5" fill="#ffffff" opacity="0.3"/>
-  <circle cx="480" cy="120" r="1" fill="#ffffff" opacity="0.25"/>
-  <circle cx="30" cy="300" r="1" fill="#ffffff" opacity="0.2"/>
-  <circle cx="490" cy="280" r="1.5" fill="#ffffff" opacity="0.3"/>
-  <circle cx="70" cy="450" r="1" fill="#ffffff" opacity="0.2"/>
-  <circle cx="450" cy="470" r="1" fill="#ffffff" opacity="0.25"/>
-  <circle cx="256" cy="50" r="2" fill="#ffffff" opacity="0.15"/>
+  <rect class="ink" stroke-width="4" x="145" y="265" width="16" height="16" rx="3" />
+  <!-- Checkmark -->
+  <path class="terracotta" stroke-width="4" d="M 147,273 L 153,279 L 163,267" />
+  <line class="ink" stroke-width="4" stroke-opacity="0.5" x1="170" y1="273" x2="225" y2="273" />
+
+  <rect class="ink" stroke-width="4" x="145" y="305" width="16" height="16" rx="3" />
+  <path class="terracotta" stroke-width="4" d="M 147,313 L 153,319 L 163,307" />
+  <line class="ink" stroke-width="4" stroke-opacity="0.5" x1="170" y1="313" x2="225" y2="313" />
+
+  <!-- Right page details: sketched botanical growth & stars -->
+  <!-- Wild plant stem -->
+  <path class="terracotta" stroke-width="4" d="M 325,350 Q 315,270 335,190" />
+  <!-- Leaves -->
+  <path class="accent" d="M 330,230 Q 350,210 345,225 Q 333,240 330,230 Z" />
+  <path class="accent" d="M 323,255 Q 303,240 310,250 Q 320,265 323,255 Z" />
+  <path class="accent" d="M 332,280 Q 355,270 347,285 Q 335,295 332,280 Z" />
   
-  <!-- The Spiral Path - represents daily journey -->
-  <g filter="url(#softGlow)">
-    <!-- Spiral outer glow -->
-    <path d="M256,440 
-             Q156,440 156,340 
-             Q156,240 256,240 
-             Q356,240 356,140 
-             Q356,60 256,60 
-             Q176,60 176,120
-             Q176,180 236,180"
-          fill="none" stroke="url(#growth)" stroke-width="12" stroke-opacity="0.2" stroke-linecap="round"/>
-    
-    <!-- Spiral main path -->
-    <path d="M256,440 
-             Q156,440 156,340 
-             Q156,240 256,240 
-             Q356,240 356,140 
-             Q356,60 256,60 
-             Q176,60 176,120
-             Q176,180 236,180"
-          fill="none" stroke="url(#growth)" stroke-width="8" stroke-linecap="round"/>
-    
-    <!-- Completed segments (emerald) -->
-    <path d="M256,440 Q156,440 156,340 Q156,240 256,240"
-          fill="none" stroke="url(#growth)" stroke-width="8" stroke-linecap="round" stroke-opacity="0.9"/>
-    
-    <!-- Today's segment highlighted -->
-    <path d="M256,240 Q356,240 356,140"
-          fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" filter="url(#pulseGlow)"/>
+  <!-- A little terracotta bookmark ribbon falling down -->
+  <path class="accent" d="M 252,375 L 260,425 L 254,425 Z" />
+  
+  <!-- Steaming Coffee Mug on the left paper surface -->
+  <g transform="translate(68, 300)">
+    <!-- Sketched mug body -->
+    <path class="bg ink" stroke-width="6" d="M 15,30 C 15,55 45,55 45,30 Z" />
+    <path class="ink" stroke-width="6" d="M 15,30 L 45,30" />
+    <!-- Handle -->
+    <path class="ink" stroke-width="5" d="M 15,35 Q 5,38 15,48" />
+    <!-- Steam waves -->
+    <path class="terracotta" stroke-width="3" stroke-opacity="0.7" d="M 25,20 Q 30,10 25,0" />
+    <path class="terracotta" stroke-width="3" stroke-opacity="0.7" d="M 35,22 Q 40,12 35,2" />
   </g>
   
-  <!-- Daily milestone dots along the spiral -->
-  <g filter="url(#softGlow)">
-    <!-- Completed days (emerald dots) -->
-    <circle cx="156" cy="340" r="8" fill="url(#growth)"/>
-    <circle cx="156" cy="280" r="7" fill="url(#growth)"/>
-    <circle cx="176" cy="230" r="7" fill="url(#growth)"/>
-    <circle cx="216" cy="200" r="7" fill="url(#growth)"/>
-    
-    <!-- Today (pulsing gold) -->
-    <circle cx="296" cy="170" r="12" fill="url(#gold)" filter="url(#pulseGlow)">
-      <animate attributeName="r" values="12;14;12" dur="1.5s" repeatCount="indefinite"/>
-    </circle>
-    
-    <!-- Future days (subtle purple) -->
-    <circle cx="340" cy="200" r="6" fill="url(#xp)" opacity="0.4"/>
-    <circle cx="356" cy="140" r="6" fill="url(#xp)" opacity="0.3"/>
-    <circle cx="356" cy="90" r="5" fill="url(#xp)" opacity="0.2"/>
-  </g>
+  <!-- Floating wabi-sabi sparkles and hand-sketched stars at the top -->
+  <path class="gold" d="M 256,80 L 260,95 L 275,95 L 263,103 L 267,118 L 256,108 L 245,118 L 249,103 L 237,95 L 252,95 Z" />
+  <!-- Sparkles -->
+  <path class="gold" d="M 380,100 L 382,108 L 390,110 L 382,112 L 380,120 L 378,112 L 370,110 L 378,108 Z" />
+  <path class="gold" d="M 120,110 L 122,116 L 128,118 L 122,120 L 120,126 L 118,120 L 112,118 L 118,116 Z" />
   
-  <!-- The Star at destination (July 2026) -->
-  <g transform="translate(256, 60)" filter="url(#pulseGlow)">
-    <use href="#star" fill="url(#gold)" transform="scale(2.5)">
-      <animate attributeName="opacity" values="0.8;1;0.8" dur="2s" repeatCount="indefinite"/>
-    </use>
-  </g>
-  
-  <!-- XP crystal - floating achievement -->
-  <g transform="translate(400, 320)" filter="url(#softGlow)">
-    <polygon points="20,0 40,20 20,40 0,20" fill="url(#xp)"/>
-    <polygon points="20,5 35,20 20,35 5,20" fill="#c084fc" opacity="0.6"/>
-  </g>
-  
-  <!-- Streak flame -->
-  <g transform="translate(100, 360)" filter="url(#softGlow)">
-    <path d="M20,45 Q5,30 12,15 Q18,5 20,0 Q22,5 28,15 Q35,30 20,45" fill="url(#gold)"/>
-    <path d="M20,40 Q10,28 15,18 Q18,12 20,8 Q22,12 25,18 Q30,28 20,40" fill="#fcd34d" opacity="0.7"/>
-  </g>
-  
-  <!-- Week dots (7 dots representing the week) -->
-  <g transform="translate(120, 140)" opacity="0.5">
-    <circle cx="0" cy="0" r="4" fill="#ffffff"/>
-    <circle cx="18" cy="0" r="4" fill="#ffffff"/>
-    <circle cx="36" cy="0" r="4" fill="#ffffff"/>
-    <circle cx="54" cy="0" r="5" fill="url(#gold)"/>
-    <circle cx="72" cy="0" r="4" fill="#ffffff" opacity="0.4"/>
-    <circle cx="90" cy="0" r="4" fill="#ffffff" opacity="0.3"/>
-    <circle cx="108" cy="0" r="4" fill="#ffffff" opacity="0.2"/>
-  </g>
-  
-  <!-- Progress percentage arc (subtle) -->
-  <g transform="translate(256, 440)">
-    <text x="0" y="5" font-family="system-ui, sans-serif" font-size="24" font-weight="bold" fill="#ffffff" fill-opacity="0.6" text-anchor="middle">75%</text>
-  </g>
+  <!-- Subtle handwritten branding text in warm charcoal -->
+  <text x="256" y="450" font-family="'Instrument Serif', Georgia, serif" font-size="28" font-style="italic" fill="#2d2724" text-anchor="middle">the daily schedule</text>
 </svg>

@@ -150,7 +150,7 @@ export default async function Home() {
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                className="group p-3 journal-card-sketch journal-paper-shadow paper-grain relative bg-secondary/20 hover:bg-secondary/40 transition-all btn-press overflow-hidden"
+                                className="group p-3 journal-card-sketch-sm journal-paper-shadow paper-grain relative bg-secondary/20 hover:bg-secondary/40 transition-all btn-press overflow-hidden"
                             >
                                 <div className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                                     {link.label}

@@ -74,20 +74,20 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
     }
 
     return (
-        <div className="flex flex-col gap-3">
-            <div className="flex justify-center gap-2">
+        <div className="flex flex-col gap-3 w-full">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-2.5 w-full">
                 {MOODS.map((mood) => (
                     <button
                         key={mood.value}
                         onClick={() => handleMoodSelect(mood.value)}
                         disabled={isSubmitting}
-                        className={`flex flex-col items-center p-3 rounded-xl transition-all ${mood.color}
+                        className={`flex flex-col items-center p-1.5 sm:p-2.5 md:p-3 journal-card-sketch-xs transition-all ${mood.color}
                             ${selectedMood === mood.value ? 'ring-2 ring-primary scale-105' : ''}
                             disabled:opacity-50 disabled:cursor-not-allowed`}
                         aria-label={`Mood: ${mood.label}`}
                     >
-                        <span className="text-3xl">{mood.emoji}</span>
-                        <span className="text-xs text-muted-foreground mt-1">{mood.label}</span>
+                        <span className="text-xl sm:text-2xl md:text-3xl">{mood.emoji}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate w-full text-center">{mood.label}</span>
                     </button>
                 ))}
             </div>

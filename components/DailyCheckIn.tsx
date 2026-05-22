@@ -228,11 +228,11 @@ export default function DailyCheckIn() {
             {showReward && (
                 <Portal>
                     <div 
-                        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+                        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto py-6"
                         onClick={() => setShowReward(false)}
                     >
                         <div 
-                            className="bg-card border border-primary/30 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl"
+                            className="bg-card border border-primary/30 journal-card-sketch journal-paper-shadow relative paper-grain max-h-[90vh] overflow-y-auto my-auto scrollbar-ink p-8 max-w-sm w-full text-center shadow-2xl"
                             onClick={e => e.stopPropagation()}
                         >
                             <div className="text-6xl mb-4 animate-bounce flex items-center justify-center">

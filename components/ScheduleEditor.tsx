@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ScheduleItem } from '@/types'
 import { toast } from 'sonner'
-import { BookOpen, Car, Monitor, X, Pencil, Trash2 } from 'lucide-react'
+import { X, Pencil, Trash2 } from 'lucide-react'
 
 interface ScheduleEditorProps {
     items: ScheduleItem[]
@@ -181,8 +181,8 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
     }, {} as Record<string, ScheduleItem & { days: string[] }>)
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in p-4">
-            <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh] overflow-hidden">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in p-4 overflow-y-auto py-6">
+            <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh] overflow-hidden my-auto">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
                     <h2 className="font-serif text-xl text-foreground">Manage Schedule</h2>
                     <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl btn-press" aria-label="Close schedule editor">✕</button>
@@ -210,9 +210,9 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     onChange={e => setEditingItem({ ...editingItem, type: e.target.value })}
                                     aria-label="Class type"
                                 >
-                                    <option value="lecture"><BookOpen size={14} className="inline mr-1" /> Lecture</option>
-                                    <option value="transportation"><Car size={14} className="inline mr-1" /> Transportation</option>
-                                    <option value="lab"><Monitor size={14} className="inline mr-1" /> Lab</option>
+                                    <option value="lecture">📖 Lecture</option>
+                                    <option value="transportation">🚗 Transportation</option>
+                                    <option value="lab">💻 Lab</option>
                                 </select>
                             </div>
 
@@ -282,7 +282,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                     {/* List of Existing Items */}
                     <div className="space-y-2">
                         {Object.values(groupedItems).map(item => (
-                            <div key={item.id} className="flex items-center justify-between p-3 bg-card border journal-card-sketch journal-paper-shadow paper-grain relative group transition-all duration-200">
+                            <div key={item.id} className="flex items-center justify-between p-3 bg-card border journal-card-sketch-sm journal-paper-shadow paper-grain relative group transition-all duration-200">
                                 <div>
                                     <div className="font-semibold text-foreground">{item.title}</div>
                                     <div className="text-xs text-muted-foreground">

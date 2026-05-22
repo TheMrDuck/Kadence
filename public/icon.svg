@@ -1,14 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#818cf8"/>
-      <stop offset="100%" style="stop-color:#6366f1"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="96" fill="url(#grad)"/>
-  <circle cx="256" cy="200" r="80" fill="white" opacity="0.95"/>
-  <text x="256" y="240" font-family="system-ui, -apple-system, sans-serif" font-size="90" font-weight="bold" fill="#6366f1" text-anchor="middle">📚</text>
-  <rect x="140" y="320" width="232" height="40" rx="20" fill="white" opacity="0.9"/>
-  <rect x="160" y="370" width="192" height="24" rx="12" fill="white" opacity="0.7"/>
-  <rect x="180" y="410" width="152" height="20" rx="10" fill="white" opacity="0.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <style>
+    .bg { fill: #f5f1e6; }
+    .ink { stroke: #2d2724; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .terracotta { stroke: #b5551f; fill: none; stroke-linecap: round; }
+    .accent { fill: #b5551f; }
+  </style>
+  
+  <!-- Outer warm paper wobbly card -->
+  <path class="bg ink" stroke-width="8" d="M 64,80 Q 240,65 448,80 Q 460,256 448,432 Q 240,447 64,432 Q 52,256 64,80 Z" />
+           
+  <!-- Inner sketch line to make it double-sketched -->
+  <path class="ink" stroke-width="3" stroke-opacity="0.5" d="M 72,88 Q 240,75 440,88 Q 450,256 440,424 Q 240,437 72,424 Q 62,256 72,88 Z" />
+
+  <!-- Open notebook outline -->
+  <!-- Left Page -->
+  <path class="bg ink" stroke-width="8" d="M 120,140 Q 180,135 240,150 L 240,370 Q 180,355 120,360 Z" />
+  <!-- Right Page -->
+  <path class="bg ink" stroke-width="8" d="M 392,140 Q 332,135 272,150 L 272,370 Q 332,355 392,360 Z" />
+           
+  <!-- Notebook binder coils (loops in the middle) -->
+  <path class="terracotta" stroke-width="6" d="M 235,170 Q 256,160 277,170" />
+  <path class="terracotta" stroke-width="6" d="M 235,210 Q 256,200 277,210" />
+  <path class="terracotta" stroke-width="6" d="M 235,250 Q 256,240 277,250" />
+  <path class="terracotta" stroke-width="6" d="M 235,290 Q 256,280 277,290" />
+  <path class="terracotta" stroke-width="6" d="M 235,330 Q 256,320 277,330" />
+
+  <!-- Left Page lines (sketched writing lines) -->
+  <line class="ink" stroke-width="4" stroke-opacity="0.6" x1="140" y1="180" x2="220" y2="180" />
+  <line class="ink" stroke-width="4" stroke-opacity="0.6" x1="140" y1="220" x2="220" y2="220" />
+  
+  <!-- A tiny checked box and item -->
+  <rect class="ink" stroke-width="4" x="140" y="255" width="16" height="16" rx="3" />
+  <line class="ink" stroke-width="4" stroke-opacity="0.6" x1="165" y1="263" x2="220" y2="263" />
+  
+  <rect class="ink" stroke-width="4" x="140" y="295" width="16" height="16" rx="3" />
+  <!-- Checkmark in terracotta -->
+  <path class="terracotta" stroke-width="4" d="M 142,303 L 148,309 L 158,297" />
+  <line class="ink" stroke-width="4" stroke-opacity="0.6" x1="165" y1="303" x2="220" y2="303" />
+
+  <!-- Right Page - Sketched wild botanical stem growing out of it -->
+  <!-- Stem -->
+  <path class="terracotta" stroke-width="4" d="M 332,340 Q 320,260 340,180" />
+  <!-- Leaves -->
+  <path class="accent" d="M 335,220 Q 355,200 350,215 Q 338,230 335,220 Z" />
+  <path class="accent" d="M 328,245 Q 308,230 315,240 Q 325,255 328,245 Z" />
+  <path class="accent" d="M 337,270 Q 360,260 352,275 Q 340,285 337,270 Z" />
+  <path class="accent" d="M 324,295 Q 300,290 308,300 Q 320,310 324,295 Z" />
+  
+  <!-- A little terracotta bookmark ribbon falling down -->
+  <path class="accent" d="M 252,365 L 260,410 L 254,410 Z" />
+  <path class="accent" d="M 256,365 L 264,420 L 258,420 Z" opacity="0.8" />
+  
+  <!-- Steaming wobbly aroma lines at the top -->
+  <path class="terracotta" stroke-width="3" stroke-opacity="0.7" d="M 220,110 Q 225,95 220,80" />
+  <path class="terracotta" stroke-width="3" stroke-opacity="0.7" d="M 290,110 Q 295,95 290,80" />
 </svg>

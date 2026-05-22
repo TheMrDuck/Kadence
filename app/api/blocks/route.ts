@@ -16,7 +16,11 @@ export async function GET(request: NextRequest) {
         const endDate = searchParams.get('endDate')
 
         // Build where clause
-        const where: any = { userId }
+        const where: any = {
+            weeklyPlan: {
+                userId: userId
+            }
+        }
         
         if (startDate && endDate) {
             where.date = {
