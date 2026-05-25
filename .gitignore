@@ -110,3 +110,17 @@ deployment-security-checklist.md
 PRODUCTION_FIXES.md
 PRODUCTION_DEBUGGING_GUIDE.md
 PRODUCTION_VERIFICATION_CHECKLIST.md
+
+# Build and Debug Logs
+build.log
+*.log
+
+# Test Screenshots & Artifacts
+test-*.png
+
+# Security Audits & Scratch directories
+audit-auth.mjs
+audit-full.mjs
+audit-site.mjs
+audit-output/
+scratch/
