@@ -55,7 +55,14 @@ export async function POST(request: NextRequest) {
 
         let scheduleItem
         if (id) {
-            // Update existing
+            // Update existing — verify ownership first
+            const existing = await prisma.scheduleItem.findUnique({ where: { id } })
+            if (!existing || existing.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Not found' },
+                    { status: 404 }
+                )
+            }
             scheduleItem = await prisma.scheduleItem.update({
                 where: { id },
                 data: { title, dayOfWeek, startTime, endTime, type }

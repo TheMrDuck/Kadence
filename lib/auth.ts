@@ -6,7 +6,6 @@ import { prisma } from '@/lib/prisma'
 
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRY = '1h' // Short-lived access token
-const REFRESH_EXPIRY = '7d' // Refresh token valid for 7 days
 
 export interface AuthUser {
     userId: string
@@ -241,73 +240,4 @@ export async function createJWT(payload: Omit<UserJWTPayload, 'tokenId' | 'type'
         .setIssuedAt()
         .setExpirationTime(expiry)
         .sign(new TextEncoder().encode(JWT_SECRET))
-}
-
-/**
- * Create JWT refresh token for token rotation
- */
-export async function createRefreshToken(payload: Omit<UserJWTPayload, 'tokenId' | 'type'>): Promise<string> {
-    if (!JWT_SECRET) {
-        throw new Error('JWT_SECRET not configured')
-    }
-
-    const tokenId = generateTokenId()
-
-    return new SignJWT({ ...payload, tokenId, type: 'refresh' } as any)
-        .setProtectedHeader({ alg: 'HS256' })
-        .setIssuedAt()
-        .setExpirationTime(REFRESH_EXPIRY)
-        .sign(new TextEncoder().encode(JWT_SECRET))
-}
-
-/**
- * Verify if a token is a valid refresh token
- */
-export async function verifyRefreshToken(token: string): Promise<UserJWTPayload | null> {
-    if (!JWT_SECRET) {
-        return null
-    }
-
-    try {
-        const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
-        
-        if (payload.type !== 'refresh') {
-            return null
-        }
-        
-        const userId = payload.userId as string
-        if (!userId) {
-            return null
-        }
-        
-        return {
-            userId,
-            email: payload.email as string,
-            name: payload.name as string,
-            authenticated: true,
-            tokenId: payload.tokenId as string,
-            type: 'refresh',
-            rememberMe: payload.rememberMe as boolean,
-        }
-    } catch {
-        return null
-    }
-}
-
-/**
- * Refresh access token using refresh token
- */
-export async function refreshAccessToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string } | null> {
-    const payload = await verifyRefreshToken(refreshToken)
-    if (!payload) {
-        return null
-    }
-
-    const { tokenId, type, rememberMe, ...userData } = payload
-    
-    // Generate new tokens (rotation) - preserve rememberMe
-    const accessToken = await createJWT(userData, rememberMe)
-    const newRefreshToken = await createRefreshToken(userData)
-
-    return { accessToken, refreshToken: newRefreshToken }
 }

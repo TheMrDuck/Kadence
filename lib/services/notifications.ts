@@ -66,11 +66,11 @@ export async function getNotifications(userId: string, skip = 0, take = 20) {
 }
 
 /**
- * Mark notification as read
+ * Mark notification as read (only if it belongs to the user)
  */
-export async function markNotificationAsRead(notificationId: string) {
+export async function markNotificationAsRead(notificationId: string, userId: string) {
   return prisma.notification.update({
-    where: { id: notificationId },
+    where: { id: notificationId, userId },
     data: { read: true, readAt: new Date() },
   });
 }
@@ -86,11 +86,11 @@ export async function markAllNotificationsAsRead(userId: string) {
 }
 
 /**
- * Delete a notification
+ * Delete a notification (only if it belongs to the user)
  */
-export async function deleteNotification(notificationId: string) {
+export async function deleteNotification(notificationId: string, userId: string) {
   return prisma.notification.delete({
-    where: { id: notificationId },
+    where: { id: notificationId, userId },
   });
 }
 
