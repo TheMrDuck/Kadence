@@ -51,11 +51,24 @@ export class ConflictError extends APIError {
   }
 }
 
+export class RateLimitError extends APIError {
+  constructor(message = 'Too many requests. Please try again later.', retryAfterSeconds?: number) {
+    super(429, message, retryAfterSeconds ? { retryAfter: retryAfterSeconds } : undefined);
+    this.name = 'RateLimitError';
+  }
+}
+
+export class ServerError extends APIError {
+  constructor(message = 'Internal server error') {
+    super(500, message);
+    this.name = 'ServerError';
+  }
+}
+
 /**
  * Handle API errors consistently
  */
 export function handleError(error: unknown): NextResponse {
-  // Log error for debugging
   console.error('API Error:', error);
 
   // APIError instances (custom)
@@ -69,7 +82,20 @@ export function handleError(error: unknown): NextResponse {
     );
   }
 
-  // Validation errors from libraries
+  // Zod validation errors
+  if (error && typeof error === 'object' && 'issues' in error && Array.isArray((error as any).issues)) {
+    const zodError = error as any;
+    const formatted = zodError.issues.map((issue: any) => ({
+      path: issue.path.join('.'),
+      message: issue.message,
+    }));
+    return NextResponse.json(
+      { error: 'Validation failed', details: formatted },
+      { status: 400 }
+    );
+  }
+
+  // SyntaxError (malformed JSON)
   if (error instanceof SyntaxError) {
     return NextResponse.json(
       { error: 'Invalid request body' },
@@ -171,4 +197,22 @@ export function checkAuthorization(
   }
 
   return { authorized: true };
+}
+
+/**
+ * Shared API route handler wrapper
+ * - Catches all errors and returns consistent JSON responses
+ * - Handles Zod validation errors automatically
+ * - Handles SyntaxError (malformed JSON) automatically
+ */
+type RouteHandler = (req: Request, context?: any) => Promise<NextResponse>;
+
+export function withApiHandler(handler: RouteHandler): RouteHandler {
+  return async (req: Request, context?: any) => {
+    try {
+      return await handler(req, context);
+    } catch (error: unknown) {
+      return handleError(error);
+    }
+  };
 }
