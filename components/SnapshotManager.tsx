@@ -118,7 +118,7 @@ export default function SnapshotManager() {
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                     placeholder="Snapshot label (optional)"
-                    className="flex-1 px-3 py-2 bg-input text-foreground border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="flex-1 input-standard"
                 />
                 <button
                     onClick={handleSave}

@@ -59,7 +59,7 @@ export function DataExport({ data }: DataExportProps) {
             <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value as 'json' | 'csv')}
-                className="px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm"
+                className="input-standard"
             >
                 <option value="json">JSON</option>
                 <option value="csv">CSV</option>

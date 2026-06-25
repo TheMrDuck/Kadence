@@ -146,7 +146,7 @@ export default function QuickAddModal({ isOpen, onClose, initialType = 'todo' }:
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
                                 placeholder={activeTab === 'timer' ? 'What are you focusing on?' : 'Enter title...'}
-                                className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                                className="input-standard"
                                 autoFocus
                             />
                         </div>
@@ -160,7 +160,7 @@ export default function QuickAddModal({ isOpen, onClose, initialType = 'todo' }:
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     placeholder="Add details..."
-                                    className="w-full px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                                    className="input-standard resize-none"
                                     rows={2}
                                 />
                             </div>

@@ -135,7 +135,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                                     value={goalName}
                                     onChange={(e) => setGoalName(e.target.value)}
                                     placeholder="Goal name..."
-                                    className="w-full p-2.5 bg-background/50 border border-border/50 rounded-lg text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/30"
+                                    className="input-standard"
                                     onKeyDown={(e) => e.key === 'Enter' && handleAddGoal()}
                                     autoFocus
                                 />
@@ -192,7 +192,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
                                     value={todoText}
                                     onChange={(e) => setTodoText(e.target.value)}
                                     placeholder="What needs to be done?"
-                                    className="w-full p-2.5 bg-background/50 border border-border/50 rounded-lg text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/30"
+                                    className="input-standard"
                                     onKeyDown={(e) => e.key === 'Enter' && handleAddTodo()}
                                     autoFocus
                                 />

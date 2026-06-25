@@ -246,7 +246,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 value={newTodoTitle}
                                 onChange={(e) => setNewTodoTitle(e.target.value)}
                                 placeholder="Add a new task..."
-                                className="w-full pl-4 pr-4 py-2.5 bg-background/50 text-foreground border border-border/50 rounded-lg placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 text-sm font-medium transition-all"
+                                className="input-standard pl-4 pr-4 py-2.5 text-sm font-medium"
                             />
                         </div>
                         <div className="flex flex-wrap gap-2 items-center">
@@ -258,7 +258,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                     value={newTodoDescription}
                                     onChange={(e) => setNewTodoDescription(e.target.value)}
                                     placeholder="Description"
-                                    className="w-full pl-8 pr-3 py-2 bg-background/50 text-foreground border border-border/50 rounded-lg placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/30 text-xs transition-all"
+                                    className="w-full pl-8 pr-3 py-2 input-standard text-xs"
                                 />
                             </div>
                             <div className="relative">
@@ -267,7 +267,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                     aria-label="Task priority"
                                     value={newTodoPriority}
                                     onChange={(e) => setNewTodoPriority(e.target.value)}
-                                    className="appearance-none pl-3 pr-7 py-2 bg-background/50 text-foreground border border-border/50 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                                    className="appearance-none input-standard pr-7 text-xs"
                                 >
                                     <option value="low">Low</option>
                                     <option value="medium">Medium</option>
@@ -281,7 +281,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                     aria-label="Due date"
                                     value={newTodoDueDate}
                                     onChange={(e) => setNewTodoDueDate(e.target.value)}
-                                    className="pl-8 pr-3 py-2 bg-background/50 text-foreground border border-border/50 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                                    className="pl-8 pr-3 py-2 input-standard text-xs"
                                 />
                             </div>
                             <button

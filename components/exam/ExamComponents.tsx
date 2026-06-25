@@ -44,7 +44,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 placeholder="Exam name..."
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground"
+                className="input-standard"
                 disabled={isSubmitting}
                 autoFocus
             />
@@ -52,13 +52,13 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 type="datetime-local"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground"
+                className="input-standard"
                 disabled={isSubmitting}
             />
             <select
                 value={examType}
                 onChange={(e) => setExamType(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground"
+                className="input-standard"
                 disabled={isSubmitting}
             >
                 <option value="final">Final</option>

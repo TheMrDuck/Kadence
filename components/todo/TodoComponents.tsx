@@ -30,7 +30,7 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
                 placeholder="Add a new task..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-border bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="input-standard"
                 disabled={isSubmitting}
             />
             <input
@@ -38,14 +38,14 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
                 placeholder="Description (optional)"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-border bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+                className="input-standard text-sm"
                 disabled={isSubmitting}
             />
             <div className="flex gap-2">
                 <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm"
+                    className="input-standard"
                     disabled={isSubmitting}
                 >
                     <option value="low">Low</option>

@@ -570,7 +570,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                                     setWorkDuration(val)
                                     if (!isActive && !isBreak) setTimeLeft(val * 60)
                                 }}
-                                className="w-full p-2 rounded bg-background border border-border"
+                                className="input-standard"
                                 min={1}
                                 max={120}
                             />
@@ -581,7 +581,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                                 type="number"
                                 value={breakDuration}
                                 onChange={(e) => setBreakDuration(Number(e.target.value))}
-                                className="w-full p-2 rounded bg-background border border-border"
+                                className="input-standard"
                                 min={1}
                                 max={30}
                             />

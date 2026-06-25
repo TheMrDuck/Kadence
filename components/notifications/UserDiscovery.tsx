@@ -174,7 +174,7 @@ export function UserDiscovery() {
                     setSearchQuery(e.target.value);
                     debouncedSearch(e.target.value);
                   }}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground placeholder-muted-foreground focus:ring-primary focus:border-transparent focus:outline-none transition-colors"
+                  className="input-standard"
                 />
               </div>
 
