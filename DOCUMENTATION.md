@@ -712,6 +712,23 @@ All API errors use these classes:
 - `AuthorizationError` (403) - No permission
 - `NotFoundError` (404) - Resource doesn't exist
 - `ConflictError` (409) - Data conflict
+- `RateLimitError` (429) - Too many requests
+- `ServerError` (500) - Internal server error
+
+### Shared API Handler (`withApiHandler()`)
+
+Routes can use `withApiHandler()` wrapper for consistent error responses:
+```typescript
+import { withApiHandler } from '@/lib/api-errors'
+export const POST = withApiHandler(async (req) => { ... })
+```
+
+### Request Validation (`lib/validations/`)
+
+Zod schemas validate all request bodies:
+- `auth.ts` - Login, register, forgot/reset password
+- `goals.ts` - Create/update goals
+- `todos.ts` - Create/update todos, create/update blocks
 
 ### Frontend Error Handling
 - Error boundaries catch component crashes
