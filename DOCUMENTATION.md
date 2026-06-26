@@ -68,7 +68,6 @@ This is a personal tracking app (we call it "Learning OS") designed to help stud
    ```
    DATABASE_URL="your-database-url-here"
    JWT_SECRET="your-secret-key-here"
-   ACCESS_PIN="your-pin-here"
    NEXT_PUBLIC_APP_URL="http://localhost:3000"
    ```
 
@@ -1076,7 +1075,6 @@ When something happens (friend request, collaboration update, etc.):
 |----------|-------------|----------|
 | `DATABASE_URL` | PostgreSQL connection string | Yes |
 | `JWT_SECRET` | Secret key for signing JWT tokens | Yes |
-| `ACCESS_PIN` | Default PIN for new users | Yes |
 | `NEXT_PUBLIC_APP_URL` | App URL (http://localhost:3000) | Yes |
 | `RESEND_API_KEY` | For sending emails (optional) | No |
 

@@ -307,7 +307,7 @@ model UserSettings {
   id     String  @id @default(uuid())
   userId String  @unique // Ensure only one settings row per user
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pin    String? // If null, use environment variable fallback
+  pin    String? // Optional user-configurable PIN (not used for authentication)
 
   themeAccent   String @default("blue") // blue, green, purple, orange
   pomodoroWork  Int    @default(25)
