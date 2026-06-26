@@ -137,9 +137,7 @@ export default async function Home() {
                 </SectionWrapper>
 
                 {/* Quick Links — Editorial Style */}
-                <div className="section-card p-5 overflow-hidden">
-                    <h3 className="font-serif text-base text-foreground/85 italic mb-4">Explore</h3>
-                    <div className="rule-line mb-4" />
+                <SectionWrapper title="Explore" id="explore">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 min-w-0">
                         {[
                             { href: '/plans', label: '8-Week Plan', desc: 'Curriculum & collaboration' },
@@ -168,17 +166,15 @@ export default async function Home() {
                         <span className="text-border">·</span>
                         <Link href="/profile" className="text-primary hover:underline min-h-[44px] inline-flex items-center">Profile</Link>
                     </div>
-                </div>
+                </SectionWrapper>
 
                 {/* Active Goals */}
-                <div className="section-card p-5 overflow-hidden">
+                <SectionWrapper title="Active Goals" id="active-goals">
                     <div className="flex justify-between items-center mb-3">
-                        <h3 className="font-serif text-base text-foreground/90 italic">Active Goals</h3>
                         <Link href="/goals" className="text-primary text-sm hover:underline font-sans min-h-[44px] inline-flex items-center">
                             View all →
                         </Link>
                     </div>
-                    <div className="rule-line mb-3" />
                     <div className="flex flex-wrap gap-2">
                         {activeGoals.slice(0, 6).map((goal: any) => (
                             <div
@@ -201,7 +197,7 @@ export default async function Home() {
                             </span>
                         )}
                     </div>
-                </div>
+                </SectionWrapper>
 
                 {/* Main Grid */}
                 <DashboardGrid
