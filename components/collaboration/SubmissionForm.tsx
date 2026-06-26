@@ -98,7 +98,7 @@ export default function SubmissionForm({
             className="w-full h-40 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-600 font-mono text-sm"
           />
           <div className="text-xs text-gray-600 mt-2">
-            Tip: If it's code, you can paste it directly or link to a GitHub repo
+            Tip: If it&apos;s code, you can paste it directly or link to a GitHub repo
           </div>
         </div>
 

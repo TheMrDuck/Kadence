@@ -285,7 +285,7 @@ export default function LoginPage() {
                     <div className="mt-6 p-4 bg-secondary/30 border border-secondary/50 rounded-lg space-y-3">
                         <div className="flex items-center gap-2">
                             <Zap className="w-4 h-4 text-secondary" />
-                            <h3 className="font-semibold text-foreground text-sm">What's Inside?</h3>
+                            <h3 className="font-semibold text-foreground text-sm">What&apos;s Inside?</h3>
                         </div>
                         <ul className="text-xs text-muted-foreground space-y-2 ml-6">
                             <li className="flex items-center gap-2">

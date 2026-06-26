@@ -579,7 +579,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                                 </div>
                                                             )}
                                                             <div className="border-t border-[#ebdcb9] pt-1 mt-1 text-[9px] text-stone-500 italic text-center font-serif leading-tight">
-                                                                "Rest is not a void; it is the soil from which focus grows."
+                                                                &ldquo;Rest is not a void; it is the soil from which focus grows.&rdquo;
                                                             </div>
                                                         </div>
                                                     </div>

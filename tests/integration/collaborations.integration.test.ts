@@ -84,7 +84,7 @@ describeIntegration('Collaboration Integration Tests', () => {
   });
 
   describeIntegration('Step 1: Import External Plan', () => {
-    itIntegration('should import a structured plan successfully', async () => {
+    it('should import a structured plan successfully', async () => {
       const response = await fetch('/api/external-plans', {
         method: 'POST',
         headers: {
@@ -107,7 +107,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.weeks[0].projects.length).toBeGreaterThan(0);
     });
 
-    itIntegrationshould retrieve the imported plan', async () => {
+    it('should retrieve the imported plan', async () => {
       const response = await fetch(`/api/external-plans/${planId}`, {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
       });
@@ -118,7 +118,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.name).toBe(PLAN_IMPORT_DATA.name);
     });
 
-    itIntegrationshould list all plans for the user', async () => {
+    it('should list all plans for the user', async () => {
       const response = await fetch('/api/external-plans', {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
       });
@@ -131,8 +131,8 @@ describeIntegration('Collaboration Integration Tests', () => {
     });
   });
 
-  describeIntegration 2: Convert Plan Task to Internal System', () => {
-    itIntegrationshould get a plan task to convert', async () => {
+  describeIntegration('2: Convert Plan Task to Internal System', () => {
+    it('should get a plan task to convert', async () => {
       // First, fetch the plan to get task details
       const planResponse = await fetch(`/api/external-plans/${planId}`, {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
@@ -144,7 +144,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(planTaskId).toBeDefined();
     });
 
-    itIntegrationshould convert a plan task to a Goal', async () => {
+    it('should convert a plan task to a Goal', async () => {
       const response = await fetch(`/api/plan-tasks/${planTaskId}/convert`, {
         method: 'POST',
         headers: {
@@ -166,7 +166,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.conversionType).toBe('goal');
     });
 
-    itIntegrationshould convert a plan task to a Todo', async () => {
+    it('should convert a plan task to a Todo', async () => {
       const response = await fetch(`/api/plan-tasks/${planTaskId}/convert`, {
         method: 'POST',
         headers: {
@@ -189,8 +189,8 @@ describeIntegration('Collaboration Integration Tests', () => {
     });
   });
 
-  describeIntegration 3: Create Collaboration', () => {
-    itIntegrationshould create a collaboration between two users', async () => {
+  describeIntegration('3: Create Collaboration', () => {
+    it('should create a collaboration between two users', async () => {
       const response = await fetch('/api/collaborations', {
         method: 'POST',
         headers: {
@@ -214,7 +214,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.planTaskId).toBe(planTaskId);
     });
 
-    itIntegrationshould retrieve collaboration details', async () => {
+    it('should retrieve collaboration details', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
       });
@@ -227,7 +227,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.submissions).toHaveLength(0);
     });
 
-    itIntegrationshould list user collaborations', async () => {
+    it('should list user collaborations', async () => {
       const response = await fetch('/api/collaborations', {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
       });
@@ -240,8 +240,8 @@ describeIntegration('Collaboration Integration Tests', () => {
     });
   });
 
-  describeIntegration 4: Submit Solutions', () => {
-    itIntegrationshould allow user 1 to submit their solution', async () => {
+  describeIntegration('4: Submit Solutions', () => {
+    it('should allow user 1 to submit their solution', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         method: 'POST',
         headers: {
@@ -263,7 +263,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.artifacts).toBe('https://github.com/partner1/solution');
     });
 
-    itIntegrationshould prevent user 1 from submitting twice', async () => {
+    it('should prevent user 1 from submitting twice', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         method: 'POST',
         headers: {
@@ -279,7 +279,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect([400, 409]).toContain(response.status); // Conflict or Bad Request
     });
 
-    itIntegrationshould allow user 2 to submit their solution', async () => {
+    it('should allow user 2 to submit their solution', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         method: 'POST',
         headers: {
@@ -305,7 +305,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.userId).toBe(TEST_USER_2.id);
     });
 
-    itIntegrationshould show both submissions in collaboration', async () => {
+    it('should show both submissions in collaboration', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
       });
@@ -319,8 +319,8 @@ describeIntegration('Collaboration Integration Tests', () => {
     });
   });
 
-  describeIntegration 5: Rate Submissions', () => {
-    itIntegrationshould allow user 1 to rate user 2 submission', async () => {
+  describeIntegration('5: Rate Submissions', () => {
+    it('should allow user 1 to rate user 2 submission', async () => {
       const response = await fetch(
         `/api/collaborations/${collaborationId}/rate`,
         {
@@ -350,7 +350,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.feedback).toContain('Excellent');
     });
 
-    itIntegrationshould prevent user 2 from rating user 2 submission', async () => {
+    it('should prevent user 2 from rating user 2 submission', async () => {
       const response = await fetch(
         `/api/collaborations/${collaborationId}/rate`,
         {
@@ -373,7 +373,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect([400, 403]).toContain(response.status); // Bad Request or Forbidden
     });
 
-    itIntegrationshould allow user 2 to rate user 1 submission', async () => {
+    it('should allow user 2 to rate user 1 submission', async () => {
       const response = await fetch(
         `/api/collaborations/${collaborationId}/rate`,
         {
@@ -397,7 +397,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(response.status).toBe(200);
     });
 
-    itIntegrationshould show scores on both submissions', async () => {
+    it('should show scores on both submissions', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
       });
@@ -415,8 +415,8 @@ describeIntegration('Collaboration Integration Tests', () => {
     });
   });
 
-  describeIntegration 6: Record Decision', () => {
-    itIntegrationshould allow recording a winner', async () => {
+  describeIntegration('6: Record Decision', () => {
+    it('should allow recording a winner', async () => {
       const response = await fetch(
         `/api/collaborations/${collaborationId}/decide`,
         {
@@ -441,7 +441,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.notes).toContain('cleaner approach');
     });
 
-    itIntegrationshould mark collaboration as completed', async () => {
+    it('should mark collaboration as completed', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         headers: { 'Authorization': `Bearer ${TEST_USER_1.id}` },
       });
@@ -454,7 +454,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect(data.decision.winnerId).toBe(TEST_USER_2.id);
     });
 
-    itIntegrationshould be accessible to both users', async () => {
+    it('should be accessible to both users', async () => {
       const response2 = await fetch(`/api/collaborations/${collaborationId}`, {
         headers: { 'Authorization': `Bearer ${TEST_USER_2.id}` },
       });
@@ -468,12 +468,12 @@ describeIntegration('Collaboration Integration Tests', () => {
   });
 
   describe('Error Handling', () => {
-    itIntegrationshould reject collaboration without auth', async () => {
+    it('should reject collaboration without auth', async () => {
       const response = await fetch('/api/collaborations');
       expect([401, 403]).toContain(response.status);
     });
 
-    itIntegrationshould reject invalid submission data', async () => {
+    it('should reject invalid submission data', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         method: 'POST',
         headers: {
@@ -489,7 +489,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect([400, 404]).toContain(response.status);
     });
 
-    itIntegrationshould reject rating with invalid scores', async () => {
+    it('should reject rating with invalid scores', async () => {
       const response = await fetch(
         `/api/collaborations/${collaborationId}/rate`,
         {
@@ -512,7 +512,7 @@ describeIntegration('Collaboration Integration Tests', () => {
       expect([400, 422]).toContain(response.status);
     });
 
-    itIntegrationshould reject accessing other user collaboration', async () => {
+    it('should reject accessing other user collaboration', async () => {
       const response = await fetch(`/api/collaborations/${collaborationId}`, {
         headers: { 'Authorization': 'Bearer user-not-in-collaboration' },
       });
@@ -522,7 +522,7 @@ describeIntegration('Collaboration Integration Tests', () => {
   });
 
   describe('End-to-End Workflow', () => {
-    itIntegrationshould complete full workflow from plan to decision', async () => {
+    it('should complete full workflow from plan to decision', async () => {
       // This test validates the entire flow works together
       expect(planId).toBeDefined();
       expect(planTaskId).toBeDefined();

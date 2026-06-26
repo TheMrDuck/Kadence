@@ -236,7 +236,7 @@ export default function CollaborationDetailPage() {
               <div className="bg-green-50 border border-green-200 rounded-lg p-6">
                 <h3 className="text-lg font-bold text-green-900 mb-2">✓ Your Submission</h3>
                 <p className="text-green-800">
-                  You've submitted your solution. Waiting for {collaboration.user1Id === collaboration.currentUserId ? collaboration.user2Name : collaboration.user1Name} to submit theirs.
+                  You&apos;ve submitted your solution. Waiting for {collaboration.user1Id === collaboration.currentUserId ? collaboration.user2Name : collaboration.user1Name} to submit theirs.
                 </p>
               </div>
             ) : null}
@@ -254,7 +254,7 @@ export default function CollaborationDetailPage() {
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
                 <h3 className="text-lg font-bold text-blue-900 mb-2">Waiting for You</h3>
                 <p className="text-blue-800">
-                  {partnerSubmission.userName} has submitted their solution, but you haven't submitted yours yet. Please submit your implementation above.
+                  {partnerSubmission.userName} has submitted their solution, but you haven&apos;t submitted yours yet. Please submit your implementation above.
                 </p>
               </div>
             )}

@@ -266,7 +266,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                                 </div>
                             </div>
                             <div className="border-t border-[#ebdcb9] pt-2 mt-1 text-[10px] text-stone-500 italic text-center leading-normal">
-                                "Wabi-sabi wisdom: Speed is nothing without direction; action is empty without reflection."
+                                &ldquo;Wabi-sabi wisdom: Speed is nothing without direction; action is empty without reflection.&rdquo;
                             </div>
                         </div>
                         {/* Downward triangle arrow */}

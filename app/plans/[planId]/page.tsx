@@ -134,7 +134,7 @@ export default function PlanDetailPage() {
         <div className="bg-card rounded-lg shadow border border-border p-8 text-center">
           <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
           <h1 className="text-xl font-bold text-foreground mb-2">Plan Not Found</h1>
-          <p className="text-muted-foreground">The plan you're looking for doesn't exist.</p>
+          <p className="text-muted-foreground">The plan you&apos;re looking for doesn&apos;t exist.</p>
         </div>
       </main>
     );
