@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
+import { createTodoSchema, updateTodoSchema } from '@/lib/validations'
+import { handleError } from '@/lib/api-errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,16 +33,7 @@ export async function GET(request: NextRequest) {
             data: todos,
         })
     } catch (error) {
-        console.error('Error fetching todos:', error)
-        const message = error instanceof Error ? error.message : 'Unknown error'
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to fetch todos',
-                details: message,
-            },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }
 
@@ -48,17 +41,16 @@ export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { title, description, dueDate, priority = 'medium' } = body
 
-        if (!title) {
+        const parsed = createTodoSchema.safeParse(body)
+        if (!parsed.success) {
             return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Title is required',
-                },
+                { success: false, error: 'Validation failed', details: parsed.error.issues },
                 { status: 400 }
             )
         }
+
+        const { title, description, dueDate, priority } = parsed.data
 
         const todo = await prisma.todoItem.create({
             data: {
@@ -66,7 +58,7 @@ export async function POST(request: NextRequest) {
                 title,
                 description,
                 dueDate: dueDate ? new Date(dueDate) : null,
-                priority,
+                priority: priority || 'medium',
             },
         })
 
@@ -75,14 +67,7 @@ export async function POST(request: NextRequest) {
             data: todo,
         })
     } catch (error) {
-        console.error('Error creating todo:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to create todo',
-            },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }
 
@@ -196,14 +181,7 @@ export async function PATCH(request: NextRequest) {
             data: todo,
         })
     } catch (error) {
-        console.error('Error updating todo:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to update todo',
-            },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }
 
@@ -247,13 +225,6 @@ export async function DELETE(request: NextRequest) {
             message: 'Todo deleted successfully',
         })
     } catch (error) {
-        console.error('Error deleting todo:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to delete todo',
-            },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }

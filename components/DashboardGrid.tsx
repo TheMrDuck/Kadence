@@ -21,6 +21,7 @@ interface DashboardGridProps {
 }
 
 const SIDEBAR_IDS = ['quote', 'checkin', 'mood', 'quest']
+const TOP_SECTIONS = ['todays-focus', 'daily-streak', 'progress-insights', 'explore', 'active-goals']
 
 export default function DashboardGrid({
     todos,
@@ -46,15 +47,31 @@ export default function DashboardGrid({
         }
     }
 
+    const getSectionTitle = (id: string): string | undefined => {
+        switch (id) {
+            case 'todo': return 'Tasks'
+            case 'schedule': return 'Schedule'
+            case 'habits': return 'Habits'
+            case 'prayer': return 'Prayer Times'
+            case 'exams': return 'Exam Countdown'
+            case 'quote': return 'Daily Quote'
+            case 'checkin': return 'Check-in'
+            case 'mood': return 'Mood'
+            case 'quest': return 'Quests'
+            default: return undefined
+        }
+    }
+
     const renderSection = (id: string) => (
-        <SectionWrapper key={id} id={id}>
+        <SectionWrapper key={id} id={id} title={getSectionTitle(id)}>
             {getComponent(id)}
         </SectionWrapper>
     )
 
-    // Asymmetric layout: main content vs sidebar
-    const mainContent = order.filter(id => !SIDEBAR_IDS.includes(id))
-    const sidebarContent = order.filter(id => SIDEBAR_IDS.includes(id))
+    // Asymmetric layout: main content vs sidebar (exclude top-level sections rendered in page.tsx)
+    const gridOrder = order.filter(id => !TOP_SECTIONS.includes(id))
+    const mainContent = gridOrder.filter(id => !SIDEBAR_IDS.includes(id))
+    const sidebarContent = gridOrder.filter(id => SIDEBAR_IDS.includes(id))
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 lg:gap-5">

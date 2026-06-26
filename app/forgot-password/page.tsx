@@ -176,7 +176,7 @@ export default function ForgotPasswordPage() {
 
                     <div className="mt-6 p-4 bg-muted/30 border border-border rounded-lg">
                         <p className="text-xs text-muted-foreground text-center">
-                            If an account exists, you'll receive a password reset link within a few minutes. The link expires after 1 hour.
+                            If an account exists, you&apos;ll receive a password reset link within a few minutes. The link expires after 1 hour.
                         </p>
                     </div>
                 </div>

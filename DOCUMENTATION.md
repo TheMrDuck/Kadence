@@ -68,7 +68,6 @@ This is a personal tracking app (we call it "Learning OS") designed to help stud
    ```
    DATABASE_URL="your-database-url-here"
    JWT_SECRET="your-secret-key-here"
-   ACCESS_PIN="your-pin-here"
    NEXT_PUBLIC_APP_URL="http://localhost:3000"
    ```
 
@@ -712,6 +711,23 @@ All API errors use these classes:
 - `AuthorizationError` (403) - No permission
 - `NotFoundError` (404) - Resource doesn't exist
 - `ConflictError` (409) - Data conflict
+- `RateLimitError` (429) - Too many requests
+- `ServerError` (500) - Internal server error
+
+### Shared API Handler (`withApiHandler()`)
+
+Routes can use `withApiHandler()` wrapper for consistent error responses:
+```typescript
+import { withApiHandler } from '@/lib/api-errors'
+export const POST = withApiHandler(async (req) => { ... })
+```
+
+### Request Validation (`lib/validations/`)
+
+Zod schemas validate all request bodies:
+- `auth.ts` - Login, register, forgot/reset password
+- `goals.ts` - Create/update goals
+- `todos.ts` - Create/update todos, create/update blocks
 
 ### Frontend Error Handling
 - Error boundaries catch component crashes
@@ -1059,7 +1075,6 @@ When something happens (friend request, collaboration update, etc.):
 |----------|-------------|----------|
 | `DATABASE_URL` | PostgreSQL connection string | Yes |
 | `JWT_SECRET` | Secret key for signing JWT tokens | Yes |
-| `ACCESS_PIN` | Default PIN for new users | Yes |
 | `NEXT_PUBLIC_APP_URL` | App URL (http://localhost:3000) | Yes |
 | `RESEND_API_KEY` | For sending emails (optional) | No |
 

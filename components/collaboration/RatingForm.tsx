@@ -75,7 +75,7 @@ export default function RatingForm({
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-6">
-      <h3 className="text-lg font-bold text-gray-900 mb-2">Rate {authorName}'s Solution</h3>
+      <h3 className="text-lg font-bold text-gray-900 mb-2">Rate {authorName}&apos;s Solution</h3>
       <p className="text-sm text-gray-600 mb-6">
         Score their implementation on these three criteria
       </p>

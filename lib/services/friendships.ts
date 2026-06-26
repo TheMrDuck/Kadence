@@ -39,9 +39,13 @@ export async function sendFriendRequest(senderId: string, recipientId: string) {
 }
 
 /**
- * Accept a friend request
+ * Accept a friend request (only if user is a participant)
  */
-export async function acceptFriendRequest(friendshipId: string) {
+export async function acceptFriendRequest(friendshipId: string, userId: string) {
+  const friendship = await prisma.friendship.findUnique({ where: { id: friendshipId } })
+  if (!friendship || (friendship.user1Id !== userId && friendship.user2Id !== userId)) {
+    throw new Error("Friendship not found")
+  }
   return prisma.friendship.update({
     where: { id: friendshipId },
     data: { status: "accepted" },
@@ -53,11 +57,19 @@ export async function acceptFriendRequest(friendshipId: string) {
 }
 
 /**
- * Reject/cancel a friend request
+ * Reject/cancel a friend request (only if user is a participant)
  */
-export async function rejectFriendRequest(friendshipId: string) {
+export async function rejectFriendRequest(friendshipId: string, userId?: string) {
+  const where: any = { id: friendshipId }
+  // If userId provided, verify ownership
+  if (userId) {
+    const friendship = await prisma.friendship.findUnique({ where: { id: friendshipId } })
+    if (!friendship || (friendship.user1Id !== userId && friendship.user2Id !== userId)) {
+      throw new Error("Friendship not found")
+    }
+  }
   return prisma.friendship.delete({
-    where: { id: friendshipId },
+    where,
   });
 }
 

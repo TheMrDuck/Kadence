@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import {
   acceptFriendRequest,
   rejectFriendRequest,
@@ -22,10 +23,10 @@ export async function PUT(
     const { action } = await req.json();
 
     if (action === "accept") {
-      const friendship = await acceptFriendRequest(id);
-      return NextResponse.json(friendship);
+      const updated = await acceptFriendRequest(id, user.userId);
+      return NextResponse.json(updated);
     } else if (action === "reject") {
-      await rejectFriendRequest(id);
+      await rejectFriendRequest(id, user.userId);
       return NextResponse.json({ success: true });
     }
 
@@ -53,7 +54,7 @@ export async function DELETE(
     }
 
     const { id } = await params;
-    await rejectFriendRequest(id);
+    await rejectFriendRequest(id, user.userId);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to delete friendship:", error);

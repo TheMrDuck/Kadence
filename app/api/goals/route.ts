@@ -14,6 +14,8 @@ import {
 import { GoalStatus } from '@/types'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { createGoalSchema, updateGoalSchema } from '@/lib/validations'
+import { handleError } from '@/lib/api-errors'
 
 // GET /api/goals - Get all goals
 export async function GET(request: NextRequest) {
@@ -29,11 +31,7 @@ export async function GET(request: NextRequest) {
             data: goals,
         })
     } catch (error) {
-        console.error('Error fetching goals:', error)
-        return NextResponse.json(
-            { success: false, error: 'Failed to fetch goals' },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }
 
@@ -43,32 +41,23 @@ export async function POST(request: NextRequest) {
         const userId = await requireAuth(request)
         const body = await request.json()
 
-        const { name, description, category, type, cognitiveLoad, progressType, targetValue, preferredDays, isDynamic, estimatedMinutes, deadline, totalModules } = body
-
-        // For quick-add scenarios, provide defaults
-        const goalType = type || 'HABIT'
-        const goalCognitiveLoad = cognitiveLoad || 'LIGHT'
-
-        if (!name || !goalType) {
+        const parsed = createGoalSchema.safeParse(body)
+        if (!parsed.success) {
             return NextResponse.json(
-                { success: false, error: 'Missing required fields: name, type' },
+                { success: false, error: 'Validation failed', details: parsed.error.issues },
                 { status: 400 }
             )
         }
 
+        const { title, description, category, priority, deadline } = parsed.data
+
         const goal = await createGoal({
             userId,
-            name,
+            name: title,
             description,
             category,
-            type: goalType,
-            cognitiveLoad: goalCognitiveLoad,
-            progressType,
-            targetValue,
-            totalModules,
-            preferredDays,
-            isDynamic,
-            estimatedMinutes,
+            type: 'CORE',
+            cognitiveLoad: 'LIGHT',
             deadline: deadline ? new Date(deadline) : undefined,
         })
 
@@ -77,11 +66,7 @@ export async function POST(request: NextRequest) {
             data: goal,
         })
     } catch (error) {
-        console.error('Error creating goal:', error)
-        return NextResponse.json(
-            { success: false, error: 'Failed to create goal' },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }
 
@@ -111,6 +96,17 @@ export async function PATCH(request: NextRequest) {
             )
         }
 
+        // Validate update data if provided
+        if (Object.keys(updateData).length > 0) {
+            const parsed = updateGoalSchema.safeParse(updateData)
+            if (!parsed.success) {
+                return NextResponse.json(
+                    { success: false, error: 'Validation failed', details: parsed.error.issues },
+                    { status: 400 }
+                )
+            }
+        }
+
         let goal
 
         switch (action) {
@@ -129,11 +125,7 @@ export async function PATCH(request: NextRequest) {
             data: goal,
         })
     } catch (error) {
-        console.error('Error updating goal:', error)
-        return NextResponse.json(
-            { success: false, error: 'Failed to update goal' },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }
 
@@ -170,10 +162,6 @@ export async function DELETE(request: NextRequest) {
             message: 'Goal deleted',
         })
     } catch (error) {
-        console.error('Error deleting goal:', error)
-        return NextResponse.json(
-            { success: false, error: 'Failed to delete goal' },
-            { status: 500 }
-        )
+        return handleError(error)
     }
 }

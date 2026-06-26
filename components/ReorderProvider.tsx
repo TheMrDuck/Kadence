@@ -25,6 +25,7 @@ const LOCK_KEY = 'dashboard_sections_unlocked'
 
 export const DEFAULT_ORDER = [
     'todays-focus', 'daily-streak', 'progress-insights',
+    'explore', 'active-goals',
     'todo', 'schedule', 'habits', 'prayer', 'exams',
     'quote', 'checkin', 'mood', 'quest'
 ]

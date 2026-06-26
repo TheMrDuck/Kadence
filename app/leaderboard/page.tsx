@@ -220,7 +220,7 @@ export default function LeaderboardPage() {
               ✓ <span className="font-medium text-foreground">Wins</span> - Number of collaborations you won
             </li>
             <li>
-              ✓ <span className="font-medium text-foreground">Total Collaborations</span> - How many you've
+              ✓ <span className="font-medium text-foreground">Total Collaborations</span> - How many you&apos;ve
               participated in
             </li>
             <li>

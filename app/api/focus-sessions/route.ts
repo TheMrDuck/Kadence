@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
         // If linked to a goal, update the goal's lastWorkedAt and increment streak
         if (goalId) {
             const goal = await prisma.goal.findUnique({ where: { id: goalId } })
-            if (goal) {
+            if (goal && goal.userId === userId) {
                 const now = new Date()
                 const currentTotalMinutes = goal.totalMinutes || 0
                 const newTotalMinutes = currentTotalMinutes + duration

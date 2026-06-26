@@ -46,7 +46,7 @@ export async function sendAccountDeletionEmail(email: string, userName: string) 
                     <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; margin: 20px 0; border-radius: 4px;">
                         <p style="color: #92400e; margin: 0; font-weight: bold;">⏰ Recovery Period Active</p>
                         <p style="color: #b45309; margin: 8px 0 0 0;">
-                            You can log in with your email and PIN anytime within the next 30 days to recover your account and all associated data.
+                            You can log in with your email and password anytime within the next 30 days to recover your account and all associated data.
                         </p>
                     </div>
                     
@@ -59,7 +59,7 @@ export async function sendAccountDeletionEmail(email: string, userName: string) 
                     
                     <h2 style="color: #1f2937; font-size: 16px; margin: 24px 0 12px 0;">Need Help?</h2>
                     <p style="color: #4b5563; line-height: 1.6; margin: 0 0 16px 0;">
-                        If you didn't intend to delete your account, simply log in with your email and PIN to restore it immediately. Your account recovery is available at:
+                        If you didn't intend to delete your account, simply log in with your email and password to restore it immediately. Your account recovery is available at:
                     </p>
                     <p style="margin: 0 0 16px 0;">
                         <a href="https://dailyschedule-app.vercel.app/login" style="color: #6366f1; text-decoration: none; font-weight: bold;">
