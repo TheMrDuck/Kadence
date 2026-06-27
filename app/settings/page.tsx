@@ -13,6 +13,7 @@ import ThemeCustomizer from '@/components/ThemeCustomizer'
 import ParchmentWrapper from '@/components/ParchmentWrapper'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { signOut } from 'next-auth/react'
 
 interface ArchivedGoal {
     id: string

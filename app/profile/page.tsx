@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { signOut } from 'next-auth/react';
 
 interface UserProfile {
   id: string;
@@ -178,7 +179,7 @@ function ProfileContent() {
 
     setIsLoggingOut(true);
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await signOut({ redirect: false });
       toast.success('Logged out successfully');
       setTimeout(() => {
         window.location.href = '/login';

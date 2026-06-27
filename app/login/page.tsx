@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { LogIn, UserPlus, Zap, Eye, EyeOff } from 'lucide-react'
+import { signIn } from 'next-auth/react'
 
 export default function LoginPage() {
     const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -58,22 +59,31 @@ export default function LoginPage() {
 
         try {
             const isSignup = mode === 'signup'
-            const res = await fetch('/api/auth/login', {
-                method: isSignup ? 'PUT' : 'POST',
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     password,
                     email: email.trim().toLowerCase(),
-                    name: isSignup ? (name?.trim() || 'User') : undefined,
-                    rememberMe: isSignup ? false : rememberMe,
+                    name: (name?.trim() || 'User'),
                 }),
             })
 
             const data = await res.json()
 
             if (res.ok && data.success) {
-                router.push('/')
-                router.refresh()
+                const loginRes = await signIn('credentials', {
+                    redirect: false,
+                    email: email.trim().toLowerCase(),
+                    password,
+                })
+
+                if (loginRes?.error) {
+                     setError('Registration successful, but login failed.')
+                } else {
+                     router.push('/')
+                     router.refresh()
+                }
             } else {
                 setError(data.message || 'Authentication failed')
             }
