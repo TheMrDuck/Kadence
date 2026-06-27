@@ -4,13 +4,14 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireAuth } from '@/lib/auth'
 import { recordDailyCompletion, recalculateGoalStreak } from '@/lib/services/streaks'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
+import { AuthorizationError, ValidationError } from '@/lib/api-errors'
 
 // GET - Fetch blocks for a date range
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const searchParams = request.nextUrl.searchParams
         const startDate = searchParams.get('startDate')
         const endDate = searchParams.get('endDate')
@@ -46,48 +47,21 @@ export async function GET(request: NextRequest) {
             ]
         })
 
-        return NextResponse.json({
-            success: true,
-            data: blocks,
-        })
+        return successResponse({ data: blocks })
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error'
-        
-        // Authentication errors - return 401
-        if (message.includes('Unauthorized') || 
-            message.includes('Token expired') ||
-            message.includes('log in again') ||
-            message.includes('User account deleted')) {
-            console.error('[BLOCKS API] Auth error:', message)
-            return NextResponse.json({
-                success: false,
-                error: 'Authentication required',
-                data: []
-            }, { status: 401 })
-        }
-        
-        // Database errors
-        console.error('[BLOCKS API] Error fetching blocks:', error)
-        return NextResponse.json({
-            success: false,
-            error: 'Failed to fetch blocks',
-            data: []
-        }, { status: 500 })
+        return handleApiError(error)
     }
 }
 
 // PATCH - Mark a block as completed
 export async function PATCH(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const data = await request.json()
         const { blockId, isCompleted, actualMinutes } = data
 
         if (!blockId) {
-            return NextResponse.json(
-                { success: false, error: 'Block ID is required' },
-                { status: 400 }
-            )
+            throw new ValidationError('Block ID is required')
         }
 
         // Get the block with its goal and weekly plan
@@ -100,18 +74,12 @@ export async function PATCH(request: NextRequest) {
         })
 
         if (!block) {
-            return NextResponse.json(
-                { success: false, error: 'Block not found' },
-                { status: 404 }
-            )
+            return NextResponse.json({ success: false, message: 'Block not found' }, { status: 404 })
         }
 
         // Ownership check - verify user owns the associated goal
         if (block.goal?.userId !== userId) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            )
+             throw new AuthorizationError()
         }
 
         // Update block completion status
@@ -185,30 +153,20 @@ export async function PATCH(request: NextRequest) {
             )
         }
 
-        return NextResponse.json({
-            success: true,
-            data: updatedBlock,
-        })
+        return successResponse({ data: updatedBlock })
     } catch (error) {
-        console.error('Error updating block:', error)
-        return NextResponse.json(
-            { success: false, error: 'Failed to update block' },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }
 
 // PUT - Reschedule a block to a different date
 export async function PUT(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const { blockId, targetDate, dateString, dayOfWeek: clientDayOfWeek } = await request.json()
 
         if (!blockId || (!targetDate && !dateString)) {
-            return NextResponse.json(
-                { success: false, error: 'blockId and targetDate/dateString are required' },
-                { status: 400 }
-            )
+             throw new ValidationError('blockId and targetDate/dateString are required')
         }
 
         const block = await prisma.dailyBlock.findUnique({
@@ -217,18 +175,12 @@ export async function PUT(request: NextRequest) {
         })
 
         if (!block) {
-            return NextResponse.json(
-                { success: false, error: 'Block not found' },
-                { status: 404 }
-            )
+            return NextResponse.json({ success: false, message: 'Block not found' }, { status: 404 })
         }
 
         // Ownership check - verify user owns the associated goal
         if (block.goal?.userId !== userId) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            )
+             throw new AuthorizationError()
         }
 
         // Construct date in UTC to avoid server timezone issues
@@ -277,16 +229,9 @@ export async function PUT(request: NextRequest) {
             await recalculateGoalStreak(updatedBlock.goalId)
         }
 
-        return NextResponse.json({
-            success: true,
-            data: updatedBlock,
-        })
+        return successResponse({ data: updatedBlock })
     } catch (error) {
-        console.error('Error rescheduling block:', error)
-        return NextResponse.json(
-            { success: false, error: 'Failed to reschedule block' },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }
 

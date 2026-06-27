@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireAuth } from '@/lib/auth'
 import { createTodoSchema, updateTodoSchema } from '@/lib/validations'
-import { handleError } from '@/lib/api-errors'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
+import { AuthorizationError, ValidationError } from '@/lib/api-errors'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const searchParams = request.nextUrl.searchParams
         const filter = searchParams.get('filter') // 'all', 'active', 'completed'
 
@@ -28,26 +28,20 @@ export async function GET(request: NextRequest) {
             ],
         })
 
-        return NextResponse.json({
-            success: true,
-            data: todos,
-        })
+        return successResponse({ data: todos })
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }
 
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const body = await request.json()
 
         const parsed = createTodoSchema.safeParse(body)
         if (!parsed.success) {
-            return NextResponse.json(
-                { success: false, error: 'Validation failed', details: parsed.error.issues },
-                { status: 400 }
-            )
+            throw new ValidationError('Validation failed', parsed.error.issues as any)
         }
 
         const { title, description, dueDate, priority } = parsed.data
@@ -62,18 +56,15 @@ export async function POST(request: NextRequest) {
             },
         })
 
-        return NextResponse.json({
-            success: true,
-            data: todo,
-        })
+        return successResponse({ data: todo }, 201)
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }
 
 export async function PATCH(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const body = await request.json()
         const { todoId, title, description, isCompleted, dueDate, priority, order, updates } = body
 
@@ -88,10 +79,7 @@ export async function PATCH(request: NextRequest) {
             // Check if any todo doesn't belong to user
             for (const todo of todos) {
                 if (todo.userId !== userId) {
-                    return NextResponse.json(
-                        { success: false, error: 'Unauthorized' },
-                        { status: 403 }
-                    )
+                    throw new AuthorizationError()
                 }
             }
 
@@ -104,20 +92,11 @@ export async function PATCH(request: NextRequest) {
             )
             await prisma.$transaction(transaction)
 
-            return NextResponse.json({
-                success: true,
-                message: 'Todos reordered successfully',
-            })
+            return successResponse({ message: 'Todos reordered successfully' })
         }
 
         if (!todoId) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Todo ID is required (or updates array for reordering)',
-                },
-                { status: 400 }
-            )
+            throw new ValidationError('Todo ID is required (or updates array for reordering)')
         }
 
         // Verify todo ownership before updating
@@ -126,17 +105,11 @@ export async function PATCH(request: NextRequest) {
         })
 
         if (!existingTodo) {
-            return NextResponse.json(
-                { success: false, error: 'Todo not found' },
-                { status: 404 }
-            )
+            return NextResponse.json({ success: false, message: 'Todo not found' }, { status: 404 })
         }
 
         if (existingTodo.userId !== userId) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            )
+            throw new AuthorizationError()
         }
 
         const updateData: {
@@ -176,29 +149,20 @@ export async function PATCH(request: NextRequest) {
             })
         }
 
-        return NextResponse.json({
-            success: true,
-            data: todo,
-        })
+        return successResponse({ data: todo })
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }
 
 export async function DELETE(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const searchParams = request.nextUrl.searchParams
         const todoId = searchParams.get('todoId')
 
         if (!todoId) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Todo ID is required',
-                },
-                { status: 400 }
-            )
+            throw new ValidationError('Todo ID is required')
         }
 
         // Verify the todo belongs to the user
@@ -207,24 +171,15 @@ export async function DELETE(request: NextRequest) {
         })
 
         if (!todo || todo.userId !== userId) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Unauthorized',
-                },
-                { status: 403 }
-            )
+            throw new AuthorizationError()
         }
 
         await prisma.todoItem.delete({
             where: { id: todoId },
         })
 
-        return NextResponse.json({
-            success: true,
-            message: 'Todo deleted successfully',
-        })
+        return successResponse({ message: 'Todo deleted successfully' })
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }

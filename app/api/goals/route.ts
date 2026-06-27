@@ -12,41 +12,34 @@ import {
     deleteGoal
 } from '@/lib/services/goals'
 import { GoalStatus } from '@/types'
-import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { createGoalSchema, updateGoalSchema } from '@/lib/validations'
-import { handleError } from '@/lib/api-errors'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
+import { AuthorizationError, ValidationError } from '@/lib/api-errors'
 
 // GET /api/goals - Get all goals
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const { searchParams } = new URL(request.url)
         const status = searchParams.get('status') as GoalStatus | null
 
         const goals = await getGoals(userId, status || undefined)
-
-        return NextResponse.json({
-            success: true,
-            data: goals,
-        })
+        return successResponse({ data: goals })
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }
 
 // POST /api/goals - Create a new goal
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const body = await request.json()
 
         const parsed = createGoalSchema.safeParse(body)
         if (!parsed.success) {
-            return NextResponse.json(
-                { success: false, error: 'Validation failed', details: parsed.error.issues },
-                { status: 400 }
-            )
+            throw new ValidationError('Validation failed', parsed.error.issues as any)
         }
 
         const { title, description, category, priority, deadline } = parsed.data
@@ -61,49 +54,37 @@ export async function POST(request: NextRequest) {
             deadline: deadline ? new Date(deadline) : undefined,
         })
 
-        return NextResponse.json({
-            success: true,
-            data: goal,
-        })
+        return successResponse({ data: goal }, 201)
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }
 
 // PATCH /api/goals - Update a goal
 export async function PATCH(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const body = await request.json()
         const { goalId, action, ...updateData } = body
 
         if (!goalId) {
-            return NextResponse.json(
-                { success: false, error: 'Missing goalId' },
-                { status: 400 }
-            )
+            throw new ValidationError('Missing goalId')
         }
 
         // Verify ownership
-        const existingGoal = await prisma?.goal?.findUnique?.({
+        const existingGoal = await prisma.goal.findUnique({
             where: { id: goalId },
         })
         
         if (existingGoal && existingGoal.userId !== userId) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            )
+            throw new AuthorizationError()
         }
 
         // Validate update data if provided
         if (Object.keys(updateData).length > 0) {
             const parsed = updateGoalSchema.safeParse(updateData)
             if (!parsed.success) {
-                return NextResponse.json(
-                    { success: false, error: 'Validation failed', details: parsed.error.issues },
-                    { status: 400 }
-                )
+                 throw new ValidationError('Validation failed', parsed.error.issues as any)
             }
         }
 
@@ -120,27 +101,21 @@ export async function PATCH(request: NextRequest) {
                 goal = await updateGoal(goalId, updateData)
         }
 
-        return NextResponse.json({
-            success: true,
-            data: goal,
-        })
+        return successResponse({ data: goal })
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }
 
 // DELETE /api/goals - Delete a goal
 export async function DELETE(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const { searchParams } = new URL(request.url)
         const goalId = searchParams.get('goalId')
 
         if (!goalId) {
-            return NextResponse.json(
-                { success: false, error: 'Missing goalId' },
-                { status: 400 }
-            )
+             throw new ValidationError('Missing goalId')
         }
 
         // Verify ownership
@@ -149,19 +124,13 @@ export async function DELETE(request: NextRequest) {
         })
         
         if (existingGoal && existingGoal.userId !== userId) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            )
+             throw new AuthorizationError()
         }
 
         await deleteGoal(goalId)
 
-        return NextResponse.json({
-            success: true,
-            message: 'Goal deleted',
-        })
+        return successResponse({ message: 'Goal deleted' })
     } catch (error) {
-        return handleError(error)
+        return handleApiError(error)
     }
 }

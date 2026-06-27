@@ -9,7 +9,8 @@ import { getActiveGoals, getWeekTemplate } from '@/lib/services/goals'
 import { generateAdaptivePlan, createDefaultPerformanceContext, toLegacyFormat, PerformanceContext } from '@/lib/planner/adaptive-planner'
 import { generateWeeklyAdaptationAdvice } from '@/lib/services/goal-lifecycle'
 import { WeekTemplateStructure } from '@/types'
-import { requireAuth } from '@/lib/auth'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
+import { AuthorizationError, ValidationError } from '@/lib/api-errors'
 
 function getWeekStart(date: Date): Date {
     const day = date.getDay()
@@ -138,7 +139,7 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
 // GET /api/weekly-plan - Get plan for a specific week
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         
         // Get week from query param or use current week
         const searchParams = request.nextUrl.searchParams
@@ -190,7 +191,7 @@ export async function GET(request: NextRequest) {
             // Also get performance context for insights
             const performance = await buildPerformanceContext(userId)
 
-            return NextResponse.json({
+            return successResponse({
                 success: true,
                 data: existingPlan,
                 generated: false,
@@ -205,7 +206,7 @@ export async function GET(request: NextRequest) {
         }
 
         // No plan exists - return null (user should generate one)
-        return NextResponse.json({
+        return successResponse({
             success: true,
             data: null,
             message: 'No plan for this week. Generate one using POST.',
@@ -222,7 +223,7 @@ export async function GET(request: NextRequest) {
 // POST /api/weekly-plan - Generate a new weekly plan using Adaptive Engine
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const body = await request.json()
         const {
             timeAvailable = 'normal',
@@ -365,7 +366,7 @@ export async function POST(request: NextRequest) {
             },
         })
 
-        return NextResponse.json({
+        return successResponse({
             success: true,
             data: completePlan,
             generated: true,
@@ -395,7 +396,7 @@ export async function POST(request: NextRequest) {
 // DELETE /api/weekly-plan - Reset (delete) current week's plan
 export async function DELETE(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
 
         const now = new Date()
         const day = now.getDay()
@@ -421,7 +422,7 @@ export async function DELETE(request: NextRequest) {
             },
         })
 
-        return NextResponse.json({
+        return successResponse({
             success: true,
             deletedCount: deleted.count,
             message: deleted.count > 0

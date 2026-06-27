@@ -7,12 +7,13 @@ import {
     checkAndResetStaleStreaks,
     getCategoryStreaks
 } from '@/lib/services/streaks'
-import { requireAuth } from '@/lib/auth'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
+import { AuthorizationError, ValidationError } from '@/lib/api-errors'
 import { AuthenticationError, handleError } from '@/lib/api-errors'
 
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
 
         if (!userId) {
             return handleError(new AuthenticationError())
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
 
         if (!userId) {
             return handleError(new AuthenticationError())

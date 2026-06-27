@@ -59,33 +59,38 @@ export default function LoginPage() {
 
         try {
             const isSignup = mode === 'signup'
-            const res = await fetch('/api/auth/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    password,
-                    email: email.trim().toLowerCase(),
-                    name: (name?.trim() || 'User'),
-                }),
-            })
 
-            const data = await res.json()
-
-            if (res.ok && data.success) {
-                const loginRes = await signIn('credentials', {
-                    redirect: false,
-                    email: email.trim().toLowerCase(),
-                    password,
+            if (isSignup) {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        password,
+                        email: email.trim().toLowerCase(),
+                        name: (name?.trim() || 'User'),
+                    }),
                 })
 
-                if (loginRes?.error) {
-                     setError('Registration successful, but login failed.')
-                } else {
-                     router.push('/')
-                     router.refresh()
+                const data = await res.json()
+
+                if (!res.ok || !data.success) {
+                    setError(data.message || 'Registration failed')
+                    setLoading(false)
+                    return
                 }
+            }
+
+            const loginRes = await signIn('credentials', {
+                redirect: false,
+                email: email.trim().toLowerCase(),
+                password,
+            })
+
+            if (loginRes?.error) {
+                 setError('Invalid credentials')
             } else {
-                setError(data.message || 'Authentication failed')
+                 router.push('/')
+                 router.refresh()
             }
         } catch (err) {
             setError('Something went wrong. Please try again.')

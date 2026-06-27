@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireAuth } from '@/lib/auth'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
+import { AuthorizationError, ValidationError } from '@/lib/api-errors'
 import { calculateStreak } from '@/lib/streak-calculator'
 
 interface FocusSessionData {
@@ -10,7 +11,7 @@ interface FocusSessionData {
 
 // GET - Retrieve focus sessions
 export async function GET(request: NextRequest) {
-    const userId = await requireAuth(request)
+    const userId = await requireUser()
     const { searchParams } = new URL(request.url)
     const limit = parseInt(searchParams.get('limit') || '20')
     const goalId = searchParams.get('goalId')
@@ -50,7 +51,7 @@ export async function GET(request: NextRequest) {
 // POST - Create a new focus session or track active session
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
         const body = await request.json()
         const { action, duration, goalId, goalName, completed = true, note, deviceId } = body
 
