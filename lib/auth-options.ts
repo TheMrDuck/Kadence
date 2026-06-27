@@ -61,6 +61,7 @@ export const authOptions: AuthOptions = {
         },
         async session({ session, token }) {
             if (session.user) {
+                // @ts-ignore - NextAuth user type does not include id by default
                 session.user.id = token.id as string
                 session.user.email = token.email as string
                 session.user.name = token.name as string
