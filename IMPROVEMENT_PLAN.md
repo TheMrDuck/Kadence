@@ -318,7 +318,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 1: Stabilize and clean bugs
 - **Goal:** remove known duplication and confirm nothing is silently broken.
 - **Tasks:** resolve `rate-limit.ts`/`rateLimit.ts` duplication; resolve duplicate `GoalForm.tsx`; resolve duplicate `DailyAchievements.tsx`; confirm/fix the `/api/reset-streaks` GET/POST inconsistency; run a full manual pass of the core loop (login → goal → plan → focus → streak).
-- **Files/areas affected:** `lib/rate-limit.ts`, `lib/rateLimit.ts`, `components/GoalForm.tsx`, `components/goals/GoalForm.tsx`, `components/DailyAchievements.tsx`, `app/api/reset-streaks/`.
+- **Files or areas likely affected:** `lib/rate-limit.ts`, `lib/rateLimit.ts`, `components/GoalForm.tsx`, `components/goals/GoalForm.tsx`, `components/DailyAchievements.tsx`, `app/api/reset-streaks/`.
 - **Risk level:** Low — this is deletion/consolidation of duplicates, not new behavior.
 - **Expected result:** one source of truth per concern; no silently-divergent components.
 - **Acceptance criteria:** no two files export the same-named component/util in different locations; manual core-loop test passes with no regressions.
@@ -326,7 +326,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 2: Improve design and UX
 - **Goal:** apply Section 5's consistent spacing/typography/color/empty-state system.
 - **Tasks:** define and apply the 8px spacing scale; define the type scale; audit all 9+8 theme color presets for contrast; rebuild empty/loading/error states using the shared patterns; reorganize the dashboard per Section 4.
-- **Files/areas affected:** `components/ui/`, `components/shared/LoadingStates.tsx`, `tailwind.config.ts`, dashboard components (`DashboardGrid.tsx`, `DashboardSections.tsx`).
+- **Files or areas likely affected:** `components/ui/`, `components/shared/LoadingStates.tsx`, `tailwind.config.ts`, dashboard components (`DashboardGrid.tsx`, `DashboardSections.tsx`).
 - **Risk level:** Medium — touches many components, but is visual, not logic-changing.
 - **Expected result:** consistent, premium-feeling UI across all pages.
 - **Acceptance criteria:** visual audit checklist passes on every page; contrast checker passes WCAG AA on all theme presets.
@@ -334,7 +334,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 3: Refactor architecture
 - **Goal:** reorganize services into domain folders and add the shared API handler wrapper.
 - **Tasks:** create `domains/` structure; migrate one domain at a time per Section 6's migration plan; build `withApiHandler()`; add shared validation layer.
-- **Files/areas affected:** `lib/services/*`, `app/api/*`.
+- **Files or areas likely affected:** `lib/services/*`, `app/api/*`.
 - **Risk level:** Medium-High — touches the backbone of every feature; must be done incrementally with tests run after each domain move.
 - **Expected result:** clearer code organization, less duplicated boilerplate per route.
 - **Acceptance criteria:** all existing integration tests still pass after each domain migration; no route loses its auth/error handling during the move.
@@ -342,7 +342,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 4: Improve database and APIs
 - **Goal:** merge overlapping models (Section 7), fix REST inconsistencies (Section 8).
 - **Tasks:** merge gamification tables; merge external-learning tables; split `/api/reset-streaks` into two properly scoped admin routes; add missing indexes; switch notification polling to SSE or longer interval.
-- **Files/areas affected:** `prisma/schema.prisma`, related services, `app/api/notifications/`, `app/api/reset-streaks/` (renamed/split).
+- **Files or areas likely affected:** `prisma/schema.prisma`, related services, `app/api/notifications/`, `app/api/reset-streaks/` (renamed/split).
 - **Risk level:** High — schema changes are the riskiest type of change; requires a migration plan and a full data backup before running.
 - **Expected result:** smaller, cleaner schema; fewer duplicated XP/progress code paths; lower notification load.
 - **Acceptance criteria:** migration runs cleanly with no data loss on a staging copy; achievement/quest/streak behavior unchanged from a user's point of view after the merge.
@@ -350,7 +350,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 5: Improve security and auth
 - **Goal:** close every Critical item from Section 3/9.
 - **Tasks:** remove shared default PIN; implement/confirm refresh token flow; add CSRF protection; lock down admin-only routes with audit logging; confirm cascade-delete on account deletion.
-- **Files/areas affected:** `lib/auth.ts`, `app/api/auth/*`, `middleware.ts`, `lib/audit.ts`, `app/api/users/delete/`.
+- **Files or areas likely affected:** `lib/auth.ts`, `app/api/auth/*`, `middleware.ts`, `lib/audit.ts`, `app/api/users/delete/`.
 - **Risk level:** High — auth changes can lock out real users if done carelessly; test on staging first.
 - **Expected result:** no shared/default credentials; CSRF-safe state-changing requests; auditable admin actions.
 - **Acceptance criteria:** security checklist (Section 9) fully passes; a fresh signup never receives a guessable default PIN; CSRF test suite passes.
@@ -358,7 +358,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 6: Add tests and quality checks
 - **Goal:** implement the testing plan from Section 12.
 - **Tasks:** add unit tests for pure logic files; add API auth/ownership tests for every route; add Playwright E2E tests for the 5 priority flows; add automated accessibility scanning to CI.
-- **Files/areas affected:** new `tests/unit/`, `tests/api/`, `tests/e2e/` folders.
+- **Files or areas likely affected:** new `tests/unit/`, `tests/api/`, `tests/e2e/` folders.
 - **Risk level:** Low — tests don't change production behavior, only add safety net.
 - **Expected result:** confidence that future changes won't silently break the core loop.
 - **Acceptance criteria:** CI runs all test types on every push; the 5 priority flows are covered end-to-end.
@@ -366,7 +366,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 7: Polish documentation and deployment
 - **Goal:** apply Section 13's documentation restructure; confirm deployment readiness.
 - **Tasks:** consolidate the 8 doc files into the new structure; write the `EVALUATOR_GUIDE.md`; rotate `JWT_SECRET`/`ACCESS_PIN` before any public deploy; confirm HTTPS and production CORS settings.
-- **Files/areas affected:** root-level `.md` files, Vercel environment variable settings.
+- **Files or areas likely affected:** root-level `.md` files, Vercel environment variable settings.
 - **Risk level:** Low.
 - **Expected result:** one clear entry point per audience (developer, user, evaluator).
 - **Acceptance criteria:** a new reader can find setup, usage, and architecture info in under 2 minutes from `README.md`.
@@ -374,7 +374,7 @@ Retire/merge: `CLAUDE.md`, `CONTEXT.md`, `GETTING_STARTED.md`, `QUICK_REFERENCE.
 ### Phase 8: Final evaluation preparation
 - **Goal:** make sure the app is ready to be seen and graded.
 - **Tasks:** do a full walkthrough as if you were the teacher; prepare a short demo script covering the core loop + 1–2 standout features (focus timer persistence, weekly plan generation); double check there is no leftover default-PIN or test data visible; confirm mobile view looks correct.
-- **Files/areas affected:** none (review pass).
+- **Files or areas likely affected:** none (review pass).
 - **Risk level:** Low.
 - **Expected result:** a confident, clean demo with no visible bugs in the core loop.
 - **Acceptance criteria:** a full run-through (signup → goal → plan → focus session → streak → analytics) completes with zero errors on both desktop and mobile.
