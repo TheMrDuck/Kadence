@@ -1,155 +1,125 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireAuth } from '@/lib/auth'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
 import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
+import { AuthorizationError } from '@/lib/api-errors'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
 
-        // Fetch the translation task
-        let translationTask = await prisma.translationTask.findFirst({
+        let task = await prisma.trackableItem.findFirst({
             where: {
                 userId,
+                type: 'DAILY_TASK',
+                name: 'Renshuu UI Translation (10 sentences)'
             },
+            include: { streak: true, progressLogs: { orderBy: { createdAt: 'desc' }, take: 1 } }
         })
 
-        if (!translationTask) {
-            return NextResponse.json({
-                success: true,
-                data: null,
-            })
-        }
-
-        // Check if streak needs to be reset (when more than 1 day has passed)
-        const resetData = checkAndResetStreak(
-            translationTask.lastCompletedAt,
-            translationTask.currentStreak,
-            translationTask.longestStreak
-        )
-
-        if (resetData) {
-            // Reset the streak to 0
-            translationTask = await prisma.translationTask.update({
-                where: { id: translationTask.id },
+        if (!task) {
+            task = await prisma.trackableItem.create({
                 data: {
-                    currentStreak: 0,
+                    userId,
+                    type: 'DAILY_TASK',
+                    name: 'Renshuu UI Translation (10 sentences)',
+                    targetValue: 10,
+                    unit: 'sentences',
                 },
+                include: { streak: true, progressLogs: true }
             })
         }
 
-        // Check if task needs daily reset
-        if (translationTask.lastCompletedAt) {
-            const completedToday = isCompletedToday(translationTask.lastCompletedAt)
+        const streak = task.streak
+        let completedToday = false
 
-            if (!completedToday && translationTask.isCompleted) {
-                // Reset the task for today
-                translationTask = await prisma.translationTask.update({
-                    where: {
-                        id: translationTask.id,
-                    },
-                    data: {
-                        isCompleted: false,
-                        completedAt: null,
-                    },
+        if (streak) {
+            const resetData = checkAndResetStreak(
+                streak.lastCompletedAt,
+                streak.currentStreak,
+                streak.longestStreak
+            )
+
+            if (resetData) {
+                await prisma.trackableStreak.update({
+                    where: { id: streak.id },
+                    data: { currentStreak: 0 }
                 })
+                streak.currentStreak = 0
+            } else {
+                completedToday = isCompletedToday(streak.lastCompletedAt)
             }
         }
 
-        return NextResponse.json({
-            success: true,
-            data: translationTask,
-        })
+        const legacyTask = {
+            id: task.id,
+            name: task.name,
+            targetSentences: task.targetValue || 10,
+            completedToday,
+            currentStreak: streak?.currentStreak || 0,
+            longestStreak: streak?.longestStreak || 0,
+            lastCompletedAt: streak?.lastCompletedAt || null,
+        }
+
+        return successResponse({ data: legacyTask })
     } catch (error) {
-        console.error('Error fetching translation task:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to fetch translation task',
-            },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }
 
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
-        const body = await request.json()
-        const { taskId } = body
+        const userId = await requireUser()
 
-        // Get the translation task
-        const task = await prisma.translationTask.findUnique({
+        const task = await prisma.trackableItem.findFirst({
             where: {
-                id: taskId,
+                userId,
+                type: 'DAILY_TASK',
             },
+            include: { streak: true }
         })
 
         if (!task) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Translation task not found',
-                },
-                { status: 404 }
-            )
+            return handleApiError(new Error('Translation task not found'))
         }
 
-        // Ownership check - verify user owns this task
-        if (task.userId !== userId) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Unauthorized',
-                },
-                { status: 403 }
-            )
-        }
-
-        // Check if already completed today
-        if (isCompletedToday(task.lastCompletedAt)) {
-            return NextResponse.json({
-                success: true,
-                data: task,
-                message: 'Already completed today',
-            })
-        }
-
-        // Calculate new streak
-        const newStreakData = calculateStreak(
-            task.lastCompletedAt,
-            task.currentStreak,
-            task.longestStreak
-        )
-
-        // Update task
-        const updatedTask = await prisma.translationTask.update({
-            where: {
-                id: taskId,
-            },
+        await prisma.trackableLog.create({
             data: {
-                isCompleted: true,
-                completedAt: new Date(),
-                currentStreak: newStreakData.currentStreak,
-                longestStreak: newStreakData.longestStreak,
-                lastCompletedAt: newStreakData.lastCompletedAt,
-            },
+                trackableItemId: task.id,
+                value: task.targetValue || 10,
+                note: 'Completed daily translation task'
+            }
         })
 
-        return NextResponse.json({
-            success: true,
-            data: updatedTask,
-        })
+        const now = new Date()
+        const streak = task.streak
+
+        if (streak) {
+            const streakUpdates = calculateStreak(
+                streak.lastCompletedAt,
+                streak.currentStreak,
+                streak.longestStreak
+            )
+
+            await prisma.trackableStreak.update({
+                where: { id: streak.id },
+                data: streakUpdates
+            })
+        } else {
+             await prisma.trackableStreak.create({
+                 data: {
+                     trackableItemId: task.id,
+                     userId,
+                     currentStreak: 1,
+                     longestStreak: 1,
+                 }
+             })
+        }
+
+        return successResponse({ message: 'Task marked as completed' })
     } catch (error) {
-        console.error('Error completing translation task:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to complete translation task',
-            },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }

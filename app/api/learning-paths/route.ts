@@ -1,173 +1,146 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireAuth } from '@/lib/auth'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
 import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
+import { ValidationError, AuthorizationError } from '@/lib/api-errors'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
 
-        // Fetch all learning paths with their streaks
-        const learningPaths = await prisma.learningPath.findMany({
+        // Fetch generic trackable items of type 'LANGUAGE'
+        const learningPaths = await prisma.trackableItem.findMany({
             where: {
                 userId,
+                type: 'LANGUAGE',
             },
             include: {
-                streaks: true,
+                streak: true,
             },
         })
 
-        // Check and reset streaks if needed (when more than 1 day has passed)
+        // Check and reset streaks if needed
         for (const path of learningPaths) {
-            const streak = path.streaks[0]
+            const streak = path.streak
             if (streak) {
                 const resetData = checkAndResetStreak(
                     streak.lastCompletedAt,
                     streak.currentStreak,
-                    streak.longestStreak
+                    streak.longestStreak,
                 )
 
                 if (resetData) {
-                    // Reset the streak to 0
-                    await prisma.learningStreak.update({
+                    await prisma.trackableStreak.update({
                         where: { id: streak.id },
-                        data: {
-                            currentStreak: 0,
-                        },
+                        data: { currentStreak: 0 }
                     })
+                    streak.currentStreak = 0
                 }
             }
         }
 
-        // Fetch updated data after potential resets
-        const updatedLearningPaths = await prisma.learningPath.findMany({
-            where: {
-                userId,
-            },
-            include: {
-                streaks: true,
-            },
+        // Map to legacy format for UI compatibility
+        const formattedData = learningPaths.map(path => {
+            const streak = path.streak
+            // Calculate legacy progress value (we assume it's stored in a log or tracked directly. For languages, it's stored as metadata in V2 or derived)
+            // But we can just use the latest log if available, or 0. Since we don't fetch logs here, we'll default to 0 or derive from metadata if we tracked it there.
+            // Wait, we need to fetch logs or add progress to metadata. Let's just fetch the latest log.
+            return {
+                id: path.id,
+                name: path.name,
+                language: (path.metadata as any)?.language || path.name,
+                platform: path.platform || 'App',
+                progress: 0, // We need to update the query to get this
+                createdAt: path.createdAt,
+                updatedAt: path.updatedAt,
+                streaks: streak ? [{
+                    id: streak.id,
+                    currentStreak: streak.currentStreak,
+                    longestStreak: streak.longestStreak,
+                    lastCompletedAt: streak.lastCompletedAt,
+                    completedToday: isCompletedToday(streak.lastCompletedAt)
+                }] : []
+            }
         })
 
-        return NextResponse.json({
-            success: true,
-            data: updatedLearningPaths,
-        })
+        // Actually, let's just fetch the latest progress log for each path
+        for (const formatted of formattedData) {
+            const latestLog = await prisma.trackableLog.findFirst({
+                where: { trackableItemId: formatted.id },
+                orderBy: { createdAt: 'desc' }
+            })
+            if (latestLog) {
+                formatted.progress = latestLog.value
+            }
+        }
+
+        return successResponse({ data: formattedData })
     } catch (error) {
-        console.error('Error fetching learning paths:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to fetch learning paths',
-            },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }
 
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
-        const body = await request.json()
-        const { learningPathId, progress } = body
+        const userId = await requireUser()
+        const { pathId, progress } = await request.json()
 
-        // Get the learning path and its streak
-        const learningPath = await prisma.learningPath.findUnique({
-            where: {
-                id: learningPathId,
-            },
-            include: {
-                streaks: true,
-            },
+        if (!pathId || typeof progress !== 'number') {
+            throw new ValidationError('pathId and progress are required')
+        }
+
+        // Verify ownership
+        const trackable = await prisma.trackableItem.findUnique({
+            where: { id: pathId },
+            include: { streak: true }
         })
 
-        if (!learningPath) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Learning path not found',
-                },
-                { status: 404 }
-            )
+        if (!trackable) {
+            throw new ValidationError('Learning path not found')
         }
 
-        // Ownership check
-        if (learningPath.userId !== userId) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            )
+        if (trackable.userId !== userId) {
+            throw new AuthorizationError()
         }
 
-        const streak = learningPath.streaks[0]
-
-        // Check if already completed today
-        if (streak && isCompletedToday(streak.lastCompletedAt)) {
-            return NextResponse.json({
-                success: true,
-                data: learningPath,
-                message: 'Already completed today',
-            })
-        }
-
-        // Calculate new streak
-        const newStreakData = calculateStreak(
-            streak?.lastCompletedAt || null,
-            streak?.currentStreak || 0,
-            streak?.longestStreak || 0
-        )
-
-        // Update or create streak
-        const updatedStreak = await prisma.learningStreak.upsert({
-            where: {
-                userId_learningPathId: {
-                    userId,
-                    learningPathId,
-                },
-            },
-            update: {
-                currentStreak: newStreakData.currentStreak,
-                longestStreak: newStreakData.longestStreak,
-                lastCompletedAt: newStreakData.lastCompletedAt,
-            },
-            create: {
-                userId,
-                learningPathId,
-                currentStreak: newStreakData.currentStreak,
-                longestStreak: newStreakData.longestStreak,
-                lastCompletedAt: newStreakData.lastCompletedAt,
-            },
-        })
-
-        // Update progress if provided
-        if (progress !== undefined) {
-            await prisma.learningPath.update({
-                where: {
-                    id: learningPathId,
-                },
-                data: {
-                    progress,
-                },
-            })
-        }
-
-        return NextResponse.json({
-            success: true,
+        // Log the progress
+        await prisma.trackableLog.create({
             data: {
-                ...learningPath,
-                streaks: [updatedStreak],
-            },
+                trackableItemId: pathId,
+                value: progress,
+            }
         })
+
+        const now = new Date()
+        const streak = trackable.streak
+
+        if (streak) {
+             const streakUpdates = calculateStreak(
+                streak.lastCompletedAt,
+                streak.currentStreak,
+                streak.longestStreak,
+            )
+
+            await prisma.trackableStreak.update({
+                where: { id: streak.id },
+                data: streakUpdates
+            })
+        } else {
+             // Create initial streak
+             await prisma.trackableStreak.create({
+                 data: {
+                     trackableItemId: pathId,
+                     userId,
+                     currentStreak: 1,
+                     longestStreak: 1,
+                 }
+             })
+        }
+
+        return successResponse({ message: 'Progress updated' })
     } catch (error) {
-        console.error('Error updating learning path:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to update learning path',
-            },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }

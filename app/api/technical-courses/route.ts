@@ -1,198 +1,151 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireAuth } from '@/lib/auth'
+import { requireUser, handleApiError, successResponse } from '@/lib/api-helpers'
 import { calculateStreak, isCompletedToday, checkAndResetStreak } from '@/lib/streak-calculator'
+import { ValidationError, AuthorizationError } from '@/lib/api-errors'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
+        const userId = await requireUser()
 
-        // Fetch all technical courses with their streaks
-        const courses = await prisma.technicalCourse.findMany({
+        const courses = await prisma.trackableItem.findMany({
             where: {
                 userId,
+                type: 'COURSE',
             },
             include: {
-                streaks: true,
-                progressRecords: {
-                    orderBy: {
-                        completedAt: 'desc',
-                    },
-                    take: 10,
-                },
+                streak: true,
+                progressLogs: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1
+                }
             },
         })
 
-        // Check and reset streaks if needed (when more than 1 day has passed)
+        // Check and reset streaks
         for (const course of courses) {
-            const streak = course.streaks[0]
+            const streak = course.streak
             if (streak) {
                 const resetData = checkAndResetStreak(
                     streak.lastCompletedAt,
                     streak.currentStreak,
-                    streak.longestStreak
+                    streak.longestStreak,
                 )
 
                 if (resetData) {
-                    // Reset the streak to 0
-                    await prisma.technicalCourseStreak.update({
+                    await prisma.trackableStreak.update({
                         where: { id: streak.id },
-                        data: {
-                            currentStreak: 0,
-                        },
+                        data: { currentStreak: 0 }
                     })
+                    streak.currentStreak = 0
                 }
             }
         }
 
-        // Fetch updated data after potential resets
-        const updatedCourses = await prisma.technicalCourse.findMany({
-            where: {
-                userId,
-            },
-            include: {
-                streaks: true,
-                progressRecords: {
-                    orderBy: {
-                        completedAt: 'desc',
-                    },
-                    take: 10,
-                },
-            },
+        const formattedData = courses.map(course => {
+            const streak = course.streak
+            const progress = course.progressLogs.length > 0 ? course.progressLogs[0].value : 0
+
+            return {
+                id: course.id,
+                name: course.name,
+                platform: course.platform || 'Platform',
+                progress,
+                totalModules: course.targetValue || 0,
+                completedModules: (course.metadata as any)?.completedModules || 0,
+                courseUrl: course.url,
+                createdAt: course.createdAt,
+                updatedAt: course.updatedAt,
+                streaks: streak ? [{
+                    id: streak.id,
+                    currentStreak: streak.currentStreak,
+                    longestStreak: streak.longestStreak,
+                    lastCompletedAt: streak.lastCompletedAt,
+                    completedToday: isCompletedToday(streak.lastCompletedAt)
+                }] : []
+            }
         })
 
-        return NextResponse.json({
-            success: true,
-            data: updatedCourses,
-        })
+        return successResponse({ data: formattedData })
     } catch (error) {
-        console.error('Error fetching technical courses:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to fetch technical courses',
-            },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }
 
 export async function POST(request: NextRequest) {
     try {
-        const userId = await requireAuth(request)
-        const body = await request.json()
-        const { technicalCourseId, progress } = body
+        const userId = await requireUser()
+        const { courseId, completedModules, progress } = await request.json()
 
-        // Get the technical course and its streak
-        const course = await prisma.technicalCourse.findUnique({
-            where: {
-                id: technicalCourseId,
-            },
-            include: {
-                streaks: true,
-            },
+        if (!courseId) {
+            throw new ValidationError('courseId is required')
+        }
+
+        const trackable = await prisma.trackableItem.findUnique({
+            where: { id: courseId },
+            include: { streak: true }
         })
 
-        if (!course) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Technical course not found',
-                },
-                { status: 404 }
+        if (!trackable) {
+            throw new ValidationError('Course not found')
+        }
+
+        if (trackable.userId !== userId) {
+            throw new AuthorizationError()
+        }
+
+        let newProgress = progress
+        if (completedModules !== undefined && trackable.targetValue) {
+             newProgress = Math.round((completedModules / trackable.targetValue) * 100)
+
+             // Update metadata for completed modules
+             const metadata = (trackable.metadata as any) || {}
+             metadata.completedModules = completedModules
+
+             await prisma.trackableItem.update({
+                 where: { id: courseId },
+                 data: { metadata }
+             })
+        }
+
+        if (newProgress !== undefined) {
+             await prisma.trackableLog.create({
+                 data: {
+                     trackableItemId: courseId,
+                     value: newProgress,
+                 }
+             })
+        }
+
+        const now = new Date()
+        const streak = trackable.streak
+
+        if (streak) {
+             const streakUpdates = calculateStreak(
+                streak.lastCompletedAt,
+                streak.currentStreak,
+                streak.longestStreak,
             )
-        }
 
-        // Ownership check - verify user owns this course
-        if (course.userId !== userId) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            )
-        }
-
-        const streak = course.streaks[0]
-
-        // Check if already completed today
-        if (streak && isCompletedToday(streak.lastCompletedAt)) {
-            return NextResponse.json({
-                success: true,
-                data: course,
-                message: 'Already completed today',
+            await prisma.trackableStreak.update({
+                where: { id: streak.id },
+                data: streakUpdates
             })
+        } else {
+             await prisma.trackableStreak.create({
+                 data: {
+                     trackableItemId: courseId,
+                     userId,
+                     currentStreak: 1,
+                     longestStreak: 1,
+                 }
+             })
         }
 
-        // Calculate new streak
-        const newStreakData = calculateStreak(
-            streak?.lastCompletedAt || null,
-            streak?.currentStreak || 0,
-            streak?.longestStreak || 0
-        )
-
-        // Update or create streak
-        const updatedStreak = await prisma.technicalCourseStreak.upsert({
-            where: {
-                userId_technicalCourseId: {
-                    userId,
-                    technicalCourseId,
-                },
-            },
-            update: {
-                currentStreak: newStreakData.currentStreak,
-                longestStreak: newStreakData.longestStreak,
-                lastCompletedAt: newStreakData.lastCompletedAt,
-            },
-            create: {
-                userId,
-                technicalCourseId,
-                currentStreak: newStreakData.currentStreak,
-                longestStreak: newStreakData.longestStreak,
-                lastCompletedAt: newStreakData.lastCompletedAt,
-            },
-        })
-
-        // Update progress if provided
-        let updatedCourse = course
-        if (progress !== undefined) {
-            updatedCourse = await prisma.technicalCourse.update({
-                where: {
-                    id: technicalCourseId,
-                },
-                data: {
-                    progress,
-                },
-                include: {
-                    streaks: true,
-                },
-            })
-
-            // Record progress history
-            await prisma.technicalCourseProgress.create({
-                data: {
-                    userId,
-                    technicalCourseId,
-                    progressSnapshot: progress,
-                },
-            })
-        }
-
-        return NextResponse.json({
-            success: true,
-            data: {
-                ...updatedCourse,
-                streaks: [updatedStreak],
-            },
-        })
+        return successResponse({ message: 'Progress updated' })
     } catch (error) {
-        console.error('Error updating technical course:', error)
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to update technical course',
-            },
-            { status: 500 }
-        )
+        return handleApiError(error)
     }
 }
