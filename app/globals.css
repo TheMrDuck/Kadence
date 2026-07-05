@@ -107,23 +107,10 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   }
 
-  .section-card-elevated {
-    @apply section-card;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
-  }
-
   /* Glass with warmth */
   .glass-card {
     @apply bg-card/40 backdrop-blur-md border border-white/[0.06];
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  }
-
-  .glass-card-hover {
-    @apply glass-card transition-all duration-200;
-  }
-
-  .glass-card-hover:hover {
-    @apply bg-card/50 border-white/[0.1];
   }
 
   /* ── Buttons ── */
@@ -160,37 +147,7 @@
     box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.15);
   }
 
-  /* ── Status Indicators ── */
-  .status-dot {
-    @apply w-2 h-2 rounded-full;
-  }
-
-  .status-dot-success {
-    @apply bg-emerald-500;
-    box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
-  }
-
-  .status-dot-warning {
-    @apply bg-amber-500;
-    box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
-  }
-
-  .status-dot-error {
-    @apply bg-red-500;
-    box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
-  }
-
-  /* ── Shimmer Loading ── */
-  .animate-shimmer {
-    background: linear-gradient(
-      90deg,
-      hsl(var(--muted)) 0%,
-      hsl(var(--muted-foreground) / 0.12) 50%,
-      hsl(var(--muted)) 100%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite linear;
-  }
+  /* ── Animations ── */
 
   @keyframes shimmer {
     0% { background-position: 200% 0; }
@@ -263,84 +220,6 @@
     to { transform: translateY(0); opacity: 1; }
   }
 
-  /* ── Wiggle ── */
-  .wiggle {
-    animation: wiggle 500ms ease-in-out;
-  }
-
-  @keyframes wiggle {
-    0%, 100% { transform: rotate(0deg); }
-    20% { transform: rotate(-4deg); }
-    40% { transform: rotate(4deg); }
-    60% { transform: rotate(-4deg); }
-    80% { transform: rotate(4deg); }
-  }
-
-  /* ── Pop In ── */
-  .pop-in {
-    animation: pop-in 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  @keyframes pop-in {
-    from { transform: scale(0.9); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-
-  /* ── Paper Texture Background ── */
-  .bg-paper {
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.06), transparent),
-      var(--background);
-  }
-
-  .dark .bg-paper,
-  .dark.bg-paper {
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.08), transparent),
-      var(--background);
-  }
-
-  /* ── Grain Overlay ── */
-  .grain-overlay::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
-    opacity: 0.025;
-    pointer-events: none;
-    mix-blend-mode: overlay;
-  }
-
-  /* ── Timeline Line ── */
-  .timeline-line {
-    position: relative;
-  }
-
-  .timeline-line::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      hsl(var(--border) / 0.5) 10%,
-      hsl(var(--border) / 0.5) 90%,
-      transparent
-    );
-  }
-
-  /* ── Focus Ring ── */
-  .focus-ring {
-    @apply outline-none ring-2 ring-offset-2 ring-offset-background;
-  }
-
-  .focus-ring:focus-visible {
-    @apply ring-primary/50;
-  }
-
   /* ── Rule Line (decorative divider) ── */
   .rule-line {
     height: 1px;
@@ -367,26 +246,6 @@
   .input-standard {
     @apply w-full px-3 py-2 bg-background/50 border border-border/50 rounded-lg text-sm text-foreground placeholder:text-muted-foreground/40;
     @apply focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-
-  /* ── Standardized Button Styles ── */
-  .btn-primary {
-    @apply px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium;
-    @apply hover:bg-primary/90 transition-colors;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background;
-  }
-
-  .btn-secondary {
-    @apply px-4 py-2 bg-secondary text-secondary-foreground rounded-lg text-sm font-medium;
-    @apply hover:bg-secondary/80 transition-colors;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-
-  .btn-ghost {
-    @apply px-4 py-2 bg-transparent text-foreground rounded-lg text-sm font-medium;
-    @apply hover:bg-secondary/50 transition-colors;
     @apply disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
@@ -420,19 +279,6 @@
   }
 }
 
-.animate-slide-in {
-  animation: slide-in 0.3s ease-out forwards;
-}
-
-@keyframes sync-pulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-
-.animate-sync-pulse {
-  animation: sync-pulse 1s ease-in-out infinite;
-}
-
 /* ── Day Arc Animation ── */
 @keyframes arc-draw {
   from {
@@ -445,20 +291,6 @@
 
 .arc-draw {
   animation: arc-draw 1200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-/* ── Count Up Number ── */
-@keyframes count-reveal {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.count-reveal {
-  animation: count-reveal 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* ── Safe Area ── */
@@ -491,19 +323,6 @@
     0 1px 2px rgba(0, 0, 0, 0.04),
     0 4px 12px rgba(0, 0, 0, 0.03),
     0 12px 32px -4px rgba(0, 0, 0, 0.02);
-}
-
-.parchment-sheet {
-  position: relative;
-  background-color: hsl(var(--card));
-  /* Lined paper texture overlay */
-  background-image: 
-    linear-gradient(rgba(0, 0, 0, 0.01) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.01) 1px, transparent 1px);
-  background-size: 20px 20px;
-  border: 1px solid hsl(var(--border) / 0.5);
-  border-radius: 8px;
-  overflow: hidden;
 }
 
 /* Notebook margin lines - light blue rules with a red margin divider */
@@ -546,20 +365,6 @@
   z-index: 100;
   /* SVG noise block as data URI */
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-/* 3. Notebook Layout Geometry */
-.drop-cap::first-letter {
-  font-family: var(--font-serif, serif);
-  font-size: 3.5rem;
-  float: left;
-  line-height: 0.85;
-  margin-top: 0.15em;
-  margin-right: 0.1em;
-  color: hsl(var(--primary));
-  font-weight: bold;
-  text-shadow: 1px 1px 0px hsl(var(--card));
-  filter: url(#sketch-filter);
 }
 
 /* 4. Organic checklist ink-bleed and cross-out */
@@ -705,22 +510,4 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
   border-radius: 10px 4px 12px 4px / 4px 12px 4px 10px;
 }
 
-/* Organic Hand-Sketched Buttons */
-.btn-sketchy {
-  border: 2px solid hsl(var(--border) / 0.8);
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  background-color: hsl(var(--card));
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.1s ease;
-  filter: url(#sketch-filter);
-}
-
-.btn-sketchy:hover {
-  border-color: hsl(var(--primary));
-  background-color: hsl(var(--primary) / 0.05);
-  filter: url(#sketch-wiggle-filter);
-}
-
-.btn-sketchy:active {
-  transform: scale(0.97);
-}
 
