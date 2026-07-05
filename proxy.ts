@@ -3,9 +3,6 @@ import type { NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
 
 const JWT_SECRET = process.env.JWT_SECRET
-if (!JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required')
-}
 
 // Security headers to apply to all responses
 const securityHeaders = {
@@ -17,7 +14,7 @@ const securityHeaders = {
     'X-XSS-Protection': '1; mode=block',
 }
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     // Public paths that don't require auth
@@ -42,7 +39,7 @@ export async function proxy(request: NextRequest) {
 
     // If verified, allow access
     let verified = false
-    if (token) {
+    if (token && JWT_SECRET) {
         try {
             await jwtVerify(token, new TextEncoder().encode(JWT_SECRET))
             verified = true
