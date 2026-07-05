@@ -1,4 +1,4 @@
-const CACHE_NAME = 'learning-os-v6'; // Incremented to force refresh
+const CACHE_NAME = 'learning-os-v7'; // Incremented to force refresh
 const STATIC_ASSETS = [
     '/',
     '/focus',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
 
     if (request.url.includes('/api/')) {
         event.respondWith(
-            fetch(request).catch(() => {
+            fetch(request, { redirect: 'follow' }).catch(() => {
                 return new Response(
                     JSON.stringify({ success: false, error: 'Offline' }),
                     { headers: { 'Content-Type': 'application/json' } }
@@ -63,12 +63,14 @@ self.addEventListener('fetch', (event) => {
 
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request)
+            fetch(request, { redirect: 'follow' })
                 .then((response) => {
-                    const responseClone = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(request, responseClone);
-                    });
+                    if (response.ok) {
+                        const responseClone = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => {
+                            cache.put(request, responseClone);
+                        });
+                    }
                     return response;
                 })
                 .catch(() => {
@@ -85,7 +87,7 @@ self.addEventListener('fetch', (event) => {
             if (response) {
                 return response;
             }
-            return fetch(request).then((response) => {
+            return fetch(request, { redirect: 'follow' }).then((response) => {
                 if (response.status === 200) {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {
