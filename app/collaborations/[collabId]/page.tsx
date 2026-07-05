@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, Loader, AlertCircle, Calendar, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -57,13 +57,7 @@ export default function CollaborationDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>('submit');
 
-  useEffect(() => {
-    if (collabId) {
-      fetchCollaboration();
-    }
-  }, [collabId]);
-
-  const fetchCollaboration = async () => {
+  const fetchCollaboration = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(`/api/collaborations/${collabId}`);
@@ -91,7 +85,13 @@ export default function CollaborationDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [collabId]);
+
+  useEffect(() => {
+    if (collabId) {
+      fetchCollaboration();
+    }
+  }, [collabId, fetchCollaboration]);
 
   const handleSubmissionSuccess = () => {
     toast.success('Submission recorded!');

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useCallback, useState } from 'react'
+import { useEffect, useCallback, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 
 interface KeyboardShortcut {
@@ -22,18 +22,20 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
     const router = useRouter()
     const [showHelp, setShowHelp] = useState(false)
 
-    const shortcuts: KeyboardShortcut[] = [
-        { key: '?', description: 'Show keyboard shortcuts', action: () => setShowHelp(prev => !prev), shift: true },
-        { key: 'g', description: 'Go to Goals', action: () => router.push('/goals') },
-        { key: 'w', description: 'Go to Week', action: () => router.push('/week') },
-        { key: 'h', description: 'Go to Home', action: () => router.push('/') },
-        { key: 's', description: 'Go to Stats', action: () => router.push('/stats') },
-        { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
-    ]
-
-    if (onComplete) {
-        shortcuts.push({ key: 'c', description: 'Complete focused block', action: onComplete })
-    }
+    const shortcuts: KeyboardShortcut[] = useMemo(() => {
+        const base: KeyboardShortcut[] = [
+            { key: '?', description: 'Show keyboard shortcuts', action: () => setShowHelp(prev => !prev), shift: true },
+            { key: 'g', description: 'Go to Goals', action: () => router.push('/goals') },
+            { key: 'w', description: 'Go to Week', action: () => router.push('/week') },
+            { key: 'h', description: 'Go to Home', action: () => router.push('/') },
+            { key: 's', description: 'Go to Stats', action: () => router.push('/stats') },
+            { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
+        ]
+        if (onComplete) {
+            base.push({ key: 'c', description: 'Complete focused block', action: onComplete })
+        }
+        return base
+    }, [onComplete, router, setShowHelp])
 
     const handleKeyDown = useCallback((event: KeyboardEvent) => {
         // Ignore if typing in an input

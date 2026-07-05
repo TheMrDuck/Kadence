@@ -32,7 +32,7 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
         if (!prayerTimes) {
             fetchPrayerTimes()
         }
-    }, [])
+    }, [prayerTimes])
 
     const fetchPrayerTimes = async () => {
         try {

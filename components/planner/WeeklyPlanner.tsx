@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -229,7 +229,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     // Get today's day name
     const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' })
 
-    const fetchPlan = async () => {
+    const fetchPlan = useCallback(async () => {
         try {
             const url = weekStart 
                 ? `/api/weekly-plan?week=${weekStart}` 
@@ -254,7 +254,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             console.error('Error fetching plan:', error)
             setPlan(null)
         }
-    }
+    }, [weekStart])
 
     const generatePlan = async (preferences: { timeAvailable: string; energy: string; minimumViable: boolean }) => {
         setIsGenerating(true)
@@ -287,7 +287,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
     useEffect(() => {
         fetchPlan()
-    }, [weekStart])
+    }, [weekStart, fetchPlan])
 
     const handleCompleteBlock = async (blockId: string) => {
         setMarkingComplete(blockId)

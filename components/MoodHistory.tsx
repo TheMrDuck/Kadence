@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { MOODS } from './MoodSelector'
 import { Smile } from 'lucide-react'
 
@@ -21,9 +21,7 @@ export default function MoodHistory({ days = 30 }: MoodHistoryProps) {
     const [averageMood, setAverageMood] = useState(0)
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => { loadMoodData() }, [days])
-
-    const loadMoodData = async () => {
+    const loadMoodData = useCallback(async () => {
         try {
             const response = await fetch(`/api/moods?days=${days}`)
             const data = await response.json()
@@ -36,7 +34,9 @@ export default function MoodHistory({ days = 30 }: MoodHistoryProps) {
         } finally {
             setLoading(false)
         }
-    }
+    }, [days])
+
+    useEffect(() => { loadMoodData() }, [days, loadMoodData])
 
     const getMoodData = (moodValue: number) => MOODS.find(m => m.value === moodValue) || MOODS[2]
 

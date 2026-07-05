@@ -93,11 +93,11 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
         }
     }, [])
 
-    // Immediately fetch fresh data on mount (run once, not on fetchBlocks change)
+    // Immediately fetch fresh data on mount
     useEffect(() => {
         console.log('[BLOCKS] Component mounted, fetching initial data')
         fetchBlocks()
-    }, []) // Empty deps - run only on mount
+    }, [fetchBlocks])
 
     // Auto-refresh every 30 seconds
     useAutoRefresh(fetchBlocks, { interval: 30000 })

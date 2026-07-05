@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { generateComprehensiveICal, generateWeeklyBlocksICal, generateScheduleItemsICal, generateFocusSessionsICal, downloadICalFile, CalendarEvent } from '@/lib/ical-export'
 
@@ -18,7 +18,7 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
     const [loading, setLoading] = useState<string | null>(null)
     const [stats, setStats] = useState<ExportStats>({ studyBlocks: 0, scheduleItems: 0, focusSessions: 0 })
     const [lastSync, setLastSync] = useState<Date | null>(null)
-    const [fetchedOnce, setFetchedOnce] = useState(false)
+    const fetchedOnceRef = useRef(false)
 
     const refreshData = async () => {
         // Prevent repeated calls
@@ -64,7 +64,7 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
             })
 
             setLastSync(new Date())
-            setFetchedOnce(true)
+            fetchedOnceRef.current = true
         } catch (error) {
             console.error('[CalendarExport] Error fetching calendar data:', error)
         } finally {
@@ -74,10 +74,11 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
 
     useEffect(() => {
         // Only fetch once on mount
-        if (!fetchedOnce) {
+        if (!fetchedOnceRef.current) {
+            fetchedOnceRef.current = true
             refreshData()
         }
-    }, [])
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     const exportComprehensive = async () => {
         if (loading) return

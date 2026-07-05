@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 
 interface WeeklyStats {
@@ -19,13 +19,14 @@ export default function EmailDigest() {
     const [stats, setStats] = useState<WeeklyStats | null>(null)
     const [emailContent, setEmailContent] = useState('')
     const [copied, setCopied] = useState(false)
-    const [fetchedOnce, setFetchedOnce] = useState(false)
+    const fetchedOnceRef = useRef(false)
 
     useEffect(() => {
-        if (!fetchedOnce) {
+        if (!fetchedOnceRef.current) {
+            fetchedOnceRef.current = true
             loadWeeklyStats()
         }
-    }, [])
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     const loadWeeklyStats = async () => {
         try {
@@ -42,7 +43,7 @@ export default function EmailDigest() {
                 // Auth required - load what we can from localStorage
                 console.log('[EmailDigest] Auth required for blocks')
                 setLoading(false)
-                setFetchedOnce(true)
+                fetchedOnceRef.current = true
                 return
             }
 
@@ -117,7 +118,7 @@ export default function EmailDigest() {
             console.error('Error loading stats:', error)
         } finally {
             setLoading(false)
-            setFetchedOnce(true)
+            fetchedOnceRef.current = true
         }
     }
 

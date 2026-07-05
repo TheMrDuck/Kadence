@@ -19,14 +19,6 @@ export function UserDiscovery() {
   );
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (activeTab === "friends") {
-      fetchFriends();
-    } else if (activeTab === "requests") {
-      fetchRequests();
-    }
-  }, [activeTab]);
-
   const performSearch = useCallback(async (q: string) => {
     if (q.length < 2) {
       setSearchResults([]);
@@ -79,6 +71,14 @@ export function UserDiscovery() {
       console.error("Failed to fetch requests:", error);
     }
   }, []);
+
+  useEffect(() => {
+    if (activeTab === "friends") {
+      fetchFriends();
+    } else if (activeTab === "requests") {
+      fetchRequests();
+    }
+  }, [activeTab, fetchFriends, fetchRequests]);
 
   const sendFriendRequest = useCallback(async (recipientId: string) => {
     try {

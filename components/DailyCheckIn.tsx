@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
 import { Check, Flame, Sparkles } from 'lucide-react'
@@ -21,10 +21,15 @@ export default function DailyCheckIn() {
     const [showMoodSelector, setShowMoodSelector] = useState(false)
     const [todayMood, setTodayMood] = useState<number | null>(null)
 
+    const fetchedRef = useRef(false)
+
     useEffect(() => {
-        loadCheckIns()
-        loadTodayMood()
-    }, [])
+        if (!fetchedRef.current) {
+            fetchedRef.current = true
+            loadCheckIns()
+            loadTodayMood()
+        }
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     const loadCheckIns = async () => {
         const stored = localStorage.getItem('dailyCheckIns')
