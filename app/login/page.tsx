@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { LogIn, UserPlus, Zap, Eye, EyeOff } from 'lucide-react'
+import { LogIn, UserPlus, Eye, EyeOff } from 'lucide-react'
 
 export default function LoginPage() {
     const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -280,36 +280,6 @@ export default function LoginPage() {
                                   : '✨ Create Account'}
                         </button>
                     </form>
-
-                    {/* Info Section */}
-                    <div className="mt-6 p-4 bg-secondary/30 border border-secondary/50 rounded-lg space-y-3">
-                        <div className="flex items-center gap-2">
-                            <Zap className="w-4 h-4 text-secondary" />
-                            <h3 className="font-semibold text-foreground text-sm">What&apos;s Inside?</h3>
-                        </div>
-                        <ul className="text-xs text-muted-foreground space-y-2 ml-6">
-                            <li className="flex items-center gap-2">
-                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
-                                8-week graduation plan with 280+ tasks
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
-                                Collaborate with peers & compare solutions
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
-                                Compete for wins & build achievements
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
-                                Track progress with advanced analytics
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="w-1 h-1 bg-primary/50 rounded-full" />
-                                Gamification with streaks & rewards
-                            </li>
-                        </ul>
-                    </div>
 
                     {/* Footer */}
                     <p className="text-xs text-muted-foreground text-center mt-6">
