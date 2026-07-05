@@ -2,9 +2,20 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { checkRateLimit, getRateLimitInfo } from '@/lib/rateLimit'
 import { sendPasswordResetEmail } from '@/lib/email-service'
-import { v4 as uuidv4 } from 'uuid'
+import { PASSWORD_REGEX, PASSWORD_ERROR } from '@/lib/validations/auth'
+import { createHash, randomBytes } from 'crypto'
 
 const RESET_TOKEN_EXPIRY_HOURS = 1
+
+// Hash token with SHA-256 before storing
+function hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex')
+}
+
+// Generate cryptographically secure token
+function generateToken(): string {
+    return randomBytes(32).toString('hex')
+}
 
 export async function POST(req: NextRequest) {
     try {
@@ -26,9 +37,21 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Rate limit by email (prevent abuse)
-        const rateLimitKey = `forgot-password:${userEmail}`
-        if (!checkRateLimit(rateLimitKey, 3, 60 * 60 * 1000)) {
+        // Rate limit by email (3 per hour)
+        const emailRateLimitKey = `forgot-password:${userEmail}`
+        if (!checkRateLimit(emailRateLimitKey, 3, 60 * 60 * 1000)) {
+            console.log('[FORGOT PASSWORD] Rate limited by email:', userEmail)
+            return NextResponse.json(
+                { success: false, message: 'Too many requests. Please try again later.' },
+                { status: 429 }
+            )
+        }
+
+        // Rate limit by IP (10 per hour)
+        const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown'
+        const ipRateLimitKey = `forgot-password-ip:${ip}`
+        if (!checkRateLimit(ipRateLimitKey, 10, 60 * 60 * 1000)) {
+            console.log('[FORGOT PASSWORD] Rate limited by IP:', ip)
             return NextResponse.json(
                 { success: false, message: 'Too many requests. Please try again later.' },
                 { status: 429 }
@@ -41,7 +64,6 @@ export async function POST(req: NextRequest) {
         })
 
         // Always return success to prevent user enumeration
-        // Even if user doesn't exist, we say "If an account exists, an email will be sent"
         if (!user || user.deletedAt) {
             console.log('[FORGOT PASSWORD] Request for non-existent or deleted email:', userEmail)
             return NextResponse.json({
@@ -50,38 +72,38 @@ export async function POST(req: NextRequest) {
             })
         }
 
-        // Generate reset token
-        const resetToken = uuidv4()
+        // Generate raw token (sent in email) and hashed token (stored in DB)
+        const rawToken = generateToken()
+        const hashedToken = hashToken(rawToken)
         const resetExpires = new Date(Date.now() + RESET_TOKEN_EXPIRY_HOURS * 60 * 60 * 1000)
 
-        // Save token to database
+        // Save hashed token to database
         await prisma.user.update({
             where: { id: user.id },
             data: {
-                passwordResetToken: resetToken,
+                passwordResetToken: hashedToken,
                 passwordResetExpires: resetExpires,
             },
         })
 
-        // Send reset email (optional - might fail without domain)
+        console.log('[FORGOT PASSWORD] Token generated for:', userEmail)
+
+        // Send reset email
         try {
-            await sendPasswordResetEmail(userEmail, user.name || 'User', resetToken)
-            console.log('[FORGOT PASSWORD] Reset email sent to:', userEmail)
+            await sendPasswordResetEmail(userEmail, user.name || 'User', rawToken)
+            console.log('[FORGOT PASSWORD] ✓ Reset email sent to:', userEmail)
         } catch (emailError) {
-            console.error('[FORGOT PASSWORD] Failed to send email:', emailError)
+            console.error('[FORGOT PASSWORD] ✗ Failed to send email:', emailError)
+            // Don't fail the request - email might be misconfigured but token is valid
         }
 
-        // Always return reset link - user can copy it and send via WhatsApp, etc.
-        const resetUrl = `https://dailyschedule-app.vercel.app/reset-password?token=${resetToken}`
-        
         return NextResponse.json({
             success: true,
-            message: 'Password reset link generated. Copy it and send to yourself through another channel (WhatsApp, SMS, etc.) if email does not arrive.',
-            resetLink: resetUrl,
+            message: 'If an account exists with this email, a password reset link will be sent.',
         })
 
     } catch (error) {
-        console.error('Forgot password error:', error)
+        console.error('[FORGOT PASSWORD] Error:', error)
         return NextResponse.json(
             { success: false, message: 'Something went wrong. Please try again.' },
             { status: 500 }
@@ -109,48 +131,52 @@ export async function PUT(req: NextRequest) {
         }
 
         // Validate password strength
-        const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
         if (!PASSWORD_REGEX.test(password)) {
             return NextResponse.json(
-                { success: false, message: 'Password must be at least 8 characters with uppercase, lowercase, number, and special character' },
+                { success: false, message: PASSWORD_ERROR },
                 { status: 400 }
             )
         }
 
+        // Hash the incoming token to compare with stored hash
+        const hashedToken = hashToken(token)
+
         // Find user with valid reset token
         const user = await prisma.user.findFirst({
             where: {
-                passwordResetToken: token,
+                passwordResetToken: hashedToken,
                 passwordResetExpires: {
-                    gt: new Date(), // Token must not be expired
+                    gt: new Date(),
                 },
-                deletedAt: null, // Account must not be deleted
+                deletedAt: null,
             },
         })
 
         if (!user) {
+            console.log('[RESET PASSWORD] Invalid or expired token attempt')
             return NextResponse.json(
                 { success: false, message: 'Invalid or expired reset token. Please request a new password reset.' },
                 { status: 400 }
             )
         }
 
-        // Hash new password
-        const bcrypt = require('bcrypt')
+        // Hash new password with bcrypt
+        const bcrypt = await import('bcrypt')
         const SALT_ROUNDS = 12
         const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS)
 
-        // Update password and clear reset token
+        // Update password, clear reset token, and set passwordChangedAt
         await prisma.user.update({
             where: { id: user.id },
             data: {
                 password: hashedPassword,
                 passwordResetToken: null,
                 passwordResetExpires: null,
+                passwordChangedAt: new Date(),
             },
         })
 
-        console.log('[RESET PASSWORD] Password reset successful for:', user.email)
+        console.log('[RESET PASSWORD] ✓ Password reset successful for:', user.email)
 
         return NextResponse.json({
             success: true,
@@ -158,7 +184,7 @@ export async function PUT(req: NextRequest) {
         })
 
     } catch (error) {
-        console.error('Reset password error:', error)
+        console.error('[RESET PASSWORD] Error:', error)
         return NextResponse.json(
             { success: false, message: 'Something went wrong. Please try again.' },
             { status: 500 }

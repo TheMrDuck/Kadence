@@ -28,6 +28,7 @@ A personal daily tracking web application built to help students manage academic
 | Database | PostgreSQL (Neon) |
 | ORM | Prisma |
 | Auth | JWT (jose), bcrypt, HttpOnly cookies |
+| Email | Gmail SMTP (nodemailer) |
 | Validation | Zod |
 | State | SWR, React hooks |
 | Animation | Framer Motion, canvas-confetti |
@@ -75,11 +76,26 @@ Open [http://localhost:3000](http://localhost:3000).
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `JWT_SECRET` | Yes | Secret key for signing JWT tokens |
 | `NEXT_PUBLIC_APP_URL` | Yes | App URL (e.g., `http://localhost:3000`) |
+| `SMTP_EMAIL` | Yes | Gmail address for sending emails |
+| `SMTP_PASSWORD` | Yes | Gmail app password (see setup below) |
 | `ALADHAN_API_URL` | No | Prayer times API (`https://api.aladhan.com/v1`) |
 | `PRAYER_TIMES_CITY` | No | City for prayer times |
 | `PRAYER_TIMES_COUNTRY` | No | Country for prayer times |
 | `PRAYER_TIMES_METHOD` | No | Prayer calculation method |
-| `RESEND_API_KEY` | No | For sending emails |
+
+### Gmail SMTP Setup (for password reset emails)
+
+1. Enable **2-Factor Authentication** on your Google account
+2. Go to [Google App Passwords](https://myaccount.google.com/apppasswords)
+3. Select **Mail** and your device, then click **Generate**
+4. Copy the 16-character password (e.g., `xxxx-xxxx-xxxx-xxxx`)
+5. Add to your `.env` file:
+   ```
+   SMTP_EMAIL=you@gmail.com
+   SMTP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+   ```
+
+> **Note:** Without SMTP credentials, password reset emails are mocked to the console. The feature still works — users can copy the reset link from the browser.
 
 ## Available Scripts
 

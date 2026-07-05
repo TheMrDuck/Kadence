@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { createHash } from 'crypto'
+
+function hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex')
+}
 
 export async function POST(req: NextRequest) {
     try {
@@ -12,9 +17,11 @@ export async function POST(req: NextRequest) {
             )
         }
 
+        const hashedToken = hashToken(token)
+
         const user = await prisma.user.findFirst({
             where: {
-                passwordResetToken: token,
+                passwordResetToken: hashedToken,
                 passwordResetExpires: {
                     gt: new Date(),
                 },
@@ -31,7 +38,7 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({ valid: true })
     } catch (error) {
-        console.error('Token validation error:', error)
+        console.error('[TOKEN VALIDATION] Error:', error)
         return NextResponse.json(
             { valid: false, message: 'Something went wrong' },
             { status: 500 }

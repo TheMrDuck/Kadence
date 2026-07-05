@@ -191,10 +191,10 @@ export async function requireAuth(request: NextRequest): Promise<string> {
             throw new Error('Invalid token: missing userId')
         }
         
-        // 🔐 CRITICAL FIX: Verify user still exists in database
+        // Verify user still exists in database and check passwordChangedAt
         const user = await prisma.user.findUnique({
             where: { id: userId },
-            select: { id: true, email: true, deletedAt: true }
+            select: { id: true, email: true, deletedAt: true, passwordChangedAt: true }
         })
         
         if (!user) {
@@ -205,6 +205,16 @@ export async function requireAuth(request: NextRequest): Promise<string> {
         if (user.deletedAt) {
             console.warn('[AUTH] ✗ User is deleted:', userId)
             throw new Error('Unauthorized - User account deleted')
+        }
+        
+        // Invalidate sessions issued before password change
+        if (user.passwordChangedAt) {
+            const tokenIssuedAt = payload.iat as number
+            const passwordChangedAt = Math.floor(user.passwordChangedAt.getTime() / 1000)
+            if (tokenIssuedAt < passwordChangedAt) {
+                console.warn('[AUTH] ✗ Token issued before password change:', user.email)
+                throw new Error('Token invalidated - password was changed')
+            }
         }
         
         console.log('[AUTH] ✓ Token valid, user exists:', user.email)

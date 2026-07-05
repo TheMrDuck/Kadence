@@ -22,6 +22,7 @@ model User {
   // Password reset fields
   passwordResetToken   String?
   passwordResetExpires DateTime?
+  passwordChangedAt    DateTime? // Invalidates sessions issued before this time
 
   @@index([deletedAt]) // Index for soft-delete queries
   @@index([email, deletedAt]) // Composite index for login queries

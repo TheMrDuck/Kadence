@@ -2,15 +2,13 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Mail, ArrowLeft, CheckCircle, Loader2, Copy, Check } from 'lucide-react'
+import { Mail, ArrowLeft, CheckCircle, Loader2 } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
     const router = useRouter()
     const [email, setEmail] = useState('')
     const [loading, setLoading] = useState(false)
     const [success, setSuccess] = useState(false)
-    const [resetLink, setResetLink] = useState('')
-    const [copied, setCopied] = useState(false)
     const [error, setError] = useState('')
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -42,9 +40,6 @@ export default function ForgotPasswordPage() {
 
             if (res.ok && data.success) {
                 setSuccess(true)
-                if (data.resetLink) {
-                    setResetLink(data.resetLink)
-                }
             } else {
                 setError(data.message || 'Something went wrong. Please try again.')
             }
@@ -69,35 +64,16 @@ export default function ForgotPasswordPage() {
                             <div className="inline-flex items-center justify-center w-16 h-16 bg-green-500/20 rounded-full mb-4">
                                 <CheckCircle className="w-8 h-8 text-green-500" />
                             </div>
-                            <h1 className="text-2xl font-bold text-foreground mb-2">Reset Link Generated</h1>
+                            <h1 className="text-2xl font-bold text-foreground mb-2">Check Your Email</h1>
                             <p className="text-muted-foreground mb-4">
-                                Copy the reset link below and send it to yourself through another channel (WhatsApp, SMS, etc.) if email does not arrive.
+                                If an account exists with that email, we&apos;ve sent a password reset link.
                             </p>
-                            {resetLink && (
-                                <div className="mt-4 p-4 bg-muted/50 border border-border rounded-lg">
-                                    <p className="text-xs text-muted-foreground mb-2">Reset Link:</p>
-                                    <div className="flex items-center gap-2">
-                                        <a href={resetLink} className="text-primary text-sm break-all hover:underline flex-1">
-                                            {resetLink}
-                                        </a>
-                                        <button
-                                            onClick={() => {
-                                                navigator.clipboard.writeText(resetLink)
-                                                setCopied(true)
-                                                setTimeout(() => setCopied(false), 2000)
-                                            }}
-                                            className="p-2 hover:bg-muted rounded-lg transition-colors flex-shrink-0"
-                                            title="Copy link"
-                                        >
-                                            {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
-                                        </button>
-                                    </div>
-                                    {copied && <p className="text-green-500 text-xs mt-2">Copied to clipboard!</p>}
-                                </div>
-                            )}
+                            <p className="text-muted-foreground text-sm mb-6">
+                                The link expires in 1 hour. Check your spam folder if you don&apos;t see it.
+                            </p>
                             <button
                                 onClick={() => router.push('/login')}
-                                className="mt-6 px-6 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+                                className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors"
                             >
                                 Back to Login
                             </button>
@@ -154,7 +130,7 @@ export default function ForgotPasswordPage() {
 
                         {error && (
                             <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-destructive text-sm text-center font-medium">
-                                ⚠️ {error}
+                                {error}
                             </div>
                         )}
 
@@ -169,7 +145,7 @@ export default function ForgotPasswordPage() {
                                     Sending...
                                 </>
                             ) : (
-                                '📧 Send Reset Link'
+                                'Send Reset Link'
                             )}
                         </button>
                     </form>

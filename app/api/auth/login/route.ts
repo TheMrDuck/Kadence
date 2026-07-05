@@ -2,19 +2,17 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createJWT } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { checkRateLimit, getRateLimitInfo } from '@/lib/rateLimit'
+import { PASSWORD_REGEX, PASSWORD_ERROR } from '@/lib/validations/auth'
 import bcrypt from 'bcrypt'
 
 const SALT_ROUNDS = 12
-
-// Password validation: 8+ chars, uppercase, lowercase, number, special char
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
 
 function validatePassword(password: string): { valid: boolean; message: string } {
     if (!password || password.length < 8) {
         return { valid: false, message: 'Password must be at least 8 characters' }
     }
     if (!PASSWORD_REGEX.test(password)) {
-        return { valid: false, message: 'Password must contain uppercase, lowercase, number, and special character (@$!%*?&)' }
+        return { valid: false, message: PASSWORD_ERROR }
     }
     return { valid: true, message: '' }
 }
