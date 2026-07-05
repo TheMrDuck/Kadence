@@ -53,12 +53,10 @@ npm install
 
 # Set up environment variables
 cp .env.example .env
-# Edit .env with your database URL and JWT secret
+# Edit .env with your database URL and JWT secret (see Environment Variables below)
 
-# Generate Prisma client
+# Generate Prisma client and run migrations
 npx prisma generate
-
-# Run database migrations
 npx prisma migrate dev --name init
 
 # (Optional) Seed the database
@@ -93,6 +91,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run lint` | Run ESLint |
 | `npm test` | Run test suite |
 | `npm run test:watch` | Run tests in watch mode |
+| `npm run test:coverage` | Run tests with coverage report |
 
 ## Deployment
 
@@ -113,16 +112,20 @@ npx prisma migrate deploy
 
 ```
 ├── app/                    # Next.js pages and API routes
-│   ├── api/                # REST API endpoints (30+ routes)
-│   ├── (pages)/            # Page routes (dashboard, goals, analytics, etc.)
+│   ├── api/                # REST API endpoints (45 routes)
 │   └── globals.css         # Global styles and CSS utilities
 ├── components/             # React components
-│   ├── planner/            # Planner and schedule components
 │   ├── collaboration/      # Collaboration features
+│   ├── exam/               # Exam components
+│   ├── goals/              # Goal management
 │   ├── notifications/      # Notification system
-│   └── goals/              # Goal management
+│   ├── planner/            # Planner and schedule components
+│   ├── todo/               # Todo components
+│   └── ui/                 # Shared UI components (Skeleton)
+├── contexts/               # React contexts (Timer)
 ├── hooks/                  # Custom React hooks
 ├── lib/                    # Utilities, services, and configuration
+│   ├── planner/            # Planner logic (adaptive, priority, recovery)
 │   ├── services/           # Business logic services
 │   └── validations/        # Zod validation schemas
 ├── prisma/                 # Database schema and migrations
