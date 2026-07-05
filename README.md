@@ -1,285 +1,139 @@
-# Daily Tracking Dashboard
+# Learning OS
 
-A comprehensive personal daily tracking web application built with Next.js, TypeScript, Tailwind CSS, Prisma, and Neon PostgreSQL. Track your university schedule, prayer times, exam countdowns, language learning progress, technical courses, and maintain streaks across all activities.
+A personal daily tracking web application built to help students manage academic goals, schedules, and habits leading to graduation. Features multi-user collaboration, gamification, focus timers, and AI-powered insights.
+
+**Live Demo:** [dailyschedule-app.vercel.app](https://dailyschedule-app.vercel.app)
 
 ## Features
 
-### 📅 University Schedule
-- Displays schedule only on university days (Saturday, Sunday, Monday, Tuesday)
-- Transportation block (7:30 AM - 9:45 AM)
-- University lectures with specific times
-
-### 🕌 Prayer Times
-- Fetches prayer times from AlAdhan API
-- Auto-refreshes once per day
-- Displays Fajr, Dhuhr, Asr, Maghrib, and Isha
-- Cached in database for offline access
-
-### 📝 Mid-Term Exam Countdown
-- Tracks 5 mid-term exams
-- Countdown timer for each exam
-- Mark exams as completed
-- Auto-hides entire section after December 13th
-
-### 🌍 Language Learning Tracking
-Four language learning paths:
-- Busuu - Chinese
-- Busuu - Italian
-- Renshuu - Japanese
-- Shinobi - Japanese Reading
-
-Each path includes:
-- Daily completion tracking
-- Streak counter
-- Progress bar
-- Completion history
-
-### 💻 Technical Course Tracking
-Two technical courses:
-- Python Capstone (Coursera)
-- IBM Full-Stack Cloud Developer
-
-Each course includes:
-- Daily completion tracking
-- Streak counter
-- Progress percentage
-- Completion history
-
-### 📋 Daily Tasks
-- **Renshuu – Complete Master Schedule**: Simple daily task with binary completion
-- **NO SRS logic** - just a daily task that resets each day
-- Streak tracking
-- Completion history
-
-### 🔤 Translation Task
-- Translate 10 UI sentences per day
-- Daily completion tracking
-- Streak counter
-- Auto-reset every day
-
-### 🔥 Global Streak System
-- Unified streak across all activities
-- Tracks minimum streak among all activities
-- Visual indicators and badges
-- Weekly summary
-- 30-day milestone celebration
+- **Dashboard** — Day arc visualization, daily streaks, progress insights, and reorderable sections
+- **Focus Timer** — Persistent countdown timer that syncs across tabs and pages via localStorage
+- **Goal Tracking** — Create, track, and streak goals with XP rewards and achievements
+- **8-Week Plan** — Import and manage a graduation curriculum with 280+ tasks
+- **Collaboration** — Pair with peers on coding challenges, submit solutions, rate and compare
+- **Leaderboard** — Rank by XP, win rate, and streak length
+- **Daily Check-in** — Log mood, energy, and intentions with streak tracking
+- **Prayer Times** — Auto-fetched from AlAdhan API with offline caching
+- **Analytics** — Performance trends, AI insights, and collaboration statistics
+- **Achievements** — Tiered badge system (Bronze, Silver, Gold, Platinum)
+- **PWA** — Works offline with service worker caching
+- **Dark Mode** — Full light/dark theme with system preference detection
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS with custom animations
-- **Database**: Neon PostgreSQL
-- **ORM**: Prisma
-- **Deployment**: Vercel Serverless Functions
-- **API Integration**: AlAdhan API for prayer times
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Next.js 16 (App Router), React 18, TypeScript |
+| Styling | Tailwind CSS, Lucide icons |
+| Database | PostgreSQL (Neon) |
+| ORM | Prisma |
+| Auth | JWT (jose), bcrypt, HttpOnly cookies |
+| Validation | Zod |
+| State | SWR, React hooks |
+| Animation | Framer Motion, canvas-confetti |
+| Testing | Vitest, Testing Library |
+| Deployment | Vercel |
 
-## Getting Started
+## Installation
 
 ### Prerequisites
 
-- Node.js 18+ installed
-- Neon PostgreSQL database
-- npm or yarn package manager
+- Node.js 18+
+- PostgreSQL database (Neon recommended)
 
-### Installation
+### Setup
 
-1. **Clone or extract the project**
-
-2. **Install dependencies**
 ```bash
+# Clone the repository
+git clone https://github.com/TheMrDuck/daily-schedule-app.git
+cd daily-schedule-app
+
+# Install dependencies
 npm install
-```
 
-3. **Set up environment variables**
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your database URL and JWT secret
 
-Create a `.env` file in the root directory:
-
-```env
-DATABASE_URL="postgresql://username:password@your-neon-host.neon.tech/dbname?sslmode=require"
-
-ALADHAN_API_URL="https://api.aladhan.com/v1"
-PRAYER_TIMES_CITY="Cairo"
-PRAYER_TIMES_COUNTRY="Egypt"
-PRAYER_TIMES_METHOD="5"
-
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-```
-
-4. **Set up the database**
-
-Generate Prisma client:
-```bash
+# Generate Prisma client
 npx prisma generate
-```
 
-Run migrations:
-```bash
+# Run database migrations
 npx prisma migrate dev --name init
-```
 
-Seed the database:
-```bash
+# (Optional) Seed the database
 npx prisma db seed
-```
 
-5. **Run the development server**
-```bash
+# Start development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Deployment to Vercel
+## Environment Variables
 
-### 1. Push to GitHub
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `JWT_SECRET` | Yes | Secret key for signing JWT tokens |
+| `NEXT_PUBLIC_APP_URL` | Yes | App URL (e.g., `http://localhost:3000`) |
+| `ALADHAN_API_URL` | No | Prayer times API (`https://api.aladhan.com/v1`) |
+| `PRAYER_TIMES_CITY` | No | City for prayer times |
+| `PRAYER_TIMES_COUNTRY` | No | Country for prayer times |
+| `PRAYER_TIMES_METHOD` | No | Prayer calculation method |
+| `RESEND_API_KEY` | No | For sending emails |
 
-Create a new repository and push your code:
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin <your-repo-url>
-git push -u origin main
-```
+## Available Scripts
 
-### 2. Deploy to Vercel
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Production build |
+| `npm start` | Start production server |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run test suite |
+| `npm run test:watch` | Run tests in watch mode |
 
-1. Go to [vercel.com](https://vercel.com)
-2. Click "New Project"
-3. Import your GitHub repository
-4. Configure environment variables:
-   - `DATABASE_URL`: Your Neon PostgreSQL connection string
-   - `ALADHAN_API_URL`: `https://api.aladhan.com/v1`
-   - `PRAYER_TIMES_CITY`: Your city (e.g., "Cairo")
-   - `PRAYER_TIMES_COUNTRY`: Your country (e.g., "Egypt")
-   - `PRAYER_TIMES_METHOD`: Prayer calculation method (e.g., "5")
-5. Click "Deploy"
+## Deployment
 
-### 3. Run Database Migrations on Production
+### Vercel (Recommended)
+
+1. Push to GitHub
+2. Import repository at [vercel.com](https://vercel.com)
+3. Configure environment variables in Vercel dashboard
+4. Deploy — Vercel auto-detects Next.js
 
 After deployment, run migrations:
+
 ```bash
 npx prisma migrate deploy
 ```
 
-Then seed the database:
-```bash
-npx prisma db seed
-```
-
-## Project Structure
+## Folder Structure
 
 ```
-├── app/
-│   ├── api/                    # API routes (serverless functions)
-│   │   ├── schedule/
-│   │   ├── prayer-times/
-│   │   ├── exams/
-│   │   ├── learning-paths/
-│   │   ├── technical-courses/
-│   │   ├── daily-tasks/
-│   │   ├── translation-task/
-│   │   └── global-streak/
-│   ├── globals.css             # Global styles
-│   ├── layout.tsx              # Root layout
-│   └── page.tsx                # Main dashboard page
-├── components/                 # React components
-│   ├── ScheduleSection.tsx
-│   ├── PrayerTimesSection.tsx
-│   ├── ExamCountdownSection.tsx
-│   ├── LanguageLearningSection.tsx
-│   ├── TechnicalCoursesSection.tsx
-│   ├── DailyTasksSection.tsx
-│   ├── TranslationTaskSection.tsx
-│   └── GlobalStreakSection.tsx
-├── lib/                        # Utility libraries
-│   ├── prisma.ts               # Prisma client singleton
-│   ├── streak-calculator.ts    # Centralized streak logic
-│   └── prayer-api.ts           # AlAdhan API integration
-├── prisma/
-│   ├── schema.prisma           # Database schema
-│   └── seed.ts                 # Database seed script
-├── types/
-│   └── index.ts                # TypeScript type definitions
-└── package.json
+├── app/                    # Next.js pages and API routes
+│   ├── api/                # REST API endpoints (30+ routes)
+│   ├── (pages)/            # Page routes (dashboard, goals, analytics, etc.)
+│   └── globals.css         # Global styles and CSS utilities
+├── components/             # React components
+│   ├── planner/            # Planner and schedule components
+│   ├── collaboration/      # Collaboration features
+│   ├── notifications/      # Notification system
+│   └── goals/              # Goal management
+├── hooks/                  # Custom React hooks
+├── lib/                    # Utilities, services, and configuration
+│   ├── services/           # Business logic services
+│   └── validations/        # Zod validation schemas
+├── prisma/                 # Database schema and migrations
+├── tests/                  # Unit and integration tests
+└── types/                  # TypeScript type definitions
 ```
-
-## API Endpoints
-
-All API endpoints accept a `userId` query parameter (defaults to `default-user`).
-
-### Schedule
-- `GET /api/schedule?userId=<id>` - Get today's schedule
-- `POST /api/schedule` - Create schedule item
-
-### Prayer Times
-- `GET /api/prayer-times?userId=<id>` - Get today's prayer times
-- `POST /api/prayer-times?userId=<id>` - Force refresh prayer times
-
-### Exams
-- `GET /api/exams?userId=<id>` - Get all exams with countdown
-- `PATCH /api/exams` - Mark exam as completed
-- `POST /api/exams` - Create new exam
-
-### Learning Paths
-- `GET /api/learning-paths?userId=<id>` - Get all language learning paths
-- `POST /api/learning-paths` - Mark daily completion
-
-### Technical Courses
-- `GET /api/technical-courses?userId=<id>` - Get all technical courses
-- `POST /api/technical-courses` - Mark daily completion
-
-### Daily Tasks
-- `GET /api/daily-tasks?userId=<id>` - Get Renshuu daily task
-- `POST /api/daily-tasks` - Mark task as complete
-
-### Translation Task
-- `GET /api/translation-task?userId=<id>` - Get translation task status
-- `POST /api/translation-task` - Mark task as complete
-
-### Global Streak
-- `GET /api/global-streak?userId=<id>` - Get global streak data
-
-## Database Schema
-
-The application uses the following main models:
-
-- **User**: User account
-- **ScheduleItem**: University schedule entries
-- **PrayerTime**: Cached prayer times
-- **Exam**: Mid-term exam tracking
-- **LearningPath**: Language learning paths
-- **LearningStreak**: Streak tracking for learning paths
-- **TechnicalCourse**: Technical course tracking
-- **TechnicalCourseStreak**: Streak tracking for courses
-- **DailyTask**: Renshuu daily task
-- **TaskHistory**: Task completion history
-- **TranslationTask**: Daily translation task
-- **GlobalStreak**: Unified streak tracking
-
-## Customization
-
-### Prayer Times Location
-
-Edit `.env` to change your location:
-```env
-PRAYER_TIMES_CITY="YourCity"
-PRAYER_TIMES_COUNTRY="YourCountry"
-PRAYER_TIMES_METHOD="5"
-```
-
-### Exam Dates
-
-Update exam dates in the seed script (`prisma/seed.ts`) or via the API.
-
-### Schedule
-
-Modify schedule items in the seed script or create new ones via the API.
 
 ## License
 
 MIT
 
-## Support
+## AI Assistance
 
-For issues or questions, please open an issue in the repository.
+This project was designed and developed with the assistance of modern AI development tools. AI was used to help with software architecture, code generation, debugging, UI improvements, documentation, and development workflows. All generated code was reviewed, tested, and integrated into the project by the developer.

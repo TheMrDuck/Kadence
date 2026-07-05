@@ -71,6 +71,11 @@ migrations/dev/
 temp/
 tmp/
 
+# AI tool caches
+.agents/
+.qoder/
+.ruff_cache/
+
 # OS
 Thumbs.db
 
