@@ -35,14 +35,18 @@ function ResetPasswordContent() {
 
         const validateToken = async () => {
             try {
+                console.log('[RESET] Validating token:', token.substring(0, 8) + '...')
                 const res = await fetch('/api/auth/validate-reset-token', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ token }),
                 })
+                console.log('[RESET] Validation response status:', res.status)
                 const data = await res.json()
+                console.log('[RESET] Validation result:', data)
                 setTokenValid(data.valid === true)
-            } catch {
+            } catch (e) {
+                console.error('[RESET] Validation error:', e)
                 setTokenValid(false)
             } finally {
                 setValidatingToken(false)
@@ -86,13 +90,16 @@ function ResetPasswordContent() {
         setLoading(true)
 
         try {
+            console.log('[RESET] Submitting password reset for token:', token.substring(0, 8) + '...')
             const res = await fetch('/api/auth/forgot-password', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token, password }),
             })
 
+            console.log('[RESET] Response status:', res.status)
             const data = await res.json()
+            console.log('[RESET] Response data:', { success: data.success, message: data.message })
 
             if (res.ok && data.success) {
                 setSuccess(true)

@@ -23,6 +23,8 @@ export async function proxy(request: NextRequest) {
     // Public paths that don't require auth
     const publicPaths = [
         '/login',
+        '/forgot-password',
+        '/reset-password',
         '/api/auth/login',
         '/api/auth/forgot-password',
         '/api/auth/validate-reset-token',

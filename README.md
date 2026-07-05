@@ -46,8 +46,8 @@ A personal daily tracking web application built to help students manage academic
 
 ```bash
 # Clone the repository
-git clone https://github.com/TheMrDuck/daily-schedule-app.git
-cd daily-schedule-app
+git clone https://github.com/TheMrDuck/Learning-OS.git
+cd Learning-OS
 
 # Install dependencies
 npm install
@@ -95,7 +95,7 @@ Open [http://localhost:3000](http://localhost:3000).
    SMTP_PASSWORD=xxxx-xxxx-xxxx-xxxx
    ```
 
-> **Note:** Without SMTP credentials, password reset emails are mocked to the console. The feature still works — users can copy the reset link from the browser.
+> **Note:** Without SMTP credentials, password reset emails are mocked to the console. The feature still works — the reset token is printed in the server logs for development use.
 
 ## Available Scripts
 
