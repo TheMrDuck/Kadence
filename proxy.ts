@@ -14,7 +14,7 @@ const securityHeaders = {
     'X-XSS-Protection': '1; mode=block',
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     // Public paths that don't require auth
