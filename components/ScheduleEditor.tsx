@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { ScheduleItem } from '@/types'
 import { toast } from 'sonner'
 import { X, Pencil, Trash2 } from 'lucide-react'
@@ -56,7 +55,7 @@ function TimeSelect({ value, onChange, label }: { value: string; onChange: (v: s
 }
 
 export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) {
-    const router = useRouter()
+    const [localItems, setLocalItems] = useState<ScheduleItem[]>(items)
     const [editingItem, setEditingItem] = useState<Partial<ScheduleItem> | null>(null)
     const [selectedDays, setSelectedDays] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
@@ -94,9 +93,13 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                 const data = await response.json()
                 if (data.success) {
                     toast.success('Class updated')
+                    setLocalItems(prev => prev.map(item =>
+                        item.id === editingItem.id
+                            ? { ...item, title: editingItem.title!, dayOfWeek: editingItem.dayOfWeek!, startTime: editingItem.startTime!, endTime: editingItem.endTime!, type: editingItem.type! }
+                            : item
+                    ))
                     setEditingItem(null)
                     setSelectedDays([])
-                    router.refresh()
                 } else {
                     toast.error(data.error || 'Failed to update')
                 }
@@ -108,6 +111,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             // Creating new: one item per selected day
             const daysToCreate = selectedDays.length > 0 ? selectedDays : ['Sunday']
 
+            const newItems: ScheduleItem[] = []
             let successCount = 0
             for (const day of daysToCreate) {
                 try {
@@ -123,7 +127,10 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                         }),
                     })
                     const data = await response.json()
-                    if (data.success) successCount++
+                    if (data.success) {
+                        successCount++
+                        newItems.push(data.data)
+                    }
                 } catch (error) {
                     console.error('Error:', error)
                 }
@@ -131,9 +138,9 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
 
             if (successCount > 0) {
                 toast.success(`Added to ${successCount} day${successCount > 1 ? 's' : ''}`)
+                setLocalItems(prev => [...prev, ...newItems])
                 setEditingItem(null)
                 setSelectedDays([])
-                router.refresh()
             }
         }
 
@@ -150,7 +157,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             const data = await response.json()
             if (data.success) {
                 toast.info('Class deleted')
-                router.refresh()
+                setLocalItems(prev => prev.filter(item => item.id !== id))
             }
         } catch (error) {
             console.error('Error:', error)
@@ -170,7 +177,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
     }
 
     // Group items by title + time for display
-    const groupedItems = items.reduce((acc, item) => {
+    const groupedItems = localItems.reduce((acc, item) => {
         const key = `${item.title}|${item.startTime}|${item.endTime}`
         if (!acc[key]) {
             acc[key] = { ...item, days: [item.dayOfWeek] }
