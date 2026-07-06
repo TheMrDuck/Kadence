@@ -25,25 +25,27 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
     const shortcuts: KeyboardShortcut[] = useMemo(() => {
         const base: KeyboardShortcut[] = [
             { key: '?', description: 'Show keyboard shortcuts', action: () => setShowHelp(prev => !prev), shift: true },
-            { key: 'g', description: 'Go to Goals', action: () => router.push('/goals') },
-            { key: 'w', description: 'Go to Week', action: () => router.push('/week') },
-            { key: 'h', description: 'Go to Home', action: () => router.push('/') },
-            { key: 's', description: 'Go to Stats', action: () => router.push('/stats') },
+            { key: 'g', description: 'Go to Goals', action: () => router.push('/goals'), alt: true },
+            { key: 'w', description: 'Go to Week', action: () => router.push('/week'), alt: true },
+            { key: 'h', description: 'Go to Home', action: () => router.push('/'), alt: true },
+            { key: 's', description: 'Go to Stats', action: () => router.push('/stats'), alt: true },
+            { key: 'f', description: 'Go to Focus', action: () => router.push('/focus'), alt: true },
             { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
         ]
         if (onComplete) {
-            base.push({ key: 'c', description: 'Complete focused block', action: onComplete })
+            base.push({ key: 'c', description: 'Complete focused block', action: onComplete, alt: true })
         }
         return base
     }, [onComplete, router, setShowHelp])
 
     const handleKeyDown = useCallback((event: KeyboardEvent) => {
-        // Ignore if typing in an input
-        if (
-            event.target instanceof HTMLInputElement ||
-            event.target instanceof HTMLTextAreaElement ||
-            event.target instanceof HTMLSelectElement
-        ) {
+        // Escape always works — close help or blur active element
+        if (event.key === 'Escape') {
+            if (showHelp) {
+                setShowHelp(false)
+            } else if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur()
+            }
             return
         }
 
@@ -61,9 +63,13 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
 
         if (shortcut) {
             event.preventDefault()
+            // Release focus from any input before navigating
+            if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur()
+            }
             shortcut.action()
         }
-    }, [shortcuts])
+    }, [shortcuts, showHelp])
 
     useEffect(() => {
         if (!enabled) return
@@ -120,6 +126,9 @@ export function KeyboardShortcutsHelp({
                                 {shortcut.description}
                             </span>
                             <kbd className="px-3 py-1.5 bg-secondary rounded-lg text-sm font-mono text-foreground border border-border shadow-sm">
+                                {shortcut.alt && (
+                                    <span className="text-muted-foreground mr-1">Alt</span>
+                                )}
                                 {shortcut.shift && (
                                     <span className="text-muted-foreground mr-1">Shift</span>
                                 )}
@@ -131,7 +140,7 @@ export function KeyboardShortcutsHelp({
 
                 <div className="mt-6 pt-4 border-t border-border">
                     <p className="text-muted-foreground text-sm text-center">
-                        Press <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">?</kbd> anywhere to toggle this help
+                        Press <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">Alt</kbd> + key to navigate from anywhere
                     </p>
                 </div>
             </div>

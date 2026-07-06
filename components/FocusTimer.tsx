@@ -307,6 +307,12 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             if (timerRef.current) clearInterval(timerRef.current)
             setIsActive(false)
 
+            // Clear universal timer keys
+            localStorage.removeItem('focusTimerStartTime')
+            localStorage.removeItem('focusTimerDuration')
+            localStorage.removeItem('focusTimerGoalId')
+            localStorage.removeItem('focusTimerIsBreak')
+
             // Play notification sound
             playNotificationSound()
 
@@ -323,6 +329,12 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
 
                 setIsBreak(true)
                 setTimeLeft(breakDuration * 60)
+                // Start break timer — write break keys
+                setIsActive(true)
+                localStorage.setItem('focusTimerStartTime', Date.now().toString())
+                localStorage.setItem('focusTimerDuration', breakDuration.toString())
+                localStorage.setItem('focusTimerGoalId', '')
+                localStorage.setItem('focusTimerIsBreak', 'true')
             } else {
                 // Break complete
                 toast.info('☕ Break over!', {
@@ -369,6 +381,18 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
     const toggleTimer = () => {
         if (!isActive) {
             setSessionStartTime(new Date())
+            // Write to localStorage so UniversalFocusTimer can pick it up
+            const selectedGoal = goals.find(g => g.id === selectedGoalId)
+            localStorage.setItem('focusTimerStartTime', Date.now().toString())
+            localStorage.setItem('focusTimerDuration', (isBreak ? breakDuration : workDuration).toString())
+            localStorage.setItem('focusTimerGoalId', selectedGoal?.name || '')
+            localStorage.setItem('focusTimerIsBreak', isBreak.toString())
+        } else {
+            // Pausing — remove keys so universal timer hides
+            localStorage.removeItem('focusTimerStartTime')
+            localStorage.removeItem('focusTimerDuration')
+            localStorage.removeItem('focusTimerGoalId')
+            localStorage.removeItem('focusTimerIsBreak')
         }
         setIsActive(!isActive)
     }
@@ -378,6 +402,10 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         setTimeLeft(workDuration * 60)
         setIsBreak(false)
         setSessionStartTime(null)
+        localStorage.removeItem('focusTimerStartTime')
+        localStorage.removeItem('focusTimerDuration')
+        localStorage.removeItem('focusTimerGoalId')
+        localStorage.removeItem('focusTimerIsBreak')
     }
 
     // Stop timer early and save the elapsed time
@@ -397,7 +425,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         // Save the partial session
         saveSession()
         
-        // Reset timer
+        // Reset timer (also clears localStorage)
         resetTimer()
     }
 

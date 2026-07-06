@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useXP } from '@/hooks/useXP'
 import { useHaptics } from '@/hooks/useHaptics'
@@ -9,10 +10,10 @@ import { Plus, X, Target, CheckSquare, Timer, BookOpen, Languages, Briefcase, Gr
 interface QuickAddProps {
     onAddGoal?: (name: string, type: string) => void
     onAddTodo?: (text: string) => void
-    onStartTimer?: () => void
 }
 
-export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer }: QuickAddProps) {
+export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddProps) {
+    const router = useRouter()
     const [isOpen, setIsOpen] = useState(false)
     const [showGoalForm, setShowGoalForm] = useState(false)
     const [showTodoForm, setShowTodoForm] = useState(false)
@@ -96,8 +97,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo, onStartTimer
 
     const handleStartTimer = () => {
         setIsOpen(false)
-        onStartTimer?.()
-        toast.info('Select a goal to start focus timer')
+        router.push('/focus')
     }
 
     const goalTypes = [
