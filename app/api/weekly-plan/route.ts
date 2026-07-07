@@ -6,7 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getActiveGoals, getWeekTemplate } from '@/lib/services/goals'
-import { generateAdaptivePlan, createDefaultPerformanceContext, toLegacyFormat, PerformanceContext } from '@/lib/planner/adaptive-planner'
+import { generateAdaptivePlan, createDefaultPerformanceContext, toLegacyFormat, PerformanceContext, ScheduleItemInput, ExamInput } from '@/lib/planner/adaptive-planner'
 import { generateWeeklyAdaptationAdvice } from '@/lib/services/goal-lifecycle'
 import { WeekTemplateStructure } from '@/types'
 import { requireAuth } from '@/lib/auth'
@@ -291,11 +291,44 @@ export async function POST(request: NextRequest) {
         })
         const restDays = settings?.restDays || ['Friday']
 
+        // Fetch schedule items for planner awareness (classes reduce available time)
+        const rawSchedule = await prisma.scheduleItem.findMany({
+            where: { userId },
+        })
+        const scheduleItems: ScheduleItemInput[] = rawSchedule.map((s: any) => ({
+            dayOfWeek: s.dayOfWeek,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            title: s.title,
+        }))
+
+        // Fetch upcoming exams for planner awareness (exams boost goal priority)
+        const now = new Date()
+        const sevenDaysFromNow = new Date(now)
+        sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 14)
+        const rawExams = await prisma.exam.findMany({
+            where: {
+                userId,
+                examDate: { gte: now, lte: sevenDaysFromNow },
+            },
+        })
+        const exams: ExamInput[] = rawExams.map((e: any) => {
+            const daysUntil = Math.ceil((new Date(e.examDate).getTime() - now.getTime()) / 86400000)
+            return {
+                goalId: e.goalId || null,
+                goalName: e.name,
+                examDate: new Date(e.examDate),
+                daysUntil,
+            }
+        })
+
         // Generate adaptive plan
         const adaptivePlan = generateAdaptivePlan(goals, performance, {
             timeAvailable,
             energy,
-            restDays
+            restDays,
+            scheduleItems,
+            exams,
         })
 
         // Convert to legacy format for database compatibility

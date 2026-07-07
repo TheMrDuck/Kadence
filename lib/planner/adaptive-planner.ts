@@ -38,6 +38,23 @@ export interface ScoredGoal {
     stagnationRiskScore: number    // 0-100 based on days since last worked
     finalWeight: number            // Computed weighted score
     shouldScheduleThisWeek: boolean
+    examBoost?: number             // 0-30 extra priority from upcoming exams
+}
+
+/** Simple schedule item for planner awareness */
+export interface ScheduleItemInput {
+    dayOfWeek: string
+    startTime: string   // "HH:MM"
+    endTime: string     // "HH:MM"
+    title: string
+}
+
+/** Simple exam input for planner awareness */
+export interface ExamInput {
+    goalId: string | null
+    goalName: string
+    examDate: Date
+    daysUntil: number
 }
 
 /** Daily plan with cognitive analysis */
@@ -128,7 +145,8 @@ const SCORING_WEIGHTS = {
 function scoreGoal(
     goal: Goal,
     performance: PerformanceContext,
-    allGoals: Goal[]
+    allGoals: Goal[],
+    exams: ExamInput[]
 ): ScoredGoal {
     const priorityScore = calculatePriorityScore(goal, performance, allGoals)
     const cognitiveLoadScore = calculateCognitiveLoadScore(goal, performance)
@@ -138,21 +156,27 @@ function scoreGoal(
     // Cognitive balance: prioritize opposite of yesterday's load
     const cognitiveBalanceScore = calculateCognitiveBalanceScore(goal, performance)
 
+    // Exam boost: goals with exams in the next 7 days get priority
+    const examBoost = calculateExamBoost(goal, exams)
+
     // Final weighted score
     const finalWeight =
         (priorityScore * SCORING_WEIGHTS.priority) +
         (stagnationRiskScore * SCORING_WEIGHTS.stagnation) +
         (momentumScore * SCORING_WEIGHTS.momentum) +
-        (cognitiveBalanceScore * SCORING_WEIGHTS.cognitiveBalance)
+        (cognitiveBalanceScore * SCORING_WEIGHTS.cognitiveBalance) +
+        examBoost
 
     // Decide if should schedule this week
     // Skip if: completed recently AND no deadline AND low stagnation
     // Static goals (isDynamic === false) ALWAYS get scheduled on their preferred days
+    // Goals with upcoming exams ALWAYS get scheduled
     const shouldScheduleThisWeek =
         goal.isDynamic === false ||
         stagnationRiskScore > 20 ||
         priorityScore > 50 ||
-        goal.deadline !== null
+        goal.deadline !== null ||
+        examBoost > 0
 
     return {
         goal,
@@ -161,7 +185,8 @@ function scoreGoal(
         momentumScore,
         stagnationRiskScore,
         finalWeight,
-        shouldScheduleThisWeek
+        shouldScheduleThisWeek,
+        examBoost
     }
 }
 
@@ -312,6 +337,75 @@ function calculateCognitiveBalanceScore(
 // ============================================================================
 
 /**
+ * Calculate exam priority boost (0-30)
+ * Goals with exams in the next 7 days get significant priority
+ */
+function calculateExamBoost(goal: Goal, exams: ExamInput[]): number {
+    // Direct match: exam has a goalId matching this goal
+    const directExam = exams.find(e => e.goalId === goal.id)
+    if (directExam) {
+        if (directExam.daysUntil <= 2) return 30   // Exam in 1-2 days: maximum urgency
+        if (directExam.daysUntil <= 4) return 20   // Exam in 3-4 days: high urgency
+        if (directExam.daysUntil <= 7) return 10   // Exam in 5-7 days: moderate urgency
+        return 5                                    // Exam in 8+ days: slight boost
+    }
+
+    // Name fuzzy match: exam goalName contains this goal's name or vice versa
+    const goalNameLower = goal.name.toLowerCase()
+    const relatedExam = exams.find(e => {
+        const examNameLower = e.goalName.toLowerCase()
+        return examNameLower.includes(goalNameLower) || goalNameLower.includes(examNameLower)
+    })
+
+    if (relatedExam) {
+        if (relatedExam.daysUntil <= 2) return 25
+        if (relatedExam.daysUntil <= 4) return 15
+        if (relatedExam.daysUntil <= 7) return 8
+        return 3
+    }
+
+    // Category match: if exam is in same category as goal
+    if (goal.category) {
+        const categoryExam = exams.find(e => {
+            const examNameLower = e.goalName.toLowerCase()
+            return examNameLower.includes(goal.category!.toLowerCase())
+        })
+        if (categoryExam && categoryExam.daysUntil <= 7) {
+            return categoryExam.daysUntil <= 3 ? 10 : 5
+        }
+    }
+
+    return 0
+}
+
+/**
+ * Compute schedule load per day from class items
+ * Returns minutes occupied and cognitive cost per day
+ */
+function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string, { minutes: number; cognitiveCost: number }> {
+    const loadByDay: Record<string, { minutes: number; cognitiveCost: number }> = {}
+
+    for (const item of scheduleItems) {
+        if (!loadByDay[item.dayOfWeek]) {
+            loadByDay[item.dayOfWeek] = { minutes: 0, cognitiveCost: 0 }
+        }
+
+        // Parse start/end times to calculate duration
+        const [startH, startM] = item.startTime.split(':').map(Number)
+        const [endH, endM] = item.endTime.split(':').map(Number)
+        const durationMinutes = (endH * 60 + endM) - (startH * 60 + startM)
+
+        if (durationMinutes > 0) {
+            loadByDay[item.dayOfWeek].minutes += durationMinutes
+            // Each class hour costs ~3 cognitive load points (attending is mentally draining)
+            loadByDay[item.dayOfWeek].cognitiveCost += Math.round((durationMinutes / 60) * 3)
+        }
+    }
+
+    return loadByDay
+}
+
+/**
  * Detect burnout risk and determine adjustments
  */
 function detectBurnoutAndAdjust(
@@ -385,6 +479,8 @@ export function generateAdaptivePlan(
         timeAvailable: 'light' | 'normal' | 'intense'
         energy: 'low' | 'normal' | 'high'
         restDays?: string[]
+        scheduleItems?: ScheduleItemInput[]
+        exams?: ExamInput[]
     }
 ): AdaptiveWeekPlan {
     const now = new Date()
@@ -392,25 +488,41 @@ export function generateAdaptivePlan(
     const weekNumber = getWeekNumber(now)
     const year = now.getFullYear()
 
+    // 0. Energy adjusts intensity before anything else
+    // exhausted/low → drop one level, high → bump one level
+    let baseIntensity: 'light' | 'normal' | 'intense' = userPreferences.timeAvailable
+    if (userPreferences.energy === 'low') {
+        if (baseIntensity === 'normal') baseIntensity = 'light'
+        else if (baseIntensity === 'intense') baseIntensity = 'normal'
+    } else if (userPreferences.energy === 'high') {
+        if (baseIntensity === 'light') baseIntensity = 'normal'
+        else if (baseIntensity === 'normal') baseIntensity = 'intense'
+    }
+
     // 1. Detect burnout and get adjustments
     const { burnoutRisk, adjustments } = detectBurnoutAndAdjust(performance, goals)
 
-    // 2. Score all goals
+    // 2. Score all goals (with exam boost)
+    const exams = userPreferences.exams || []
     const scoredGoals = goals
         .filter(g => g.status === 'ACTIVE')
-        .map(g => scoreGoal(g, performance, goals))
+        .map(g => scoreGoal(g, performance, goals, exams))
         .sort((a, b) => b.finalWeight - a.finalWeight)
 
     const goalsToSchedule = scoredGoals.filter(g => g.shouldScheduleThisWeek)
 
-    // 3. Determine intensity based on burnout risk
-    let intensity: 'light' | 'normal' | 'intense' = userPreferences.timeAvailable
+    // 3. Determine intensity based on burnout risk (after energy adjustment)
+    let intensity = baseIntensity
     if (burnoutRisk === 'high') intensity = 'light'
     else if (burnoutRisk === 'medium' && intensity === 'intense') intensity = 'normal'
 
     const config = TIME_CONFIG[intensity]
 
-    // 4. Generate daily plans
+    // 4. Pre-compute schedule load per day from classes
+    const scheduleItems = userPreferences.scheduleItems || []
+    const scheduleLoadByDay = computeScheduleLoad(scheduleItems)
+
+    // 5. Generate daily plans
     const days: AdaptiveDay[] = []
     const restDays = userPreferences.restDays || ['Sunday']
 
@@ -487,8 +599,23 @@ export function generateAdaptivePlan(
         // Dynamic capacity calibration based on historical weekday completion rates
         const weekdayRate = performance.weekdayCompletionRates?.[dayOfWeek]
         const isFailingWeekday = weekdayRate !== undefined && weekdayRate < 0.45
-        const dayMaxMinutes = isFailingWeekday ? Math.round(config.dailyMinutes * 0.65) : config.dailyMinutes
-        const dayMaxLoad = isFailingWeekday ? Math.round(config.maxCognitiveLoad * 0.65) : config.maxCognitiveLoad
+        let dayMaxMinutes = isFailingWeekday ? Math.round(config.dailyMinutes * 0.65) : config.dailyMinutes
+        let dayMaxLoad = isFailingWeekday ? Math.round(config.maxCognitiveLoad * 0.65) : config.maxCognitiveLoad
+
+        // Subtract schedule (class) load from available capacity
+        const daySchedule = scheduleLoadByDay[dayOfWeek]
+        if (daySchedule && daySchedule.minutes > 0) {
+            dayMaxMinutes = Math.max(30, dayMaxMinutes - daySchedule.minutes)
+            dayMaxLoad = Math.max(4, dayMaxLoad - daySchedule.cognitiveCost)
+
+            if (!adjustments.some(a => a.type === 'reduced_intensity' && a.reason.includes(dayOfWeek) && a.reason.includes('classes'))) {
+                adjustments.push({
+                    type: 'reduced_intensity',
+                    reason: `${dayOfWeek} has ${Math.round(daySchedule.minutes / 60)}h of classes — reducing study capacity by ${daySchedule.minutes}min and cognitive budget by ${daySchedule.cognitiveCost} points.`,
+                    affectedGoals: []
+                })
+            }
+        }
 
         if (isFailingWeekday) {
             if (!adjustments.some(a => a.type === 'reduced_intensity' && a.reason.includes(dayOfWeek))) {
