@@ -115,17 +115,43 @@ export interface PlanAdjustment {
 
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-const COGNITIVE_LOAD_MAP: Record<string, number> = {
-    'LIGHT': 2,
-    'MEDIUM': 5,
-    'HEAVY': 8
+/**
+ * Cognitive load defined as ACTUAL TIME COST per task type.
+ * Based on focus research: ~4h deep work/day max, diminishing returns after 90min blocks.
+ *
+ * Each task type = study time + mandatory recovery before the next task.
+ * This is what actually limits how many tasks fit in a day.
+ */
+const TASK_COST = {
+    'LIGHT':  { studyMinutes: 25,  recoveryMinutes: 5  },  // Quick review, organizing, light reading
+    'MEDIUM': { studyMinutes: 50,  recoveryMinutes: 10 },  // Problem sets, writing, focused reading
+    'HEAVY':  { studyMinutes: 80,  recoveryMinutes: 20 },  // New concepts, coding, deep analysis
+} as const
+
+/** Total time cost (study + recovery) for scheduling decisions */
+function totalCost(load: 'LIGHT' | 'MEDIUM' | 'HEAVY'): number {
+    const t = TASK_COST[load]
+    return t.studyMinutes + t.recoveryMinutes
 }
 
-const TIME_CONFIG = {
-    light: { dailyMinutes: 90, maxCognitiveLoad: 12 },
-    normal: { dailyMinutes: 180, maxCognitiveLoad: 20 },
-    intense: { dailyMinutes: 270, maxCognitiveLoad: 28 },
+/** Study-only time (what actually gets计入 productive minutes) */
+function studyTime(load: 'LIGHT' | 'MEDIUM' | 'HEAVY'): number {
+    return TASK_COST[load].studyMinutes
 }
+
+/**
+ * Daily capacity in study minutes, by intensity level.
+ * Based on research: average person can do 2-6h of focused study per day.
+ * These are TOTAL STUDY MINUTES (recovery time is added on top).
+ */
+const DAILY_STUDY_MINUTES = {
+    light: 120,    // 2 hours — gentle pace, good for recovery days
+    normal: 240,   // 4 hours — sustainable for most people
+    intense: 360,  // 6 hours — aggressive, only with high energy
+} as const
+
+/** Class attendance costs ~40 min of mental energy per hour (passive but draining) */
+const CLASS_ENERGY_COST_PER_HOUR = 40
 
 // Scoring weights (tunable)
 const SCORING_WEIGHTS = {
@@ -224,15 +250,17 @@ function calculatePriorityScore(
 
 /**
  * Effective Cognitive Load Score (1-10)
- * Adjusted based on user performance
+ * Now based on actual time cost, adjusted by user performance.
+ * HEAVY = 8 (80min study), MEDIUM = 5 (50min), LIGHT = 2 (25min)
+ * The score represents relative mental demand for balancing purposes.
  */
 function calculateCognitiveLoadScore(
     goal: Goal,
     performance: PerformanceContext
 ): number {
-    const baseLoad = COGNITIVE_LOAD_MAP[goal.cognitiveLoad] || 5
+    const baseLoad = goal.cognitiveLoad === 'HEAVY' ? 8 : goal.cognitiveLoad === 'MEDIUM' ? 5 : 2
 
-    // If user is struggling (low completion), reduce load
+    // If user is struggling (low completion), reduce effective load
     if (performance.lastWeekCompletionRate < 0.6) {
         return Math.max(1, baseLoad - 2)
     }
@@ -317,12 +345,12 @@ function calculateCognitiveBalanceScore(
     if (yesterdayBlocks.length === 0) return 50
 
     const yesterdayLoad = yesterdayBlocks.reduce((sum, b) => {
-        const goal = b.goal
-        return sum + (goal ? COGNITIVE_LOAD_MAP[goal.cognitiveLoad] || 5 : 5)
+        const g = b.goal
+        return sum + (g ? (g.cognitiveLoad === 'HEAVY' ? 8 : g.cognitiveLoad === 'MEDIUM' ? 5 : 2) : 5)
     }, 0)
 
     // If yesterday was heavy, prefer light today
-    const goalLoad = COGNITIVE_LOAD_MAP[goal.cognitiveLoad] || 5
+    const goalLoad = goal.cognitiveLoad === 'HEAVY' ? 8 : goal.cognitiveLoad === 'MEDIUM' ? 5 : 2
 
     if (yesterdayLoad >= 15 && goalLoad <= 5) return 80 // Good recovery
     if (yesterdayLoad >= 15 && goalLoad >= 7) return 20 // Don't stack heavy
@@ -380,14 +408,14 @@ function calculateExamBoost(goal: Goal, exams: ExamInput[]): number {
 
 /**
  * Compute schedule load per day from class items
- * Returns minutes occupied and cognitive cost per day
+ * Returns study minutes consumed and energy cost per day
  */
-function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string, { minutes: number; cognitiveCost: number }> {
-    const loadByDay: Record<string, { minutes: number; cognitiveCost: number }> = {}
+function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string, { studyMinutes: number; energyCost: number }> {
+    const loadByDay: Record<string, { studyMinutes: number; energyCost: number }> = {}
 
     for (const item of scheduleItems) {
         if (!loadByDay[item.dayOfWeek]) {
-            loadByDay[item.dayOfWeek] = { minutes: 0, cognitiveCost: 0 }
+            loadByDay[item.dayOfWeek] = { studyMinutes: 0, energyCost: 0 }
         }
 
         // Parse start/end times to calculate duration
@@ -396,9 +424,9 @@ function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string,
         const durationMinutes = (endH * 60 + endM) - (startH * 60 + startM)
 
         if (durationMinutes > 0) {
-            loadByDay[item.dayOfWeek].minutes += durationMinutes
-            // Each class hour costs ~3 cognitive load points (attending is mentally draining)
-            loadByDay[item.dayOfWeek].cognitiveCost += Math.round((durationMinutes / 60) * 3)
+            loadByDay[item.dayOfWeek].studyMinutes += durationMinutes
+            // Each class hour costs ~40min of mental energy (passive but draining)
+            loadByDay[item.dayOfWeek].energyCost += Math.round((durationMinutes / 60) * CLASS_ENERGY_COST_PER_HOUR)
         }
     }
 
@@ -516,7 +544,7 @@ export function generateAdaptivePlan(
     if (burnoutRisk === 'high') intensity = 'light'
     else if (burnoutRisk === 'medium' && intensity === 'intense') intensity = 'normal'
 
-    const config = TIME_CONFIG[intensity]
+    const dailyStudyMinutes = DAILY_STUDY_MINUTES[intensity]
 
     // 4. Pre-compute schedule load per day from classes
     const scheduleItems = userPreferences.scheduleItems || []
@@ -540,12 +568,12 @@ export function generateAdaptivePlan(
 
     // Pre-compute static blocks per day: Map<dayOfWeek, AdaptiveBlock[]>
     const staticBlocksByDay = new Map<string, AdaptiveBlock[]>()
-    const staticMinutesByDay = new Map<string, number>()
-    const staticLoadByDay = new Map<string, number>()
+    const staticStudyByDay = new Map<string, number>()
+    const staticTimeByDay = new Map<string, number>()
     DAYS_OF_WEEK.forEach(d => {
         staticBlocksByDay.set(d, [])
-        staticMinutesByDay.set(d, 0)
-        staticLoadByDay.set(d, 0)
+        staticStudyByDay.set(d, 0)
+        staticTimeByDay.set(d, 0)
     })
 
     for (const sg of staticGoals) {
@@ -559,31 +587,30 @@ export function generateAdaptivePlan(
             // Don't add the same goal twice on the same day
             if (existingBlocks.some(b => b.goal.id === sg.goal.id)) continue
 
-            const currentMinutes = staticMinutesByDay.get(day) || 0
-            const currentLoad = staticLoadByDay.get(day) || 0
-            const goalMinutes = sg.goal.estimatedMinutes || 60
-            const goalLoad = sg.cognitiveLoadScore
+            const currentStudy = staticStudyByDay.get(day) || 0
+            const currentTotal = staticTimeByDay.get(day) || 0
+            const goalType = sg.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
+            const goalStudyTime = studyTime(goalType)
+            const goalTotalTime = totalCost(goalType)
 
             // Dynamic capacity calibration based on historical weekday completion rates
             const dayRate = performance.weekdayCompletionRates?.[day]
             const isFailingDay = dayRate !== undefined && dayRate < 0.45
-            const dayMaxMins = isFailingDay ? Math.round(config.dailyMinutes * 0.65) : config.dailyMinutes
-            const dayMaxLd = isFailingDay ? Math.round(config.maxCognitiveLoad * 0.65) : config.maxCognitiveLoad
+            const dayBudget = isFailingDay ? Math.round(dailyStudyMinutes * 0.65) : dailyStudyMinutes
 
-            // Only add if it fits in the daily budget
-            if (currentMinutes + goalMinutes <= dayMaxMins &&
-                currentLoad + goalLoad <= dayMaxLd) {
+            // Only add if it fits in the daily study budget
+            if (currentStudy + goalStudyTime <= dayBudget) {
                 existingBlocks.push({
                     goal: sg.goal,
                     blockType: existingBlocks.length === 0 ? 'PRIMARY' : 'SECONDARY',
-                    plannedMinutes: goalMinutes,
-                    cognitiveLoad: goalLoad,
+                    plannedMinutes: goalStudyTime,
+                    cognitiveLoad: sg.cognitiveLoadScore,
                     order: existingBlocks.length,
                     reasoning: `static goal, fixed to ${day}`
                 })
                 staticBlocksByDay.set(day, existingBlocks)
-                staticMinutesByDay.set(day, currentMinutes + goalMinutes)
-                staticLoadByDay.set(day, currentLoad + goalLoad)
+                staticStudyByDay.set(day, currentStudy + goalStudyTime)
+                staticTimeByDay.set(day, currentTotal + goalTotalTime)
                 scheduledGoals.set(sg.goal.id, (scheduledGoals.get(sg.goal.id) || 0) + 1)
             }
         }
@@ -599,19 +626,18 @@ export function generateAdaptivePlan(
         // Dynamic capacity calibration based on historical weekday completion rates
         const weekdayRate = performance.weekdayCompletionRates?.[dayOfWeek]
         const isFailingWeekday = weekdayRate !== undefined && weekdayRate < 0.45
-        let dayMaxMinutes = isFailingWeekday ? Math.round(config.dailyMinutes * 0.65) : config.dailyMinutes
-        let dayMaxLoad = isFailingWeekday ? Math.round(config.maxCognitiveLoad * 0.65) : config.maxCognitiveLoad
+        let dayStudyBudget = isFailingWeekday ? Math.round(dailyStudyMinutes * 0.65) : dailyStudyMinutes
 
-        // Subtract schedule (class) load from available capacity
+        // Subtract class energy cost from available study budget
         const daySchedule = scheduleLoadByDay[dayOfWeek]
-        if (daySchedule && daySchedule.minutes > 0) {
-            dayMaxMinutes = Math.max(30, dayMaxMinutes - daySchedule.minutes)
-            dayMaxLoad = Math.max(4, dayMaxLoad - daySchedule.cognitiveCost)
+        if (daySchedule && daySchedule.energyCost > 0) {
+            dayStudyBudget = Math.max(30, dayStudyBudget - daySchedule.energyCost)
 
             if (!adjustments.some(a => a.type === 'reduced_intensity' && a.reason.includes(dayOfWeek) && a.reason.includes('classes'))) {
+                const classHours = Math.round(daySchedule.studyMinutes / 60)
                 adjustments.push({
                     type: 'reduced_intensity',
-                    reason: `${dayOfWeek} has ${Math.round(daySchedule.minutes / 60)}h of classes — reducing study capacity by ${daySchedule.minutes}min and cognitive budget by ${daySchedule.cognitiveCost} points.`,
+                    reason: `${dayOfWeek} has ${classHours}h of classes — reducing study budget by ${daySchedule.energyCost}min (energy cost).`,
                     affectedGoals: []
                 })
             }
@@ -633,29 +659,29 @@ export function generateAdaptivePlan(
         if (isRestDay || isRecoveryDay) {
             // Even on recovery/rest days, preserve pre-placed STATIC goals
             const preplacedStatic = staticBlocksByDay.get(dayOfWeek) || []
-            const staticMins = staticMinutesByDay.get(dayOfWeek) || 0
-            const staticLoad = staticLoadByDay.get(dayOfWeek) || 0
+            const staticStudy = staticStudyByDay.get(dayOfWeek) || 0
+            const staticTotal = staticTimeByDay.get(dayOfWeek) || 0
 
             days.push({
                 dayOfWeek,
                 date,
                 blocks: isRestDay ? [] : [...preplacedStatic], // Rest days (Sunday) = empty, recovery days keep static
-                totalMinutes: isRestDay ? 0 : staticMins,
-                cognitiveLoadSum: isRestDay ? 0 : staticLoad,
+                totalMinutes: isRestDay ? 0 : staticStudy,
+                cognitiveLoadSum: isRestDay ? 0 : staticTotal,
                 cognitiveLoadLabel: 'light',
                 isRecoveryDay: true,
                 primaryFocus: null
             })
-            dayLoads[dayOfWeek] = isRestDay ? 0 : staticLoad
-            previousDayLoad = isRestDay ? 0 : staticLoad
+            dayLoads[dayOfWeek] = isRestDay ? 0 : staticTotal
+            previousDayLoad = isRestDay ? 0 : staticTotal
             continue
         }
 
         // Start with any static blocks pre-placed on this day
         const preplacedBlocks = staticBlocksByDay.get(dayOfWeek) || []
         const dayBlocks: AdaptiveBlock[] = [...preplacedBlocks]
-        let dayMinutes = staticMinutesByDay.get(dayOfWeek) || 0
-        let dayLoad = staticLoadByDay.get(dayOfWeek) || 0
+        let dayStudyUsed = staticStudyByDay.get(dayOfWeek) || 0
+        let dayTimeUsed = staticTimeByDay.get(dayOfWeek) || 0
         let order = preplacedBlocks.length
 
         // Get available DYNAMIC goals for this day (static goals already placed above)
@@ -670,9 +696,11 @@ export function generateAdaptivePlan(
         availableGoals.sort((a, b) => b.finalWeight - a.finalWeight)
 
         // PRIMARY BLOCK: Highest weighted goal
-        if (availableGoals.length > 0 && dayMinutes < dayMaxMinutes) {
+        if (availableGoals.length > 0 && dayStudyUsed < dayStudyBudget) {
             const primary = availableGoals[0]
-            const load = primary.cognitiveLoadScore
+            const primaryType = primary.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
+            const primaryStudy = studyTime(primaryType)
+            const primaryTotal = totalCost(primaryType)
 
             // Smart load management: Don't stack 2 HEAVY goals on same day
             const alreadyHasHeavy = dayBlocks.some(b => b.cognitiveLoad >= 7)
@@ -681,27 +709,29 @@ export function generateAdaptivePlan(
                 availableGoals = availableGoals.filter(g => g.cognitiveLoadScore < 7)
                 if (availableGoals.length === 0) {
                     // No lighter goals available, skip this day
-                    previousDayLoad = dayLoad
+                    previousDayLoad = dayTimeUsed
                     continue
                 }
             }
 
             const finalPrimary = availableGoals[0]
-            const finalLoad = finalPrimary.cognitiveLoadScore
+            const finalType = finalPrimary.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
+            const finalStudy = studyTime(finalType)
+            const finalTotal = totalCost(finalType)
 
-            // Check if adding this would overload the day
-            if (dayLoad + finalLoad <= dayMaxLoad) {
+            // Check if adding this would exceed the daily study budget
+            if (dayStudyUsed + finalStudy <= dayStudyBudget) {
                 const reasoning = generateBlockReasoning(primary, dayOfWeek, scheduledGoals, 'primary')
                 dayBlocks.push({
                     goal: primary.goal,
                     blockType: 'PRIMARY',
-                    plannedMinutes: primary.goal.estimatedMinutes || 60,
-                    cognitiveLoad: load,
+                    plannedMinutes: finalStudy,
+                    cognitiveLoad: primary.cognitiveLoadScore,
                     order: order++,
                     reasoning
                 })
-                dayMinutes += primary.goal.estimatedMinutes || 60
-                dayLoad += load
+                dayStudyUsed += finalStudy
+                dayTimeUsed += finalTotal
                 scheduledGoals.set(primary.goal.id, (scheduledGoals.get(primary.goal.id) || 0) + 1)
             }
         }
@@ -709,43 +739,44 @@ export function generateAdaptivePlan(
         // SECONDARY BLOCKS: Fill remaining time with lighter tasks
         for (let i = 1; i < availableGoals.length && i < 5; i++) {
             const sg = availableGoals[i]
-            const load = sg.cognitiveLoadScore
+            const sgType = sg.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
+            const sgStudy = studyTime(sgType)
+            const sgTotal = totalCost(sgType)
 
-            if (dayMinutes + (sg.goal.estimatedMinutes || 30) > dayMaxMinutes) break
-            if (dayLoad + load > dayMaxLoad) break
+            if (dayStudyUsed + sgStudy > dayStudyBudget) break
 
             const reasoning = generateBlockReasoning(sg, dayOfWeek, scheduledGoals, 'secondary')
             dayBlocks.push({
                 goal: sg.goal,
                 blockType: 'SECONDARY',
-                plannedMinutes: sg.goal.estimatedMinutes || 30,
-                cognitiveLoad: load,
+                plannedMinutes: sgStudy,
+                cognitiveLoad: sg.cognitiveLoadScore,
                 order: order++,
                 reasoning
             })
-            dayMinutes += sg.goal.estimatedMinutes || 30
-            dayLoad += load
+            dayStudyUsed += sgStudy
+            dayTimeUsed += sgTotal
             scheduledGoals.set(sg.goal.id, (scheduledGoals.get(sg.goal.id) || 0) + 1)
         }
 
-        // Determine cognitive load label
+        // Determine cognitive load label based on study time used
         let loadLabel: 'light' | 'moderate' | 'heavy' = 'light'
-        if (dayLoad >= 15) loadLabel = 'heavy'
-        else if (dayLoad >= 8) loadLabel = 'moderate'
+        if (dayStudyUsed >= 200) loadLabel = 'heavy'
+        else if (dayStudyUsed >= 100) loadLabel = 'moderate'
 
         days.push({
             dayOfWeek,
             date,
             blocks: dayBlocks,
-            totalMinutes: dayMinutes,
-            cognitiveLoadSum: dayLoad,
+            totalMinutes: dayStudyUsed,
+            cognitiveLoadSum: dayTimeUsed,
             cognitiveLoadLabel: loadLabel,
             isRecoveryDay: false,
             primaryFocus: dayBlocks[0] ? availableGoals[0] : null
         })
 
-        dayLoads[dayOfWeek] = dayLoad
-        previousDayLoad = dayLoad
+        dayLoads[dayOfWeek] = dayTimeUsed
+        previousDayLoad = dayTimeUsed
     }
 
     // 5. Calculate metrics
@@ -844,11 +875,13 @@ function getMaxScheduledTimes(
     intensity: 'light' | 'normal' | 'intense'
 ): number {
     // CORE goals get more slots per week, satellites get fewer
+    // Based on: light=2h/day, normal=4h/day, intense=6h/day
+    // With ~25-80min per task, this means:
     if (goalType === 'CORE') {
         return intensity === 'light' ? 2 : intensity === 'normal' ? 3 : 4
     }
 
-    // Satellite: normal = 2, intense = 3, light = 1
+    // Satellite: fewer slots since they're supplementary
     return intensity === 'light' ? 1 : intensity === 'normal' ? 2 : 3
 }
 
@@ -909,8 +942,9 @@ function calculateWeekMetrics(
     const totalPlannedMinutes = days.reduce((sum, d) => sum + d.totalMinutes, 0)
     const totalCognitiveLoad = days.reduce((sum, d) => sum + d.cognitiveLoadSum, 0)
 
-    const heavyDays = days.filter(d => d.cognitiveLoadLabel === 'heavy').length
-    const lightDays = days.filter(d => d.cognitiveLoadLabel === 'light' || d.isRecoveryDay).length
+    // Time-based thresholds: heavy = 200+ min study, light = <80 min or recovery
+    const heavyDays = days.filter(d => d.totalMinutes >= 200).length
+    const lightDays = days.filter(d => d.totalMinutes < 80 || d.isRecoveryDay).length
 
     const coreGoalDays = days.reduce((sum, d) =>
         sum + d.blocks.filter(b => b.goal.type === 'CORE').length, 0
@@ -919,7 +953,7 @@ function calculateWeekMetrics(
         sum + d.blocks.filter(b => b.goal.type === 'SATELLITE').length, 0
     )
 
-    // Predict completion based on load distribution
+    // Predict completion based on study time distribution
     let completionPrediction = 0.85 // Base
     if (heavyDays > 3) completionPrediction -= 0.15
     if (lightDays < 2) completionPrediction -= 0.1
