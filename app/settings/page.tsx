@@ -39,7 +39,6 @@ const TIMEZONES = [
 const DAYS_OF_WEEK = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
 export default function SettingsPage() {
-    const [pin, setPin] = useState('')
     const [pomodoroWork, setPomodoroWork] = useState(25)
     const [pomodoroBreak, setPomodoroBreak] = useState(5)
     const [notificationSound, setNotificationSound] = useState('bell')
@@ -116,7 +115,6 @@ export default function SettingsPage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    pin: pin || undefined,
                     pomodoroWork,
                     pomodoroBreak,
                     notificationSound,
@@ -445,25 +443,6 @@ export default function SettingsPage() {
                         Dashboard
                     </Link>
                 </div>
-
-            {/* Security */}
-            <div className="space-y-4 bg-card p-4 md:p-6 rounded-xl border border-border">
-                <h2 className="text-lg md:text-xl font-semibold flex items-center gap-2">
-                    🔒 Security
-                </h2>
-                <div>
-                    <label className="block text-sm font-medium text-foreground mb-1">Update PIN</label>
-                    <input
-                        type="password"
-                        value={pin}
-                        onChange={(e) => setPin(e.target.value)}
-                        placeholder="Enter new 4-digit PIN"
-                        className="journal-input"
-                        maxLength={4}
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">Leave empty to keep current PIN.</p>
-                </div>
-            </div>
 
             {/* Focus Timer Settings */}
             <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
