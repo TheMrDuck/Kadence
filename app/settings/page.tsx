@@ -42,7 +42,6 @@ export default function SettingsPage() {
     const [pin, setPin] = useState('')
     const [pomodoroWork, setPomodoroWork] = useState(25)
     const [pomodoroBreak, setPomodoroBreak] = useState(5)
-    const [syncInterval, setSyncInterval] = useState(30)
     const [notificationSound, setNotificationSound] = useState('bell')
     const [timezone, setTimezone] = useState('')
     const [universityDays, setUniversityDays] = useState<string[]>(['Saturday', 'Sunday', 'Monday', 'Tuesday'])
@@ -66,7 +65,6 @@ export default function SettingsPage() {
                 if (data.success && data.data) {
                     setPomodoroWork(data.data.pomodoroWork || 25)
                     setPomodoroBreak(data.data.pomodoroBreak || 5)
-                    setSyncInterval(data.data.syncInterval || 30)
                     setNotificationSound(data.data.notificationSound || 'bell')
                     if (data.data.universityDays) setUniversityDays(data.data.universityDays)
                     if (data.data.restDays) setRestDays(data.data.restDays)
@@ -121,7 +119,6 @@ export default function SettingsPage() {
                     pin: pin || undefined,
                     pomodoroWork,
                     pomodoroBreak,
-                    syncInterval,
                     notificationSound,
                     universityDays,
                     restDays,
@@ -253,27 +250,44 @@ export default function SettingsPage() {
         reader.readAsText(file)
     }
 
-    const handleRestoreGoal = (goalId: string) => {
+    const handleRestoreGoal = async (goalId: string) => {
         const goal = archivedGoals.find(g => g.id === goalId)
         if (!goal) return
 
-        // Remove from archived
-        const newArchived = archivedGoals.filter(g => g.id !== goalId)
-        setArchivedGoals(newArchived)
-        localStorage.setItem('archivedGoals', JSON.stringify(newArchived))
-
-        toast.success(`"${goal.name}" restored! Refresh to see it.`)
+        try {
+            const res = await fetch('/api/goals', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ goalId, status: 'ACTIVE' }),
+            })
+            const data = await res.json()
+            if (data.success) {
+                setArchivedGoals(prev => prev.filter(g => g.id !== goalId))
+                toast.success(`"${goal.name}" restored!`)
+            } else {
+                toast.error(data.error || 'Failed to restore')
+            }
+        } catch {
+            toast.error('Failed to restore goal')
+        }
     }
 
-    const handleDeleteArchivedGoal = (goalId: string) => {
+    const handleDeleteArchivedGoal = async (goalId: string) => {
         const goal = archivedGoals.find(g => g.id === goalId)
         if (!goal) return
 
-        const newArchived = archivedGoals.filter(g => g.id !== goalId)
-        setArchivedGoals(newArchived)
-        localStorage.setItem('archivedGoals', JSON.stringify(newArchived))
-
-        toast.info(`"${goal.name}" deleted permanently`)
+        try {
+            const res = await fetch(`/api/goals?goalId=${goalId}`, { method: 'DELETE' })
+            const data = await res.json()
+            if (data.success) {
+                setArchivedGoals(prev => prev.filter(g => g.id !== goalId))
+                toast.success(`"${goal.name}" deleted permanently`)
+            } else {
+                toast.error(data.error || 'Failed to delete')
+            }
+        } catch {
+            toast.error('Failed to delete goal')
+        }
     }
 
     const playTestSound = () => {
@@ -479,30 +493,6 @@ export default function SettingsPage() {
                             max={30}
                         />
                     </div>
-                </div>
-            </div>
-
-            {/* Sync Settings */}
-            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                    🔄 Sync Settings
-                </h2>
-                <div>
-                    <label className="block text-sm font-medium text-foreground mb-1">Auto-refresh interval (seconds)</label>
-                    <select
-                        value={syncInterval}
-                        onChange={(e) => setSyncInterval(Number(e.target.value))}
-                        className="journal-select"
-                    >
-                        <option value={15}>15 seconds</option>
-                        <option value={30}>30 seconds</option>
-                        <option value={60}>1 minute</option>
-                        <option value={120}>2 minutes</option>
-                        <option value={300}>5 minutes</option>
-                    </select>
-                    <p className="text-xs text-muted-foreground mt-1">
-                        How often to check for updates from other devices
-                    </p>
                 </div>
             </div>
 

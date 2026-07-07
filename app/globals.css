@@ -6,34 +6,34 @@
 
 @layer base {
   :root {
-    /* Light Mode — Cream Paper */
-    --background: 40 33% 94%;
-    --foreground: 25 7% 10%;
+    /* Light Mode — Clean Warm Paper */
+    --background: 40 20% 96%;
+    --foreground: 25 15% 12%;
 
-    --card: 50 60% 99%;
-    --card-foreground: 25 7% 10%;
+    --card: 40 30% 99%;
+    --card-foreground: 25 15% 12%;
 
-    --popover: 50 60% 99%;
-    --popover-foreground: 25 7% 10%;
+    --popover: 40 30% 99%;
+    --popover-foreground: 25 15% 12%;
 
-    --primary: 24 70% 42%;
-    --primary-foreground: 50 60% 99%;
+    --primary: 24 72% 44%;
+    --primary-foreground: 40 30% 99%;
 
-    --secondary: 40 20% 90%;
-    --secondary-foreground: 25 7% 10%;
+    --secondary: 30 14% 92%;
+    --secondary-foreground: 25 10% 20%;
 
-    --muted: 40 15% 88%;
-    --muted-foreground: 30 8% 45%;
+    --muted: 30 12% 90%;
+    --muted-foreground: 25 8% 40%;
 
-    --accent: 24 50% 92%;
-    --accent-foreground: 25 7% 10%;
+    --accent: 24 40% 93%;
+    --accent-foreground: 25 15% 12%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 15% 85%;
-    --input: 30 15% 85%;
-    --ring: 24 70% 42%;
+    --border: 30 14% 82%;
+    --input: 30 14% 82%;
+    --ring: 24 72% 44%;
 
     --radius: 0.5rem;
   }

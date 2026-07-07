@@ -98,7 +98,7 @@ export default function ThemeScheduler() {
                         >
                             {Array.from({ length: 12 }, (_, i) => i + 5).map(hour => (
                                 <option key={hour} value={hour}>
-                                    {hour}:00 AM
+                                    {hour === 12 ? '12:00 PM' : hour > 12 ? `${hour - 12}:00 PM` : `${hour}:00 AM`}
                                 </option>
                             ))}
                         </select>
@@ -114,7 +114,7 @@ export default function ThemeScheduler() {
                         >
                             {Array.from({ length: 8 }, (_, i) => i + 17).map(hour => (
                                 <option key={hour} value={hour}>
-                                    {hour > 12 ? hour - 12 : hour}:00 PM
+                                    {hour === 24 ? '12:00 AM' : hour > 12 ? `${hour - 12}:00 PM` : `${hour}:00 PM`}
                                 </option>
                             ))}
                         </select>

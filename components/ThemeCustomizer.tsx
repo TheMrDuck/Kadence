@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 
 // Primary accent colors with light/dark HSL channel values
 const PRIMARY_COLORS = [
-    { id: 'default', name: 'Default', preview: '#6366f1', lightHsl: '221.2 83.2% 53.3%', darkHsl: '243 75% 59%' },
+    { id: 'default', name: 'Default', preview: '#c45a1f', lightHsl: '24 72% 44%', darkHsl: '24 65% 47%' },
     { id: 'blue', name: 'Ocean', preview: '#3B82F6', lightHsl: '217 91% 60%', darkHsl: '217 91% 60%' },
     { id: 'green', name: 'Forest', preview: '#10B981', lightHsl: '160 84% 39%', darkHsl: '160 84% 45%' },
     { id: 'purple', name: 'Violet', preview: '#8B5CF6', lightHsl: '258 90% 66%', darkHsl: '258 90% 66%' },
@@ -237,8 +237,8 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                             title={color.name}
                         >
                             <div 
-                                className={`w-7 h-7 rounded-full shadow-md ${color.id === 'default' ? 'bg-gradient-to-br from-indigo-500 to-purple-600' : ''}`}
-                                style={color.id !== 'default' ? { backgroundColor: color.preview } : undefined} 
+                                className="w-7 h-7 rounded-full shadow-md"
+                                style={{ backgroundColor: color.preview }}
                             />
                             <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
                         </button>
