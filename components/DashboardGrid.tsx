@@ -30,7 +30,7 @@ export default function DashboardGrid({
     prayerTimes,
     examsData,
 }: DashboardGridProps) {
-    const { order } = useOrder()
+    const { order, hiddenSections } = useOrder()
 
     const getComponent = (id: string) => {
         switch (id) {
@@ -69,7 +69,7 @@ export default function DashboardGrid({
     )
 
     // Asymmetric layout: main content vs sidebar (exclude top-level sections rendered in page.tsx)
-    const gridOrder = order.filter(id => !TOP_SECTIONS.includes(id))
+    const gridOrder = order.filter(id => !TOP_SECTIONS.includes(id) && !hiddenSections.has(id))
     const mainContent = gridOrder.filter(id => !SIDEBAR_IDS.includes(id))
     const sidebarContent = gridOrder.filter(id => SIDEBAR_IDS.includes(id))
 

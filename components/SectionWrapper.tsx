@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import ErrorBoundary from './ErrorBoundary'
-import { GripVertical } from 'lucide-react'
+import { GripVertical, Eye, EyeOff } from 'lucide-react'
 import { useUnlocked, useOrder } from './ReorderProvider'
 
 interface SectionWrapperProps {
@@ -17,7 +17,7 @@ const SECTION_ORDER = ['today-focus', 'daily-streak', 'progress', 'todo', 'sched
 
 export default function SectionWrapper({ children, title, id }: SectionWrapperProps) {
     const isUnlocked = useUnlocked()
-    const { order } = useOrder()
+    const { order, hiddenSections, toggleSectionHidden } = useOrder()
     const sortId = id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'
     const [mounted, setMounted] = useState(false)
 
@@ -84,17 +84,27 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                             {title}
                         </h2>
                         {isUnlocked && (
-                            <span
-                                {...attributes}
-                                {...listeners}
-                                className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground touch-target-sm rounded transition-colors"
-                                title="Drag to reorder"
-                                role="button"
-                                aria-label="Drag to reorder section"
-                                tabIndex={0}
-                            >
-                                <GripVertical size={14} />
-                            </span>
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => toggleSectionHidden(sortId)}
+                                    className="cursor-pointer text-muted-foreground/40 hover:text-muted-foreground touch-target-sm rounded transition-colors"
+                                    title={hiddenSections.has(sortId) ? 'Show section' : 'Hide section'}
+                                    aria-label={hiddenSections.has(sortId) ? `Show ${title}` : `Hide ${title}`}
+                                >
+                                    {hiddenSections.has(sortId) ? <EyeOff size={14} /> : <Eye size={14} />}
+                                </button>
+                                <span
+                                    {...attributes}
+                                    {...listeners}
+                                    className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground touch-target-sm rounded transition-colors"
+                                    title="Drag to reorder"
+                                    role="button"
+                                    aria-label="Drag to reorder section"
+                                    tabIndex={0}
+                                >
+                                    <GripVertical size={14} />
+                                </span>
+                            </div>
                         )}
                     </div>
                 )}

@@ -18,10 +18,11 @@ import {
     sortableKeyboardCoordinates,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { Lock, Unlock } from 'lucide-react'
+import { Lock, Unlock, Eye, EyeOff } from 'lucide-react'
 
 const ORDER_KEY = 'dashboard_section_order'
 const LOCK_KEY = 'dashboard_sections_unlocked'
+const HIDDEN_KEY = 'dashboard_hidden_sections'
 
 export const DEFAULT_ORDER = [
     'todays-focus', 'daily-streak', 'progress-insights',
@@ -34,12 +35,16 @@ interface ReorderContextType {
     isUnlocked: boolean
     toggleLock: () => void
     order: string[]
+    hiddenSections: Set<string>
+    toggleSectionHidden: (id: string) => void
 }
 
 const ReorderContext = createContext<ReorderContextType>({
     isUnlocked: false,
     toggleLock: () => {},
     order: DEFAULT_ORDER,
+    hiddenSections: new Set(),
+    toggleSectionHidden: () => {},
 })
 
 export function useOrder() {
@@ -55,6 +60,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
     const [isUnlocked, setIsUnlocked] = useState(false)
     const [mounted, setMounted] = useState(false)
     const [order, setOrder] = useState<string[]>(DEFAULT_ORDER)
+    const [hiddenSections, setHiddenSections] = useState<Set<string>>(new Set())
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -65,6 +71,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         setMounted(true)
         const storedLock = localStorage.getItem(LOCK_KEY)
         const storedOrder = localStorage.getItem(ORDER_KEY)
+        const storedHidden = localStorage.getItem(HIDDEN_KEY)
 
         if (storedLock === 'true') setIsUnlocked(true)
 
@@ -76,12 +83,32 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
                 setOrder(DEFAULT_ORDER)
             }
         }
+
+        if (storedHidden) {
+            try {
+                const parsed = JSON.parse(storedHidden) as string[]
+                setHiddenSections(new Set(parsed))
+            } catch {}
+        }
     }, [])
 
     const toggleLock = () => {
         setIsUnlocked(!isUnlocked)
         localStorage.setItem(LOCK_KEY, String(!isUnlocked))
     }
+
+    const toggleSectionHidden = useCallback((id: string) => {
+        setHiddenSections(prev => {
+            const next = new Set(prev)
+            if (next.has(id)) {
+                next.delete(id)
+            } else {
+                next.add(id)
+            }
+            localStorage.setItem(HIDDEN_KEY, JSON.stringify([...next]))
+            return next
+        })
+    }, [])
 
     const saveOrder = useCallback((newOrder: string[]) => {
         setOrder(newOrder)
@@ -106,7 +133,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <ReorderContext.Provider value={{ isUnlocked, toggleLock, order }}>
+        <ReorderContext.Provider value={{ isUnlocked, toggleLock, order, hiddenSections, toggleSectionHidden }}>
             <button
                 onClick={toggleLock}
                 className="fixed top-20 right-4 z-50 flex items-center gap-1 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-lg border border-border min-h-[44px]"

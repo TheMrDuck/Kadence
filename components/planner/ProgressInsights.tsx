@@ -26,7 +26,7 @@ export default function ProgressInsights({ userId }: ProgressInsightsProps) {
     const fetchInsights = useCallback(async () => {
         setLoading(true)
         try {
-            const response = await fetch(`/api/goals?userId=${userId}`)
+            const response = await fetch(`/api/goals?status=ACTIVE`)
             const data = await response.json()
 
             if (data.success && data.data) {
@@ -57,7 +57,7 @@ export default function ProgressInsights({ userId }: ProgressInsightsProps) {
         } finally {
             setLoading(false)
         }
-    }, [userId])
+    }, [])
 
     useEffect(() => {
         fetchInsights()
