@@ -32,16 +32,55 @@ export default function QuestPanel({ compact = false }: QuestPanelProps) {
     const checkAndAutoCompleteQuests = async (quests: Quest[]) => {
         const now = new Date()
         const currentHour = now.getHours()
+        const today = new Date().toISOString().split('T')[0]
+
+        // Fetch data once for all quests
+        let focusSessions: any[] = []
+        let habits: any[] = []
+        let streakCount = 0
+
+        try {
+            const [focusRes, habitsRes, streakRes] = await Promise.all([
+                fetch('/api/focus-sessions?limit=100'),
+                fetch('/api/habits'),
+                fetch('/api/daily-streak'),
+            ])
+            const focusData = await focusRes.json()
+            const habitsData = await habitsRes.json()
+            const streakData = await streakRes.json()
+            if (focusData.success) focusSessions = focusData.data || []
+            if (habitsData.success) habits = habitsData.data || []
+            if (streakData?.streak !== undefined) streakCount = streakData.streak
+        } catch {}
+
+        // Filter today's completed focus sessions
+        const todaySessions = focusSessions.filter((s: any) => {
+            const sessionDate = new Date(s.createdAt).toISOString().split('T')[0]
+            return sessionDate === today && s.completed
+        })
+        const todaySessionCount = todaySessions.length
+        const todaySessionMinutes = todaySessions.reduce((sum: number, s: any) => sum + (s.durationMinutes || 0), 0)
+
+        // Total stats
+        const totalFocusSessions = focusSessions.filter((s: any) => s.completed).length
+        const totalFocusMinutes = focusSessions.reduce((sum: number, s: any) => sum + (s.completed ? (s.durationMinutes || 0) : 0), 0)
+
+        // Today's completed habits
+        const todayHabits = habits.filter((h: any) => {
+            if (!h.completedDates) return false
+            return h.completedDates.includes(today)
+        })
+        const habitNames = todayHabits.map((h: any) => (h.title || '').toLowerCase())
 
         for (const quest of quests) {
             if (quest.isComplete || quest.todayCompletions >= quest.targetCount) continue
             let shouldAutoComplete = false
 
+            // --- Check-in based ---
             if (quest.requirement === 'early_checkin' && currentHour < 9) {
                 const checkIns = localStorage.getItem('dailyCheckIns')
                 if (checkIns) {
                     const checkInData = JSON.parse(checkIns)
-                    const today = new Date().toISOString().split('T')[0]
                     if (checkInData.some((c: { date: string; checked: boolean }) => c.date === today && c.checked)) shouldAutoComplete = true
                 }
             }
@@ -49,10 +88,11 @@ export default function QuestPanel({ compact = false }: QuestPanelProps) {
                 const checkIns = localStorage.getItem('dailyCheckIns')
                 if (checkIns) {
                     const checkInData = JSON.parse(checkIns)
-                    const today = new Date().toISOString().split('T')[0]
                     if (checkInData.some((c: { date: string; checked: boolean }) => c.date === today && c.checked)) shouldAutoComplete = true
                 }
             }
+
+            // --- Mood ---
             if (quest.requirement === 'log_mood') {
                 try {
                     const moodRes = await fetch('/api/moods?days=1')
@@ -60,6 +100,23 @@ export default function QuestPanel({ compact = false }: QuestPanelProps) {
                     if (moodData.success && moodData.data.entries.length > 0) shouldAutoComplete = true
                 } catch {}
             }
+
+            // --- Focus sessions (today) ---
+            if (quest.requirement === 'focus_25min' && todaySessionMinutes >= 25) shouldAutoComplete = true
+            if (quest.requirement === 'focus_60min' && todaySessionMinutes >= 60) shouldAutoComplete = true
+            if (quest.requirement === 'focus_2sessions' && todaySessionCount >= 2) shouldAutoComplete = true
+
+            // --- Habits (today) ---
+            if (quest.requirement === 'habit_water' && habitNames.some(n => n.includes('water'))) shouldAutoComplete = true
+            if (quest.requirement === 'exercise_30min' && habitNames.some(n => n.includes('exercise') || n.includes('workout') || n.includes('gym') || n.includes('walk') || n.includes('sport'))) shouldAutoComplete = true
+
+            // --- Mastery / cumulative quests ---
+            if (quest.requirement === 'focus_sessions_10' && totalFocusSessions >= 10) shouldAutoComplete = true
+            if (quest.requirement === 'focus_300min' && totalFocusMinutes >= 300) shouldAutoComplete = true
+            if (quest.requirement === 'check_in_7days' && streakCount >= 7) shouldAutoComplete = true
+            if (quest.requirement === 'habits_14days' && streakCount >= 14) shouldAutoComplete = true
+            if (quest.requirement === 'streak_30days' && streakCount >= 30) shouldAutoComplete = true
+
             if (shouldAutoComplete) {
                 try { await fetch('/api/quests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'complete', questId: quest.id }) }) } catch {}
             }

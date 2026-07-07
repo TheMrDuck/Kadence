@@ -84,6 +84,11 @@ export default function QuestCard({ quest, onComplete, onDismiss }: QuestCardPro
                     <p className={`text-sm ${quest.isComplete ? 'line-through text-muted-foreground/60' : 'text-foreground'}`}>
                         {quest.title}
                     </p>
+                    {quest.description && (
+                        <p className="text-xs text-muted-foreground/70 mt-0.5 leading-relaxed">
+                            {quest.description}
+                        </p>
+                    )}
                     <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs text-muted-foreground tabular-mono">
                             {quest.progress}/{quest.targetCount}

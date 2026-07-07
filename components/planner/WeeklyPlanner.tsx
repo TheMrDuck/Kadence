@@ -153,8 +153,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     const [plan, setPlan] = useState<WeeklyPlanWithBlocks | null>(initialPlan)
     const [performance, setPerformance] = useState<any>(null)
     const [adaptive, setAdaptive] = useState<any>(null)
+    const [structuredExplanation, setStructuredExplanation] = useState<any>(null)
     const [isGenerating, setIsGenerating] = useState(false)
     const [showWizard, setShowWizard] = useState(false)
+    const [showExplanation, setShowExplanation] = useState(false)
     const [markingComplete, setMarkingComplete] = useState<string | null>(null)
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
@@ -275,6 +277,8 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 }
                 if (data.adaptive) {
                     setAdaptive(data.adaptive)
+                    setStructuredExplanation(data.adaptive.structuredExplanation || null)
+                    setShowExplanation(true)
                 }
             }
         } catch (error) {
@@ -399,6 +403,118 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     {isGenerating ? '⏳ Generating...' : !canGeneratePlan ? '⏹ Past Week' : plan ? '🔄 Regenerate' : '✨ Generate Week'}
                 </button>
             </div>
+
+            {/* Plan Explanation - How the algorithm works */}
+            {plan && structuredExplanation && showExplanation && (
+                <div className="bg-secondary/30 rounded-xl border border-border/50 overflow-hidden">
+                    <button
+                        onClick={() => setShowExplanation(!showExplanation)}
+                        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-secondary/50 transition-colors"
+                    >
+                        <div className="flex items-center gap-2">
+                            <span className="text-lg">🧠</span>
+                            <span className="text-sm font-medium text-foreground">How this plan was built</span>
+                        </div>
+                        <span className="text-muted-foreground text-xs">{showExplanation ? '▲' : '▼'}</span>
+                    </button>
+                    {showExplanation && (
+                        <div className="px-4 pb-4 space-y-3 text-sm">
+                            {/* Summary */}
+                            <p className="text-foreground/80">{structuredExplanation.summary}</p>
+
+                            {/* Time Budget */}
+                            <div className="flex items-start gap-2">
+                                <span className="text-amber-500 mt-0.5">⏰</span>
+                                <div>
+                                    <span className="font-medium text-foreground">Time Budget:</span>
+                                    <span className="text-foreground/70 ml-1">{structuredExplanation.timeBudget.description}</span>
+                                </div>
+                            </div>
+
+                            {/* Schedule Awareness */}
+                            {structuredExplanation.scheduleAwareness.hasClasses && (
+                                <div className="flex items-start gap-2">
+                                    <span className="text-blue-500 mt-0.5">📚</span>
+                                    <div>
+                                        <span className="font-medium text-foreground">Schedule:</span>
+                                        <span className="text-foreground/70 ml-1">{structuredExplanation.scheduleAwareness.description}</span>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Task Priorities */}
+                            <div className="flex items-start gap-2">
+                                <span className="text-primary mt-0.5">🎯</span>
+                                <div>
+                                    <span className="font-medium text-foreground">Top Priority:</span>
+                                    <span className="text-foreground/70 ml-1">{structuredExplanation.taskPriorities.topGoal}</span>
+                                    {structuredExplanation.taskPriorities.reason && (
+                                        <span className="text-foreground/50 ml-1">— {structuredExplanation.taskPriorities.reason}</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Exam Boosts */}
+                            {structuredExplanation.taskPriorities.examBoosts.length > 0 && (
+                                <div className="flex items-start gap-2">
+                                    <span className="text-red-500 mt-0.5">📝</span>
+                                    <div>
+                                        <span className="font-medium text-foreground">Exam Boosts:</span>
+                                        {structuredExplanation.taskPriorities.examBoosts.map((eb: any, i: number) => (
+                                            <span key={i} className="text-foreground/70 ml-1">
+                                                {eb.goal} (exam in {eb.daysUntil} day{eb.daysUntil !== 1 ? 's' : ''}, +{eb.boost} priority){i < structuredExplanation.taskPriorities.examBoosts.length - 1 ? ', ' : ''}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Cognitive Balance */}
+                            <div className="flex items-start gap-2">
+                                <span className="text-emerald-500 mt-0.5">⚖️</span>
+                                <div>
+                                    <span className="font-medium text-foreground">Balance:</span>
+                                    <span className="text-foreground/70 ml-1">{structuredExplanation.cognitiveBalance.description}</span>
+                                    {structuredExplanation.cognitiveBalance.recoveryDays.length > 0 && (
+                                        <span className="text-foreground/50 ml-1">Recovery: {structuredExplanation.cognitiveBalance.recoveryDays.join(', ')}</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Energy Shift */}
+                            {structuredExplanation.energyShift && (
+                                <div className="flex items-start gap-2">
+                                    <span className="text-orange-500 mt-0.5">⚡</span>
+                                    <div>
+                                        <span className="font-medium text-foreground">Adjustment:</span>
+                                        <span className="text-foreground/70 ml-1">{structuredExplanation.energyShift}</span>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Other Adjustments */}
+                            {structuredExplanation.adjustments.length > 0 && (
+                                <div className="flex items-start gap-2">
+                                    <span className="text-muted-foreground mt-0.5">🔧</span>
+                                    <div>
+                                        <span className="font-medium text-foreground">Other Adjustments:</span>
+                                        {structuredExplanation.adjustments.map((adj: string, i: number) => (
+                                            <p key={i} className="text-foreground/50 ml-1 text-xs">{adj}</p>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            <button
+                                onClick={() => setShowExplanation(false)}
+                                className="text-xs text-muted-foreground hover:text-foreground transition-colors mt-2"
+                            >
+                                Hide explanation
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Weekly Stats */}
             {plan && (

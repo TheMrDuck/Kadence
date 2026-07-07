@@ -407,6 +407,7 @@ export async function POST(request: NextRequest) {
                 metrics: adaptivePlan.metrics,
                 adjustments: adaptivePlan.adjustments,
                 explanation: adaptivePlan.explanation,
+                structuredExplanation: adaptivePlan.structuredExplanation,
                 performanceContext: {
                     lastWeekCompletionRate: performance.lastWeekCompletionRate,
                     missedDays: performance.missedDays,

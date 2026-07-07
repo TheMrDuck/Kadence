@@ -88,6 +88,7 @@ export interface AdaptiveWeekPlan {
     metrics: WeekMetrics
     adjustments: PlanAdjustment[]
     explanation: string
+    structuredExplanation: PlanExplanation
 }
 
 /** Week-level metrics */
@@ -107,6 +108,36 @@ export interface PlanAdjustment {
     type: 'reduced_intensity' | 'increased_challenge' | 'minimum_viable' | 'catch_up' | 'maintenance'
     reason: string
     affectedGoals: string[]
+}
+
+/** Structured plan explanation for transparency */
+export interface PlanExplanation {
+    summary: string
+    timeBudget: {
+        intensity: string
+        dailyHours: number
+        weeklyHours: number
+        description: string
+    }
+    scheduleAwareness: {
+        hasClasses: boolean
+        classDays: string[]
+        timeReduced: number
+        description: string
+    }
+    taskPriorities: {
+        topGoal: string
+        reason: string
+        examBoosts: { goal: string; daysUntil: number; boost: number }[]
+    }
+    cognitiveBalance: {
+        heavyDays: number
+        lightDays: number
+        recoveryDays: string[]
+        description: string
+    }
+    adjustments: string[]
+    energyShift?: string
 }
 
 // ============================================================================
@@ -830,6 +861,16 @@ export function generateAdaptivePlan(
     // 6. Generate explanation
     const explanation = generateExplanation(days, metrics, adjustments, burnoutRisk)
 
+    // 7. Generate structured explanation
+    const structuredExplanation = generateStructuredExplanation(
+        days, metrics, adjustments, burnoutRisk,
+        userPreferences.timeAvailable,
+        intensity,
+        scheduleItems,
+        scoredGoals,
+        performance
+    )
+
     return {
         weekStart,
         weekNumber,
@@ -837,7 +878,8 @@ export function generateAdaptivePlan(
         days,
         metrics,
         adjustments,
-        explanation
+        explanation,
+        structuredExplanation
     }
 }
 
@@ -1028,6 +1070,93 @@ function generateExplanation(
     }
 
     return lines.join('\n')
+}
+
+function generateStructuredExplanation(
+    days: AdaptiveDay[],
+    metrics: WeekMetrics,
+    adjustments: PlanAdjustment[],
+    burnoutRisk: 'low' | 'medium' | 'high',
+    userTimeAvailable: 'light' | 'normal' | 'intense',
+    finalIntensity: 'light' | 'normal' | 'intense',
+    scheduleItems: ScheduleItemInput[],
+    scoredGoals: ScoredGoal[],
+    performance: PerformanceContext
+): PlanExplanation {
+    // Time budget
+    const dailyHours = DAILY_STUDY_MINUTES[finalIntensity] / 60
+    const weeklyHours = dailyHours * 7
+    const intensityShifted = userTimeAvailable !== finalIntensity
+    const timeBudgetDesc = intensityShifted
+        ? `You chose ${userTimeAvailable} but we adjusted to ${finalIntensity} based on your energy and burnout risk.`
+        : `Based on your ${finalIntensity} setting, you have ${dailyHours}h of study per day.`
+
+    // Schedule awareness
+    const classDays = [...new Set(scheduleItems.map(s => s.dayOfWeek))]
+    const totalClassMinutes = scheduleItems.reduce((sum, s) => {
+        const [startH, startM] = s.startTime.split(':').map(Number)
+        const [endH, endM] = s.endTime.split(':').map(Number)
+        return sum + ((endH * 60 + endM) - (startH * 60 + startM))
+    }, 0)
+    const scheduleDesc = classDays.length > 0
+        ? `You have classes on ${classDays.join(', ')} totaling ${Math.round(totalClassMinutes / 60)}h. These days have reduced study time.`
+        : 'No classes detected — full study capacity every day.'
+
+    // Task priorities
+    const topGoal = scoredGoals.length > 0 ? scoredGoals[0] : null
+    const examBoosts = scoredGoals
+        .filter(g => g.examBoost && g.examBoost > 0)
+        .map(g => ({
+            goal: g.goal.name,
+            daysUntil: (g.examBoost || 0) === 30 ? 1 : (g.examBoost || 0) === 20 ? 3 : (g.examBoost || 0) === 10 ? 5 : 8,
+            boost: g.examBoost || 0
+        }))
+
+    // Cognitive balance
+    const recoveryDays = days.filter(d => d.isRecoveryDay).map(d => d.dayOfWeek)
+    const balanceDesc = `Heavy days (200+ min): ${metrics.heavyDays}. Light/recovery days: ${metrics.lightDays}. Recovery is built in after heavy days.`
+
+    // Energy shift
+    let energyShift: string | undefined
+    if (intensityShifted) {
+        energyShift = `Intensity adjusted from ${userTimeAvailable} to ${finalIntensity} due to ${burnoutRisk === 'high' ? 'high burnout risk' : performance.energyLevel === 'low' ? 'low energy level' : 'energy considerations'}.`
+    }
+
+    // Adjustments
+    const adjDescriptions = adjustments.map(a => a.reason)
+
+    // Summary
+    const totalStudyMinutes = days.reduce((sum, d) => sum + d.totalMinutes, 0)
+    const summary = `This week has ${dailyHours}h of daily study time, ${metrics.heavyDays} heavy days, and ${recoveryDays.length > 0 ? recoveryDays.join(', ') : 'no'} recovery day${recoveryDays.length !== 1 ? 's' : ''}. Total: ${Math.round(totalStudyMinutes / 60)}h planned.`
+
+    return {
+        summary,
+        timeBudget: {
+            intensity: finalIntensity,
+            dailyHours,
+            weeklyHours,
+            description: timeBudgetDesc
+        },
+        scheduleAwareness: {
+            hasClasses: classDays.length > 0,
+            classDays,
+            timeReduced: totalClassMinutes,
+            description: scheduleDesc
+        },
+        taskPriorities: {
+            topGoal: topGoal?.goal.name || 'No goals',
+            reason: topGoal ? `Scored highest (${Math.round(topGoal.finalWeight)} pts) based on priority, momentum, and deadlines.` : '',
+            examBoosts
+        },
+        cognitiveBalance: {
+            heavyDays: metrics.heavyDays,
+            lightDays: metrics.lightDays,
+            recoveryDays,
+            description: balanceDesc
+        },
+        adjustments: adjDescriptions,
+        energyShift
+    }
 }
 
 // ============================================================================

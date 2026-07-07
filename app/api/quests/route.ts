@@ -7,22 +7,22 @@ export const dynamic = 'force-dynamic'
 
 // Default quest templates
 const DAILY_QUEST_TEMPLATES = [
-    { title: 'Morning Focus', description: 'Complete a 25-minute focus session', type: 'daily', difficulty: 'easy', xpReward: 15, category: 'focus', requirement: 'focus_25min' },
-    { title: 'Deep Work Hour', description: 'Complete a 60-minute focus session', type: 'daily', difficulty: 'hard', xpReward: 40, category: 'focus', requirement: 'focus_60min' },
-    { title: 'Double Down', description: 'Complete two focus sessions today', type: 'daily', difficulty: 'medium', xpReward: 25, category: 'focus', requirement: 'focus_2sessions' },
-    { title: 'Early Bird', description: 'Check in before 9 AM', type: 'daily', difficulty: 'easy', xpReward: 10, category: 'learning', requirement: 'early_checkin' },
-    { title: 'Streak Keeper', description: 'Maintain your check-in streak', type: 'daily', difficulty: 'easy', xpReward: 10, category: 'learning', requirement: 'check_in' },
-    { title: 'Mood Tracker', description: 'Log your mood today', type: 'daily', difficulty: 'easy', xpReward: 5, category: 'health', requirement: 'log_mood' },
-    { title: 'Water Break', description: 'Drink 8 glasses of water', type: 'daily', difficulty: 'easy', xpReward: 10, category: 'health', requirement: 'habit_water' },
-    { title: 'Move Your Body', description: 'Exercise for at least 30 minutes', type: 'daily', difficulty: 'medium', xpReward: 20, category: 'health', requirement: 'exercise_30min' },
+    { title: 'Morning Focus', description: 'Open the Focus page and start a 25-minute timer. Stay focused until it rings — the timer tracks your session automatically.', type: 'daily', difficulty: 'easy', xpReward: 15, category: 'focus', requirement: 'focus_25min' },
+    { title: 'Deep Work Hour', description: 'Start a 60-minute focus session from the Focus page. This is your deep work block — pick one important task and commit to it.', type: 'daily', difficulty: 'hard', xpReward: 40, category: 'focus', requirement: 'focus_60min' },
+    { title: 'Double Down', description: 'Complete two separate focus sessions today. Open the Focus page, finish one session, take a break, then start another.', type: 'daily', difficulty: 'medium', xpReward: 25, category: 'focus', requirement: 'focus_2sessions' },
+    { title: 'Early Bird', description: 'Check in before 9 AM. Open the app and tap the check-in button before 9:00 AM to lock in your streak.', type: 'daily', difficulty: 'easy', xpReward: 10, category: 'learning', requirement: 'early_checkin' },
+    { title: 'Streak Keeper', description: 'Check in today to keep your streak alive. Open the app and tap the check-in button — it only takes a second.', type: 'daily', difficulty: 'easy', xpReward: 10, category: 'learning', requirement: 'check_in' },
+    { title: 'Mood Tracker', description: 'Log how you are feeling today. Go to the mood section and select or describe your current mood — the system will track patterns over time.', type: 'daily', difficulty: 'easy', xpReward: 5, category: 'health', requirement: 'log_mood' },
+    { title: 'Water Break', description: 'Log your water intake today. Open the habits section and mark your water intake as done — aim for 8 glasses throughout the day.', type: 'daily', difficulty: 'easy', xpReward: 10, category: 'health', requirement: 'habit_water' },
+    { title: 'Move Your Body', description: 'Log 30 minutes of exercise in the habits section. Any movement counts — walking, stretching, gym, or sports.', type: 'daily', difficulty: 'medium', xpReward: 20, category: 'health', requirement: 'exercise_30min' },
 ]
 
 const MASTERY_QUEST_TEMPLATES = [
-    { title: 'Week Warrior', description: 'Complete 7 daily check-ins in a row', type: 'mastery', difficulty: 'hard', xpReward: 100, category: 'learning', requirement: 'check_in_7days', targetCount: 7 },
-    { title: 'Focus Master', description: 'Complete 10 focus sessions', type: 'mastery', difficulty: 'medium', xpReward: 50, category: 'focus', requirement: 'focus_sessions_10', targetCount: 10 },
-    { title: 'Marathon Learner', description: 'Accumulate 5 hours of focus time', type: 'mastery', difficulty: 'hard', xpReward: 80, category: 'focus', requirement: 'focus_300min', targetCount: 300 },
-    { title: 'Habit Builder', description: 'Complete your habits for 14 days', type: 'mastery', difficulty: 'hard', xpReward: 75, category: 'learning', requirement: 'habits_14days', targetCount: 14 },
-    { title: 'Consistency King', description: 'Keep a 30-day streak', type: 'mastery', difficulty: 'hard', xpReward: 150, category: 'learning', requirement: 'streak_30days', targetCount: 30 },
+    { title: 'Week Warrior', description: 'Check in every day for 7 days in a row. The system tracks your daily streak — just open the app and check in each day.', type: 'mastery', difficulty: 'hard', xpReward: 100, category: 'learning', requirement: 'check_in_7days', targetCount: 7 },
+    { title: 'Focus Master', description: 'Complete 10 focus sessions total. Start sessions from the Focus page — each completed session counts toward this mastery quest.', type: 'mastery', difficulty: 'medium', xpReward: 50, category: 'focus', requirement: 'focus_sessions_10', targetCount: 10 },
+    { title: 'Marathon Learner', description: 'Accumulate 300 minutes (5 hours) of total focus time. Each focus session adds to your total — the system tracks it automatically.', type: 'mastery', difficulty: 'hard', xpReward: 80, category: 'focus', requirement: 'focus_300min', targetCount: 300 },
+    { title: 'Habit Builder', description: 'Complete your daily habits for 14 days. Mark habits as done each day in the habits section — consistency is the key.', type: 'mastery', difficulty: 'hard', xpReward: 75, category: 'learning', requirement: 'habits_14days', targetCount: 14 },
+    { title: 'Consistency King', description: 'Maintain a 30-day streak. Check in every single day for a month — the system will track and celebrate your consistency.', type: 'mastery', difficulty: 'hard', xpReward: 150, category: 'learning', requirement: 'streak_30days', targetCount: 30 },
 ]
 
 export async function GET(request: NextRequest) {
