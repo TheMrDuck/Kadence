@@ -1,11 +1,5 @@
-const CACHE_NAME = 'learning-os-v7'; // Incremented to force refresh
+const CACHE_NAME = 'learning-os-v9';
 const STATIC_ASSETS = [
-    '/',
-    '/focus',
-    '/goals',
-    '/week',
-    '/stats',
-    '/settings',
     '/manifest.json',
     '/icon-192.png',
     '/icon-512.png',
@@ -13,7 +7,6 @@ const STATIC_ASSETS = [
 
 let reminderInterval = null;
 
-// Install event - cache static assets
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
@@ -24,7 +17,6 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
-// Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((cacheNames) => {
@@ -38,17 +30,16 @@ self.addEventListener('activate', (event) => {
     self.clients.claim();
 });
 
-// Fetch event - serve from cache, fallback to network
 self.addEventListener('fetch', (event) => {
     const request = event.request;
 
     if (request.method !== 'GET') return;
 
-    // Skip non-HTTP(S) requests (like chrome-extension://)
     if (!request.url.startsWith('http://') && !request.url.startsWith('https://')) {
         return;
     }
 
+    // API requests: network only, offline fallback
     if (request.url.includes('/api/')) {
         event.respondWith(
             fetch(request, { redirect: 'follow' }).catch(() => {
@@ -61,18 +52,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Navigation requests: always network, offline fallback to cache
     if (request.mode === 'navigate') {
         event.respondWith(
             fetch(request, { redirect: 'follow' })
-                .then((response) => {
-                    if (response.ok) {
-                        const responseClone = response.clone();
-                        caches.open(CACHE_NAME).then((cache) => {
-                            cache.put(request, responseClone);
-                        });
-                    }
-                    return response;
-                })
                 .catch(() => {
                     return caches.match(request).then((response) => {
                         return response || caches.match('/');
@@ -82,6 +65,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Static assets (JS/CSS chunks, fonts, images): cache-first
     event.respondWith(
         caches.match(request).then((response) => {
             if (response) {
@@ -91,10 +75,7 @@ self.addEventListener('fetch', (event) => {
                 if (response.status === 200) {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {
-                        // Only cache HTTP(S) requests
-                        if (request.url.startsWith('http://') || request.url.startsWith('https://')) {
-                            cache.put(request, responseClone);
-                        }
+                        cache.put(request, responseClone);
                     });
                 }
                 return response;
@@ -105,9 +86,7 @@ self.addEventListener('fetch', (event) => {
     );
 });
 
-// Message handler for scheduled notifications
 self.addEventListener('message', (event) => {
-    // Handle bidirectional communication if ports are provided
     if (event.ports && event.ports[0]) {
         event.ports[0].start();
     }
@@ -163,22 +142,16 @@ function showLocalNotification(title, body, url = '/') {
     });
 }
 
-// Push notifications
 self.addEventListener('push', (event) => {
     if (!event.data) return;
-
     const data = event.data.json();
     showLocalNotification(data.title, data.body, data.url);
 });
 
-// Notification click handler
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-
     if (event.action === 'dismiss') return;
-
     const url = event.notification.data?.url || '/';
-
     event.waitUntil(
         self.clients.matchAll({ type: 'window' }).then((clients) => {
             for (const client of clients) {
