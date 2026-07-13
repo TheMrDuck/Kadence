@@ -486,7 +486,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             </div>
 
             {/* Plan Explanation - How the algorithm works */}
-            {plan && structuredExplanation && (
+            {plan && (
                 <div className="bg-secondary/30 rounded-xl border border-border/50 overflow-hidden">
                     <button
                         onClick={() => setShowExplanation(!showExplanation)}
@@ -501,19 +501,19 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     {showExplanation && (
                         <div className="px-4 pb-4 space-y-3 text-sm">
                             {/* Summary */}
-                            <p className="text-foreground/80">{structuredExplanation.summary}</p>
+                            <p className="text-foreground/80">{structuredExplanation?.summary || `This plan allocates ${plan.days?.length || 0} days with ${plan.days?.filter((d: any) => !d.isRestDay).length || 0} active blocks totaling ${plan.plannedHours ? Math.round(plan.plannedHours * 60) : 0} minutes of study time.`}</p>
 
                             {/* Time Budget */}
                             <div className="flex items-start gap-2">
                                 <span className="text-amber-500 mt-0.5">⏰</span>
                                 <div>
                                     <span className="font-medium text-foreground">Time Budget:</span>
-                                    <span className="text-foreground/70 ml-1">{structuredExplanation.timeBudget.description}</span>
+                                    <span className="text-foreground/70 ml-1">{structuredExplanation?.timeBudget?.description || `${Math.round((plan.plannedHours || 0) * 60)} minutes planned across the week`}</span>
                                 </div>
                             </div>
 
                             {/* Schedule Awareness */}
-                            {structuredExplanation.scheduleAwareness.hasClasses && (
+                            {structuredExplanation?.scheduleAwareness?.hasClasses && (
                                 <div className="flex items-start gap-2">
                                     <span className="text-blue-500 mt-0.5">📚</span>
                                     <div>
@@ -528,15 +528,15 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 <span className="text-primary mt-0.5">🎯</span>
                                 <div>
                                     <span className="font-medium text-foreground">Top Priority:</span>
-                                    <span className="text-foreground/70 ml-1">{structuredExplanation.taskPriorities.topGoal}</span>
-                                    {structuredExplanation.taskPriorities.reason && (
+                                    <span className="text-foreground/70 ml-1">{structuredExplanation?.taskPriorities?.topGoal || 'Tasks distributed across goals'}</span>
+                                    {structuredExplanation?.taskPriorities?.reason && (
                                         <span className="text-foreground/50 ml-1">— {structuredExplanation.taskPriorities.reason}</span>
                                     )}
                                 </div>
                             </div>
 
                             {/* Exam Boosts */}
-                            {structuredExplanation.taskPriorities.examBoosts.length > 0 && (
+                            {(structuredExplanation?.taskPriorities?.examBoosts?.length || 0) > 0 && (
                                 <div className="flex items-start gap-2">
                                     <span className="text-red-500 mt-0.5">📝</span>
                                     <div>
@@ -555,15 +555,15 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 <span className="text-emerald-500 mt-0.5">⚖️</span>
                                 <div>
                                     <span className="font-medium text-foreground">Balance:</span>
-                                    <span className="text-foreground/70 ml-1">{structuredExplanation.cognitiveBalance.description}</span>
-                                    {structuredExplanation.cognitiveBalance.recoveryDays.length > 0 && (
+                                    <span className="text-foreground/70 ml-1">{structuredExplanation?.cognitiveBalance?.description || 'Balanced work and rest days'}</span>
+                                    {(structuredExplanation?.cognitiveBalance?.recoveryDays?.length || 0) > 0 && (
                                         <span className="text-foreground/50 ml-1">Recovery: {structuredExplanation.cognitiveBalance.recoveryDays.join(', ')}</span>
                                     )}
                                 </div>
                             </div>
 
                             {/* Energy Shift */}
-                            {structuredExplanation.energyShift && (
+                            {structuredExplanation?.energyShift && (
                                 <div className="flex items-start gap-2">
                                     <span className="text-orange-500 mt-0.5">⚡</span>
                                     <div>
@@ -574,7 +574,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             )}
 
                             {/* Other Adjustments */}
-                            {structuredExplanation.adjustments.length > 0 && (
+                            {(structuredExplanation?.adjustments?.length || 0) > 0 && (
                                 <div className="flex items-start gap-2">
                                     <span className="text-muted-foreground mt-0.5">🔧</span>
                                     <div>
