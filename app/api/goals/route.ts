@@ -72,6 +72,7 @@ export async function POST(request: NextRequest) {
             data: goal,
         })
     } catch (error) {
+        console.error('[GOALS POST] Error:', error)
         return handleError(error)
     }
 }
