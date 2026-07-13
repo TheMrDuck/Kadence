@@ -81,11 +81,13 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
             if (response.ok) {
                 onSubmit()
             } else {
-                alert('Failed to save goal')
+                const err = await response.json().catch(() => ({ error: 'Unknown error' }))
+                console.error('Goal save failed:', response.status, err)
+                alert(`Failed to save goal: ${err.error || err.details?.[0]?.message || response.status}`)
             }
         } catch (error) {
             console.error('Error saving goal:', error)
-            alert('Failed to save goal')
+            alert(`Network error: ${error instanceof Error ? error.message : 'Failed to connect to server'}`)
         } finally {
             setIsSubmitting(false)
         }
