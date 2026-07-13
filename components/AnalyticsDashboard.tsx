@@ -15,6 +15,7 @@ interface Goal {
     id: string
     name: string
     type: string
+    status: string
     currentStreak: number
     longestStreak: number
 }
@@ -38,6 +39,7 @@ export default function AnalyticsDashboard() {
     const [weekComparison, setWeekComparison] = useState<{ name: string, thisWeek: number, lastWeek: number }[]>([])
     const [bestDayData, setBestDayData] = useState<{ day: string, productivity: number }[]>([])
     const [loading, setLoading] = useState(true)
+    const [hideCompleted, setHideCompleted] = useState(true)
 
     // Date range filter
     const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d')
@@ -101,11 +103,13 @@ export default function AnalyticsDashboard() {
     }, [])
 
     // Calculate goal-specific stats
-    const goalStats = goals.map(goal => ({
-        name: goal.name.length > 15 ? goal.name.substring(0, 15) + '...' : goal.name,
-        streak: goal.currentStreak,
-        fullName: goal.name,
-    }))
+    const goalStats = goals
+        .filter(goal => !hideCompleted || (goal.status !== 'COMPLETED' && goal.status !== 'ARCHIVED'))
+        .map(goal => ({
+            name: goal.name.length > 15 ? goal.name.substring(0, 15) + '...' : goal.name,
+            streak: goal.currentStreak,
+            fullName: goal.name,
+        }))
 
     // Focus time by goal
     const filteredSessions = getFilteredSessions(focusSessions)
@@ -232,7 +236,19 @@ export default function AnalyticsDashboard() {
             {/* Goal Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="glass-card p-6 rounded-xl">
-                    <h2 className="text-lg font-semibold mb-4">🎯 Goal Streaks</h2>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold">🎯 Goal Streaks</h2>
+                        <button
+                            onClick={() => setHideCompleted(!hideCompleted)}
+                            className={`text-xs px-2 py-1 rounded-full transition-colors ${
+                                hideCompleted
+                                    ? 'bg-primary/10 text-primary'
+                                    : 'bg-muted text-muted-foreground'
+                            }`}
+                        >
+                            {hideCompleted ? 'Active only' : 'All goals'}
+                        </button>
+                    </div>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                             {goalStats.length > 0 ? (
