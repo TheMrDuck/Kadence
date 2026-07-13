@@ -40,9 +40,10 @@ const BREAK_ACTIVITIES = [
 
 interface FocusTimerProps {
     initialGoalId?: string | null
+    initialBlockId?: string | null
 }
 
-export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
+export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimerProps = {}) {
     const { addXP, XP_REWARDS } = useXP()
 
     // Timer state — initialized from localStorage if an active session exists
@@ -87,6 +88,15 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         return null
     })
     const [loadingGoals, setLoadingGoals] = useState(true)
+
+    // Block linking (for feedback loop)
+    const [selectedBlockId, setSelectedBlockId] = useState<string | null>(() => {
+        if (initialBlockId) return initialBlockId
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('focusTimerBlockId') || null
+        }
+        return null
+    })
 
     // Session history
     const [sessions, setSessions] = useState<FocusSession[]>([])
@@ -304,6 +314,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                     duration: elapsedMinutes,
                     goalId: selectedGoalId,
                     goalName: selectedGoal?.name,
+                    dailyBlockId: selectedBlockId || null,
                     completed: true,
                 }),
             })
@@ -346,6 +357,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             localStorage.removeItem('focusTimerDuration')
             localStorage.removeItem('focusTimerGoalId')
             localStorage.removeItem('focusTimerGoalName')
+            localStorage.removeItem('focusTimerBlockId')
             localStorage.removeItem('focusTimerIsBreak')
 
             // Play notification sound
@@ -370,6 +382,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 localStorage.setItem('focusTimerDuration', breakDuration.toString())
                 localStorage.setItem('focusTimerGoalId', '')
                 localStorage.setItem('focusTimerGoalName', '')
+                localStorage.setItem('focusTimerBlockId', '')
                 localStorage.setItem('focusTimerIsBreak', 'true')
             } else {
                 // Break complete
@@ -423,6 +436,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             localStorage.setItem('focusTimerDuration', (isBreak ? breakDuration : workDuration).toString())
             localStorage.setItem('focusTimerGoalId', selectedGoalId || '')
             localStorage.setItem('focusTimerGoalName', selectedGoal?.name || '')
+            localStorage.setItem('focusTimerBlockId', selectedBlockId || '')
             localStorage.setItem('focusTimerIsBreak', isBreak.toString())
             // Notify FocusTimerWrapper to re-check
             window.dispatchEvent(new Event('focusTimerStarted'))
@@ -432,6 +446,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             localStorage.removeItem('focusTimerDuration')
             localStorage.removeItem('focusTimerGoalId')
             localStorage.removeItem('focusTimerGoalName')
+            localStorage.removeItem('focusTimerBlockId')
             localStorage.removeItem('focusTimerIsBreak')
         }
         setIsActive(!isActive)
@@ -446,6 +461,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
         localStorage.removeItem('focusTimerDuration')
         localStorage.removeItem('focusTimerGoalId')
         localStorage.removeItem('focusTimerGoalName')
+        localStorage.removeItem('focusTimerBlockId')
         localStorage.removeItem('focusTimerIsBreak')
         window.dispatchEvent(new Event('focusTimerStopped'))
     }

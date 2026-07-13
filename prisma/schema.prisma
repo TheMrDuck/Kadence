@@ -295,6 +295,10 @@ model FocusSession {
   deviceId        String? // Which device started this session
   isActive        Boolean   @default(true) // For tracking active sessions
 
+  // Link to daily block
+  dailyBlockId String?
+  dailyBlock   DailyBlock? @relation(fields: [dailyBlockId], references: [id], onDelete: SetNull)
+
   // Potential for linking to specific Todo/Category later
   tag String? // "Study", "Work", "Code", etc.
 
@@ -609,8 +613,13 @@ model DailyBlock {
 
   // Execution
   isCompleted Boolean   @default(false)
+  isSkipped   Boolean   @default(false)
+  skipReason  String?   // "too_hard", "boring", "tired", "lost_motivation"
   completedAt DateTime?
   notes       String?
+
+  // Focus sessions linked to this block
+  focusSessions FocusSession[]
 
   // Classification
   blockType BlockType @default(PRIMARY)

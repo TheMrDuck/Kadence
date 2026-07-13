@@ -97,6 +97,8 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'Invalid duration' }, { status: 400 })
         }
 
+        const { dailyBlockId } = body
+
         const session = await prisma.focusSession.create({
             data: {
                 userId,
@@ -107,8 +109,42 @@ export async function POST(request: NextRequest) {
                 tag: goalId || (goalName ? goalName : null),
                 note: note || null,
                 isActive: false,
+                dailyBlockId: dailyBlockId || null,
             }
         })
+
+        // If linked to a daily block, update actualMinutes and mark completed
+        if (dailyBlockId) {
+            const block = await prisma.dailyBlock.findUnique({
+                where: { id: dailyBlockId },
+                include: { weeklyPlan: true, goal: true },
+            })
+            if (block && block.goal?.userId === userId) {
+                await prisma.dailyBlock.update({
+                    where: { id: dailyBlockId },
+                    data: {
+                        actualMinutes: duration,
+                        isCompleted: true,
+                        completedAt: new Date(),
+                        completedDayOfWeek: new Date().toLocaleDateString('en-US', { weekday: 'long' }),
+                    },
+                })
+
+                // Recalculate weekly plan actualHours
+                if (block.weeklyPlan) {
+                    const allBlocks = await prisma.dailyBlock.findMany({
+                        where: { weeklyPlanId: block.weeklyPlanId },
+                    })
+                    const completedMinutes = allBlocks
+                        .map(b => b.id === dailyBlockId ? duration : (b.actualMinutes || 0))
+                        .reduce((sum, m) => sum + m, 0)
+                    await prisma.weeklyPlan.update({
+                        where: { id: block.weeklyPlanId },
+                        data: { actualHours: completedMinutes / 60 },
+                    })
+                }
+            }
+        }
 
         // If linked to a goal, update the goal's lastWorkedAt and increment streak
         if (goalId) {

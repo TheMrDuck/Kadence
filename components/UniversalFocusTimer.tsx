@@ -8,6 +8,7 @@ const TIMER_START_KEY = 'focusTimerStartTime'
 const TIMER_DURATION_KEY = 'focusTimerDuration'
 const TIMER_GOAL_ID_KEY = 'focusTimerGoalId'
 const TIMER_GOAL_NAME_KEY = 'focusTimerGoalName'
+const TIMER_BLOCK_ID_KEY = 'focusTimerBlockId'
 const TIMER_IS_BREAK_KEY = 'focusTimerIsBreak'
 
 interface UniversalFocusTimerProps {
@@ -60,6 +61,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                         localStorage.removeItem(TIMER_DURATION_KEY)
                         localStorage.removeItem(TIMER_GOAL_ID_KEY)
                         localStorage.removeItem(TIMER_GOAL_NAME_KEY)
+                        localStorage.removeItem(TIMER_BLOCK_ID_KEY)
                         localStorage.removeItem(TIMER_IS_BREAK_KEY)
                         window.dispatchEvent(new Event('focusTimerStopped'))
                         return 0
@@ -98,6 +100,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         localStorage.removeItem(TIMER_DURATION_KEY)
         localStorage.removeItem(TIMER_GOAL_ID_KEY)
         localStorage.removeItem(TIMER_GOAL_NAME_KEY)
+        localStorage.removeItem(TIMER_BLOCK_ID_KEY)
         localStorage.removeItem(TIMER_IS_BREAK_KEY)
         window.dispatchEvent(new Event('focusTimerStopped'))
         onClose?.()
@@ -107,6 +110,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
         const storedGoalId = localStorage.getItem(TIMER_GOAL_ID_KEY)
         const storedGoalName = localStorage.getItem(TIMER_GOAL_NAME_KEY)
+        const storedBlockId = localStorage.getItem(TIMER_BLOCK_ID_KEY)
         if (!storedDuration) {
             handleReset()
             return
@@ -127,6 +131,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                         duration: elapsedMinutes,
                         goalId: storedGoalId || null,
                         goalName: storedGoalName || null,
+                        dailyBlockId: storedBlockId || null,
                         completed: false,
                     }),
                 })

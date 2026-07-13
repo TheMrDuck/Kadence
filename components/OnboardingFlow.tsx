@@ -29,7 +29,7 @@ const ONBOARDING_STEPS: OnboardingStep[] = [
     {
         target: '[data-onboarding="focus-timer"]',
         title: 'Focus Timer',
-        content: 'Start a Pomodoro session to stay focused. Link it to a goal to track your productive time.',
+        content: 'Tap a block to start the Focus Timer — it learns your pace and adapts your plan. Skip a block? Tell us why and we\'ll adjust. The more you use the timer, the smarter your schedule gets.',
         position: 'bottom',
         icon: '⏱️',
     },

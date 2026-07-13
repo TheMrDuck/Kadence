@@ -10,6 +10,7 @@ import ParchmentWrapper from '@/components/ParchmentWrapper'
 function FocusContent() {
     const searchParams = useSearchParams()
     const goalId = searchParams.get('goalId')
+    const blockId = searchParams.get('blockId')
 
     return (
         <div className="max-w-2xl mx-auto space-y-6">
@@ -32,7 +33,7 @@ function FocusContent() {
 
             {/* Timer */}
             <div className="section-card p-6 overflow-hidden">
-                <FocusTimer initialGoalId={goalId} />
+                <FocusTimer initialGoalId={goalId} initialBlockId={blockId} />
             </div>
         </div>
     )

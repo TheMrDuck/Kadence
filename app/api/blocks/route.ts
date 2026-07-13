@@ -76,12 +76,12 @@ export async function GET(request: NextRequest) {
     }
 }
 
-// PATCH - Mark a block as completed
+// PATCH - Mark a block as completed or skipped
 export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const data = await request.json()
-        const { blockId, isCompleted, actualMinutes } = data
+        const { blockId, isCompleted, actualMinutes, isSkipped, skipReason } = data
 
         if (!blockId) {
             return NextResponse.json(
@@ -114,15 +114,17 @@ export async function PATCH(request: NextRequest) {
             )
         }
 
-        // Update block completion status
+        // Update block completion or skip status
         const todayDayOfWeek = new Date().toLocaleDateString('en-US', { weekday: 'long' })
         const updatedBlock = await prisma.dailyBlock.update({
             where: { id: blockId },
             data: {
-                isCompleted: isCompleted ?? true,
-                actualMinutes: actualMinutes ?? block.plannedMinutes,
-                completedAt: isCompleted ? new Date() : null,
-                completedDayOfWeek: isCompleted ? todayDayOfWeek : null,
+                isCompleted: isSkipped ? false : (isCompleted ?? true),
+                isSkipped: isSkipped ?? false,
+                skipReason: isSkipped ? (skipReason || null) : null,
+                actualMinutes: isSkipped ? null : (actualMinutes ?? block.plannedMinutes),
+                completedAt: (isCompleted || isSkipped) ? new Date() : null,
+                completedDayOfWeek: (isCompleted || isSkipped) ? todayDayOfWeek : null,
             },
         })
 

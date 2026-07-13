@@ -48,9 +48,10 @@ interface SortableBlockProps {
     hoveredBlock: string | null
     markingComplete: string | null
     onComplete: (id: string) => void
+    onSkip: (id: string) => void
 }
 
-function SortableBlock({ block, hoveredBlock, markingComplete, onComplete }: SortableBlockProps) {
+function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSkip }: SortableBlockProps) {
     const {
         attributes,
         listeners,
@@ -122,26 +123,38 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete }: Sor
                     <span className="text-xs" aria-hidden="true">
                         {BLOCK_TYPE_STYLES[block.blockType || 'SECONDARY']?.icon || '📌'}
                     </span>
-                    {!block.isCompleted && (
-                        <button
-                            onClick={() => onComplete(block.id)}
-                            disabled={markingComplete === block.id}
-                            aria-label={`Mark ${block.goal?.name || 'Task'} as complete`}
-                            className={`p-1 rounded transition-all shrink-0 focus:outline-none focus:ring-2 focus:ring-primary
-                                ${hoveredBlock === block.id 
-                                    ? 'bg-primary/20 text-emerald-400' 
-                                    : 'text-muted-foreground'
-                                }`}
-                        >
-                            {markingComplete === block.id ? (
-                                <span className="animate-spin" aria-label="Completing">⏳</span>
-                            ) : (
-                                <span className="text-lg" aria-hidden="true">○</span>
-                            )}
-                        </button>
+                    {!block.isCompleted && !block.isSkipped && (
+                        <>
+                            <button
+                                onClick={() => onComplete(block.id)}
+                                disabled={markingComplete === block.id}
+                                aria-label={`Mark ${block.goal?.name || 'Task'} as complete`}
+                                className={`p-1 rounded transition-all shrink-0 focus:outline-none focus:ring-2 focus:ring-primary
+                                    ${hoveredBlock === block.id 
+                                        ? 'bg-primary/20 text-emerald-400' 
+                                        : 'text-muted-foreground'
+                                    }`}
+                            >
+                                {markingComplete === block.id ? (
+                                    <span className="animate-spin" aria-label="Completing">⏳</span>
+                                ) : (
+                                    <span className="text-lg" aria-hidden="true">○</span>
+                                )}
+                            </button>
+                            <button
+                                onClick={() => onSkip(block.id)}
+                                aria-label={`Skip ${block.goal?.name || 'Task'}`}
+                                className="p-1 rounded transition-all shrink-0 text-muted-foreground hover:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                            >
+                                <span className="text-xs" aria-hidden="true">⏭</span>
+                            </button>
+                        </>
                     )}
                     {block.isCompleted && (
                         <span className="text-emerald-400 text-lg" aria-label="Completed">✓</span>
+                    )}
+                    {block.isSkipped && (
+                        <span className="text-amber-400 text-xs" aria-label={`Skipped: ${block.skipReason}`}>⏭</span>
                     )}
                 </div>
             </div>
@@ -161,6 +174,14 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
     const { addXP, celebrateLevelUp, XP_REWARDS, levelInfo } = useXP()
+
+    // Time prompt modal state
+    const [completingBlock, setCompletingBlock] = useState<string | null>(null)
+    const [customMinutes, setCustomMinutes] = useState<string>('')
+    const [showCustomTime, setShowCustomTime] = useState(false)
+
+    // Skip picker state
+    const [skippingBlock, setSkippingBlock] = useState<string | null>(null)
     
     const currentWeekStart = weekStart || new Date().toISOString().split('T')[0]
     
@@ -297,8 +318,9 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         fetchPlan()
     }, [weekStart, fetchPlan])
 
-    const handleCompleteBlock = async (blockId: string) => {
+    const handleCompleteBlock = async (blockId: string, actualMinutes?: number) => {
         setMarkingComplete(blockId)
+        setCompletingBlock(null)
         const block = plan?.days?.find(b => b.id === blockId)
         
         try {
@@ -308,7 +330,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 return {
                     ...prev,
                     days: prev.days?.map(b =>
-                        b.id === blockId ? { ...b, isCompleted: true } : b
+                        b.id === blockId ? { ...b, isCompleted: true, actualMinutes: actualMinutes || b.plannedMinutes } : b
                     ) || [],
                 }
             })
@@ -338,7 +360,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             const response = await fetch('/api/blocks', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ blockId, isCompleted: true }),
+                body: JSON.stringify({ blockId, isCompleted: true, actualMinutes: actualMinutes || block?.plannedMinutes }),
             })
 
             if (!response.ok) {
@@ -351,6 +373,61 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         } finally {
             setMarkingComplete(null)
         }
+    }
+
+    const handleSkipBlock = async (blockId: string, skipReason: string) => {
+        setSkippingBlock(null)
+        const block = plan?.days?.find(b => b.id === blockId)
+
+        try {
+            // Optimistic update
+            setPlan(prev => {
+                if (!prev) return prev
+                return {
+                    ...prev,
+                    days: prev.days?.map(b =>
+                        b.id === blockId ? { ...b, isSkipped: true, skipReason } : b
+                    ) || [],
+                }
+            })
+
+            // Use blocks API for skip
+            const response = await fetch('/api/blocks', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ blockId, isSkipped: true, skipReason }),
+            })
+
+            if (!response.ok) {
+                await fetchPlan()
+            }
+        } catch (error) {
+            console.error('Error skipping block:', error)
+            await fetchPlan()
+        }
+    }
+
+    const openTimePrompt = (blockId: string) => {
+        const block = plan?.days?.find(b => b.id === blockId)
+        if (block) {
+            setCompletingBlock(blockId)
+            setCustomMinutes(block.plannedMinutes.toString())
+            setShowCustomTime(false)
+        }
+    }
+
+    const confirmComplete = () => {
+        if (!completingBlock) return
+        const block = plan?.days?.find(b => b.id === completingBlock)
+        const minutes = showCustomTime ? parseInt(customMinutes) : (block?.plannedMinutes || 25)
+        if (minutes > 0 && minutes <= 480) {
+            handleCompleteBlock(completingBlock, minutes)
+        }
+    }
+
+    const confirmCompleteWithMinutes = (minutes: number) => {
+        if (!completingBlock) return
+        handleCompleteBlock(completingBlock, minutes)
     }
 
     // Group blocks by day
@@ -748,7 +825,8 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                             block={block}
                                                             hoveredBlock={hoveredBlock}
                                                             markingComplete={markingComplete}
-                                                            onComplete={handleCompleteBlock}
+                                                            onComplete={openTimePrompt}
+                                                            onSkip={(id) => setSkippingBlock(id)}
                                                         />
                                                     </div>
                                                 ))
@@ -776,6 +854,102 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                         })}
                     </div>
                 </DndContext>
+            )}
+
+            {/* Time Prompt Modal */}
+            {completingBlock && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setCompletingBlock(null)}>
+                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-sm font-medium text-foreground mb-3">How long did you spend?</h3>
+                        {(() => {
+                            const block = plan?.days?.find(b => b.id === completingBlock)
+                            return block ? (
+                                <p className="text-xs text-muted-foreground mb-3">{block.goal?.name || 'Task'} — planned {block.plannedMinutes} min</p>
+                            ) : null
+                        })()}
+                        <div className="flex flex-wrap gap-2 mb-3">
+                            {(() => {
+                                const block = plan?.days?.find(b => b.id === completingBlock)
+                                const planned = block?.plannedMinutes || 25
+                                return [25, 50, 75].map(mins => (
+                                    <button
+                                        key={mins}
+                                        onClick={() => { setCustomMinutes(mins.toString()); setShowCustomTime(false); confirmCompleteWithMinutes(mins) }}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${mins === planned ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}
+                                    >
+                                        {mins} min
+                                    </button>
+                                ))
+                            })()}
+                            <button
+                                onClick={() => setShowCustomTime(true)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${showCustomTime ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}
+                            >
+                                Custom
+                            </button>
+                        </div>
+                        {showCustomTime && (
+                            <div className="flex items-center gap-2 mb-3">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    max="480"
+                                    value={customMinutes}
+                                    onChange={(e) => setCustomMinutes(e.target.value)}
+                                    className="flex-1 px-3 py-1.5 rounded-lg bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                    placeholder="Minutes"
+                                    autoFocus
+                                />
+                                <span className="text-xs text-muted-foreground">min</span>
+                            </div>
+                        )}
+                        <div className="flex justify-end gap-2">
+                            <button
+                                onClick={() => setCompletingBlock(null)}
+                                className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmComplete}
+                                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                            >
+                                Done
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Skip Picker */}
+            {skippingBlock && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setSkippingBlock(null)}>
+                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-sm font-medium text-foreground mb-3">Why are you skipping?</h3>
+                        {(() => {
+                            const block = plan?.days?.find(b => b.id === skippingBlock)
+                            return block ? (
+                                <p className="text-xs text-muted-foreground mb-3">{block.goal?.name || 'Task'}</p>
+                            ) : null
+                        })()}
+                        <div className="flex flex-wrap gap-2">
+                            {[
+                                { value: 'too_hard', label: 'Too hard' },
+                                { value: 'boring', label: 'Boring' },
+                                { value: 'tired', label: 'Tired' },
+                                { value: 'lost_motivation', label: 'Lost motivation' },
+                            ].map(reason => (
+                                <button
+                                    key={reason.value}
+                                    onClick={() => handleSkipBlock(skippingBlock, reason.value)}
+                                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-muted hover:bg-amber-500/20 hover:text-amber-400 transition-colors"
+                                >
+                                    {reason.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     )
