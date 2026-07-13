@@ -49,15 +49,21 @@ export async function POST(request: NextRequest) {
             )
         }
 
-        const { title, description, category, priority, deadline } = parsed.data
+        const { name, description, category, type, cognitiveLoad, progressType, targetValue, estimatedMinutes, totalModules, preferredDays, isDynamic, deadline } = parsed.data
 
         const goal = await createGoal({
             userId,
-            name: title,
-            description,
-            category,
-            type: 'CORE',
-            cognitiveLoad: 'LIGHT',
+            name,
+            description: description || '',
+            category: category || '',
+            type: type || 'SATELLITE',
+            cognitiveLoad: cognitiveLoad || 'MEDIUM',
+            progressType: progressType || 'COMPLETION',
+            targetValue: targetValue ?? undefined,
+            estimatedMinutes: estimatedMinutes || 60,
+            totalModules: totalModules || 0,
+            preferredDays: preferredDays || [],
+            isDynamic: isDynamic ?? true,
             deadline: deadline ? new Date(deadline) : undefined,
         })
 

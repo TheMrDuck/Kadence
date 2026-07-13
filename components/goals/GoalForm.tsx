@@ -94,7 +94,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
     return (
         <Portal>
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto journal-card-sketch journal-paper-shadow scrollbar-ink relative paper-grain">
+            <div className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden journal-paper-shadow scrollbar-ink relative paper-grain">
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold text-foreground">
