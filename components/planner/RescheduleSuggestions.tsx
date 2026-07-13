@@ -1,0 +1,165 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Clock, ArrowRight, AlertTriangle, Coffee, Shuffle, TrendingDown, TrendingUp } from 'lucide-react'
+import { toast } from 'sonner'
+
+interface RescheduleSuggestion {
+    type: 'reduce_time' | 'increase_time' | 'break_down' | 'move_to_lighter_day' | 'add_recovery'
+    goalId: string
+    goalName: string
+    reason: string
+    currentMinutes: number
+    suggestedMinutes?: number
+    targetDay?: string
+    priority: 'high' | 'medium' | 'low'
+}
+
+export default function RescheduleSuggestions() {
+    const [suggestions, setSuggestions] = useState<RescheduleSuggestion[]>([])
+    const [loading, setLoading] = useState(true)
+    const [applying, setApplying] = useState<string | null>(null)
+
+    useEffect(() => {
+        fetch('/api/reschedule-suggestions')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    setSuggestions(data.data)
+                }
+            })
+            .finally(() => setLoading(false))
+    }, [])
+
+    const handleApply = async (suggestion: RescheduleSuggestion) => {
+        setApplying(suggestion.goalId)
+        try {
+            // For now, just show a toast - full implementation would modify the plan
+            toast.success(`Suggestion noted: ${suggestion.type.replace(/_/g, ' ')}`, {
+                description: suggestion.reason,
+            })
+            // Remove the applied suggestion
+            setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+        } finally {
+            setApplying(null)
+        }
+    }
+
+    const handleDismiss = (suggestion: RescheduleSuggestion) => {
+        setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+    }
+
+    if (loading) {
+        return (
+            <div className="section-card p-4 animate-pulse">
+                <div className="h-4 bg-muted rounded w-1/3 mb-3"></div>
+                <div className="space-y-2">
+                    <div className="h-3 bg-muted rounded w-full"></div>
+                    <div className="h-3 bg-muted rounded w-2/3"></div>
+                </div>
+            </div>
+        )
+    }
+
+    if (suggestions.length === 0) {
+        return null
+    }
+
+    const getTypeIcon = (type: string) => {
+        switch (type) {
+            case 'reduce_time': return <TrendingDown size={16} className="text-emerald-500" />
+            case 'increase_time': return <TrendingUp size={16} className="text-amber-500" />
+            case 'break_down': return <AlertTriangle size={16} className="text-red-500" />
+            case 'move_to_lighter_day': return <Shuffle size={16} className="text-blue-500" />
+            case 'add_recovery': return <Coffee size={16} className="text-purple-500" />
+            default: return <Clock size={16} className="text-muted-foreground" />
+        }
+    }
+
+    const getTypeLabel = (type: string) => {
+        switch (type) {
+            case 'reduce_time': return 'Reduce Time'
+            case 'increase_time': return 'Increase Time'
+            case 'break_down': return 'Break Down'
+            case 'move_to_lighter_day': return 'Reschedule'
+            case 'add_recovery': return 'Add Recovery'
+            default: return type
+        }
+    }
+
+    return (
+        <div className="section-card p-4">
+            <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-medium text-foreground">Smart Suggestions</h3>
+                <span className="text-xs text-muted-foreground">{suggestions.length} suggestions</span>
+            </div>
+
+            <div className="space-y-2">
+                {suggestions.map((suggestion, index) => (
+                    <div
+                        key={`${suggestion.goalId}-${suggestion.type}-${index}`}
+                        className={`p-3 rounded-lg border transition-all ${
+                            suggestion.priority === 'high'
+                                ? 'bg-red-500/5 border-red-500/20'
+                                : suggestion.priority === 'medium'
+                                    ? 'bg-amber-500/5 border-amber-500/20'
+                                    : 'bg-muted/30 border-border/50'
+                        }`}
+                    >
+                        <div className="flex items-start gap-3">
+                            <div className="mt-0.5">
+                                {getTypeIcon(suggestion.type)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <span className="text-sm font-medium text-foreground">{suggestion.goalName}</span>
+                                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                                        suggestion.priority === 'high'
+                                            ? 'bg-red-500/10 text-red-500'
+                                            : suggestion.priority === 'medium'
+                                                ? 'bg-amber-500/10 text-amber-500'
+                                                : 'bg-muted text-muted-foreground'
+                                    }`}>
+                                        {getTypeLabel(suggestion.type)}
+                                    </span>
+                                </div>
+                                <p className="text-xs text-muted-foreground mb-2">{suggestion.reason}</p>
+
+                                {/* Action details */}
+                                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                    {suggestion.suggestedMinutes && (
+                                        <span className="flex items-center gap-1">
+                                            {suggestion.currentMinutes}m → <span className="font-medium text-foreground">{suggestion.suggestedMinutes}m</span>
+                                        </span>
+                                    )}
+                                    {suggestion.targetDay && (
+                                        <span className="flex items-center gap-1">
+                                            Move to <span className="font-medium text-foreground">{suggestion.targetDay}</span>
+                                        </span>
+                                    )}
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex items-center gap-2 mt-2">
+                                    <button
+                                        onClick={() => handleApply(suggestion)}
+                                        disabled={applying === suggestion.goalId}
+                                        className="px-3 py-1 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                    >
+                                        {applying === suggestion.goalId ? 'Applying...' : 'Apply'}
+                                    </button>
+                                    <button
+                                        onClick={() => handleDismiss(suggestion)}
+                                        className="px-3 py-1 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                                    >
+                                        Dismiss
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}

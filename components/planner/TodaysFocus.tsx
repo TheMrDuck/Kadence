@@ -23,8 +23,11 @@ interface DailyBlock {
     id: string
     goalId: string | null
     plannedMinutes: number
+    actualMinutes?: number | null
     blockType: string
     isCompleted: boolean
+    isSkipped?: boolean
+    skipReason?: string | null
     goal?: {
         id: string
         name: string
@@ -56,6 +59,14 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     const [completingSubGoal, setCompletingSubGoal] = useState<string | null>(null)
     const [expandedBlocks, setExpandedBlocks] = useState<Set<string>>(new Set())
     const [isSyncing, setIsSyncing] = useState(false)
+
+    // Time prompt modal state
+    const [completingBlock, setCompletingBlock] = useState<string | null>(null)
+    const [customMinutes, setCustomMinutes] = useState<string>('')
+    const [showCustomTime, setShowCustomTime] = useState(false)
+
+    // Skip picker state
+    const [skippingBlock, setSkippingBlock] = useState<string | null>(null)
 
     // Auto-expand blocks that have subtasks on mount
     useEffect(() => {
@@ -114,19 +125,20 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
         })
     }
 
-    const handleComplete = async (blockId: string) => {
+    const handleComplete = async (blockId: string, actualMinutes?: number) => {
         setCompleting(blockId)
+        setCompletingBlock(null)
         setIsSyncing(true)
         try {
             // Optimistic update
             setBlocks(prev =>
-                prev.map(b => b.id === blockId ? { ...b, isCompleted: true } : b)
+                prev.map(b => b.id === blockId ? { ...b, isCompleted: true, actualMinutes: actualMinutes || b.plannedMinutes } : b)
             )
 
             const response = await fetch('/api/blocks', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ blockId, isCompleted: true }),
+                body: JSON.stringify({ blockId, isCompleted: true, actualMinutes: actualMinutes }),
             })
 
             if (!response.ok) {
@@ -271,6 +283,55 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
         }
     }
 
+    const handleSkip = async (blockId: string, skipReason: string) => {
+        setSkippingBlock(null)
+        setIsSyncing(true)
+        try {
+            setBlocks(prev =>
+                prev.map(b => b.id === blockId ? { ...b, isSkipped: true, skipReason } : b)
+            )
+
+            const response = await fetch('/api/blocks', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ blockId, isSkipped: true, skipReason }),
+            })
+
+            if (!response.ok) {
+                await fetchBlocks()
+                toast.error('Failed to skip block')
+            }
+        } catch (error) {
+            console.error('Error skipping block:', error)
+            await fetchBlocks()
+        } finally {
+            setIsSyncing(false)
+        }
+    }
+
+    const openTimePrompt = (blockId: string) => {
+        const block = blocks.find(b => b.id === blockId)
+        if (block) {
+            setCompletingBlock(blockId)
+            setCustomMinutes(block.plannedMinutes.toString())
+            setShowCustomTime(false)
+        }
+    }
+
+    const confirmComplete = () => {
+        if (!completingBlock) return
+        const block = blocks.find(b => b.id === completingBlock)
+        const minutes = showCustomTime ? parseInt(customMinutes) : (block?.plannedMinutes || 25)
+        if (minutes > 0 && minutes <= 480) {
+            handleComplete(completingBlock, minutes)
+        }
+    }
+
+    const confirmCompleteWithMinutes = (minutes: number) => {
+        if (!completingBlock) return
+        handleComplete(completingBlock, minutes)
+    }
+
     return (
         <div>
             {/* Progress Bar */}
@@ -354,7 +415,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                             <div className="flex items-center gap-1">
                                                 {block.goal && (
                                                     <Link
-                                                        href={`/focus?goalId=${block.goalId}`}
+                                                        href={`/focus?goalId=${block.goalId}&blockId=${block.id}`}
                                                         className="text-muted-foreground/50 hover:text-primary transition-colors p-1 opacity-0 group-hover:opacity-100"
                                                         title="Start focus session"
                                                     >
@@ -362,18 +423,27 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                     </Link>
                                                 )}
                                                 {!hasSubGoals && (
-                                                    <button
-                                                        onClick={() => handleComplete(block.id)}
-                                                        disabled={completing === block.id}
-                                                        className="text-muted-foreground/50 hover:text-emerald-500 transition-colors p-1 opacity-50 group-hover:opacity-100"
-                                                        title="Mark as complete"
-                                                    >
-                                                        {completing === block.id ? (
-                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/></circle></svg>
-                                                        ) : (
-                                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5"/></svg>
-                                                        )}
-                                                    </button>
+                                                    <>
+                                                        <button
+                                                            onClick={() => openTimePrompt(block.id)}
+                                                            disabled={completing === block.id}
+                                                            className="text-muted-foreground/50 hover:text-emerald-500 transition-colors p-1 opacity-50 group-hover:opacity-100"
+                                                            title="Mark as complete"
+                                                        >
+                                                            {completing === block.id ? (
+                                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/></circle></svg>
+                                                            ) : (
+                                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5"/></svg>
+                                                            )}
+                                                        </button>
+                                                        <button
+                                                            onClick={() => setSkippingBlock(block.id)}
+                                                            className="text-muted-foreground/50 hover:text-amber-500 transition-colors p-1 opacity-0 group-hover:opacity-100"
+                                                            title="Skip block"
+                                                        >
+                                                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 7L3 11V3Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/><line x1="11" y1="3" x2="11" y2="11" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>
+                                                        </button>
+                                                    </>
                                                 )}
                                             </div>
                                         )}
@@ -444,6 +514,102 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 <div className="mt-5 text-center py-4 bg-primary/5 rounded-md border border-primary/20">
                     <p className="font-serif text-foreground">All done for today.</p>
                     <p className="text-muted-foreground text-sm mt-0.5">Rest and recharge.</p>
+                </div>
+            )}
+
+            {/* Time Prompt Modal */}
+            {completingBlock && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setCompletingBlock(null)}>
+                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-sm font-medium text-foreground mb-3">How long did you spend?</h3>
+                        {(() => {
+                            const block = blocks.find(b => b.id === completingBlock)
+                            return block ? (
+                                <p className="text-xs text-muted-foreground mb-3">{block.goal?.name || 'Task'} — planned {block.plannedMinutes} min</p>
+                            ) : null
+                        })()}
+                        <div className="flex flex-wrap gap-2 mb-3">
+                            {(() => {
+                                const block = blocks.find(b => b.id === completingBlock)
+                                const planned = block?.plannedMinutes || 25
+                                return [25, 50, 75].map(mins => (
+                                    <button
+                                        key={mins}
+                                        onClick={() => { setCustomMinutes(mins.toString()); setShowCustomTime(false); confirmCompleteWithMinutes(mins) }}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${mins === planned ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}
+                                    >
+                                        {mins} min
+                                    </button>
+                                ))
+                            })()}
+                            <button
+                                onClick={() => setShowCustomTime(true)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${showCustomTime ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}
+                            >
+                                Custom
+                            </button>
+                        </div>
+                        {showCustomTime && (
+                            <div className="flex items-center gap-2 mb-3">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    max="480"
+                                    value={customMinutes}
+                                    onChange={(e) => setCustomMinutes(e.target.value)}
+                                    className="flex-1 px-3 py-1.5 rounded-lg bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                    placeholder="Minutes"
+                                    autoFocus
+                                />
+                                <span className="text-xs text-muted-foreground">min</span>
+                            </div>
+                        )}
+                        <div className="flex justify-end gap-2">
+                            <button
+                                onClick={() => setCompletingBlock(null)}
+                                className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmComplete}
+                                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                            >
+                                Done
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Skip Picker */}
+            {skippingBlock && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setSkippingBlock(null)}>
+                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-sm font-medium text-foreground mb-3">Why are you skipping?</h3>
+                        {(() => {
+                            const block = blocks.find(b => b.id === skippingBlock)
+                            return block ? (
+                                <p className="text-xs text-muted-foreground mb-3">{block.goal?.name || 'Task'}</p>
+                            ) : null
+                        })()}
+                        <div className="flex flex-wrap gap-2">
+                            {[
+                                { value: 'too_hard', label: 'Too hard' },
+                                { value: 'boring', label: 'Boring' },
+                                { value: 'tired', label: 'Tired' },
+                                { value: 'lost_motivation', label: 'Lost motivation' },
+                            ].map(reason => (
+                                <button
+                                    key={reason.value}
+                                    onClick={() => handleSkip(skippingBlock, reason.value)}
+                                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-muted hover:bg-amber-500/20 hover:text-amber-400 transition-colors"
+                                >
+                                    {reason.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

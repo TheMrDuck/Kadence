@@ -16,6 +16,8 @@ import TodoListSection from '@/components/TodoListSection'
 import LearningOSNav from '@/components/LearningOSNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
 import ProgressInsights from '@/components/planner/ProgressInsights'
+import VelocityInsights from '@/components/planner/VelocityInsights'
+import RescheduleSuggestions from '@/components/planner/RescheduleSuggestions'
 import Link from 'next/link'
 import { ReorderProvider } from '@/components/ReorderProvider'
 import SectionWrapper from '@/components/SectionWrapper'
@@ -140,6 +142,20 @@ export default async function Home() {
                 <HiddenSectionFilter id="progress-insights">
                     <SectionWrapper title="Progress Insights" id="progress-insights">
                         <ProgressInsights />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                {/* Velocity Insights */}
+                <HiddenSectionFilter id="velocity-insights">
+                    <SectionWrapper title="Learning Velocity" id="velocity-insights">
+                        <VelocityInsights />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                {/* Smart Reschedule Suggestions */}
+                <HiddenSectionFilter id="reschedule-suggestions">
+                    <SectionWrapper title="Smart Suggestions" id="reschedule-suggestions">
+                        <RescheduleSuggestions />
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
