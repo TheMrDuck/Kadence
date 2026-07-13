@@ -45,12 +45,36 @@ interface FocusTimerProps {
 export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
     const { addXP, XP_REWARDS } = useXP()
 
-    // Timer state
-    const [timeLeft, setTimeLeft] = useState(25 * 60)
+    // Timer state — initialized from localStorage if an active session exists
+    const [timeLeft, setTimeLeft] = useState(() => {
+        if (typeof window === 'undefined') return 25 * 60
+        const storedStart = localStorage.getItem('focusTimerStartTime')
+        const storedDuration = localStorage.getItem('focusTimerDuration')
+        if (storedStart && storedDuration) {
+            const elapsed = Math.floor((Date.now() - parseInt(storedStart)) / 1000)
+            const total = parseInt(storedDuration) * 60
+            const remaining = Math.max(0, total - elapsed)
+            if (remaining > 0) return remaining
+        }
+        return 25 * 60
+    })
     const [workDuration, setWorkDuration] = useState(25)
     const [breakDuration, setBreakDuration] = useState(5)
-    const [isActive, setIsActive] = useState(false)
-    const [isBreak, setIsBreak] = useState(false)
+    const [isActive, setIsActive] = useState(() => {
+        if (typeof window === 'undefined') return false
+        const storedStart = localStorage.getItem('focusTimerStartTime')
+        const storedDuration = localStorage.getItem('focusTimerDuration')
+        if (storedStart && storedDuration) {
+            const elapsed = Math.floor((Date.now() - parseInt(storedStart)) / 1000)
+            const total = parseInt(storedDuration) * 60
+            return elapsed < total
+        }
+        return false
+    })
+    const [isBreak, setIsBreak] = useState(() => {
+        if (typeof window === 'undefined') return false
+        return localStorage.getItem('focusTimerIsBreak') === 'true'
+    })
     const timerRef = useRef<NodeJS.Timeout | null>(null)
 
     // Goal linking

@@ -573,6 +573,9 @@ model WeeklyPlan {
   userTimeAvailable String? // "light", "normal", "intense"
   userEnergy        String? // "exhausted", "normal", "high"
 
+  // Generation explanation (persisted for historical access)
+  explanation Json? // { strategy, highlights, recovery, constraints, weekFocus }
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

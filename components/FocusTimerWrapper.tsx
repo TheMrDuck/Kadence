@@ -2,10 +2,13 @@
 
 import UniversalFocusTimer from '@/components/UniversalFocusTimer'
 import { useState, useEffect, useCallback } from 'react'
+import { usePathname } from 'next/navigation'
 
 export default function FocusTimerWrapper() {
     const [isClient, setIsClient] = useState(false)
     const [hasActiveSession, setHasActiveSession] = useState(false)
+    const pathname = usePathname()
+    const isOnFocusPage = pathname === '/focus'
 
     const checkForActiveSession = useCallback(() => {
         const startTime = localStorage.getItem('focusTimerStartTime')
@@ -31,6 +34,13 @@ export default function FocusTimerWrapper() {
         return () => window.removeEventListener('focusTimerStarted', handleTimerStarted)
     }, [checkForActiveSession])
 
+    // Listen for timer stopped/completed
+    useEffect(() => {
+        const handleTimerStopped = () => checkForActiveSession()
+        window.addEventListener('focusTimerStopped', handleTimerStopped)
+        return () => window.removeEventListener('focusTimerStopped', handleTimerStopped)
+    }, [checkForActiveSession])
+
     // Listen for storage changes (cross-tab)
     useEffect(() => {
         const handleStorage = (e: StorageEvent) => {
@@ -42,8 +52,15 @@ export default function FocusTimerWrapper() {
         return () => window.removeEventListener('storage', handleStorage)
     }, [checkForActiveSession])
 
+    // Poll every 5s to check if timer expired while user is on another page
+    useEffect(() => {
+        const interval = setInterval(checkForActiveSession, 5000)
+        return () => clearInterval(interval)
+    }, [checkForActiveSession])
+
     if (!isClient) return null
     if (!hasActiveSession) return null
+    if (isOnFocusPage) return null
 
     return <UniversalFocusTimer onClose={() => setHasActiveSession(false)} />
 }

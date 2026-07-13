@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Play, Pause, Square, X, Timer, Target } from 'lucide-react'
+import { toast } from 'sonner'
 
 const TIMER_START_KEY = 'focusTimerStartTime'
 const TIMER_DURATION_KEY = 'focusTimerDuration'
@@ -58,6 +59,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                         localStorage.removeItem(TIMER_DURATION_KEY)
                         localStorage.removeItem(TIMER_GOAL_KEY)
                         localStorage.removeItem(TIMER_IS_BREAK_KEY)
+                        window.dispatchEvent(new Event('focusTimerStopped'))
                         return 0
                     }
                     return prev - 1
@@ -87,13 +89,52 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         setIsRunning(true)
     }
 
-    const handleStop = () => {
+    const handleStop = async () => {
+        const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
+        if (!storedDuration) {
+            setIsRunning(false)
+            localStorage.removeItem(TIMER_START_KEY)
+            localStorage.removeItem(TIMER_DURATION_KEY)
+            localStorage.removeItem(TIMER_GOAL_KEY)
+            localStorage.removeItem(TIMER_IS_BREAK_KEY)
+            window.dispatchEvent(new Event('focusTimerStopped'))
+            onClose?.()
+            return
+        }
+
+        const durationMinutes = parseInt(storedDuration)
+        const totalSeconds = durationMinutes * 60
+        const elapsedSeconds = totalSeconds - timeLeft
+        const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60))
+
+        // Save session to DB
+        if (!isBreak && elapsedSeconds >= 60) {
+            try {
+                const response = await fetch('/api/focus-sessions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        duration: elapsedMinutes,
+                        goalId: null,
+                        goalName: goalName || null,
+                        completed: false,
+                    }),
+                })
+                if (response.ok) {
+                    toast.success(`${elapsedMinutes} min focus session saved!`)
+                }
+            } catch {
+                // Session not saved but timer still stops
+            }
+        }
+
         setIsRunning(false)
+        setTimeLeft(0)
         localStorage.removeItem(TIMER_START_KEY)
         localStorage.removeItem(TIMER_DURATION_KEY)
         localStorage.removeItem(TIMER_GOAL_KEY)
         localStorage.removeItem(TIMER_IS_BREAK_KEY)
-        setTimeLeft(0)
+        window.dispatchEvent(new Event('focusTimerStopped'))
         onClose?.()
     }
 
@@ -173,10 +214,10 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 <button
                     onClick={handleStop}
                     className="flex items-center gap-1.5 px-4 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors"
-                    aria-label="Stop timer"
+                    aria-label="Stop and save session"
                 >
                     <Square size={12} />
-                    Stop
+                    Stop & Save
                 </button>
             </div>
         </div>

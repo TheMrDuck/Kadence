@@ -249,6 +249,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 if (data.adaptive) {
                     setAdaptive(data.adaptive)
                 }
+                // Load persisted explanation from DB
+                if (data.data.explanation) {
+                    setStructuredExplanation(data.data.explanation)
+                }
             } else {
                 setPlan(null)
             }
@@ -405,7 +409,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             </div>
 
             {/* Plan Explanation - How the algorithm works */}
-            {plan && structuredExplanation && showExplanation && (
+            {plan && structuredExplanation && (
                 <div className="bg-secondary/30 rounded-xl border border-border/50 overflow-hidden">
                     <button
                         onClick={() => setShowExplanation(!showExplanation)}
@@ -415,7 +419,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             <span className="text-lg">🧠</span>
                             <span className="text-sm font-medium text-foreground">How this plan was built</span>
                         </div>
-                        <span className="text-muted-foreground text-xs">{showExplanation ? '▲' : '▼'}</span>
+                        <span className="text-muted-foreground text-xs">{showExplanation ? '▲ Hide' : '▼ Show'}</span>
                     </button>
                     {showExplanation && (
                         <div className="px-4 pb-4 space-y-3 text-sm">

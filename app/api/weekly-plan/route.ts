@@ -345,6 +345,7 @@ export async function POST(request: NextRequest) {
                 status: 'ACTIVE',
                 userTimeAvailable: timeAvailable,
                 userEnergy: energy,
+                explanation: JSON.parse(JSON.stringify(adaptivePlan.structuredExplanation)),
             },
             create: {
                 userId,
@@ -356,6 +357,7 @@ export async function POST(request: NextRequest) {
                 status: 'ACTIVE',
                 userTimeAvailable: timeAvailable,
                 userEnergy: energy,
+                explanation: JSON.parse(JSON.stringify(adaptivePlan.structuredExplanation)),
             },
         })
 
