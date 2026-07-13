@@ -79,8 +79,8 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
 
     // Filter goals
     const filteredGoals = goals.filter(goal => {
-        if (typeFilter !== 'all' && goal.type.toLowerCase() !== typeFilter) return false
-        if (statusFilter !== 'all' && goal.status.toLowerCase() !== statusFilter) return false
+        if (typeFilter !== 'all' && (goal.type || '').toLowerCase() !== typeFilter) return false
+        if (statusFilter !== 'all' && (goal.status || '').toLowerCase() !== statusFilter) return false
         return true
     })
 

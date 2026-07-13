@@ -54,7 +54,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             if (s.key === '?') {
                 return event.key === '?'
             }
-            const keyMatch = s.key.toLowerCase() === event.key.toLowerCase()
+            const keyMatch = (s.key || '').toLowerCase() === (event.key || '').toLowerCase()
             const ctrlMatch = s.ctrl ? event.ctrlKey || event.metaKey : !event.ctrlKey && !event.metaKey
             const shiftMatch = s.shift ? event.shiftKey : !event.shiftKey
             const altMatch = s.alt ? event.altKey : !event.altKey
