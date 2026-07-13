@@ -15,7 +15,6 @@ import ExamCountdownSection from '@/components/ExamCountdownSection'
 import TodoListSection from '@/components/TodoListSection'
 import LearningOSNav from '@/components/LearningOSNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
-import ProgressInsights from '@/components/planner/ProgressInsights'
 import VelocityInsights from '@/components/planner/VelocityInsights'
 import RescheduleSuggestions from '@/components/planner/RescheduleSuggestions'
 import Link from 'next/link'
@@ -138,26 +137,15 @@ export default async function Home() {
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
-                {/* Progress Insights */}
-                <HiddenSectionFilter id="progress-insights">
-                    <SectionWrapper title="Progress Insights" id="progress-insights">
-                        <ProgressInsights />
-                    </SectionWrapper>
-                </HiddenSectionFilter>
-
-                {/* Velocity Insights */}
+                {/* Learning Velocity (includes streaks + velocity) */}
                 <HiddenSectionFilter id="velocity-insights">
-                    <SectionWrapper title="Learning Velocity" id="velocity-insights">
+                    <SectionWrapper title="Goals & Velocity" id="velocity-insights">
                         <VelocityInsights />
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
                 {/* Smart Reschedule Suggestions */}
-                <HiddenSectionFilter id="reschedule-suggestions">
-                    <SectionWrapper title="Smart Suggestions" id="reschedule-suggestions">
-                        <RescheduleSuggestions />
-                    </SectionWrapper>
-                </HiddenSectionFilter>
+                <RescheduleSuggestions />
 
                 {/* Quick Links — Editorial Style */}
                 <HiddenSectionFilter id="explore">

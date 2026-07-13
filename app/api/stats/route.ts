@@ -117,10 +117,58 @@ export async function GET(request: NextRequest) {
                 }
             })
 
-            // Group by day
+            // Get focus sessions this week
+            const thisWeekFocusSessions = await prisma.focusSession.findMany({
+                where: {
+                    userId,
+                    completed: true,
+                    createdAt: {
+                        gte: thisWeekStart,
+                        lte: thisWeekEnd
+                    }
+                }
+            })
+
+            // Get focus sessions last week
+            const lastWeekFocusSessions = await prisma.focusSession.findMany({
+                where: {
+                    userId,
+                    completed: true,
+                    createdAt: {
+                        gte: lastWeekStart,
+                        lte: lastWeekEnd
+                    }
+                }
+            })
+
+            // Get completed blocks this week
+            const thisWeekPlan = await prisma.weeklyPlan.findFirst({
+                where: {
+                    userId,
+                    weekStart: {
+                        gte: new Date(thisWeekStart.getTime() - 86400000),
+                        lte: new Date(thisWeekStart.getTime() + 86400000),
+                    },
+                },
+                include: { days: true },
+            })
+
+            const lastWeekPlan = await prisma.weeklyPlan.findFirst({
+                where: {
+                    userId,
+                    weekStart: {
+                        gte: new Date(lastWeekStart.getTime() - 86400000),
+                        lte: new Date(lastWeekStart.getTime() + 86400000),
+                    },
+                },
+                include: { days: true },
+            })
+
+            // Group by day - combine todos, focus sessions, and block completions
             const thisWeekByDay = new Map<string, number>()
             const lastWeekByDay = new Map<string, number>()
 
+            // Add todos
             thisWeekTodos.forEach(todo => {
                 if (todo.completedAt) {
                     const dayName = days[todo.completedAt.getDay()]
@@ -135,8 +183,34 @@ export async function GET(request: NextRequest) {
                 }
             })
 
-            const thisWeekTotal = thisWeekTodos.length
-            const lastWeekTotal = lastWeekTodos.length
+            // Add focus sessions (each session counts as 1 activity)
+            thisWeekFocusSessions.forEach(session => {
+                const dayName = days[session.createdAt.getDay()]
+                thisWeekByDay.set(dayName, (thisWeekByDay.get(dayName) || 0) + 1)
+            })
+
+            lastWeekFocusSessions.forEach(session => {
+                const dayName = days[session.createdAt.getDay()]
+                lastWeekByDay.set(dayName, (lastWeekByDay.get(dayName) || 0) + 1)
+            })
+
+            // Add completed blocks
+            if (thisWeekPlan) {
+                thisWeekPlan.days.filter(b => b.isCompleted).forEach(block => {
+                    const dayName = days[block.completedAt?.getDay() || block.date.getDay()]
+                    thisWeekByDay.set(dayName, (thisWeekByDay.get(dayName) || 0) + 1)
+                })
+            }
+
+            if (lastWeekPlan) {
+                lastWeekPlan.days.filter(b => b.isCompleted).forEach(block => {
+                    const dayName = days[block.completedAt?.getDay() || block.date.getDay()]
+                    lastWeekByDay.set(dayName, (lastWeekByDay.get(dayName) || 0) + 1)
+                })
+            }
+
+            const thisWeekTotal = thisWeekTodos.length + thisWeekFocusSessions.length + (thisWeekPlan?.days.filter(b => b.isCompleted).length || 0)
+            const lastWeekTotal = lastWeekTodos.length + lastWeekFocusSessions.length + (lastWeekPlan?.days.filter(b => b.isCompleted).length || 0)
             const improvement = lastWeekTotal > 0 
                 ? Math.round(((thisWeekTotal - lastWeekTotal) / lastWeekTotal) * 100) 
                 : thisWeekTotal > 0 ? 100 : 0

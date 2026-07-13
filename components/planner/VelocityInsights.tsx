@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { TrendingDown, TrendingUp, Minus, Clock, SkipForward, Target } from 'lucide-react'
+import { TrendingDown, TrendingUp, Minus, Clock, SkipForward, Target, Flame } from 'lucide-react'
 
 interface VelocityData {
     goalId: string
@@ -14,6 +14,14 @@ interface VelocityData {
     skipReasons: Record<string, number>
     trend: 'faster' | 'slower' | 'consistent'
     suggestedAdjustment: number
+}
+
+interface GoalInsight {
+    id: string
+    name: string
+    type: string
+    currentStreak: number
+    longestStreak: number
 }
 
 interface WeeklySummary {
@@ -35,18 +43,29 @@ interface WeeklySummary {
 export default function VelocityInsights() {
     const [velocity, setVelocity] = useState<VelocityData[]>([])
     const [weeklySummary, setWeeklySummary] = useState<WeeklySummary | null>(null)
+    const [goalInsights, setGoalInsights] = useState<GoalInsight[]>([])
     const [loading, setLoading] = useState(true)
+    const [period, setPeriod] = useState<'week' | 'month'>('week')
 
     useEffect(() => {
-        fetch('/api/velocity')
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    setVelocity(data.data.velocity)
-                    setWeeklySummary(data.data.weeklySummary)
-                }
-            })
-            .finally(() => setLoading(false))
+        Promise.all([
+            fetch('/api/velocity').then(res => res.json()),
+            fetch('/api/goals?status=ACTIVE').then(res => res.json()),
+        ]).then(([velocityData, goalsData]) => {
+            if (velocityData.success) {
+                setVelocity(velocityData.data.velocity)
+                setWeeklySummary(velocityData.data.weeklySummary)
+            }
+            if (goalsData.success && goalsData.data) {
+                setGoalInsights(goalsData.data.map((g: GoalInsight) => ({
+                    id: g.id,
+                    name: g.name,
+                    type: g.type,
+                    currentStreak: g.currentStreak,
+                    longestStreak: g.longestStreak,
+                })))
+            }
+        }).finally(() => setLoading(false))
     }, [])
 
     if (loading) {
@@ -61,7 +80,7 @@ export default function VelocityInsights() {
         )
     }
 
-    if (velocity.length === 0 && !weeklySummary) {
+    if (velocity.length === 0 && !weeklySummary && goalInsights.length === 0) {
         return null
     }
 
@@ -128,70 +147,102 @@ export default function VelocityInsights() {
                 </div>
             )}
 
-            {/* Velocity Insights */}
-            {velocity.length > 0 && (
-                <div className="section-card p-4">
-                    <h3 className="text-sm font-medium text-foreground mb-3">Learning Velocity</h3>
-                    <div className="space-y-3">
-                        {velocity.map(v => (
-                            <div key={v.goalId} className="p-3 rounded-lg bg-muted/30 border border-border/50">
-                                <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-2">
-                                        {getTrendIcon(v.trend)}
-                                        <span className="text-sm font-medium text-foreground">{v.goalName}</span>
-                                    </div>
-                                    <span className="text-xs text-muted-foreground">{v.sessionsCount} sessions</span>
-                                </div>
-
-                                {/* Progress bar */}
-                                <div className="h-2 bg-muted rounded-full overflow-hidden mb-2">
-                                    <div
-                                        className={`h-full rounded-full transition-all ${
-                                            v.velocityRatio < 0.8 ? 'bg-emerald-500' :
-                                            v.velocityRatio > 1.2 ? 'bg-amber-500' : 'bg-primary'
-                                        }`}
-                                        style={{ width: `${Math.min(100, v.velocityRatio * 100)}%` }}
-                                    />
-                                </div>
-
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className="text-muted-foreground">{getTrendLabel(v.velocityRatio)}</span>
-                                    <span className="tabular-mono text-muted-foreground">
-                                        {formatMinutes(v.totalActual)} / {formatMinutes(v.totalPlanned)}
-                                    </span>
-                                </div>
-
-                                {/* Skip info */}
-                                {v.skipCount > 0 && (
-                                    <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                                        <SkipForward size={12} />
-                                        <span>Skipped {v.skipCount}x</span>
-                                        {Object.entries(v.skipReasons).map(([reason, count]) => (
-                                            <span key={reason} className="text-muted-foreground/60">
-                                                ({reason}: {count})
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {/* Suggested adjustment */}
-                                {v.suggestedAdjustment !== 0 && (
-                                    <div className="mt-2 text-xs">
-                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${
-                                            v.suggestedAdjustment < 0
-                                                ? 'bg-emerald-500/10 text-emerald-500'
-                                                : 'bg-amber-500/10 text-amber-500'
-                                        }`}>
-                                            <Target size={10} />
-                                            Suggest {v.suggestedAdjustment > 0 ? '+' : ''}{v.suggestedAdjustment}% time
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
+            {/* Goal Streaks + Velocity Combined */}
+            <div className="section-card p-4">
+                <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-medium text-foreground">Goals</h3>
+                    <div className="flex gap-1 bg-secondary/50 rounded-md p-0.5">
+                        {(['week', 'month'] as const).map(p => (
+                            <button
+                                key={p}
+                                onClick={() => setPeriod(p)}
+                                className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors capitalize
+                                    ${period === p
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                            >
+                                {p}
+                            </button>
                         ))}
                     </div>
                 </div>
-            )}
+
+                <div className="space-y-2">
+                    {/* Merge velocity data with streak data */}
+                    {goalInsights.map(goal => {
+                        const v = velocity.find(vel => vel.goalId === goal.id)
+                        return (
+                            <div key={goal.id} className="p-2.5 rounded-lg bg-muted/30 border border-border/50">
+                                <div className="flex items-center justify-between mb-1">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        {v ? getTrendIcon(v.trend) : <Flame size={14} className="text-muted-foreground" />}
+                                        <span className="text-sm font-medium text-foreground truncate">{goal.name}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 flex-shrink-0">
+                                        {goal.currentStreak > 0 && (
+                                            <span className="flex items-center gap-0.5 text-xs text-amber-500">
+                                                <Flame size={10} />
+                                                {goal.currentStreak}
+                                            </span>
+                                        )}
+                                        <span className={`text-[10px] px-1.5 py-0.5 rounded-sm font-medium ${
+                                            goal.type === 'CORE'
+                                                ? 'bg-primary/10 text-primary'
+                                                : 'bg-muted/50 text-muted-foreground'
+                                        }`}>
+                                            {goal.type}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Velocity bar */}
+                                {v && (
+                                    <>
+                                        <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1">
+                                            <div
+                                                className={`h-full rounded-full transition-all ${
+                                                    v.velocityRatio < 0.8 ? 'bg-emerald-500' :
+                                                    v.velocityRatio > 1.2 ? 'bg-amber-500' : 'bg-primary'
+                                                }`}
+                                                style={{ width: `${Math.min(100, v.velocityRatio * 100)}%` }}
+                                            />
+                                        </div>
+                                        <div className="flex items-center justify-between text-[10px]">
+                                            <span className="text-muted-foreground">{getTrendLabel(v.velocityRatio)}</span>
+                                            <span className="tabular-mono text-muted-foreground">
+                                                {formatMinutes(v.totalActual)} / {formatMinutes(v.totalPlanned)}
+                                            </span>
+                                        </div>
+
+                                        {/* Skip info */}
+                                        {v.skipCount > 0 && (
+                                            <div className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
+                                                <SkipForward size={10} />
+                                                <span>Skipped {v.skipCount}x</span>
+                                            </div>
+                                        )}
+
+                                        {/* Suggested adjustment */}
+                                        {v.suggestedAdjustment !== 0 && (
+                                            <div className="mt-1">
+                                                <span className={`text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${
+                                                    v.suggestedAdjustment < 0
+                                                        ? 'bg-emerald-500/10 text-emerald-500'
+                                                        : 'bg-amber-500/10 text-amber-500'
+                                                }`}>
+                                                    <Target size={8} />
+                                                    {v.suggestedAdjustment > 0 ? '+' : ''}{v.suggestedAdjustment}% time
+                                                </span>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        )
+                    })}
+                </div>
+            </div>
         </div>
     )
 }

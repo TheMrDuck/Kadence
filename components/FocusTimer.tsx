@@ -8,6 +8,7 @@ interface Goal {
     id: string
     name: string
     type: string
+    status: string
     estimatedMinutes: number
     currentStreak?: number
 }
@@ -251,7 +252,8 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.data) {
-                    setGoals(data.data)
+                    // Filter out completed and archived goals
+                    setGoals(data.data.filter((g: Goal) => g.status !== 'COMPLETED' && g.status !== 'ARCHIVED'))
                 }
             })
             .finally(() => setLoadingGoals(false))
