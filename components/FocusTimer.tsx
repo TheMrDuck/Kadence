@@ -253,7 +253,11 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 if (data.success && data.data) {
                     if (data.data.pomodoroWork) {
                         setWorkDuration(data.data.pomodoroWork)
-                        setTimeLeft(data.data.pomodoroWork * 60)
+                        // Only reset timeLeft if no active session is being restored from localStorage
+                        const hasStoredSession = localStorage.getItem('focusTimerStartTime') && localStorage.getItem('focusTimerDuration')
+                        if (!hasStoredSession) {
+                            setTimeLeft(data.data.pomodoroWork * 60)
+                        }
                     }
                     if (data.data.pomodoroBreak) {
                         setBreakDuration(data.data.pomodoroBreak)
