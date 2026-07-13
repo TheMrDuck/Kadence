@@ -1,12 +1,13 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Play, Pause, Square, X, Timer, Target } from 'lucide-react'
+import { Play, Pause, Square, X, Timer, Target, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 
 const TIMER_START_KEY = 'focusTimerStartTime'
 const TIMER_DURATION_KEY = 'focusTimerDuration'
-const TIMER_GOAL_KEY = 'focusTimerGoalId'
+const TIMER_GOAL_ID_KEY = 'focusTimerGoalId'
+const TIMER_GOAL_NAME_KEY = 'focusTimerGoalName'
 const TIMER_IS_BREAK_KEY = 'focusTimerIsBreak'
 
 interface UniversalFocusTimerProps {
@@ -25,7 +26,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
     const calculateRemaining = useCallback(() => {
         const storedStart = localStorage.getItem(TIMER_START_KEY)
         const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
-        const storedGoal = localStorage.getItem(TIMER_GOAL_KEY)
+        const storedGoalName = localStorage.getItem(TIMER_GOAL_NAME_KEY)
         const storedBreak = localStorage.getItem(TIMER_IS_BREAK_KEY)
 
         if (!storedStart || !storedDuration) return null
@@ -35,7 +36,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         const elapsed = Math.floor((Date.now() - startTime) / 1000)
         const remaining = Math.max(0, duration * 60 - elapsed)
 
-        return { remaining, duration, goalName: storedGoal, isBreak: storedBreak === 'true' }
+        return { remaining, duration, goalName: storedGoalName, isBreak: storedBreak === 'true' }
     }, [])
 
     useEffect(() => {
@@ -57,7 +58,8 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                         setIsRunning(false)
                         localStorage.removeItem(TIMER_START_KEY)
                         localStorage.removeItem(TIMER_DURATION_KEY)
-                        localStorage.removeItem(TIMER_GOAL_KEY)
+                        localStorage.removeItem(TIMER_GOAL_ID_KEY)
+                        localStorage.removeItem(TIMER_GOAL_NAME_KEY)
                         localStorage.removeItem(TIMER_IS_BREAK_KEY)
                         window.dispatchEvent(new Event('focusTimerStopped'))
                         return 0
@@ -89,16 +91,24 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         setIsRunning(true)
     }
 
+    const handleReset = () => {
+        setIsRunning(false)
+        setTimeLeft(0)
+        localStorage.removeItem(TIMER_START_KEY)
+        localStorage.removeItem(TIMER_DURATION_KEY)
+        localStorage.removeItem(TIMER_GOAL_ID_KEY)
+        localStorage.removeItem(TIMER_GOAL_NAME_KEY)
+        localStorage.removeItem(TIMER_IS_BREAK_KEY)
+        window.dispatchEvent(new Event('focusTimerStopped'))
+        onClose?.()
+    }
+
     const handleStop = async () => {
         const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
+        const storedGoalId = localStorage.getItem(TIMER_GOAL_ID_KEY)
+        const storedGoalName = localStorage.getItem(TIMER_GOAL_NAME_KEY)
         if (!storedDuration) {
-            setIsRunning(false)
-            localStorage.removeItem(TIMER_START_KEY)
-            localStorage.removeItem(TIMER_DURATION_KEY)
-            localStorage.removeItem(TIMER_GOAL_KEY)
-            localStorage.removeItem(TIMER_IS_BREAK_KEY)
-            window.dispatchEvent(new Event('focusTimerStopped'))
-            onClose?.()
+            handleReset()
             return
         }
 
@@ -115,8 +125,8 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         duration: elapsedMinutes,
-                        goalId: null,
-                        goalName: goalName || null,
+                        goalId: storedGoalId || null,
+                        goalName: storedGoalName || null,
                         completed: false,
                     }),
                 })
@@ -128,14 +138,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             }
         }
 
-        setIsRunning(false)
-        setTimeLeft(0)
-        localStorage.removeItem(TIMER_START_KEY)
-        localStorage.removeItem(TIMER_DURATION_KEY)
-        localStorage.removeItem(TIMER_GOAL_KEY)
-        localStorage.removeItem(TIMER_IS_BREAK_KEY)
-        window.dispatchEvent(new Event('focusTimerStopped'))
-        onClose?.()
+        handleReset()
     }
 
     if (timeLeft === 0 && !isRunning) return null
@@ -191,11 +194,11 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             </div>
 
             {/* Controls */}
-            <div className="flex items-center justify-center gap-3 px-4 pb-3">
+            <div className="flex items-center justify-center gap-2 px-4 pb-3">
                 {isRunning ? (
                     <button
                         onClick={handlePause}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-muted/50 rounded-lg text-xs font-medium hover:bg-muted transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium hover:bg-muted transition-colors"
                         aria-label="Pause timer"
                     >
                         <Pause size={12} />
@@ -204,7 +207,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 ) : (
                     <button
                         onClick={handleResume}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors"
                         aria-label="Resume timer"
                     >
                         <Play size={12} />
@@ -212,12 +215,20 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     </button>
                 )}
                 <button
+                    onClick={handleReset}
+                    className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    aria-label="Reset timer"
+                >
+                    <RotateCcw size={12} />
+                    Reset
+                </button>
+                <button
                     onClick={handleStop}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors"
                     aria-label="Stop and save session"
                 >
                     <Square size={12} />
-                    Stop & Save
+                    Save
                 </button>
             </div>
         </div>
