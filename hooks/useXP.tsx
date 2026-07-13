@@ -172,7 +172,7 @@ export function useXP() {
         })
 
         if (amount > 0) {
-            console.log(`🎮 +${amount} XP for: ${reason}`)
+            // XP awarded silently
         }
 
         // Synchronize across other instances

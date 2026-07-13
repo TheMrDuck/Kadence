@@ -57,7 +57,7 @@ export function usePWA() {
     async function registerServiceWorker() {
         try {
             const registration = await navigator.serviceWorker.register('/sw.js')
-            console.log('Service Worker registered:', registration.scope)
+            // Service Worker registered
             setSwRegistration(registration)
 
             registration.addEventListener('updatefound', () => {
@@ -77,7 +77,7 @@ export function usePWA() {
                 }
             })
         } catch (error) {
-            console.log('Service Worker registration failed:', error)
+            // Service Worker registration skipped
         }
     }
 

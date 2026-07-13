@@ -304,7 +304,7 @@ export default function SettingsPage() {
             oscillator.start()
             setTimeout(() => oscillator.stop(), 200)
         } catch (e) {
-            console.log('Audio test failed', e)
+            // Audio test failed
         }
     }
 

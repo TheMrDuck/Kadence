@@ -49,8 +49,7 @@ export async function DELETE(request: NextRequest) {
 
         // Send deletion confirmation email - await to ensure it completes and logs
         try {
-            const emailResult = await sendAccountDeletionEmail(user.email, user.name || 'User')
-            console.log('[EMAIL] Account deletion notification sent to:', user.email, 'Result:', emailResult)
+            await sendAccountDeletionEmail(user.email, user.name || 'User')
         } catch (emailError) {
             console.error('Failed to send deletion email:', emailError)
             // Don't block account deletion if email fails

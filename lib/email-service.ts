@@ -15,10 +15,8 @@ const transporter = SMTP_EMAIL && SMTP_PASSWORD
     : null
 
 if (typeof window === 'undefined') {
-    if (transporter) {
-        console.log('[EMAIL SERVICE] ✓ Gmail SMTP initialized')
-    } else {
-        console.warn('[EMAIL SERVICE] ⚠️  SMTP_EMAIL/SMTP_PASSWORD not set - emails will be mocked.')
+    if (!transporter) {
+        // SMTP not configured - emails will be mocked
     }
 }
 
@@ -244,8 +242,6 @@ function faintLink(url: string): string {
 // ─── Public API ─────────────────────────────────────────────────────────────
 
 export async function sendPasswordResetEmail(email: string, userName: string, resetToken: string) {
-    console.log('[EMAIL] sendPasswordResetEmail called for:', email)
-
     const resetUrl = `${APP_URL}/reset-password?token=${resetToken}`
 
     const textContent = [
@@ -290,8 +286,6 @@ export async function sendPasswordResetEmail(email: string, userName: string, re
 }
 
 export async function sendAccountDeletionEmail(email: string, userName: string) {
-    console.log('[EMAIL] sendAccountDeletionEmail called for:', email)
-
     const textContent = [
         `Hi ${userName},`,
         '',
@@ -336,8 +330,6 @@ export async function sendAccountDeletionEmail(email: string, userName: string) 
 }
 
 export async function sendAccountRecoveredEmail(email: string, userName: string) {
-    console.log('[EMAIL] sendAccountRecoveredEmail called for:', email)
-
     const textContent = [
         `Hi ${userName},`,
         '',
@@ -385,13 +377,11 @@ async function sendEmail(options: {
     const { to, subject, text, html, functionName } = options
 
     if (!transporter) {
-        console.log(`[EMAIL MOCK] ${functionName} would be sent to ${to}`)
-        console.log(`[EMAIL MOCK] Subject: ${subject}`)
+        // Mock mode
         return { success: true, messageId: 'mock-' + Date.now() }
     }
 
     try {
-        console.log(`[EMAIL] Sending ${functionName} via Gmail SMTP to:`, to)
         const result = await transporter.sendMail({
             from: getFromAddress(),
             to,
@@ -400,7 +390,6 @@ async function sendEmail(options: {
             html,
         })
 
-        console.log(`[EMAIL] ✓ ${functionName} sent successfully. Message ID:`, result.messageId)
         return { success: true, messageId: result.messageId }
     } catch (error) {
         console.error(`[EMAIL] ✗ ERROR sending ${functionName}:`, error instanceof Error ? error.message : error)

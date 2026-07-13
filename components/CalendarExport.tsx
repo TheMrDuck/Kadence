@@ -37,7 +37,7 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
                 }
             } else if (blocksRes.status === 401) {
                 // Auth required - stop trying
-                console.log('[CalendarExport] Auth required, stopping sync')
+                // Auth required, stopping sync
                 setLoading(null)
                 return
             }

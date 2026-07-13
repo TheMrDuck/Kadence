@@ -53,7 +53,6 @@ export async function getUserIdFromCookies(): Promise<AuthUser> {
         
         const userId = payload.userId as string
         if (!userId) {
-            console.warn('JWT missing userId claim')
             return { userId: '', authenticated: false }
         }
         
@@ -79,7 +78,6 @@ export async function getUserFromCookies(): Promise<UserJWTPayload | null> {
         
         const userId = payload.userId as string
         if (!userId) {
-            console.warn('JWT missing userId claim')
             return null
         }
         
@@ -111,7 +109,6 @@ export async function getUserIdFromRequest(request: NextRequest): Promise<AuthUs
         
         const userId = payload.userId as string
         if (!userId) {
-            console.warn('JWT missing userId claim')
             return { userId: '', authenticated: false }
         }
         
@@ -136,7 +133,6 @@ export async function getUserFromRequest(request: NextRequest): Promise<UserJWTP
         
         const userId = payload.userId as string
         if (!userId) {
-            console.warn('JWT missing userId claim')
             return null
         }
         
@@ -160,7 +156,6 @@ export async function requireAuth(request: NextRequest): Promise<string> {
     const token = request.cookies.get('auth_token')?.value
     
     if (!token || !JWT_SECRET) {
-        console.log('[AUTH] ✗ No token found')
         throw new Error('Unauthorized')
     }
 
@@ -169,7 +164,6 @@ export async function requireAuth(request: NextRequest): Promise<string> {
         
         // Reject refresh tokens as access tokens
         if (payload.type === 'refresh') {
-            console.warn('[AUTH] ✗ Refresh token used as access token')
             throw new Error('Invalid token type')
         }
         
@@ -180,14 +174,12 @@ export async function requireAuth(request: NextRequest): Promise<string> {
         if (!tokenRememberMe && tokenDailyKey) {
             const currentDailyKey = getDailyKey()
             if (tokenDailyKey !== currentDailyKey) {
-                console.warn('[AUTH] ✗ Token expired (daily rotation):', tokenDailyKey, 'vs current:', currentDailyKey)
                 throw new Error('Token expired - please log in again')
             }
         }
         
         const userId = payload.userId as string
         if (!userId) {
-            console.warn('[AUTH] ✗ Token missing userId claim')
             throw new Error('Invalid token: missing userId')
         }
         
@@ -198,12 +190,10 @@ export async function requireAuth(request: NextRequest): Promise<string> {
         })
         
         if (!user) {
-            console.warn('[AUTH] ✗ User not found in database:', userId)
             throw new Error('Unauthorized - User not found')
         }
         
         if (user.deletedAt) {
-            console.warn('[AUTH] ✗ User is deleted:', userId)
             throw new Error('Unauthorized - User account deleted')
         }
         
@@ -212,12 +202,10 @@ export async function requireAuth(request: NextRequest): Promise<string> {
             const tokenIssuedAt = payload.iat as number
             const passwordChangedAt = Math.floor(user.passwordChangedAt.getTime() / 1000)
             if (tokenIssuedAt < passwordChangedAt) {
-                console.warn('[AUTH] ✗ Token issued before password change:', user.email)
                 throw new Error('Token invalidated - password was changed')
             }
         }
         
-        console.log('[AUTH] ✓ Token valid, user exists:', user.email)
         return userId
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error'

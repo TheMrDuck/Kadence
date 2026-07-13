@@ -66,7 +66,6 @@ export async function POST(req: NextRequest) {
 
         if (!existingUser) {
             // Generic error to prevent user enumeration
-            console.log('[LOGIN] Login attempt for non-existent user:', userEmail)
             return NextResponse.json(
                 { success: false, message: 'Invalid credentials' },
                 { status: 401 }
@@ -75,7 +74,6 @@ export async function POST(req: NextRequest) {
 
         // Check if user has a password set
         if (!existingUser.password) {
-            console.log('[LOGIN] User has no password set:', userEmail)
             return NextResponse.json(
                 { success: false, message: 'No password set. Please register or contact support.' },
                 { status: 401 }
@@ -86,14 +84,11 @@ export async function POST(req: NextRequest) {
         const isValidPassword = await bcrypt.compare(password, existingUser.password)
 
         if (!isValidPassword) {
-            console.warn('[LOGIN] Invalid password attempt:', userEmail)
             return NextResponse.json(
                 { success: false, message: 'Invalid credentials' },
                 { status: 401 }
             )
         }
-
-        console.log('[LOGIN] ✓ User authenticated:', userEmail)
 
         // Update name if provided
         if (name && name !== existingUser.name) {
@@ -162,7 +157,6 @@ export async function PUT(req: NextRequest) {
                 await prisma.user.delete({
                     where: { id: existingUser.id },
                 })
-                console.log('[REGISTER] Deleted old account for:', userEmail)
             } else {
                 return NextResponse.json(
                     { success: false, message: 'Email already registered' },
@@ -183,7 +177,6 @@ export async function PUT(req: NextRequest) {
             },
         })
 
-        console.log('[REGISTER] ✓ New user created:', userEmail)
         return createLoginResponse(newUser, rememberMe)
 
     } catch (error) {

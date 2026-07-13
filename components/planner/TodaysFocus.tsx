@@ -95,7 +95,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
     // Immediately fetch fresh data on mount
     useEffect(() => {
-        console.log('[BLOCKS] Component mounted, fetching initial data')
+        // Fetching initial data
         fetchBlocks()
     }, [fetchBlocks])
 

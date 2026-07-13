@@ -58,7 +58,7 @@ export function playSound(soundType: SoundType = 'complete'): void {
             }, config.duration / 2)
         }
     } catch (e) {
-        console.log('Audio playback failed:', e)
+        // Audio playback failed - silently ignore
     }
 }
 

@@ -40,7 +40,6 @@ export async function POST(req: NextRequest) {
         // Rate limit by email (3 per hour)
         const emailRateLimitKey = `forgot-password:${userEmail}`
         if (!checkRateLimit(emailRateLimitKey, 3, 60 * 60 * 1000)) {
-            console.log('[FORGOT PASSWORD] Rate limited by email:', userEmail)
             return NextResponse.json(
                 { success: false, message: 'Too many requests. Please try again later.' },
                 { status: 429 }
@@ -51,7 +50,6 @@ export async function POST(req: NextRequest) {
         const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown'
         const ipRateLimitKey = `forgot-password-ip:${ip}`
         if (!checkRateLimit(ipRateLimitKey, 10, 60 * 60 * 1000)) {
-            console.log('[FORGOT PASSWORD] Rate limited by IP:', ip)
             return NextResponse.json(
                 { success: false, message: 'Too many requests. Please try again later.' },
                 { status: 429 }
@@ -65,7 +63,6 @@ export async function POST(req: NextRequest) {
 
         // Always return success to prevent user enumeration
         if (!user || user.deletedAt) {
-            console.log('[FORGOT PASSWORD] Request for non-existent or deleted email:', userEmail)
             return NextResponse.json({
                 success: true,
                 message: 'If an account exists with this email, a password reset link will be sent.',
@@ -86,12 +83,9 @@ export async function POST(req: NextRequest) {
             },
         })
 
-        console.log('[FORGOT PASSWORD] Token generated for:', userEmail)
-
         // Send reset email
         try {
             await sendPasswordResetEmail(userEmail, user.name || 'User', rawToken)
-            console.log('[FORGOT PASSWORD] ✓ Reset email sent to:', userEmail)
         } catch (emailError) {
             console.error('[FORGOT PASSWORD] ✗ Failed to send email:', emailError)
             // Don't fail the request - email might be misconfigured but token is valid
@@ -153,7 +147,6 @@ export async function PUT(req: NextRequest) {
         })
 
         if (!user) {
-            console.log('[RESET PASSWORD] Invalid or expired token attempt')
             return NextResponse.json(
                 { success: false, message: 'Invalid or expired reset token. Please request a new password reset.' },
                 { status: 400 }
@@ -175,8 +168,6 @@ export async function PUT(req: NextRequest) {
                 passwordChangedAt: new Date(),
             },
         })
-
-        console.log('[RESET PASSWORD] ✓ Password reset successful for:', user.email)
 
         return NextResponse.json({
             success: true,

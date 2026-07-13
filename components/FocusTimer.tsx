@@ -173,7 +173,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             }
             audioSourcesRef.current = sources
         } catch (e) {
-            console.log('Ambient sound failed:', e)
+            // Ambient sound failed
         }
     }, [])
 
@@ -374,7 +374,7 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
                 setTimeout(() => osc2.stop(), 200)
             }, 300)
         } catch (e) {
-            console.log('Audio notification failed', e)
+            // Audio notification failed
         }
     }
 
@@ -387,6 +387,8 @@ export default function FocusTimer({ initialGoalId }: FocusTimerProps = {}) {
             localStorage.setItem('focusTimerDuration', (isBreak ? breakDuration : workDuration).toString())
             localStorage.setItem('focusTimerGoalId', selectedGoal?.name || '')
             localStorage.setItem('focusTimerIsBreak', isBreak.toString())
+            // Notify FocusTimerWrapper to re-check
+            window.dispatchEvent(new Event('focusTimerStarted'))
         } else {
             // Pausing — remove keys so universal timer hides
             localStorage.removeItem('focusTimerStartTime')

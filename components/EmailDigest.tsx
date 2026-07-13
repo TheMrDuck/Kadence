@@ -41,7 +41,7 @@ export default function EmailDigest() {
                 try { blocksData = await blocksRes.json() } catch { blocksData = { success: false, data: [] } }
             } else if (blocksRes.status === 401) {
                 // Auth required - load what we can from localStorage
-                console.log('[EmailDigest] Auth required for blocks')
+                // Auth required for blocks
                 setLoading(false)
                 fetchedOnceRef.current = true
                 return

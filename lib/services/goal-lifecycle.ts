@@ -414,17 +414,7 @@ export async function runLifecycleAnalysis(userId: string): Promise<LifecycleRep
 if (require.main === module) {
     runLifecycleAnalysis('default-user')
         .then(report => {
-            console.log('📊 LIFECYCLE ANALYSIS')
-            console.log('='.repeat(50))
-            console.log(`Active goals: ${report.activeGoals.length}`)
-            console.log(`Archived goals: ${report.archivedGoals.length}`)
-            console.log(`Completed this check: ${report.completedGoals.length}`)
-            console.log('')
-            console.log('💡 SUGGESTIONS:')
-            for (const s of report.suggestions.slice(0, 5)) {
-                console.log(`  • [${s.priority}] ${s.title}`)
-                console.log(`    ${s.description}`)
-            }
+            // debug removed
         })
         .finally(() => prisma.$disconnect())
 }
