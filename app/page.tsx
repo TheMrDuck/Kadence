@@ -55,11 +55,11 @@ async function getTodaysBlocks(userId: string) {
             },
         },
         include: {
-            DailyBlock: {
+            days: {
                 where: { dayOfWeek: today },
                 include: {
-                    Goal: {
-                        include: { SubGoal: { orderBy: { order: 'asc' } } }
+                    goal: {
+                        include: { subGoals: { orderBy: { order: 'asc' } } }
                     }
                 },
                 orderBy: { order: 'asc' },
@@ -67,16 +67,7 @@ async function getTodaysBlocks(userId: string) {
         },
     })
 
-    // Transform Prisma PascalCase field names to camelCase for components
-    const blocks = (plan?.DailyBlock || []).map((block: any) => ({
-        ...block,
-        goal: block.Goal ? {
-            ...block.Goal,
-            subGoals: block.Goal.SubGoal || [],
-        } : null,
-    }))
-
-    return blocks
+    return plan?.days || []
 }
 
 export default async function Home() {

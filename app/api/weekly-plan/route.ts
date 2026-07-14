@@ -174,10 +174,10 @@ export async function GET(request: NextRequest) {
                 },
             },
             include: {
-                DailyBlock: {
+                days: {
                     include: {
-                        Goal: {
-                            include: { SubGoal: { orderBy: { order: 'asc' } } }
+                        goal: {
+                            include: { subGoals: { orderBy: { order: 'asc' } } }
                         }
                     },
                     orderBy: [{ date: 'asc' }, { order: 'asc' }],
@@ -185,17 +185,6 @@ export async function GET(request: NextRequest) {
             },
             orderBy: { weekStart: 'desc' },
         })
-
-        // Transform Prisma PascalCase to camelCase for client
-        if (existingPlan) {
-            ;(existingPlan as any).days = (existingPlan as any).DailyBlock?.map((block: any) => ({
-                ...block,
-                goal: block.Goal ? {
-                    ...block.Goal,
-                    subGoals: block.Goal.SubGoal || [],
-                } : null,
-            })) || []
-        }
 
         if (existingPlan) {
             // Also get performance context for insights
@@ -400,27 +389,16 @@ export async function POST(request: NextRequest) {
         const completePlan = await prisma.weeklyPlan.findUnique({
             where: { id: savedPlan.id },
             include: {
-                DailyBlock: {
+                days: {
                     include: {
-                        Goal: {
-                            include: { SubGoal: { orderBy: { order: 'asc' } } }
+                        goal: {
+                            include: { subGoals: { orderBy: { order: 'asc' } } }
                         }
                     },
                     orderBy: [{ date: 'asc' }, { order: 'asc' }],
                 },
             },
         })
-
-        // Transform Prisma PascalCase to camelCase for client
-        if (completePlan) {
-            ;(completePlan as any).days = (completePlan as any).DailyBlock?.map((block: any) => ({
-                ...block,
-                goal: block.Goal ? {
-                    ...block.Goal,
-                    subGoals: block.Goal.SubGoal || [],
-                } : null,
-            })) || []
-        }
 
         return NextResponse.json({
             success: true,
