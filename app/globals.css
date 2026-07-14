@@ -36,6 +36,19 @@
     --ring: 24 72% 44%;
 
     --radius: 0.5rem;
+
+    /* Stationery — Sticky Notes & Tabs */
+    --sticky-mint: 152 40% 92%;
+    --sticky-mint-foreground: 152 30% 25%;
+    --sticky-pink: 340 50% 93%;
+    --sticky-pink-foreground: 340 30% 25%;
+    --sticky-blue: 220 50% 93%;
+    --sticky-blue-foreground: 220 30% 25%;
+    --sticky-yellow: 45 50% 91%;
+    --sticky-yellow-foreground: 45 35% 22%;
+    --sticky-peach: 25 50% 93%;
+    --sticky-peach-foreground: 25 30% 25%;
+    --washi-opacity: 0.55;
   }
 
   .dark {
@@ -69,6 +82,19 @@
     --ring: 24 65% 47%;
 
     --radius: 0.5rem;
+
+    /* Stationery — Sticky Notes & Tabs (dark) */
+    --sticky-mint: 152 25% 16%;
+    --sticky-mint-foreground: 152 20% 80%;
+    --sticky-pink: 340 20% 16%;
+    --sticky-pink-foreground: 340 15% 80%;
+    --sticky-blue: 220 25% 16%;
+    --sticky-blue-foreground: 220 15% 80%;
+    --sticky-yellow: 45 25% 15%;
+    --sticky-yellow-foreground: 45 20% 80%;
+    --sticky-peach: 25 25% 16%;
+    --sticky-peach-foreground: 25 15% 80%;
+    --washi-opacity: 0.3;
   }
 }
 
@@ -515,5 +541,232 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
   border-color: hsl(var(--primary) / 0.6);
   border-radius: 10px 4px 12px 4px / 4px 12px 4px 10px;
 }
+
+/* ═══════════════════════════════════════════════
+   STATIONERY ELEMENTS — Living Journal Variety
+   ═══════════════════════════════════════════════ */
+
+/* ── Sticky Note Base ── */
+.sticky-note {
+  position: relative;
+  border-radius: 2px 2px 2px 2px;
+  padding: 1rem 1.25rem;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 4px 8px rgba(0, 0, 0, 0.04),
+    2px 4px 12px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transform: rotate(-0.4deg);
+}
+
+.sticky-note:hover {
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    0 8px 16px rgba(0, 0, 0, 0.06),
+    4px 6px 20px rgba(0, 0, 0, 0.04);
+}
+
+.sticky-note--mint {
+  background-color: hsl(var(--sticky-mint));
+  color: hsl(var(--sticky-mint-foreground));
+  border: 1px solid hsl(var(--sticky-mint) / 0.6);
+}
+
+.sticky-note--pink {
+  background-color: hsl(var(--sticky-pink));
+  color: hsl(var(--sticky-pink-foreground));
+  border: 1px solid hsl(var(--sticky-pink) / 0.6);
+}
+
+.sticky-note--blue {
+  background-color: hsl(var(--sticky-blue));
+  color: hsl(var(--sticky-blue-foreground));
+  border: 1px solid hsl(var(--sticky-blue) / 0.6);
+}
+
+.sticky-note--yellow {
+  background-color: hsl(var(--sticky-yellow));
+  color: hsl(var(--sticky-yellow-foreground));
+  border: 1px solid hsl(var(--sticky-yellow) / 0.6);
+}
+
+.sticky-note--peach {
+  background-color: hsl(var(--sticky-peach));
+  color: hsl(var(--sticky-peach-foreground));
+  border: 1px solid hsl(var(--sticky-peach) / 0.6);
+}
+
+/* ── Washi Tape Strip ── */
+.washi-tape {
+  position: relative;
+}
+
+.washi-tape::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 80%;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(var(--primary) / var(--washi-opacity)) 0px,
+    hsl(var(--primary) / var(--washi-opacity)) 8px,
+    hsl(var(--primary) / calc(var(--washi-opacity) * 0.6)) 8px,
+    hsl(var(--primary) / calc(var(--washi-opacity) * 0.6)) 16px
+  );
+  border-radius: 1px;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.washi-tape--pink::before {
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(340 50% 75% / var(--washi-opacity)) 0px,
+    hsl(340 50% 75% / var(--washi-opacity)) 8px,
+    hsl(340 50% 75% / calc(var(--washi-opacity) * 0.6)) 8px,
+    hsl(340 50% 75% / calc(var(--washi-opacity) * 0.6)) 16px
+  );
+}
+
+.washi-tape--mint::before {
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(152 40% 70% / var(--washi-opacity)) 0px,
+    hsl(152 40% 70% / var(--washi-opacity)) 8px,
+    hsl(152 40% 70% / calc(var(--washi-opacity) * 0.6)) 8px,
+    hsl(152 40% 70% / calc(var(--washi-opacity) * 0.6)) 16px
+  );
+}
+
+.washi-tape--blue::before {
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(220 50% 75% / var(--washi-opacity)) 0px,
+    hsl(220 50% 75% / var(--washi-opacity)) 8px,
+    hsl(220 50% 75% / calc(var(--washi-opacity) * 0.6)) 8px,
+    hsl(220 50% 75% / calc(var(--washi-opacity) * 0.6)) 16px
+  );
+}
+
+/* ── Pinned Note — with pushpin ── */
+.pinned-note {
+  position: relative;
+  transform: rotate(0.8deg);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    0 8px 24px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pinned-note:hover {
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.pinned-note::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 40% 35%,
+    hsl(0 0% 80%) 0%,
+    hsl(0 0% 60%) 50%,
+    hsl(0 0% 45%) 100%
+  );
+  border-radius: 50%;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* ── Banner Tab — arrow-shaped section header ── */
+.banner-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 1.5rem 0.375rem 0.75rem;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 500;
+  font-size: 0.875rem;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  transition: background-color 0.2s ease;
+}
+
+.banner-tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: hsl(var(--primary-foreground) / 0.3);
+  pointer-events: none;
+}
+
+.banner-tab--mint {
+  background-color: hsl(var(--sticky-mint));
+  color: hsl(var(--sticky-mint-foreground));
+}
+
+.banner-tab--pink {
+  background-color: hsl(var(--sticky-pink));
+  color: hsl(var(--sticky-pink-foreground));
+}
+
+.banner-tab--blue {
+  background-color: hsl(var(--sticky-blue));
+  color: hsl(var(--sticky-blue-foreground));
+}
+
+.banner-tab--yellow {
+  background-color: hsl(var(--sticky-yellow));
+  color: hsl(var(--sticky-yellow-foreground));
+}
+
+/* ── Notebook Section — lined paper background ── */
+.notebook-section {
+  position: relative;
+  background:
+    linear-gradient(to bottom, transparent 95%, hsl(var(--primary) / 0.08) 95%) 0 0 / 100% 28px repeating-linear-gradient,
+    hsl(var(--card));
+}
+
+/* ── Highlighter Wash — translucent color behind text ── */
+.highlighter-wash {
+  position: relative;
+  display: inline;
+}
+
+.highlighter-wash::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 0;
+  height: 40%;
+  background: hsl(var(--primary) / 0.15);
+  border-radius: 2px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.highlighter-wash--mint::before { background: hsl(152 40% 70% / 0.2); }
+.highlighter-wash--pink::before { background: hsl(340 50% 75% / 0.2); }
+.highlighter-wash--blue::before { background: hsl(220 50% 75% / 0.2); }
+.highlighter-wash--yellow::before { background: hsl(45 50% 75% / 0.2); }
 
 

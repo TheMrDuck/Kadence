@@ -154,22 +154,22 @@ export default function AnalyticsDashboard() {
 
             {/* Top Stats Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="glass-card p-4 rounded-xl text-center">
+                <div className="sticky-note sticky-note--yellow p-4 text-center">
                     <div className="text-3xl mb-1">⚡</div>
                     <p className="text-2xl font-bold text-primary">{xp}</p>
                     <p className="text-xs text-muted-foreground">Total XP</p>
                 </div>
-                <div className="glass-card p-4 rounded-xl text-center">
+                <div className="sticky-note sticky-note--mint p-4 text-center">
                     <div className="text-3xl mb-1">⏱️</div>
                     <p className="text-2xl font-bold text-emerald-500">{totalFocusHours}h</p>
                     <p className="text-xs text-muted-foreground">Focus Time</p>
                 </div>
-                <div className="glass-card p-4 rounded-xl text-center">
+                <div className="sticky-note sticky-note--blue p-4 text-center">
                     <div className="text-3xl mb-1">🎯</div>
                     <p className="text-2xl font-bold text-blue-500">{goals.length}</p>
                     <p className="text-xs text-muted-foreground">Active Goals</p>
                 </div>
-                <div className="glass-card p-4 rounded-xl text-center">
+                <div className="sticky-note sticky-note--pink p-4 text-center">
                     <div className="text-3xl mb-1">🔥</div>
                     <p className="text-2xl font-bold text-amber-500">
                         {Math.max(...goals.map(g => g.currentStreak), 0)}
@@ -179,14 +179,14 @@ export default function AnalyticsDashboard() {
             </div>
 
             {/* Activity History - Full Width */}
-            <div className="glass-card rounded-xl p-6">
+            <div className="notebook-section section-card rounded-xl p-6">
                 <h2 className="text-lg font-semibold mb-4">📅 Activity History</h2>
                 <ContributionGraph data={activityHistory} />
             </div>
 
             {/* Week Comparison */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="glass-card p-6 rounded-xl">
+                <div className="notebook-section section-card p-6 rounded-xl">
                     <h2 className="text-lg font-semibold mb-4">📊 This Week vs Last Week</h2>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
@@ -207,7 +207,7 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Best Productivity Days */}
-                <div className="glass-card p-6 rounded-xl">
+                <div className="notebook-section section-card p-6 rounded-xl">
                     <h2 className="text-lg font-semibold mb-4">📈 Productivity by Day</h2>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
@@ -235,7 +235,7 @@ export default function AnalyticsDashboard() {
 
             {/* Goal Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="glass-card p-6 rounded-xl">
+                <div className="notebook-section section-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-lg font-semibold">🎯 Goal Streaks</h2>
                         <button
@@ -274,7 +274,7 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Focus Time by Goal */}
-                <div className="glass-card p-6 rounded-xl">
+                <div className="notebook-section section-card p-6 rounded-xl">
                     <h2 className="text-lg font-semibold mb-4">⏱️ Focus Time by Goal</h2>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
@@ -315,7 +315,7 @@ export default function AnalyticsDashboard() {
 
             {/* Recent Focus Sessions */}
             {focusSessions.length > 0 && (
-                <div className="glass-card p-6 rounded-xl">
+                <div className="notebook-section section-card p-6 rounded-xl">
                     <h2 className="text-lg font-semibold mb-4">📝 Recent Focus Sessions</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         {focusSessions.slice(0, 6).map((session, i) => (

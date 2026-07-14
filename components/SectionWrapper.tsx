@@ -11,11 +11,12 @@ interface SectionWrapperProps {
     children: ReactNode
     title?: string
     id?: string
+    variant?: 'default' | 'sticky-mint' | 'sticky-pink' | 'sticky-blue' | 'sticky-yellow' | 'sticky-peach' | 'pinned' | 'notebook'
 }
 
 const SECTION_ORDER = ['today-focus', 'daily-streak', 'progress', 'todo', 'schedule', 'habits', 'prayer', 'quote', 'checkin', 'mood', 'quest', 'exams']
 
-export default function SectionWrapper({ children, title, id }: SectionWrapperProps) {
+export default function SectionWrapper({ children, title, id, variant = 'default' }: SectionWrapperProps) {
     const isUnlocked = useUnlocked()
     const { order, hiddenSections, toggleSectionHidden } = useOrder()
     const sortId = id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'
@@ -44,6 +45,17 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
     const sectionIndex = order.indexOf(sortId)
     const animationDelay = mounted ? Math.min(sectionIndex * 80, 400) : 0
 
+    const variantClasses = {
+        default: 'section-card',
+        'sticky-mint': 'sticky-note sticky-note--mint',
+        'sticky-pink': 'sticky-note sticky-note--pink',
+        'sticky-blue': 'sticky-note sticky-note--blue',
+        'sticky-yellow': 'sticky-note sticky-note--yellow',
+        'sticky-peach': 'sticky-note sticky-note--peach',
+        pinned: 'pinned-note section-card',
+        notebook: 'notebook-section section-card',
+    }
+
     return (
         <ErrorBoundary
             fallback={
@@ -71,7 +83,7 @@ export default function SectionWrapper({ children, title, id }: SectionWrapperPr
                 ref={setNodeRef}
                 style={{ ...style, animationDelay: `${animationDelay}ms` }}
                 className={`
-                    section-card transition-all duration-200
+                    ${variantClasses[variant]} transition-all duration-200
                     ${isDragging ? 'shadow-xl ring-2 ring-primary/30' : 'hover-lift'}
                     animate-fade-in-up
                 `}

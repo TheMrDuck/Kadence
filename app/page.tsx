@@ -55,11 +55,11 @@ async function getTodaysBlocks(userId: string) {
             },
         },
         include: {
-            days: {
+            DailyBlock: {
                 where: { dayOfWeek: today },
                 include: {
-                    goal: {
-                        include: { subGoals: { orderBy: { order: 'asc' } } }
+                    Goal: {
+                        include: { SubGoal: { orderBy: { order: 'asc' } } }
                     }
                 },
                 orderBy: { order: 'asc' },
@@ -67,7 +67,16 @@ async function getTodaysBlocks(userId: string) {
         },
     })
 
-    return plan?.days || []
+    // Transform Prisma PascalCase field names to camelCase for components
+    const blocks = (plan?.DailyBlock || []).map((block: any) => ({
+        ...block,
+        goal: block.Goal ? {
+            ...block.Goal,
+            subGoals: block.Goal.SubGoal || [],
+        } : null,
+    }))
+
+    return blocks
 }
 
 export default async function Home() {
@@ -123,7 +132,7 @@ export default async function Home() {
 
                 {/* Today's Focus */}
                 <HiddenSectionFilter id="todays-focus">
-                    <SectionWrapper title="Today's Focus" id="todays-focus">
+                    <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
                         <div data-onboarding="today-focus">
                             <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
                         </div>
@@ -132,14 +141,14 @@ export default async function Home() {
 
                 {/* Daily Streak */}
                 <HiddenSectionFilter id="daily-streak">
-                    <SectionWrapper title="Daily Streak" id="daily-streak">
+                    <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
                         <DailyStreakCard />
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
                 {/* Learning Velocity (includes streaks + velocity) */}
                 <HiddenSectionFilter id="velocity-insights">
-                    <SectionWrapper title="Goals & Velocity" id="velocity-insights">
+                    <SectionWrapper title="Goals & Velocity" id="velocity-insights" variant="sticky-mint">
                         <VelocityInsights />
                     </SectionWrapper>
                 </HiddenSectionFilter>
@@ -149,7 +158,7 @@ export default async function Home() {
 
                 {/* Quick Links — Editorial Style */}
                 <HiddenSectionFilter id="explore">
-                    <SectionWrapper title="Explore" id="explore">
+                    <SectionWrapper title="Explore" id="explore" variant="notebook">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 min-w-0">
                             {[
                                 { href: '/plans', label: '8-Week Plan', desc: 'Curriculum & collaboration' },
@@ -183,7 +192,7 @@ export default async function Home() {
 
                 {/* Active Goals */}
                 <HiddenSectionFilter id="active-goals">
-                    <SectionWrapper title="Active Goals" id="active-goals">
+                    <SectionWrapper title="Active Goals" id="active-goals" variant="sticky-peach">
                         <div className="flex justify-between items-center mb-3">
                             <Link href="/goals" className="text-primary text-sm hover:underline font-sans min-h-[44px] inline-flex items-center">
                                 View all →

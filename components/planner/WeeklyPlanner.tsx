@@ -715,9 +715,9 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             return (
                                 <div
                                     key={day}
-                                    className={`rounded-xl p-3 border-2 transition-all bg-gradient-to-br ${isToday
+                                    className={`journal-card-sketch-sm p-3 border-2 transition-all bg-gradient-to-br ${isToday
                                             ? 'bg-primary/10 border-primary/50 ring-2 ring-primary/20'
-                                            : `bg-secondary/30 ${DAY_STYLES[day]}`
+                                            : `bg-secondary/30 ${DAY_STYLES[day]} ${DAY_COLORS[day]}`
                                         }`}
                                 >
                                     {/* Day Header */}

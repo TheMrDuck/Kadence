@@ -21,11 +21,11 @@ export async function POST(request: NextRequest) {
         const blockIds = blocks.map(b => b.id)
         const existingBlocks = await prisma.dailyBlock.findMany({
             where: { id: { in: blockIds } },
-            include: { goal: true }
+            include: { Goal: true }
         })
 
         for (const block of existingBlocks) {
-            if (block.goal?.userId !== userId) {
+            if (block.Goal?.userId !== userId) {
                 return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 })
             }
         }
@@ -58,11 +58,11 @@ export async function PATCH(request: NextRequest) {
 
         const sourceBlock = await prisma.dailyBlock.findUnique({ 
             where: { id: blockId },
-            include: { goal: true }
+            include: { Goal: true }
         })
         const targetBlock = await prisma.dailyBlock.findUnique({ 
             where: { id: targetBlockId },
-            include: { goal: true }
+            include: { Goal: true }
         })
 
         if (!sourceBlock || !targetBlock) {
@@ -70,7 +70,7 @@ export async function PATCH(request: NextRequest) {
         }
 
         // Verify ownership
-        if (sourceBlock.goal?.userId !== userId || targetBlock.goal?.userId !== userId) {
+        if (sourceBlock.Goal?.userId !== userId || targetBlock.Goal?.userId !== userId) {
             return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 })
         }
 

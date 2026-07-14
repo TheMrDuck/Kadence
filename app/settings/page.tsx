@@ -445,7 +445,7 @@ export default function SettingsPage() {
                 </div>
 
             {/* Focus Timer Settings */}
-            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+            <div className="space-y-4 sticky-note sticky-note--blue p-6">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
                     ⏱️ Focus Timer
                 </h2>
@@ -476,7 +476,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Schedule Settings */}
-            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+            <div className="space-y-4 sticky-note sticky-note--mint p-6">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
                     📅 Schedule Settings
                 </h2>
@@ -497,7 +497,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Notification Settings */}
-            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+            <div className="space-y-4 sticky-note sticky-note--yellow p-6">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
                     🔔 Notifications
                 </h2>
@@ -608,7 +608,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Data Management */}
-            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+            <div className="space-y-4 sticky-note sticky-note--peach p-6">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
                     💾 Data Management
                 </h2>
@@ -671,7 +671,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Timezone Settings */}
-            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+            <div className="space-y-4 sticky-note sticky-note--pink p-6">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
                     🌍 Timezone Settings
                 </h2>
