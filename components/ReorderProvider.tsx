@@ -18,7 +18,7 @@ import {
     sortableKeyboardCoordinates,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { Lock, Unlock, Eye, EyeOff } from 'lucide-react'
+import { Lock, Unlock } from 'lucide-react'
 
 const ORDER_KEY = 'dashboard_section_order'
 const LOCK_KEY = 'dashboard_sections_unlocked'
