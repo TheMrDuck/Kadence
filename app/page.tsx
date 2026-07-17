@@ -122,7 +122,7 @@ export default async function Home() {
                 </div>
 
                 {/* Today's Focus */}
-                <HiddenSectionFilter id="todays-focus">
+                <HiddenSectionFilter id="todays-focus" title="Today's Focus">
                     <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
                         <div data-onboarding="today-focus">
                             <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
@@ -131,14 +131,14 @@ export default async function Home() {
                 </HiddenSectionFilter>
 
                 {/* Daily Streak */}
-                <HiddenSectionFilter id="daily-streak">
+                <HiddenSectionFilter id="daily-streak" title="Daily Streak">
                     <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
                         <DailyStreakCard />
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
                 {/* Learning Velocity (includes streaks + velocity) */}
-                <HiddenSectionFilter id="velocity-insights">
+                <HiddenSectionFilter id="velocity-insights" title="Goals & Velocity">
                     <SectionWrapper title="Goals & Velocity" id="velocity-insights" variant="sticky-mint">
                         <VelocityInsights />
                     </SectionWrapper>
@@ -148,7 +148,7 @@ export default async function Home() {
                 <RescheduleSuggestions />
 
                 {/* Quick Links — Editorial Style */}
-                <HiddenSectionFilter id="explore">
+                <HiddenSectionFilter id="explore" title="Explore">
                     <SectionWrapper title="Explore" id="explore" variant="notebook">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 min-w-0">
                             {[
@@ -182,7 +182,7 @@ export default async function Home() {
                 </HiddenSectionFilter>
 
                 {/* Active Goals */}
-                <HiddenSectionFilter id="active-goals">
+                <HiddenSectionFilter id="active-goals" title="Active Goals">
                     <SectionWrapper title="Active Goals" id="active-goals" variant="sticky-peach">
                         <div className="flex justify-between items-center mb-3">
                             <Link href="/goals" className="text-primary text-sm hover:underline font-sans min-h-[44px] inline-flex items-center">
