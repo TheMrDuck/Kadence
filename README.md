@@ -1,6 +1,6 @@
-# Learning OS
+# Cadence
 
-A personal daily tracking web application built to help students manage academic goals, schedules, and habits leading to graduation. Features multi-user collaboration, gamification, focus timers, and AI-powered insights.
+A personal productivity operating system built to help you manage goals, schedules, and habits. Features multi-user collaboration, gamification, focus timers, and AI-powered insights.
 
 **Live Demo:** [dailyschedule-app.vercel.app](https://dailyschedule-app.vercel.app)
 

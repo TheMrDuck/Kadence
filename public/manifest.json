@@ -1,7 +1,7 @@
 {
-    "name": "EduDash",
-    "short_name": "EduDash",
-    "description": "Daily Schedule & Student Dashboard",
+    "name": "Cadence",
+    "short_name": "Cadence",
+    "description": "Your personal rhythm for productivity, focus, and growth.",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#f5f1e6",

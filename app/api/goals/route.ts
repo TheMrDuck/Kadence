@@ -1,5 +1,5 @@
 /**
- * Goals API - CRUD operations for Learning OS goals
+ * Goals API - CRUD operations for Cadence goals
  */
 
 import { NextRequest, NextResponse } from 'next/server'

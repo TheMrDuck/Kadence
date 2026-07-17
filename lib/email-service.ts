@@ -21,7 +21,7 @@ if (typeof window === 'undefined') {
 }
 
 function getFromAddress(): string {
-    return `"Learning OS" <${SMTP_EMAIL}>`
+    return `"Cadence" <${SMTP_EMAIL}>`
 }
 
 // ── Palette from globals.css ──
@@ -117,7 +117,7 @@ function notebookPage(bodyRows: string): string {
 
   <!-- Footer — faint, below the page -->
   <tr><td style="padding:16px 0 0 52px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;color:${c.warmGray};line-height:1.5;opacity:0.7;">
-    sent by <span style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;">Learning OS</span>
+    sent by <span style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;">Cadence</span>
     &nbsp;·&nbsp;
     <a href="${APP_URL}/settings" style="color:${c.warmGray};text-decoration:underline;">email prefs</a>
   </td></tr>
@@ -278,7 +278,7 @@ export async function sendPasswordResetEmail(email: string, userName: string, re
 
     return sendEmail({
         to: email,
-        subject: 'Password Reset — Learning OS',
+        subject: 'Password Reset — Cadence',
         text: textContent,
         html,
         functionName: 'sendPasswordResetEmail',
@@ -358,7 +358,7 @@ export async function sendAccountRecoveredEmail(email: string, userName: string)
 
     return sendEmail({
         to: email,
-        subject: 'Welcome Back — Learning OS',
+        subject: 'Welcome Back — Cadence',
         text: textContent,
         html,
         functionName: 'sendAccountRecoveredEmail',

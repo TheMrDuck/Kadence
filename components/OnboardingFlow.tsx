@@ -58,6 +58,7 @@ export default function OnboardingFlow() {
     const router = useRouter()
     const [isActive, setIsActive] = useState(false)
     const [showWelcome, setShowWelcome] = useState(false)
+    const [showRoleSelection, setShowRoleSelection] = useState(false)
     const [currentStep, setCurrentStep] = useState(0)
     const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition>({ top: 0, left: 0 })
     const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -124,6 +125,24 @@ export default function OnboardingFlow() {
 
     const startOnboarding = () => {
         setShowWelcome(false)
+        setShowRoleSelection(true)
+    }
+
+    const handleRoleSelect = async (role: string) => {
+        try {
+            await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    pomodoroWork: 25,
+                    pomodoroBreak: 5,
+                    role,
+                }),
+            })
+        } catch {
+            // Settings save failed, continue anyway
+        }
+        setShowRoleSelection(false)
         setIsActive(true)
         setCurrentStep(0)
     }
@@ -234,12 +253,12 @@ export default function OnboardingFlow() {
         return (
             <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
                 <div className="max-w-md w-full text-center animate-scale-in">
-                    <div className="text-6xl mb-6 animate-float">🎓</div>
+                    <div className="text-6xl mb-6 animate-float">🎯</div>
                     <h1 className="text-3xl font-bold text-foreground mb-3">
-                        Welcome to Learning OS!
+                        Welcome to Cadence!
                     </h1>
                     <p className="text-muted-foreground mb-8">
-                        Your personal dashboard for academic success. Let&apos;s take a quick tour to help you get started.
+                        Your personal rhythm for productivity, focus, and growth. Let&apos;s take a quick tour to help you get started.
                     </p>
                     <div className="flex flex-col gap-3">
                         <button
@@ -252,6 +271,46 @@ export default function OnboardingFlow() {
                         </button>
                         <button
                             onClick={() => setShowWelcome(false)}
+                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            Skip for now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    if (showRoleSelection) {
+        return (
+            <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+                <div className="max-w-lg w-full animate-scale-in">
+                    <div className="text-center mb-8">
+                        <h2 className="text-2xl font-bold text-foreground mb-2">What describes you best?</h2>
+                        <p className="text-muted-foreground">This helps us tailor the experience for you. You can change this later in Settings.</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        {[
+                            { role: 'STUDENT', icon: '📚', label: 'Student', desc: 'Courses, exams, study sessions' },
+                            { role: 'PROFESSIONAL', icon: '💼', label: 'Professional', desc: 'Projects, meetings, deadlines' },
+                            { role: 'FREELANCER', icon: '🎨', label: 'Freelancer', desc: 'Client work, deliverables' },
+                            { role: 'HOBBYIST', icon: '🌱', label: 'Hobbyist', desc: 'Passion projects, practice' },
+                        ].map((option) => (
+                            <button
+                                key={option.role}
+                                onClick={() => handleRoleSelect(option.role)}
+                                className="p-4 bg-card border border-border rounded-xl hover:border-primary/50 
+                                    hover:bg-primary/5 transition-all duration-200 text-left group"
+                            >
+                                <div className="text-2xl mb-2">{option.icon}</div>
+                                <div className="font-semibold text-foreground group-hover:text-primary transition-colors">{option.label}</div>
+                                <div className="text-xs text-muted-foreground mt-1">{option.desc}</div>
+                            </button>
+                        ))}
+                    </div>
+                    <div className="text-center mt-6">
+                        <button
+                            onClick={() => handleRoleSelect('STUDENT')}
                             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                         >
                             Skip for now

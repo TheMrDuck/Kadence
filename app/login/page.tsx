@@ -100,10 +100,10 @@ export default function LoginPage() {
                             <span className="text-2xl">🎯</span>
                         </div>
                         <h1 className="text-3xl font-bold text-foreground mb-2">
-                            Learning OS
+                            Cadence
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Track, Collaborate, Compete & Achieve
+                            Your personal rhythm for productivity, focus, and growth
                         </p>
                     </div>
 

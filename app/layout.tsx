@@ -39,8 +39,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-    title: 'Daily Schedule & Student Dashboard',
-    description: 'A comprehensive dashboard for students.',
+    title: 'Cadence — Personal Productivity OS',
+    description: 'Your personal rhythm for productivity, focus, and growth.',
     manifest: '/manifest.json',
     icons: {
         icon: '/icon-192.png',
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     appleWebApp: {
         capable: true,
         statusBarStyle: 'default',
-        title: 'EduDash',
+        title: 'Cadence',
     },
 }
 
@@ -68,14 +68,14 @@ export default function RootLayout({
                     <div className="flex flex-col min-h-screen">
                         <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden" role="banner">
                             <div className="flex h-14 items-center justify-between px-4">
-                                <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="EduDash Home">
+                                <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="Cadence Home">
                                     <svg className="w-6 h-6 text-primary flex-shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <path d="M 16,8 Q 11,7 6,9 L 6,24 Q 11,22 16,24" />
                                         <path d="M 16,8 Q 21,7 26,9 L 26,24 Q 21,22 16,24" />
                                         <path d="M 16,8 L 16,24" strokeWidth="3" />
                                         <path d="M 16,24 L 16,28 L 19,26 Z" fill="currentColor" />
                                     </svg>
-                                    <span>EduDash</span>
+                                    <span>Cadence</span>
                                 </a>
                                 <ThemeToggle />
                             </div>
@@ -83,14 +83,14 @@ export default function RootLayout({
                         <header className="hidden md:flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" role="banner">
                             <div className="container flex h-14 items-center justify-between">
                                 <div className="flex items-center gap-4 md:gap-6">
-                                    <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="EduDash Home">
+                                    <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="Cadence Home">
                                         <svg className="w-6 h-6 text-primary flex-shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                             <path d="M 16,8 Q 11,7 6,9 L 6,24 Q 11,22 16,24" />
                                             <path d="M 16,8 Q 21,7 26,9 L 26,24 Q 21,22 16,24" />
                                             <path d="M 16,8 L 16,24" strokeWidth="3" />
                                             <path d="M 16,24 L 16,28 L 19,26 Z" fill="currentColor" />
                                         </svg>
-                                        <span className="hidden md:inline">EduDash</span>
+                                        <span className="hidden md:inline">Cadence</span>
                                     </a>
                                     <NavigationBar />
                                 </div>

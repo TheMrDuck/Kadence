@@ -1,5 +1,5 @@
 /**
- * Learning OS - Week Page
+ * Cadence - Week Page
  * Weekly planning and view
  */
 

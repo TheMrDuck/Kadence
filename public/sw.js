@@ -1,4 +1,4 @@
-const CACHE_NAME = 'learning-os-v9';
+const CACHE_NAME = 'cadence-v1';
 const STATIC_ASSETS = [
     '/manifest.json',
     '/icon-192.png',

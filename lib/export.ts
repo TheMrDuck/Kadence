@@ -74,7 +74,7 @@ export function exportStatsReport(data: {
     totalXP: number,
 }): string {
     const date = new Date().toLocaleDateString()
-    let report = `Learning OS Progress Report - ${date}\n\n`
+    let report = `Cadence Progress Report - ${date}\n\n`
 
     report += `=== OVERVIEW ===\n`
     report += `Total XP: ${data.totalXP}\n`

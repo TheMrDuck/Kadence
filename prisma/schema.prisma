@@ -314,6 +314,8 @@ model UserSettings {
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   pin    String? // Optional user-configurable PIN (not used for authentication)
 
+  role String @default("STUDENT") // STUDENT, PROFESSIONAL, FREELANCER, HOBBYIST
+
   themeAccent   String @default("blue") // blue, green, purple, orange
   pomodoroWork  Int    @default(25)
   pomodoroBreak Int    @default(5)

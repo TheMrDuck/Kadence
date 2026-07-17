@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
         success: true,
-        data: settings || { pomodoroWork: 25, pomodoroBreak: 5 } // Defaults
+        data: settings || { pomodoroWork: 25, pomodoroBreak: 5, role: 'STUDENT' } // Defaults
     })
 }
 
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { pomodoroWork, pomodoroBreak, universityDays, restDays } = body
+        const { pomodoroWork, pomodoroBreak, universityDays, restDays, role } = body
 
         const settings = await prisma.userSettings.upsert({
             where: { userId },
@@ -28,6 +28,7 @@ export async function POST(request: NextRequest) {
                 pomodoroBreak: Number(pomodoroBreak),
                 ...(universityDays && { universityDays }),
                 ...(restDays && { restDays }),
+                ...(role && { role }),
             },
             create: {
                 userId,
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
                 pomodoroBreak: Number(pomodoroBreak),
                 universityDays: universityDays || ['Saturday', 'Sunday', 'Monday', 'Tuesday'],
                 restDays: restDays || ['Friday'],
+                role: role || 'STUDENT',
             }
         })
 

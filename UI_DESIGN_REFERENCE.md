@@ -1,4 +1,4 @@
-# Learning OS — UI Design Reference
+# Cadence — UI Design Reference
 
 A complete guide to the application's vision, theme, and design system for UI improvement work.
 
@@ -6,7 +6,7 @@ A complete guide to the application's vision, theme, and design system for UI im
 
 ## 1. The Idea
 
-**Learning OS** is a personal academic operating system. It manages your entire student life — goals, schedules, focus sessions, habits, exams, and social accountability — in one place.
+**Cadence** is a personal productivity operating system. It manages your entire work life — goals, schedules, focus sessions, habits, deadlines, and social accountability — in one place.
 
 The core metaphor is a **living journal**: not a cold productivity tool, but a warm, personal notebook that grows with you. Every screen should feel like opening your favorite journal — familiar, inviting, and alive.
 
