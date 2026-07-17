@@ -128,9 +128,20 @@
 @layer utilities {
   /* ── Section Cards — Journal Style ── */
   .section-card {
-    @apply bg-card border border-border/60 overflow-hidden;
+    @apply bg-card overflow-hidden;
+    border: 1px solid hsl(var(--border) / 0.5);
     border-radius: var(--radius);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: 
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 4px 12px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  }
+
+  .dark .section-card {
+    box-shadow: 
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      0 4px 16px rgba(0, 0, 0, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
   }
 
   /* Glass with warmth */
@@ -346,16 +357,31 @@
 /* 2. Tactile Paper & Ambient Multi-Shadows */
 .journal-paper-shadow {
   box-shadow: 
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 4px 12px rgba(0, 0, 0, 0.03),
-    0 12px 32px -4px rgba(0, 0, 0, 0.02);
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 4px 12px rgba(0, 0, 0, 0.05),
+    0 12px 32px -4px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.dark .journal-paper-shadow {
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    0 12px 32px -4px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* Notebook margin lines - light blue rules with a red margin divider */
 .notebook-ruled-page {
   position: relative;
   background: 
-    linear-gradient(to bottom, transparent 95%, rgba(65, 143, 222, 0.12) 95%) 0 0 / 100% 28px repeating-linear-gradient,
+    linear-gradient(to bottom, transparent 95%, rgba(65, 143, 222, 0.18) 95%) 0 0 / 100% 28px repeating-linear-gradient,
+    hsl(var(--card));
+}
+
+.dark .notebook-ruled-page {
+  background: 
+    linear-gradient(to bottom, transparent 95%, rgba(65, 143, 222, 0.1) 95%) 0 0 / 100% 28px repeating-linear-gradient,
     hsl(var(--card));
 }
 
@@ -365,9 +391,13 @@
   bottom: 0;
   left: 3rem; /* 48px from left */
   width: 2px;
-  background-color: rgba(220, 38, 38, 0.2); /* elegant faded red line */
+  background-color: rgba(220, 38, 38, 0.25); /* elegant faded red line */
   pointer-events: none;
   z-index: 10;
+}
+
+.dark .notebook-red-margin {
+  background-color: rgba(220, 38, 38, 0.15); /* slightly fainter on dark */
 }
 
 /* Offset content so it fits cleanly inside notebook rules */
@@ -379,6 +409,9 @@
 }
 
 /* Organic Paper Grain Texture Overlay */
+.paper-grain {
+  position: relative;
+}
 .paper-grain::before {
   content: "";
   position: absolute;
@@ -386,11 +419,16 @@
   left: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.03;
+  opacity: 0.06;
   pointer-events: none;
   z-index: 100;
-  /* SVG noise block as data URI */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.dark .paper-grain::before {
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
 /* 4. Organic checklist ink-bleed and cross-out */
@@ -550,13 +588,49 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
 .sticky-note {
   position: relative;
   border-radius: 2px 2px 2px 2px;
-  padding: 1rem 1.25rem;
+  padding: 1.25rem 1.5rem;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.08),
     0 4px 8px rgba(0, 0, 0, 0.04),
     2px 4px 12px rgba(0, 0, 0, 0.03);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   transform: rotate(-0.4deg);
+  overflow: visible;
+}
+
+/* Washi tape at the top of every sticky note */
+.sticky-note::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.2deg);
+  width: 40%;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(var(--primary) / 0.15) 0px,
+    hsl(var(--primary) / 0.15) 6px,
+    hsl(var(--primary) / 0.08) 6px,
+    hsl(var(--primary) / 0.08) 12px
+  );
+  border-radius: 1px;
+  z-index: 20;
+  pointer-events: none;
+  backdrop-filter: blur(1px);
+  border: 1px solid hsl(var(--primary) / 0.06);
+}
+
+.dark .sticky-note::after {
+  width: 35%;
+  height: 9px;
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(var(--primary) / 0.12) 0px,
+    hsl(var(--primary) / 0.12) 6px,
+    hsl(var(--primary) / 0.06) 6px,
+    hsl(var(--primary) / 0.06) 12px
+  );
 }
 
 .sticky-note:hover {
@@ -567,34 +641,117 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
     4px 6px 20px rgba(0, 0, 0, 0.04);
 }
 
+/* Paper grain on sticky notes */
+.sticky-note .paper-grain::before {
+  opacity: 0.04;
+}
+
 .sticky-note--mint {
   background-color: hsl(var(--sticky-mint));
   color: hsl(var(--sticky-mint-foreground));
-  border: 1px solid hsl(var(--sticky-mint) / 0.6);
+  border: 1px solid hsl(var(--sticky-mint) / 0.5);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-mint)) 0%,
+    hsl(var(--sticky-mint) / 0.9) 100%
+  );
+}
+
+.dark .sticky-note--mint {
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-mint)) 0%,
+    hsl(var(--sticky-mint) / 0.85) 100%
+  );
 }
 
 .sticky-note--pink {
   background-color: hsl(var(--sticky-pink));
   color: hsl(var(--sticky-pink-foreground));
-  border: 1px solid hsl(var(--sticky-pink) / 0.6);
+  border: 1px solid hsl(var(--sticky-pink) / 0.5);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-pink)) 0%,
+    hsl(var(--sticky-pink) / 0.9) 100%
+  );
+}
+
+.dark .sticky-note--pink {
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-pink)) 0%,
+    hsl(var(--sticky-pink) / 0.85) 100%
+  );
 }
 
 .sticky-note--blue {
   background-color: hsl(var(--sticky-blue));
   color: hsl(var(--sticky-blue-foreground));
-  border: 1px solid hsl(var(--sticky-blue) / 0.6);
+  border: 1px solid hsl(var(--sticky-blue) / 0.5);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-blue)) 0%,
+    hsl(var(--sticky-blue) / 0.9) 100%
+  );
+}
+
+.dark .sticky-note--blue {
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-blue)) 0%,
+    hsl(var(--sticky-blue) / 0.85) 100%
+  );
 }
 
 .sticky-note--yellow {
   background-color: hsl(var(--sticky-yellow));
   color: hsl(var(--sticky-yellow-foreground));
-  border: 1px solid hsl(var(--sticky-yellow) / 0.6);
+  border: 1px solid hsl(var(--sticky-yellow) / 0.5);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-yellow)) 0%,
+    hsl(var(--sticky-yellow) / 0.9) 100%
+  );
+}
+
+.dark .sticky-note--yellow {
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-yellow)) 0%,
+    hsl(var(--sticky-yellow) / 0.85) 100%
+  );
 }
 
 .sticky-note--peach {
   background-color: hsl(var(--sticky-peach));
   color: hsl(var(--sticky-peach-foreground));
-  border: 1px solid hsl(var(--sticky-peach) / 0.6);
+  border: 1px solid hsl(var(--sticky-peach) / 0.5);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-peach)) 0%,
+    hsl(var(--sticky-peach) / 0.9) 100%
+  );
+}
+
+.dark .sticky-note--peach {
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--sticky-peach)) 0%,
+    hsl(var(--sticky-peach) / 0.85) 100%
+  );
+}
+
+/* Ruled lines on sticky notes — faint horizontal lines like real sticky paper */
+.sticky-note > *:first-child {
+  position: relative;
+  z-index: 1;
+}
+
+.sticky-note .section-card,
+.sticky-note .paper-grain {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* ── Washi Tape Strip ── */
@@ -605,22 +762,22 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
 .washi-tape::before {
   content: '';
   position: absolute;
-  top: -6px;
+  top: -5px;
   left: 50%;
-  transform: translateX(-50%) rotate(-1.5deg);
-  width: 80%;
-  height: 14px;
+  transform: translateX(-50%) rotate(-1deg);
+  width: 35%;
+  height: 8px;
   background: repeating-linear-gradient(
     90deg,
-    hsl(var(--primary) / var(--washi-opacity)) 0px,
-    hsl(var(--primary) / var(--washi-opacity)) 8px,
-    hsl(var(--primary) / calc(var(--washi-opacity) * 0.6)) 8px,
-    hsl(var(--primary) / calc(var(--washi-opacity) * 0.6)) 16px
+    hsl(var(--primary) / 0.12) 0px,
+    hsl(var(--primary) / 0.12) 5px,
+    hsl(var(--primary) / 0.06) 5px,
+    hsl(var(--primary) / 0.06) 10px
   );
   border-radius: 1px;
   z-index: 10;
   pointer-events: none;
-  opacity: 0.8;
+  border: 1px solid hsl(var(--primary) / 0.05);
 }
 
 .washi-tape--pink::before {
@@ -659,8 +816,16 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
   transform: rotate(0.8deg);
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.1),
-    0 8px 24px rgba(0, 0, 0, 0.06);
+    0 8px 24px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dark .pinned-note {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .pinned-note:hover {
@@ -740,6 +905,12 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
 /* ── Notebook Section — lined paper background ── */
 .notebook-section {
   position: relative;
+  background:
+    linear-gradient(to bottom, transparent 95%, hsl(var(--primary) / 0.12) 95%) 0 0 / 100% 28px repeating-linear-gradient,
+    hsl(var(--card));
+}
+
+.dark .notebook-section {
   background:
     linear-gradient(to bottom, transparent 95%, hsl(var(--primary) / 0.08) 95%) 0 0 / 100% 28px repeating-linear-gradient,
     hsl(var(--card));

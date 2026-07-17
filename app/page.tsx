@@ -162,7 +162,7 @@ export default async function Home() {
                                     href={link.href}
                                     className="group p-3 journal-card-sketch-sm journal-paper-shadow paper-grain relative bg-secondary/20 hover:bg-secondary/40 transition-all btn-press overflow-hidden"
                                 >
-                                    <div className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                                    <div className="text-sm font-medium text-foreground group-hover:text-primary transition-colors" style={{ fontFamily: "'Instrument Serif', serif" }}>
                                         {link.label}
                                     </div>
                                     <div className="text-xs text-foreground/60 mt-0.5">
@@ -193,7 +193,7 @@ export default async function Home() {
                             {activeGoals.slice(0, 6).map((goal: any) => (
                                 <div
                                     key={goal.id}
-                                    className={`px-3 py-1.5 rounded-md text-sm border
+                                    className={`px-3 py-1.5 rounded-md text-sm border journal-card-sketch-xs
                                         ${goal.type === 'CORE'
                                             ? 'bg-primary/10 text-primary border-primary/20'
                                             : 'bg-secondary text-foreground/70 border-border/50'

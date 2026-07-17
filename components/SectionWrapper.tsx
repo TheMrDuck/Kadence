@@ -46,14 +46,14 @@ export default function SectionWrapper({ children, title, id, variant = 'default
     const animationDelay = mounted ? Math.min(sectionIndex * 80, 400) : 0
 
     const variantClasses = {
-        default: 'section-card',
+        default: 'section-card paper-grain',
         'sticky-mint': 'sticky-note sticky-note--mint',
         'sticky-pink': 'sticky-note sticky-note--pink',
         'sticky-blue': 'sticky-note sticky-note--blue',
         'sticky-yellow': 'sticky-note sticky-note--yellow',
         'sticky-peach': 'sticky-note sticky-note--peach',
-        pinned: 'pinned-note section-card',
-        notebook: 'notebook-section section-card',
+        pinned: 'pinned-note section-card paper-grain',
+        notebook: 'notebook-section section-card paper-grain',
     }
 
     return (
@@ -91,8 +91,8 @@ export default function SectionWrapper({ children, title, id, variant = 'default
             >
                 {/* Section Header — Editorial Style */}
                 {title && (
-                    <div className="px-4 py-2.5 flex items-center justify-between">
-                        <h2 className="font-serif text-base text-foreground/90 italic">
+                    <div className="px-5 py-3 flex items-center justify-between">
+                        <h2 className="font-serif text-base text-foreground/90 italic" style={{ fontFamily: "'Instrument Serif', serif" }}>
                             {title}
                         </h2>
                         {isUnlocked && (
@@ -122,10 +122,10 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 )}
 
                 {/* Decorative Rule */}
-                {title && <div className="rule-line mx-4" />}
+                {title && <div className="rule-line mx-5" />}
 
                 {/* Section Content */}
-                <div className={title ? 'p-4' : ''}>
+                <div className={title ? 'p-5' : ''}>
                     {children}
                 </div>
             </div>

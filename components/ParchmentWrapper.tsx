@@ -12,7 +12,7 @@ export default function ParchmentWrapper({ children }: ParchmentWrapperProps) {
     return (
         <div className="relative w-full mx-auto my-6 journal-paper-shadow rounded-lg overflow-hidden border border-border/30 bg-card paper-grain transition-all duration-300">
             {/* SVG Deckled Torn-Paper Top Edge */}
-            <div className="w-full h-4 bg-muted/20 border-b border-border/20 deckled-top-mask pointer-events-none" />
+            <div className="w-full h-5 bg-muted/30 border-b border-border/20 deckled-top-mask pointer-events-none" />
 
             <div className="relative notebook-ruled-page w-full min-h-[600px] flex flex-col">
                 {/* Vertical Lined Red Margin Rule */}
@@ -33,7 +33,7 @@ export default function ParchmentWrapper({ children }: ParchmentWrapperProps) {
             </div>
 
             {/* SVG Deckled Torn-Paper Bottom Edge */}
-            <div className="w-full h-4 bg-muted/20 border-t border-border/20 deckled-bottom-mask pointer-events-none" />
+            <div className="w-full h-5 bg-muted/30 border-t border-border/20 deckled-bottom-mask pointer-events-none" />
         </div>
     )
 }
