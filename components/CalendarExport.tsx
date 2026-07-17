@@ -6,6 +6,7 @@ import { generateComprehensiveICal, generateWeeklyBlocksICal, generateScheduleIt
 
 interface CalendarExportProps {
     compact?: boolean
+    embedded?: boolean
 }
 
 interface ExportStats {
@@ -14,7 +15,7 @@ interface ExportStats {
     focusSessions: number
 }
 
-export default function CalendarExport({ compact = false }: CalendarExportProps) {
+export default function CalendarExport({ compact = false, embedded = false }: CalendarExportProps) {
     const [loading, setLoading] = useState<string | null>(null)
     const [stats, setStats] = useState<ExportStats>({ studyBlocks: 0, scheduleItems: 0, focusSessions: 0 })
     const [lastSync, setLastSync] = useState<Date | null>(null)
@@ -273,8 +274,8 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
 
     const totalEvents = stats.studyBlocks + (stats.scheduleItems * 12) // Schedule repeats weekly
 
-    return (
-        <div className="bg-card rounded-2xl p-5 border border-border">
+    const content = (
+        <>
             <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-lg flex items-center gap-2">
                     <span>📅</span> Calendar Export
@@ -364,6 +365,16 @@ export default function CalendarExport({ compact = false }: CalendarExportProps)
                     Last synced: {lastSync.toLocaleTimeString()}
                 </p>
             )}
+        </>
+    )
+
+    if (embedded) {
+        return <div className="space-y-1">{content}</div>
+    }
+
+    return (
+        <div className="bg-card rounded-2xl p-5 border border-border">
+            {content}
         </div>
     )
 }

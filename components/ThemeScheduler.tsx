@@ -6,7 +6,7 @@ import { useTheme } from 'next-themes'
 /**
  * Auto theme scheduling - switches between light and dark mode based on time of day
  */
-export default function ThemeScheduler() {
+export default function ThemeScheduler({ embedded = false }: { embedded?: boolean }) {
     const { setTheme, theme } = useTheme()
     const [autoSchedule, setAutoSchedule] = useState(false)
     const [lightStart, setLightStart] = useState(7) // 7 AM
@@ -62,8 +62,8 @@ export default function ThemeScheduler() {
         localStorage.setItem('themeDarkStart', hour.toString())
     }
 
-    return (
-        <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+    const content = (
+        <>
             <h2 className="text-xl font-semibold flex items-center gap-2">
                 🌗 Auto Theme
             </h2>
@@ -121,6 +121,16 @@ export default function ThemeScheduler() {
                     </div>
                 </div>
             )}
+        </>
+    )
+
+    if (embedded) {
+        return <div className="space-y-4">{content}</div>
+    }
+
+    return (
+        <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
+            {content}
         </div>
     )
 }

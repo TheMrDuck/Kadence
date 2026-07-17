@@ -202,8 +202,8 @@ export default function VelocityInsights() {
                                         <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1">
                                             <div
                                                 className={`h-full rounded-full transition-all ${
-                                                    v.velocityRatio < 0.8 ? 'bg-emerald-500' :
-                                                    v.velocityRatio > 1.2 ? 'bg-amber-500' : 'bg-primary'
+                                                    v.velocityRatio < 0.8 ? 'bg-emerald-400' :
+                                                    v.velocityRatio > 1.2 ? 'bg-amber-400' : 'bg-amber-300'
                                                 }`}
                                                 style={{ width: `${Math.min(100, v.velocityRatio * 100)}%` }}
                                             />

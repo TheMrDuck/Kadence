@@ -103,7 +103,6 @@ export default function SettingsPage() {
             setStreakReminder(settings.streakReminder)
         }
 
-        // Load timezone
         const savedTimezone = localStorage.getItem('userTimezone') || Intl.DateTimeFormat().resolvedOptions().timeZone
         setTimezone(savedTimezone)
     }, [])
@@ -165,14 +164,12 @@ export default function SettingsPage() {
     const handleExport = async () => {
         setExporting(true)
         try {
-            // Gather all data
             const [goalsRes, weeklyPlanRes, statsRes] = await Promise.all([
                 fetch('/api/goals'),
                 fetch('/api/weekly-plan'),
                 fetch('/api/stats'),
             ])
 
-            // Check status before parsing JSON to avoid "<!DOCTYPE" error
             if (!goalsRes.ok || !weeklyPlanRes.ok || !statsRes.ok) {
                 throw new Error(`API error: ${goalsRes.status} ${weeklyPlanRes.status} ${statsRes.status}`)
             }
@@ -181,7 +178,6 @@ export default function SettingsPage() {
             const weeklyPlan = await weeklyPlanRes.json()
             const stats = await statsRes.json()
 
-            // Get focus sessions from localStorage
             const focusSessions = JSON.parse(localStorage.getItem('focusSessions') || '[]')
             const reflections = JSON.parse(localStorage.getItem('weeklyReflections') || '[]')
 
@@ -195,7 +191,6 @@ export default function SettingsPage() {
                 reflections,
             }
 
-            // Download as JSON
             const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' })
             const url = URL.createObjectURL(blob)
             const a = document.createElement('a')
@@ -224,17 +219,14 @@ export default function SettingsPage() {
             try {
                 const data = JSON.parse(e.target?.result as string)
 
-                // Validate
                 if (!data.version) {
                     throw new Error('Invalid backup file')
                 }
 
-                // Import focus sessions
                 if (data.focusSessions) {
                     localStorage.setItem('focusSessions', JSON.stringify(data.focusSessions))
                 }
 
-                // Import reflections
                 if (data.reflections) {
                     localStorage.setItem('weeklyReflections', JSON.stringify(data.reflections))
                 }
@@ -303,7 +295,7 @@ export default function SettingsPage() {
 
             oscillator.start()
             setTimeout(() => oscillator.stop(), 200)
-        } catch (e) {
+        } catch {
             // Audio test failed
         }
     }
@@ -341,9 +333,7 @@ export default function SettingsPage() {
     )
 
     const handleLogout = async () => {
-        if (!confirm('Are you sure you want to logout?')) {
-            return
-        }
+        if (!confirm('Are you sure you want to logout?')) return
 
         setSaving(true)
         try {
@@ -352,16 +342,10 @@ export default function SettingsPage() {
                 headers: { 'Content-Type': 'application/json' },
             })
 
-            if (!response.ok) {
-                throw new Error('Logout failed')
-            }
+            if (!response.ok) throw new Error('Logout failed')
 
             toast.success('Logged out successfully')
-            
-            // Redirect to login page
-            setTimeout(() => {
-                window.location.href = '/login'
-            }, 500)
+            setTimeout(() => { window.location.href = '/login' }, 500)
         } catch (error) {
             console.error('Logout error:', error)
             toast.error('Failed to logout')
@@ -376,9 +360,7 @@ export default function SettingsPage() {
         )
         if (!confirmed) return
 
-        const finalConfirm = prompt(
-            'Type "DELETE MY ACCOUNT" to confirm permanent deletion:'
-        )
+        const finalConfirm = prompt('Type "DELETE MY ACCOUNT" to confirm permanent deletion:')
         if (finalConfirm !== 'DELETE MY ACCOUNT') {
             toast.error('Deletion cancelled. Confirmation text did not match.')
             return
@@ -392,16 +374,10 @@ export default function SettingsPage() {
                 body: JSON.stringify({ confirmDelete: true }),
             })
 
-            if (!response.ok) {
-                throw new Error('Failed to delete account')
-            }
+            if (!response.ok) throw new Error('Failed to delete account')
 
             toast.success('Account deleted successfully')
-            
-            // Redirect to login page
-            setTimeout(() => {
-                window.location.href = '/login'
-            }, 500)
+            setTimeout(() => { window.location.href = '/login' }, 500)
         } catch (error) {
             console.error('Delete account error:', error)
             toast.error('Failed to delete account')
@@ -413,11 +389,13 @@ export default function SettingsPage() {
     if (loading) {
         return (
             <ParchmentWrapper>
-                <div className="max-w-2xl mx-auto p-3 md:p-4">
+                <div className="max-w-5xl mx-auto p-3 md:p-4">
                     <div className="animate-pulse space-y-4">
                         <div className="h-8 bg-secondary rounded w-1/4"></div>
-                        <div className="h-40 bg-secondary rounded"></div>
-                        <div className="h-40 bg-secondary rounded"></div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="h-64 bg-secondary rounded"></div>
+                            <div className="h-64 bg-secondary rounded"></div>
+                        </div>
                     </div>
                 </div>
             </ParchmentWrapper>
@@ -426,7 +404,7 @@ export default function SettingsPage() {
 
     return (
         <ParchmentWrapper>
-            <div className="max-w-2xl mx-auto space-y-4 md:space-y-8 p-3 md:p-4">
+            <div className="max-w-5xl mx-auto space-y-6 p-3 md:p-4">
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -444,397 +422,404 @@ export default function SettingsPage() {
                     </Link>
                 </div>
 
-            {/* Focus Timer Settings */}
-            <div className="space-y-4 sticky-note sticky-note--blue p-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                    ⏱️ Focus Timer
-                </h2>
-                <div className="grid grid-cols-2 gap-4">
-                    <div>
-                            <label className="block text-sm font-medium text-foreground mb-1">Work Duration (min)</label>
-                        <input
-                            type="number"
-                            value={pomodoroWork}
-                            onChange={(e) => setPomodoroWork(Number(e.target.value))}
-                            className="journal-input"
-                            min={1}
-                            max={120}
-                        />
-                    </div>
-                    <div>
-                            <label className="block text-sm font-medium text-foreground mb-1">Break Duration (min)</label>
-                        <input
-                            type="number"
-                            value={pomodoroBreak}
-                            onChange={(e) => setPomodoroBreak(Number(e.target.value))}
-                            className="journal-input"
-                            min={1}
-                            max={30}
-                        />
-                    </div>
-                </div>
-            </div>
+                {/* ═══ 2-Column Super-Card Grid ═══ */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-            {/* Schedule Settings */}
-            <div className="space-y-4 sticky-note sticky-note--mint p-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                    📅 Schedule Settings
-                </h2>
-                <DaySelector
-                    label="University Days"
-                    description="Days when you have university classes. Schedule section will only show on these days."
-                    days={universityDays}
-                    setDays={setUniversityDays}
-                />
-                <div className="mt-4">
-                    <DaySelector
-                        label="Rest Days"
-                        description="Days when no study goals are scheduled. Use these for recovery and personal time."
-                        days={restDays}
-                        setDays={setRestDays}
-                    />
-                </div>
-            </div>
+                    {/* ── LEFT COLUMN ── */}
+                    <div className="space-y-5">
 
-            {/* Notification Settings */}
-            <div className="space-y-4 sticky-note sticky-note--yellow p-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                    🔔 Notifications
-                </h2>
+                        {/* Super-Card 1: Preferences & Schedule */}
+                        <div className="dashboard-card p-6 space-y-5">
+                            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                                <span className="text-primary">📋</span> Preferences & Schedule
+                            </h2>
+                            <hr className="super-card-divider" />
 
-                {notificationPermission !== 'granted' ? (
-                    <div className="space-y-3">
-                        <p className="text-sm text-muted-foreground">
-                            Enable push notifications to receive reminders and updates.
-                        </p>
-                        <button
-                            onClick={handleEnableNotifications}
-                            className="w-full px-4 py-3 bg-primary text-primary-foreground rounded-lg 
-                                hover:bg-primary/90 transition font-medium"
-                        >
-                            Enable Push Notifications
-                        </button>
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">Push Notifications</span>
-                            <button
-                                onClick={() => setNotificationsEnabled(!notificationsEnabled)}
-                                className={`relative w-12 h-6 rounded-full transition-colors ${
-                                    notificationsEnabled ? 'bg-primary' : 'bg-muted'
-                                }`}
-                            >
-                                <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
-                                    notificationsEnabled ? 'translate-x-6' : ''
-                                }`} />
-                            </button>
-                        </div>
-
-                        {notificationsEnabled && (
-                            <>
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium">Daily Reminder</span>
-                                    <button
-                                        onClick={() => setDailyReminder(!dailyReminder)}
-                                        className={`relative w-12 h-6 rounded-full transition-colors ${
-                                            dailyReminder ? 'bg-primary' : 'bg-muted'
-                                        }`}
-                                    >
-                                        <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
-                                            dailyReminder ? 'translate-x-6' : ''
-                                        }`} />
-                                    </button>
-                                </div>
-
-                                {dailyReminder && (
+                            {/* Focus Timer */}
+                            <div className="space-y-3">
+                                <h3 className="text-sm font-medium text-foreground/80">Focus Timer</h3>
+                                <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-foreground mb-1">Reminder Time</label>
+                                        <label className="block text-xs text-muted-foreground mb-1">Work (min)</label>
                                         <input
-                                            type="time"
-                                            value={reminderTime}
-                                            onChange={(e) => setReminderTime(e.target.value)}
+                                            type="number"
+                                            value={pomodoroWork}
+                                            onChange={(e) => setPomodoroWork(Number(e.target.value))}
                                             className="journal-input"
+                                            min={1}
+                                            max={120}
                                         />
                                     </div>
-                                )}
-
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium">Streak Reminders</span>
-                                    <button
-                                        onClick={() => setStreakReminder(!streakReminder)}
-                                        className={`relative w-12 h-6 rounded-full transition-colors ${
-                                            streakReminder ? 'bg-primary' : 'bg-muted'
-                                        }`}
-                                    >
-                                        <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
-                                            streakReminder ? 'translate-x-6' : ''
-                                        }`} />
-                                    </button>
+                                    <div>
+                                        <label className="block text-xs text-muted-foreground mb-1">Break (min)</label>
+                                        <input
+                                            type="number"
+                                            value={pomodoroBreak}
+                                            onChange={(e) => setPomodoroBreak(Number(e.target.value))}
+                                            className="journal-input"
+                                            min={1}
+                                            max={30}
+                                        />
+                                    </div>
                                 </div>
+                            </div>
 
-                                <button
-                                    onClick={testNotification}
-                                    className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition"
-                                >
-                                    🧪 Test Notification
-                                </button>
-                            </>
-                        )}
+                            <hr className="super-card-divider" />
 
-                        <div>
-                            <label className="block text-sm font-medium text-foreground mb-1">Timer Complete Sound</label>
-                            <div className="flex gap-2">
+                            {/* Schedule */}
+                            <div className="space-y-3">
+                                <DaySelector
+                                    label="University Days"
+                                    description="Days when you have university classes."
+                                    days={universityDays}
+                                    setDays={setUniversityDays}
+                                />
+                                <DaySelector
+                                    label="Rest Days"
+                                    description="Days when no study goals are scheduled."
+                                    days={restDays}
+                                    setDays={setRestDays}
+                                />
+                            </div>
+
+                            <hr className="super-card-divider" />
+
+                            {/* Timezone */}
+                            <div className="space-y-3">
+                                <h3 className="text-sm font-medium text-foreground/80">Timezone</h3>
                                 <select
-                                    value={notificationSound}
-                                    onChange={(e) => setNotificationSound(e.target.value)}
-                                    className="journal-select flex-1"
+                                    value={timezone}
+                                    onChange={(e) => {
+                                        setTimezone(e.target.value)
+                                        localStorage.setItem('userTimezone', e.target.value)
+                                        toast.success('Timezone updated!')
+                                    }}
+                                    className="journal-select w-full"
                                 >
-                                    <option value="bell">🔔 Bell</option>
-                                    <option value="chime">🎵 Chime</option>
-                                    <option value="tone">🎶 Tone</option>
-                                    <option value="none">🔇 None</option>
+                                    <option value="">Auto-detect</option>
+                                    {TIMEZONES.map(tz => (
+                                        <option key={tz.value} value={tz.value}>
+                                            {tz.label} (UTC{ tz.offset })
+                                        </option>
+                                    ))}
                                 </select>
-                                <button
-                                    onClick={playTestSound}
-                                    className="px-4 py-2 bg-secondary text-foreground rounded-lg hover:bg-secondary/80 transition"
-                                >
-                                    Test
-                                </button>
+                                <p className="text-[11px] text-muted-foreground">
+                                    Current: {new Date().toLocaleTimeString([], { timeZone: timezone || undefined })}
+                                </p>
                             </div>
                         </div>
+
+                        {/* Super-Card 2: Appearance & Theme */}
+                        <div className="dashboard-card p-6 space-y-5">
+                            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                                <span className="text-primary">🎨</span> Appearance & Theme
+                            </h2>
+                            <hr className="super-card-divider" />
+
+                            <ThemeScheduler embedded />
+
+                            <hr className="super-card-divider" />
+
+                            <ThemeCustomizer embedded />
+                        </div>
+
                     </div>
-                )}
-            </div>
 
-            {/* Data Management */}
-            <div className="space-y-4 sticky-note sticky-note--peach p-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                    💾 Data Management
-                </h2>
-                <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                        onClick={handleExport}
-                        disabled={exporting}
-                        className="flex-1 px-4 py-3 bg-primary text-primary-foreground rounded-lg 
-                            hover:bg-primary/90 transition font-medium disabled:opacity-50"
-                    >
-                        {exporting ? 'Exporting...' : '📤 Export Data'}
-                    </button>
-                    <label className="flex-1">
-                        <input
-                            type="file"
-                            accept=".json"
-                            onChange={handleImport}
-                            className="hidden"
-                        />
-                        <span className="block px-4 py-3 bg-secondary text-foreground rounded-lg 
-                            hover:bg-secondary/80 transition font-medium text-center cursor-pointer">
-                            📥 Import Data
-                        </span>
-                    </label>
-                </div>
-                <div className="flex gap-2">
-                    <button
-                        onClick={async () => {
-                            try {
-                                const res = await fetch('/api/goals')
-                                const data = await res.json()
-                                if (data.success) {
-                                    const csv = exportGoalsToCSV(data.data)
-                                    downloadFile(csv, `goals-${new Date().toISOString().split('T')[0]}.csv`)
-                                    toast.success('Goals exported to CSV!')
-                                }
-                            } catch {
-                                toast.error('Failed to export CSV')
-                            }
-                        }}
-                        className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm"
-                    >
-                        📊 Export Goals CSV
-                    </button>
-                    <button
-                        onClick={() => {
-                            const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]')
-                            const csv = exportSessionsToCSV(sessions)
-                            downloadFile(csv, `focus-sessions-${new Date().toISOString().split('T')[0]}.csv`)
-                            toast.success('Focus sessions exported to CSV!')
-                        }}
-                        className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm"
-                    >
-                        ⏱️ Export Sessions CSV
-                    </button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                    Export your goals, focus sessions, and reflections as backup files.
-                </p>
-            </div>
+                    {/* ── RIGHT COLUMN ── */}
+                    <div className="space-y-5">
 
-            {/* Timezone Settings */}
-            <div className="space-y-4 sticky-note sticky-note--pink p-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                    🌍 Timezone Settings
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                    Your timezone helps sync your schedule with local services and ensures correct day assignment for goals.
-                </p>
-                <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
-                        Your Timezone
-                    </label>
-                    <select
-                        value={timezone}
-                        onChange={(e) => {
-                            setTimezone(e.target.value)
-                            localStorage.setItem('userTimezone', e.target.value)
-                            toast.success('Timezone updated!')
-                        }}
-                        className="journal-select"
-                    >
-                        <option value="">Auto-detect</option>
-                        {TIMEZONES.map(tz => (
-                            <option key={tz.value} value={tz.value}>
-                                {tz.label} (UTC{ tz.offset })
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                    Current device time: {new Date().toLocaleTimeString([], { timeZone: timezone || undefined })}
-                </p>
-            </div>
+                        {/* Super-Card 3: Integrations & Sync */}
+                        <div className="dashboard-card p-6 space-y-5">
+                            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                                <span className="text-primary">🔗</span> Integrations & Sync
+                            </h2>
+                            <hr className="super-card-divider" />
 
-            {/* Theme Scheduler */}
-            <ThemeScheduler />
+                            {/* Notifications */}
+                            <div className="space-y-4">
+                                <h3 className="text-sm font-medium text-foreground/80">Notifications</h3>
 
-            {/* Theme Customizer */}
-            <ThemeCustomizer />
+                                {notificationPermission !== 'granted' ? (
+                                    <div className="space-y-3">
+                                        <p className="text-sm text-muted-foreground">
+                                            Enable push notifications to receive reminders and updates.
+                                        </p>
+                                        <button
+                                            onClick={handleEnableNotifications}
+                                            className="btn-settings-primary w-full"
+                                        >
+                                            Enable Push Notifications
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-sm font-medium">Push Notifications</span>
+                                            <button
+                                                onClick={() => setNotificationsEnabled(!notificationsEnabled)}
+                                                className={`relative w-12 h-6 rounded-full transition-colors ${
+                                                    notificationsEnabled ? 'bg-primary' : 'bg-muted'
+                                                }`}
+                                            >
+                                                <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                                                    notificationsEnabled ? 'translate-x-6' : ''
+                                                }`} />
+                                            </button>
+                                        </div>
 
-            {/* Calendar Integration */}
-            <CalendarExport />
+                                        {notificationsEnabled && (
+                                            <>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-sm font-medium">Daily Reminder</span>
+                                                    <button
+                                                        onClick={() => setDailyReminder(!dailyReminder)}
+                                                        className={`relative w-12 h-6 rounded-full transition-colors ${
+                                                            dailyReminder ? 'bg-primary' : 'bg-muted'
+                                                        }`}
+                                                    >
+                                                        <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                                                            dailyReminder ? 'translate-x-6' : ''
+                                                        }`} />
+                                                    </button>
+                                                </div>
 
-            {/* Email Digest */}
-            <EmailDigest />
+                                                {dailyReminder && (
+                                                    <div>
+                                                        <label className="block text-xs text-muted-foreground mb-1">Reminder Time</label>
+                                                        <input
+                                                            type="time"
+                                                            value={reminderTime}
+                                                            onChange={(e) => setReminderTime(e.target.value)}
+                                                            className="journal-input"
+                                                        />
+                                                    </div>
+                                                )}
 
-            {/* Help & Support */}
-            <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                    ❓ Help & Support
-                </h2>
-                <button
-                    onClick={restartOnboarding}
-                    className="px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-sm"
-                >
-                    🎯 Restart Onboarding Tour
-                </button>
-                <button
-                    onClick={async () => {
-                        try {
-                            const res = await fetch('/api/reset-streaks', { method: 'POST' })
-                            const data = await res.json()
-                            if (data.success) {
-                                toast.success(data.message)
-                            } else {
-                                toast.error('Failed to reset streaks')
-                            }
-                        } catch {
-                            toast.error('Error resetting streaks')
-                        }
-                    }}
-                    className="px-4 py-2 bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 rounded-lg text-sm"
-                >
-                    🔥 Reset All Stale Streaks
-                </button>
-                <p className="text-xs text-muted-foreground">
-                    Resets streaks for goals and courses if you haven&apos;t worked on them in over 1 day.
-                </p>
-                <p className="text-xs text-muted-foreground">
-                    Show the guided tour again to learn about all features.
-                </p>
-            </div>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-sm font-medium">Streak Reminders</span>
+                                                    <button
+                                                        onClick={() => setStreakReminder(!streakReminder)}
+                                                        className={`relative w-12 h-6 rounded-full transition-colors ${
+                                                            streakReminder ? 'bg-primary' : 'bg-muted'
+                                                        }`}
+                                                    >
+                                                        <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                                                            streakReminder ? 'translate-x-6' : ''
+                                                        }`} />
+                                                    </button>
+                                                </div>
 
-            {/* Archived Goals */}
-            {archivedGoals.length > 0 && (
-                <div className="space-y-4 bg-card p-6 rounded-xl border border-border">
-                    <h2 className="text-xl font-semibold flex items-center gap-2">
-                        📦 Archived Goals
-                    </h2>
-                    <div className="space-y-2">
-                        {archivedGoals.map(goal => (
-                            <div
-                                key={goal.id}
-                                className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg"
-                            >
-                                <div>
-                                    <span className="font-medium">{goal.name}</span>
-                                    <span className="text-xs text-muted-foreground ml-2">
-                                        ({goal.type})
-                                    </span>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        onClick={testNotification}
+                                                        className="btn-settings-secondary text-xs"
+                                                    >
+                                                        Test Notification
+                                                    </button>
+                                                    <div className="flex-1">
+                                                        <select
+                                                            value={notificationSound}
+                                                            onChange={(e) => setNotificationSound(e.target.value)}
+                                                            className="journal-select w-full text-sm"
+                                                        >
+                                                            <option value="bell">Bell</option>
+                                                            <option value="chime">Chime</option>
+                                                            <option value="tone">Tone</option>
+                                                            <option value="none">None</option>
+                                                        </select>
+                                                    </div>
+                                                    <button
+                                                        onClick={playTestSound}
+                                                        className="btn-settings-secondary text-xs"
+                                                    >
+                                                        Test
+                                                    </button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <hr className="super-card-divider" />
+
+                            {/* Calendar Export */}
+                            <CalendarExport embedded />
+
+                            <hr className="super-card-divider" />
+
+                            {/* Data Management */}
+                            <div className="space-y-3">
+                                <h3 className="text-sm font-medium text-foreground/80">Data Management</h3>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={handleExport}
+                                        disabled={exporting}
+                                        className="btn-settings-primary flex-1"
+                                    >
+                                        {exporting ? 'Exporting...' : 'Export JSON'}
+                                    </button>
+                                    <label className="flex-1">
+                                        <input
+                                            type="file"
+                                            accept=".json"
+                                            onChange={handleImport}
+                                            className="hidden"
+                                        />
+                                        <span className="btn-settings-secondary block text-center cursor-pointer">
+                                            Import JSON
+                                        </span>
+                                    </label>
                                 </div>
                                 <div className="flex gap-2">
                                     <button
-                                        onClick={() => handleRestoreGoal(goal.id)}
-                                        className="text-primary hover:underline text-sm"
+                                        onClick={async () => {
+                                            try {
+                                                const res = await fetch('/api/goals')
+                                                const data = await res.json()
+                                                if (data.success) {
+                                                    const csv = exportGoalsToCSV(data.data)
+                                                    downloadFile(csv, `goals-${new Date().toISOString().split('T')[0]}.csv`)
+                                                    toast.success('Goals exported to CSV!')
+                                                }
+                                            } catch {
+                                                toast.error('Failed to export CSV')
+                                            }
+                                        }}
+                                        className="btn-settings-secondary flex-1 text-xs"
                                     >
-                                        Restore
+                                        Goals CSV
                                     </button>
                                     <button
-                                        onClick={() => handleDeleteArchivedGoal(goal.id)}
-                                        className="text-destructive hover:underline text-sm"
+                                        onClick={() => {
+                                            const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]')
+                                            const csv = exportSessionsToCSV(sessions)
+                                            downloadFile(csv, `focus-sessions-${new Date().toISOString().split('T')[0]}.csv`)
+                                            toast.success('Focus sessions exported to CSV!')
+                                        }}
+                                        className="btn-settings-secondary flex-1 text-xs"
                                     >
-                                        Delete
+                                        Sessions CSV
                                     </button>
                                 </div>
                             </div>
-                        ))}
+                        </div>
+
+                        {/* Super-Card 4: Archive & Weekly Digest */}
+                        <div className="dashboard-card p-6 space-y-5">
+                            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                                <span className="text-primary">📦</span> Archive & Weekly Digest
+                            </h2>
+                            <hr className="super-card-divider" />
+
+                            {/* Email Digest */}
+                            <EmailDigest embedded />
+
+                            <hr className="super-card-divider" />
+
+                            {/* Snapshots */}
+                            <div className="space-y-3">
+                                <SnapshotManager />
+                            </div>
+
+                            {/* Archived Goals */}
+                            {archivedGoals.length > 0 && (
+                                <>
+                                    <hr className="super-card-divider" />
+                                <div className="space-y-3">
+                                    <h3 className="text-sm font-medium text-foreground/80">Archived Goals</h3>
+                                    <div className="space-y-2 max-h-48 overflow-y-auto">
+                                        {archivedGoals.map(goal => (
+                                            <div
+                                                key={goal.id}
+                                                className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg"
+                                            >
+                                                <div className="min-w-0">
+                                                    <span className="font-medium text-sm truncate block">{goal.name}</span>
+                                                    <span className="text-[11px] text-muted-foreground">{goal.type}</span>
+                                                </div>
+                                                <div className="flex gap-2 shrink-0">
+                                                    <button
+                                                        onClick={() => handleRestoreGoal(goal.id)}
+                                                        className="text-primary hover:underline text-xs"
+                                                    >
+                                                        Restore
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDeleteArchivedGoal(goal.id)}
+                                                        className="text-destructive hover:underline text-xs"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                </>
+                            )}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {/* ═══ Full-Width Footer: Account & Support ═══ */}
+                <div className="dashboard-card p-6">
+                    <h2 className="text-lg font-semibold text-foreground mb-4">Account & Support</h2>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                        <button
+                            onClick={restartOnboarding}
+                            className="btn-settings-secondary flex-1"
+                        >
+                            Restart Tour
+                        </button>
+                        <button
+                            onClick={async () => {
+                                try {
+                                    const res = await fetch('/api/reset-streaks', { method: 'POST' })
+                                    const data = await res.json()
+                                    if (data.success) {
+                                        toast.success(data.message)
+                                    } else {
+                                        toast.error('Failed to reset streaks')
+                                    }
+                                } catch {
+                                    toast.error('Error resetting streaks')
+                                }
+                            }}
+                            className="btn-settings-secondary flex-1"
+                        >
+                            Reset Stale Streaks
+                        </button>
+                        <button
+                            onClick={handleLogout}
+                            disabled={saving}
+                            className="btn-settings-danger flex-1"
+                        >
+                            {saving ? 'Logging out...' : 'Logout'}
+                        </button>
+                        <button
+                            onClick={handleDeleteAccount}
+                            disabled={saving}
+                            className="btn-settings-danger flex-1"
+                        >
+                            {saving ? 'Deleting...' : 'Delete Account'}
+                        </button>
                     </div>
                 </div>
-            )}
 
-            {/* Snapshots */}
-            <div className="bg-card p-4 md:p-6 rounded-xl border border-border">
-                <SnapshotManager />
-            </div>
+                {/* ═══ Save Button ═══ */}
+                <div className="flex justify-center pb-8">
+                    <button
+                        onClick={handleSave}
+                        disabled={saving}
+                        className="btn-settings-primary px-12 py-3 text-base"
+                    >
+                        {saving ? 'Saving...' : 'Save Changes'}
+                    </button>
+                </div>
 
-            {/* Logout Section */}
-            <div className="bg-card p-4 md:p-6 rounded-xl border border-destructive/30 bg-destructive/5">
-                <h3 className="text-lg font-semibold text-destructive mb-2">Session Management</h3>
-                <p className="text-muted-foreground text-sm mb-4">Sign out from your account and clear your session.</p>
-                <button
-                    onClick={handleLogout}
-                    disabled={saving}
-                    className="w-full px-6 py-3 bg-destructive text-destructive-foreground rounded-xl 
-                        hover:bg-destructive/90 transition font-semibold disabled:opacity-50"
-                >
-                    {saving ? 'Logging out...' : '🚪 Logout'}
-                </button>
-            </div>
-
-            {/* Delete Account Section */}
-            <div className="bg-card p-4 md:p-6 rounded-xl border border-red-700/30 bg-red-950/10">
-                <h3 className="text-lg font-semibold text-red-600 dark:text-red-500 mb-2">⚠️ Danger Zone</h3>
-                <p className="text-muted-foreground text-sm mb-4">
-                    Permanently delete your account and all associated data. This action cannot be undone.
-                </p>
-                <button
-                    onClick={handleDeleteAccount}
-                    disabled={saving}
-                    className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl 
-                        transition font-semibold disabled:opacity-50"
-                >
-                    {saving ? 'Deleting...' : '🗑️ Delete Account'}
-                </button>
-            </div>
-
-            {/* Save Button */}
-            <button
-                onClick={handleSave}
-                disabled={saving}
-                className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-xl 
-                    hover:bg-primary/90 transition font-semibold disabled:opacity-50"
-            >
-                {saving ? 'Saving...' : '💾 Save Changes'}
-            </button>
             </div>
         </ParchmentWrapper>
     )

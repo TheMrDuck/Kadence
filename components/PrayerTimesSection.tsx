@@ -63,13 +63,13 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
     return (
         <div>
             <div className="flex justify-between items-center mb-3">
-                <span className="text-[10px] text-foreground/60 tabular-mono uppercase tracking-wider">
+                <span className="text-[10px] text-foreground/80 tabular-mono uppercase tracking-wider">
                     Prayer Times
                 </span>
                 <button
                     onClick={handleRefresh}
                     disabled={refreshing}
-                    className="text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm disabled:opacity-50"
+                    className="text-muted-foreground/60 hover:text-foreground transition-colors touch-target-sm disabled:opacity-50"
                     aria-label="Refresh prayer times"
                 >
                     <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
@@ -85,17 +85,17 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
                             className="flex items-center justify-between py-2 border-b border-border/20 last:border-0 group"
                         >
                             <div className="flex items-center gap-2.5">
-                                <Icon size={12} className="text-muted-foreground/30 group-hover:text-muted-foreground/50 transition-colors" />
-                                <span className="text-xs text-foreground/70">{prayer.name}</span>
+                                <Icon size={12} className="text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
+                                <span className="text-xs text-foreground/80">{prayer.name}</span>
                             </div>
-                            <span className="text-xs tabular-mono text-muted-foreground/60">{prayer.time}</span>
+                            <span className="text-xs tabular-mono text-foreground/75">{prayer.time}</span>
                         </div>
                     )
                 })}
             </div>
 
             {prayerTimes?.lastUpdated && (
-                <p className="text-[10px] text-muted-foreground/40 mt-2 tabular-mono">
+                <p className="text-[10px] text-muted-foreground/60 mt-2 tabular-mono">
                     {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                 </p>
             )}

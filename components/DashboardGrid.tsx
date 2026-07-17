@@ -22,7 +22,7 @@ interface DashboardGridProps {
 }
 
 const SIDEBAR_IDS = ['quote', 'checkin', 'mood', 'quest']
-const TOP_SECTIONS = ['todays-focus', 'daily-streak', 'progress-insights', 'explore', 'active-goals']
+const TOP_SECTIONS = ['todays-focus', 'daily-streak', 'progress-insights']
 
 export default function DashboardGrid({
     todos,

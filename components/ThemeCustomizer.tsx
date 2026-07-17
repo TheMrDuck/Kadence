@@ -30,6 +30,7 @@ const SECONDARY_COLORS = [
 
 interface ThemeCustomizerProps {
     compact?: boolean
+    embedded?: boolean
 }
 
 function parseHsl(hslString: string) {
@@ -159,7 +160,7 @@ export function initTheme() {
     applyFullTheme(isCustom ? 'custom' : primaryId, secondaryId, isCustom ? hue : undefined)
 }
 
-export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProps) {
+export default function ThemeCustomizer({ compact = false, embedded = false }: ThemeCustomizerProps) {
     const [selectedPrimary, setSelectedPrimary] = useState('default')
     const [selectedSecondary, setSelectedSecondary] = useState('default')
     const [customHue, setCustomHue] = useState(220)
@@ -215,8 +216,8 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
         )
     }
 
-    return (
-        <div className="bg-card rounded-2xl p-5 border border-border">
+    const content = (
+        <>
             <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
                 <span>🎨</span> Theme Customizer
             </h3>
@@ -335,6 +336,16 @@ export default function ThemeCustomizer({ compact = false }: ThemeCustomizerProp
                     </div>
                 </div>
             </div>
+        </>
+    )
+
+    if (embedded) {
+        return <div className="space-y-1">{content}</div>
+    }
+
+    return (
+        <div className="bg-card rounded-2xl p-5 border border-border">
+            {content}
         </div>
     )
 }

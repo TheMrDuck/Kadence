@@ -5,7 +5,6 @@ import { getPrayerTimes,
     getAllScheduleItems,
 } from '@/lib/data'
 import { maintainStreaks } from './actions'
-import { getActiveGoals } from '@/lib/services/goals'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
 import HabitSection from '@/components/HabitSection'
@@ -17,7 +16,6 @@ import LearningOSNav from '@/components/LearningOSNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
 import VelocityInsights from '@/components/planner/VelocityInsights'
 import RescheduleSuggestions from '@/components/planner/RescheduleSuggestions'
-import Link from 'next/link'
 import { ReorderProvider } from '@/components/ReorderProvider'
 import SectionWrapper from '@/components/SectionWrapper'
 import HiddenSectionFilter from '@/components/HiddenSectionFilter'
@@ -88,7 +86,6 @@ export default async function Home() {
         todos,
         habits,
         todaysBlocks,
-        activeGoals,
     ] = await Promise.all([
         getAllScheduleItems(userId),
         getPrayerTimes(),
@@ -96,7 +93,6 @@ export default async function Home() {
         getTodos(userId),
         getHabits(userId),
         getTodaysBlocks(userId),
-        getActiveGoals(userId),
     ])
 
     const totalBlocks = todaysBlocks.length
@@ -146,73 +142,6 @@ export default async function Home() {
 
                 {/* Smart Reschedule Suggestions */}
                 <RescheduleSuggestions />
-
-                {/* Quick Links — Editorial Style */}
-                <HiddenSectionFilter id="explore" title="Explore">
-                    <SectionWrapper title="Explore" id="explore" variant="notebook">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 min-w-0">
-                            {[
-                                { href: '/plans', label: '8-Week Plan', desc: 'Curriculum & collaboration' },
-                                { href: '/collaborations', label: 'Collaborations', desc: 'Work with peers' },
-                                { href: '/analytics', label: 'Analytics', desc: 'Performance & trends' },
-                                { href: '/achievements', label: 'Achievements', desc: 'Badges & tiers' },
-                            ].map(link => (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
-                                    className="group p-3 journal-card-sketch-sm journal-paper-shadow paper-grain relative bg-secondary/20 hover:bg-secondary/40 transition-all btn-press overflow-hidden"
-                                >
-                                    <div className="text-sm font-medium text-foreground group-hover:text-primary transition-colors" style={{ fontFamily: "'Instrument Serif', serif" }}>
-                                        {link.label}
-                                    </div>
-                                    <div className="text-xs text-foreground/60 mt-0.5">
-                                        {link.desc}
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-                        <div className="flex items-center gap-3 mt-4 text-xs text-muted-foreground">
-                            <Link href="/social" className="text-primary hover:underline min-h-[44px] inline-flex items-center">Social</Link>
-                            <span className="text-border">·</span>
-                            <Link href="/leaderboard" className="text-primary hover:underline min-h-[44px] inline-flex items-center">Leaderboard</Link>
-                            <span className="text-border">·</span>
-                            <Link href="/profile" className="text-primary hover:underline min-h-[44px] inline-flex items-center">Profile</Link>
-                        </div>
-                    </SectionWrapper>
-                </HiddenSectionFilter>
-
-                {/* Active Goals */}
-                <HiddenSectionFilter id="active-goals" title="Active Goals">
-                    <SectionWrapper title="Active Goals" id="active-goals" variant="sticky-peach">
-                        <div className="flex justify-between items-center mb-3">
-                            <Link href="/goals" className="text-primary text-sm hover:underline font-sans min-h-[44px] inline-flex items-center">
-                                View all →
-                            </Link>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            {activeGoals.slice(0, 6).map((goal: any) => (
-                                <div
-                                    key={goal.id}
-                                    className={`px-3 py-1.5 rounded-md text-sm border journal-card-sketch-xs
-                                        ${goal.type === 'CORE'
-                                            ? 'bg-primary/10 text-primary border-primary/20'
-                                            : 'bg-secondary text-foreground/70 border-border/50'
-                                        }`}
-                                >
-                                    {goal.name}
-                                    {goal.currentStreak > 0 && (
-                                        <span className="ml-1 text-amber-500 fire-glow">{goal.currentStreak}</span>
-                                    )}
-                                </div>
-                            ))}
-                            {activeGoals.length > 6 && (
-                                <span className="text-muted-foreground text-sm py-1.5">
-                                    +{activeGoals.length - 6} more
-                                </span>
-                            )}
-                        </div>
-                    </SectionWrapper>
-                </HiddenSectionFilter>
 
                 {/* Main Grid */}
                 <DashboardGrid

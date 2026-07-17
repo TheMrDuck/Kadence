@@ -102,7 +102,7 @@ export default function LoginPage() {
                         <h1 className="text-3xl font-bold text-foreground mb-2">
                             Learning OS
                         </h1>
-                        <p className="text-muted-foreground text-sm">
+                        <p className="text-sm text-muted-foreground">
                             Track, Collaborate, Compete & Achieve
                         </p>
                     </div>

@@ -229,10 +229,10 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                     <LivingJournalFlame learningStreak={currentStreak} checkInStreak={checkInStreak} />
                     
                     <div className="text-center mt-1">
-                        <span className={`font-serif text-3xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-muted-foreground/60'}`}>
+                        <span className={`font-serif text-3xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-foreground/70'}`}>
                             {currentStreak}
                         </span>
-                        <p className="text-[10px] text-muted-foreground/50 font-medium uppercase tracking-wider mt-0.5 leading-none">
+                        <p className="text-[10px] text-foreground/60 font-medium uppercase tracking-wider mt-0.5 leading-none">
                             {currentStreak === 1 ? 'day' : 'days'}
                         </p>
                     </div>
@@ -282,7 +282,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                     <div className="flex items-baseline justify-between mb-1.5">
                         <span className="text-xs font-serif italic text-muted-foreground">Today&apos;s Entry</span>
                         <span className="font-mono text-[11px] tabular-mono text-foreground/80">
-                            {todayProgress?.tasksCompleted || 0}<span className="text-muted-foreground/45">/{todayProgress?.totalTasks || 0}</span>
+                            {todayProgress?.tasksCompleted || 0}<span className="text-foreground/55">/{todayProgress?.totalTasks || 0}</span>
                         </span>
                     </div>
 
@@ -297,7 +297,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                     </div>
 
                     <div className="flex items-center justify-between mt-2">
-                        <p className="text-[10px] text-muted-foreground/60 font-serif italic">
+                        <p className="text-[10px] text-foreground/65 font-serif italic">
                             {isComplete && todayProgress?.totalTasks
                                 ? 'Journal entry complete.'
                                 : todayProgress?.totalTasks
@@ -305,7 +305,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                                     : 'No entries yet'}
                         </p>
                         {longestStreak > 0 && (
-                            <p className="text-[10px] text-muted-foreground/50 tabular-mono">
+                            <p className="text-[10px] text-foreground/60 tabular-mono">
                                 Record: {longestStreak}d
                             </p>
                         )}
@@ -329,7 +329,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
 
             {/* Bottom Row: 7-Day Completion Heatmap */}
             <div className="border-t border-border/20 pt-3">
-                <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wider mb-2">
+                <p className="text-[9px] text-foreground/60 font-medium uppercase tracking-wider mb-2">
                     7-Day Completion Heatmap
                 </p>
                 <div className="grid grid-cols-7 gap-1">
@@ -353,7 +353,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
 
                         return (
                             <div key={day.date} className="flex flex-col items-center gap-1">
-                                <span className="text-[8px] text-muted-foreground/40 font-medium uppercase leading-none">
+                                <span className="text-[8px] text-foreground/50 font-medium uppercase leading-none">
                                     {day.dayName.charAt(0)}
                                 </span>
                                 <div

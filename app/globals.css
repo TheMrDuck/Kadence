@@ -35,7 +35,7 @@
     --input: 30 14% 82%;
     --ring: 24 72% 44%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
     /* Stationery — Sticky Notes & Tabs */
     --sticky-mint: 152 40% 92%;
@@ -69,7 +69,7 @@
     --secondary-foreground: 40 20% 85%;
 
     --muted: 30 10% 15%;
-    --muted-foreground: 30 7% 50%;
+    --muted-foreground: 30 8% 58%;
 
     --accent: 24 50% 18%;
     --accent-foreground: 40 33% 94%;
@@ -81,11 +81,11 @@
     --input: 30 10% 15%;
     --ring: 24 65% 47%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
     /* Stationery — Sticky Notes & Tabs (dark) */
-    --sticky-mint: 152 25% 16%;
-    --sticky-mint-foreground: 152 20% 80%;
+    --sticky-mint: 140 19% 17%;
+    --sticky-mint-foreground: 40 20% 88%;
     --sticky-pink: 340 20% 16%;
     --sticky-pink-foreground: 340 15% 80%;
     --sticky-blue: 220 25% 16%;
@@ -144,6 +144,24 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.03);
   }
 
+  /* ── Dashboard Card — Theme-Aware ── */
+  .dashboard-card {
+    background-color: hsl(var(--card));
+    border-radius: 12px;
+    border: 1px solid hsl(var(--border));
+    padding: 1.5rem;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+  .dark .dashboard-card {
+    background-color: #1e1b18;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.15),
+      0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
   /* Glass with warmth */
   .glass-card {
     @apply bg-card/40 backdrop-blur-md border border-white/[0.06];
@@ -163,6 +181,73 @@
   .touch-target {
     min-height: 44px;
     min-width: 44px;
+  }
+
+  /* ── Settings Button System ── */
+  .btn-settings-primary {
+    @apply px-5 py-2.5 rounded-xl font-semibold text-sm transition-all;
+    background-color: #c97a24;
+    color: #f5f0e8;
+  }
+  .btn-settings-primary:hover {
+    background-color: #b86d1e;
+  }
+  .btn-settings-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-settings-secondary {
+    @apply px-5 py-2.5 rounded-xl font-semibold text-sm transition-all;
+    background: transparent;
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border));
+  }
+  .btn-settings-secondary:hover {
+    background: hsl(var(--secondary));
+    border-color: hsl(var(--border));
+  }
+  .dark .btn-settings-secondary {
+    color: #dcd7ca;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .dark .btn-settings-secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .btn-settings-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-settings-danger {
+    @apply px-5 py-2.5 rounded-xl font-semibold text-sm transition-all;
+    background: transparent;
+    color: hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive) / 0.3);
+  }
+  .btn-settings-danger:hover {
+    background: hsl(var(--destructive) / 0.08);
+    border-color: hsl(var(--destructive) / 0.5);
+  }
+  .dark .btn-settings-danger {
+    color: #a06060;
+    border: 1px solid rgba(160, 96, 96, 0.25);
+  }
+  .dark .btn-settings-danger:hover {
+    background: rgba(160, 96, 96, 0.1);
+    border-color: rgba(160, 96, 96, 0.4);
+  }
+  .btn-settings-danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ── Super-Card Divider ── */
+  .super-card-divider {
+    border: none;
+    border-top: 1px solid hsl(var(--border) / 0.5);
+    margin: 1rem 0;
   }
 
   /* Small icon buttons still need 44px hit area */
@@ -281,7 +366,7 @@
 
   /* ── Standardized Input Style ── */
   .input-standard {
-    @apply w-full px-3 py-2 bg-background/50 border border-border/50 rounded-lg text-sm text-foreground placeholder:text-muted-foreground/40;
+    @apply w-full px-3 py-2 bg-background/50 border border-border/50 rounded-lg text-sm text-foreground placeholder:text-muted-foreground/60;
     @apply focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50;
     @apply disabled:opacity-50 disabled:cursor-not-allowed;
   }
@@ -559,7 +644,6 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
   border: 2px dashed hsl(var(--border) / 0.7);
   border-radius: 40px 10px 35px 10px / 10px 35px 10px 40px;
   transition: border-color 0.2s ease, border-radius 0.2s ease;
-  overflow: hidden;
 }
 
 .journal-card-sketch-sm:hover {
@@ -649,7 +733,7 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
 .sticky-note--mint {
   background-color: hsl(var(--sticky-mint));
   color: hsl(var(--sticky-mint-foreground));
-  border: 1px solid hsl(var(--sticky-mint) / 0.5);
+  border: 1px solid rgba(167, 199, 151, 0.15);
   background-image: linear-gradient(
     to bottom,
     hsl(var(--sticky-mint)) 0%,
@@ -658,10 +742,15 @@ html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, .scrol
 }
 
 .dark .sticky-note--mint {
+  background-color: #233327;
+  border: 1px solid rgba(167, 199, 151, 0.15);
+  box-shadow:
+    2px 8px 16px rgba(0, 0, 0, 0.35),
+    inset 0px 1px 0px rgba(255, 255, 255, 0.05);
   background-image: linear-gradient(
     to bottom,
-    hsl(var(--sticky-mint)) 0%,
-    hsl(var(--sticky-mint) / 0.85) 100%
+    #233327 0%,
+    #1e2d22 100%
   );
 }
 

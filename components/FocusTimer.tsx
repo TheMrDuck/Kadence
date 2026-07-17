@@ -512,7 +512,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                     value={selectedGoalId || ''}
                     onChange={(e) => setSelectedGoalId(e.target.value || null)}
                     disabled={isActive}
-                    className="w-full p-3 rounded-xl bg-secondary border border-border text-foreground
+                    className="w-full p-3 rounded-xl bg-secondary border border-white/10 text-foreground
                         disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <option value="">General Focus</option>
@@ -616,7 +616,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             )}
 
             {/* Ambient Sound Selector */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
                 <span className="text-sm text-muted-foreground">Ambient:</span>
                 {AMBIENT_SOUNDS.map(sound => (
                     <button
