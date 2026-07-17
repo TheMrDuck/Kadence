@@ -11,15 +11,17 @@ const limiter = new LRUCache<string, number[]>({
     ttl: 1000 * 60 * 30, // Keep entries for 30 minutes
 })
 
-// DDoS protection: Track requests by IP in the last minute
-const ipRequestCounts = new LRUCache<string, number>({
-    max: 5000,
-    ttl: 1000 * 60, // 1 minute window
+// DDoS protection: Track requests by IP in sliding windows
+const ipRequestCounts = new LRUCache<string, number[]>({
+    max: 10000,
+    ttl: 1000 * 60 * 5, // 5 minute window
 })
 
-// Track total requests across all IPs for global rate limiting
-let globalRequestCount = 0
-let globalWindowStart = Date.now()
+// Global request counter with sliding window
+const globalRequests = new LRUCache<string, number>({
+    max: 1,
+    ttl: 1000 * 60, // 1 minute
+})
 
 /**
  * Check if request should be rate limited
@@ -79,49 +81,44 @@ export function getRateLimitInfo(
 }
 
 /**
- * Check for DDoS attack patterns
+ * Check for DDoS attack patterns (middleware-level)
  * @param ip - Client IP address
  * @returns true if suspicious activity detected
  */
 export function detectDDoS(ip: string): boolean {
     const now = Date.now()
-    
-    // Reset global counter every minute
-    if (now - globalWindowStart > 60000) {
-        globalRequestCount = 0
-        globalWindowStart = now
-    }
-    
-    // Increment global counter
-    globalRequestCount++
-    
-    // Check if global requests exceed threshold (100 requests per second = 6000 per minute)
-    if (globalRequestCount > 6000) {
-        console.error('DDoS protection: Global rate limit exceeded')
+
+    // --- Per-IP: max 300 requests per 60s sliding window ---
+    const ipTimestamps = ipRequestCounts.get(ip) || []
+    const recentIp = ipTimestamps.filter((t) => now - t < 60_000)
+    recentIp.push(now)
+    ipRequestCounts.set(ip, recentIp)
+
+    if (recentIp.length > 300) {
+        console.warn(`[DDoS] IP ${ip} blocked: ${recentIp.length} requests in 60s`)
         return true
     }
-    
-    // Track per-IP request count
-    const ipCount = (ipRequestCounts.get(ip) || 0) + 1
-    ipRequestCounts.set(ip, ipCount)
-    
-    // Block IP if making more than 60 requests per minute
-    if (ipCount > 60) {
-        console.error(`DDoS protection: IP ${ip} exceeded rate limit`)
+
+    // --- Global: max 10000 requests per 60s across all IPs ---
+    const globalCount = (globalRequests.get('global') || 0) + 1
+    globalRequests.set('global', globalCount)
+
+    if (globalCount > 10000) {
+        console.error(`[DDoS] Global block: ${globalCount} requests in 60s`)
         return true
     }
-    
+
     return false
 }
 
 /**
  * Get client IP from request headers
  */
-export function getClientIP(request: Headers): string {
+export function getClientIP(headers: Headers): string {
     return (
-        request.get('x-forwarded-for')?.split(',')[0] ||
-        request.get('x-real-ip') ||
-        request.get('cf-connecting-ip') ||
+        headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+        headers.get('x-real-ip') ||
+        headers.get('cf-connecting-ip') ||
         'unknown'
     )
 }

@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
+import { detectDDoS, getClientIP } from '@/lib/rateLimit'
 
 const JWT_SECRET = process.env.JWT_SECRET
 
-// Security headers to apply to all responses
 const securityHeaders = {
     'X-DNS-Prefetch-Control': 'on',
     'X-Frame-Options': 'SAMEORIGIN',
@@ -16,6 +16,17 @@ const securityHeaders = {
 
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
+
+    // DDoS protection — skip on localhost
+    if (request.nextUrl.hostname !== 'localhost' && request.nextUrl.hostname !== '127.0.0.1') {
+        const ip = getClientIP(request.headers)
+        if (detectDDoS(ip)) {
+            return NextResponse.json(
+                { error: 'Too many requests. Please try again later.' },
+                { status: 429, headers: { 'Retry-After': '60' } }
+            )
+        }
+    }
 
     // Public paths that don't require auth
     const publicPaths = [
@@ -32,12 +43,10 @@ export async function proxy(request: NextRequest) {
         '/icon-',
     ]
 
-    // Check if the current path is public
     const isPublicPath = publicPaths.some(path => pathname.startsWith(path))
 
     const token = request.cookies.get('auth_token')?.value
 
-    // If verified, allow access
     let verified = false
     if (token && JWT_SECRET) {
         try {
@@ -48,23 +57,21 @@ export async function proxy(request: NextRequest) {
         }
     }
 
-    // 1. If trying to access a protected route without a valid token -> Redirect to Login
+    // 1. Protected route without valid token -> Redirect to Login
     if (!verified && !isPublicPath) {
         return NextResponse.redirect(new URL('/login', request.url))
     }
 
-    // 2. If trying to access Login page WITH a valid token -> Redirect to Dashboard
+    // 2. Login page with valid token -> Redirect to Dashboard
     if (verified && pathname === '/login') {
         return NextResponse.redirect(new URL('/', request.url))
     }
 
-    // Apply security headers to all responses
     const response = NextResponse.next()
     Object.entries(securityHeaders).forEach(([key, value]) => {
         response.headers.set(key, value)
     })
 
-    // Add Content-Security-Policy for API routes
     if (pathname.startsWith('/api/')) {
         response.headers.set(
             'Content-Security-Policy',
@@ -76,7 +83,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: [
-        '/((?!_next/static|_next/image|favicon.ico).*)',
-    ],
+    matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 }
