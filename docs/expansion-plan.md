@@ -360,10 +360,10 @@ Per-goal streaks are fundamentally broken with irregular schedules. A Mon/Wed/Fr
 ### 5B.5 Update UI Components
 
 - [x] `components/goals/GoalCard.tsx` — replace fire emoji streak badge with "8/10 sessions" or completion rate
-- [ ] `components/DailyStreakCard.tsx` — remove outer clay flame (learning streak), keep daily completion streak + check-in streak
-- [ ] `components/HabitSection.tsx` — remove streak display, keep completion tracking
-- [ ] `components/FocusTimer.tsx` — remove XP streak rewards
-- [ ] `hooks/useXP.tsx` — remove streak-based XP bonuses, keep task/session/goal completion XP
+- [x] `components/DailyStreakCard.tsx` — remove outer clay flame (learning streak), keep daily completion streak + check-in streak
+- [x] `components/HabitSection.tsx` — remove streak display, keep completion tracking
+- [x] `components/FocusTimer.tsx` — remove XP streak rewards
+- [x] `hooks/useXP.tsx` — remove streak-based XP bonuses, keep task/session/goal completion XP
 
 ### 5B.6 What Stays
 
@@ -377,6 +377,7 @@ Per-goal streaks are fundamentally broken with irregular schedules. A Mon/Wed/Fr
 - [ ] Update `tests/unit/streaks-simulation.test.ts` — remove `recalculateGoalStreak` tests
 - [ ] Update `tests/unit/utils.test.ts` — remove `calculateStreak` tests
 - [ ] Add tests for `getGoalCompletionRate()`
+- [x] Update `tests/unit/useXP.test.ts` — remove `StreakFreezeBadge` test
 
 ---
 
