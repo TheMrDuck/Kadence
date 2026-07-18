@@ -929,13 +929,15 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {(() => {
                                 const block = plan?.days?.find(b => b.id === completingBlock)
                                 const planned = block?.plannedMinutes || 25
-                                return [25, 50, 75].map(mins => (
+                                // Show planned time first, then standard options (deduplicated)
+                                const options = [planned, 25, 50, 75].filter((v, i, a) => a.indexOf(v) === i)
+                                return options.map(mins => (
                                     <button
                                         key={mins}
                                         onClick={() => { setCustomMinutes(mins.toString()); setShowCustomTime(false); confirmCompleteWithMinutes(mins) }}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${mins === planned ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}
                                     >
-                                        {mins} min
+                                        {mins} min{mins === planned ? ' (planned)' : ''}
                                     </button>
                                 ))
                             })()}
