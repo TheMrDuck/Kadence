@@ -968,16 +968,21 @@ function shouldBeRecoveryDay(
     previousDayLoad: number,
     allDayLoads: Record<string, number>
 ): boolean {
-    // After heavy days, suggest recovery
-    if (previousDayLoad >= 15) return true
-
-    // Check recent trend
+    // After heavy days, suggest recovery (rolling 3-day window)
     const dayIndex = DAYS_OF_WEEK.indexOf(dayOfWeek)
-    if (dayIndex > 1) {
-        const prevDay = DAYS_OF_WEEK[dayIndex - 1]
-        const prevLoad = allDayLoads[prevDay] || 0
-        if (prevLoad >= 20) return true
+    
+    // Check if any of the last 3 days had cognitive load >= 12
+    for (let i = 1; i <= 3; i++) {
+        const checkIndex = dayIndex - i
+        if (checkIndex >= 0) {
+            const checkDay = DAYS_OF_WEEK[checkIndex]
+            const checkLoad = allDayLoads[checkDay] || 0
+            if (checkLoad >= 12) return true
+        }
     }
+
+    // Also check current threshold
+    if (previousDayLoad >= 15) return true
 
     return false
 }
