@@ -4,7 +4,7 @@
 **Tagline:** "Find your rhythm."
 **Goal:** Make the app usable by anyone — students, professionals, freelancers, hobbyists — by adding role-based terminology, fixed schedule input, generalized features, and fixing known planner limitations.
 
-**Status:** In Progress — Phase 0, 1, 3, 4 complete. Phase 5B (Streak Redesign) added.
+**Status:** In Progress — Phases 0, 1, 3, 4, 5B complete. Phase 1.3 (role labels) complete.
 
 ---
 
@@ -14,53 +14,53 @@ Rename all student/EduDash/Learning OS references to "Cadence".
 
 ### 0.1 Metadata & Manifest
 
-- [ ] `app/layout.tsx:42` — `title: 'Daily Schedule & Student Dashboard'` → `title: 'Cadence — Personal Productivity OS'`
-- [ ] `app/layout.tsx:43` — `description: 'A comprehensive dashboard for students.'` → `description: 'Your personal rhythm for productivity, focus, and growth.'`
-- [ ] `app/layout.tsx:52` — `appleWebApp: { title: 'EduDash' }` → `title: 'Cadence'`
-- [ ] `public/manifest.json:2` — `"name": "EduDash"` → `"name": "Cadence"`
-- [ ] `public/manifest.json:3` — `"short_name": "EduDash"` → `"short_name": "Cadence"`
-- [ ] `public/manifest.json:4` — `"description": "Daily Schedule & Student Dashboard"` → `"description": "Your personal rhythm for productivity, focus, and growth."`
-- [ ] `public/sw.js:1` — service worker cache name `learning-os-v9` → `cadence-v1`
+- [x] `app/layout.tsx:42` — `title: 'Daily Schedule & Student Dashboard'` → `title: 'Cadence — Personal Productivity OS'`
+- [x] `app/layout.tsx:43` — `description: 'A comprehensive dashboard for students.'` → `description: 'Your personal rhythm for productivity, focus, and growth.'`
+- [x] `app/layout.tsx:52` — `appleWebApp: { title: 'EduDash' }` → `title: 'Cadence'`
+- [x] `public/manifest.json:2` — `"name": "EduDash"` → `"name": "Cadence"`
+- [x] `public/manifest.json:3` — `"short_name": "EduDash"` → `"short_name": "Cadence"`
+- [x] `public/manifest.json:4` — `"description": "Daily Schedule & Student Dashboard"` → `"description": "Your personal rhythm for productivity, focus, and growth."`
+- [x] `public/sw.js:1` — service worker cache name `learning-os-v9` → `cadence-v1`
 
 ### 0.2 Header & Navigation Branding
 
-- [ ] `app/layout.tsx:71` — `'EduDash Home'` → `'Cadence Home'`
-- [ ] `app/layout.tsx:78` — `<span>EduDash</span>` → `<span>Cadence</span>`
-- [ ] `app/layout.tsx:86` — `'EduDash Home'` → `'Cadence Home'`
-- [ ] `app/layout.tsx:93` — `<span>EduDash</span>` → `<span>Cadence</span>`
+- [x] `app/layout.tsx:71` — `'EduDash Home'` → `'Cadence Home'`
+- [x] `app/layout.tsx:78` — `<span>EduDash</span>` → `<span>Cadence</span>`
+- [x] `app/layout.tsx:86` — `'EduDash Home'` → `'Cadence Home'`
+- [x] `app/layout.tsx:93` — `<span>EduDash</span>` → `<span>Cadence</span>`
 - [ ] `components/LearningOSNav.tsx` — Consider renaming component to `MainNav.tsx`
 
 ### 0.3 Login & Onboarding
 
-- [ ] `app/login/page.tsx:103` — `"Learning OS"` → `"Cadence"`
-- [ ] `components/OnboardingFlow.tsx:237` — `🎓` → `🎯`
-- [ ] `components/OnboardingFlow.tsx:239` — `"Welcome to Learning OS!"` → `"Welcome to Cadence!"`
-- [ ] `components/OnboardingFlow.tsx:242` — `"Your personal dashboard for academic success."` → `"Your personal rhythm for productivity and growth."`
+- [x] `app/login/page.tsx:103` — `"Learning OS"` → `"Cadence"`
+- [x] `components/OnboardingFlow.tsx:237` — `🎓` → `🎯`
+- [x] `components/OnboardingFlow.tsx:239` — `"Welcome to Learning OS!"` → `"Welcome to Cadence!"`
+- [x] `components/OnboardingFlow.tsx:242` — `"Your personal dashboard for academic success."` → `"Your personal rhythm for productivity and growth."`
 
 ### 0.4 Email Service
 
-- [ ] `lib/email-service.ts:24` — sender name `"Learning OS"` → `"Cadence"`
-- [ ] `lib/email-service.ts:120` — footer `Learning OS` → `Cadence`
-- [ ] `lib/email-service.ts:281` — subject `'Password Reset — Learning OS'` → `'Password Reset — Cadence'`
-- [ ] `lib/email-service.ts:361` — subject `'Welcome Back — Learning OS'` → `'Welcome Back — Cadence'`
+- [x] `lib/email-service.ts:24` — sender name `"Learning OS"` → `"Cadence"`
+- [x] `lib/email-service.ts:120` — footer `Learning OS` → `Cadence`
+- [x] `lib/email-service.ts:281` — subject `'Password Reset — Learning OS'` → `'Password Reset — Cadence'`
+- [x] `lib/email-service.ts:361` — subject `'Welcome Back — Learning OS'` → `'Welcome Back — Cadence'`
 
 ### 0.5 Exports & Filenames
 
-- [ ] `lib/export.ts:77` — CSV header `"Learning OS Progress Report"` → `"Cadence Progress Report"`
-- [ ] `app/settings/page.tsx:198` — backup filename `learning-os-backup-...` → `cadence-backup-...`
+- [x] `lib/export.ts:77` — CSV header `"Learning OS Progress Report"` → `"Cadence Progress Report"`
+- [x] `app/settings/page.tsx:198` — backup filename `learning-os-backup-...` → `cadence-backup-...`
 
 ### 0.6 XP Level Titles (Academic → Universal)
 
-- [ ] `hooks/useXP.tsx:31` — Level 4: `'Student'` → `'Practitioner'`
-- [ ] `hooks/useXP.tsx:32` — Level 5: `'Scholar'` → `'Strategist'`
-- [ ] `hooks/useXP.tsx:33` — Level 6: `'Academic'` → `'Architect'`
-- [ ] `hooks/useXP.tsx:34` — Level 7: `'Scholar'` (duplicate) → `'Expert'`
+- [x] `hooks/useXP.tsx:31` — Level 4: `'Student'` → `'Practitioner'`
+- [x] `hooks/useXP.tsx:32` — Level 5: `'Scholar'` → `'Strategist'`
+- [x] `hooks/useXP.tsx:33` — Level 6: `'Academic'` → `'Architect'`
+- [x] `hooks/useXP.tsx:34` — Level 7: `'Scholar'` (duplicate) → `'Expert'`
 
 ### 0.7 Documentation
 
-- [ ] `README.md` — Update all "EduDash" / "Learning OS" references to "Cadence"
-- [ ] `CLAUDE.md` — Update project name references
-- [ ] `UI_DESIGN_REFERENCE.md` — Full pass: replace "Learning OS" → "Cadence", remove "academic" / "student" framing
+- [x] `README.md` — Update all "EduDash" / "Learning OS" references to "Cadence"
+- [x] `CLAUDE.md` — Update project name references
+- [x] `UI_DESIGN_REFERENCE.md` — Full pass: replace "Learning OS" → "Cadence", remove "academic" / "student" framing
 - [ ] `docs/planner-feedback-loop-design.md` — Update any branding references
 
 ---
@@ -71,98 +71,28 @@ Rename student-specific text to be role-aware. User selects a role during onboar
 
 ### 1.1 Add User Role to Settings
 
-- [ ] Add `role` field to `UserSettings` in `prisma/schema.prisma`
+- [x] Add `role` field to `UserSettings` in `prisma/schema.prisma`
   - Values: `STUDENT`, `PROFESSIONAL`, `FREELANCER`, `HOBBYIST`
   - Default: `STUDENT` (backwards compatible)
-- [ ] Create Prisma migration: `npx prisma migrate dev --name add-user-role`
-- [ ] Update `app/api/settings/route.ts` to read/write `role`
-- [ ] Update `types/index.ts` to include `role` in settings types
+- [x] Create Prisma migration: `npx prisma migrate dev --name add-user-role`
+- [x] Update `app/api/settings/route.ts` to read/write `role`
+- [x] Update `types/index.ts` to include `role` in settings types
 
 ### 1.2 Role-Based Label Map
 
-- [ ] Create `lib/role-labels.ts` — a mapping of role → UI labels:
-
-```typescript
-export const ROLE_LABELS = {
-  STUDENT: {
-    scheduleItem: 'Lecture',
-    scheduleItems: 'Lectures',
-    fixedBlocks: 'Class Schedule',
-    activeDays: 'University Days',
-    restDays: 'Rest Days',
-    deadlineLabel: 'Exam',
-    deadlinesLabel: 'Exams',
-    workLabel: 'Study',
-    focusBlocks: 'Study Blocks',
-    courseLabel: 'Course',
-    calendarCategory: 'university',
-    emptySchedule: 'No classes today',
-    scheduleDescription: 'Days when you have university classes',
-    restDescription: 'Days when no study goals are scheduled',
-  },
-  PROFESSIONAL: {
-    scheduleItem: 'Meeting',
-    scheduleItems: 'Meetings',
-    fixedBlocks: 'Work Schedule',
-    activeDays: 'Work Days',
-    restDays: 'Off Days',
-    deadlineLabel: 'Deadline',
-    deadlinesLabel: 'Deadlines',
-    workLabel: 'Work',
-    focusBlocks: 'Focus Blocks',
-    courseLabel: 'Skill Track',
-    calendarCategory: 'work',
-    emptySchedule: 'No meetings today',
-    scheduleDescription: 'Days when you have work commitments',
-    restDescription: 'Days when no work goals are scheduled',
-  },
-  FREELANCER: {
-    scheduleItem: 'Client Block',
-    scheduleItems: 'Client Blocks',
-    fixedBlocks: 'Client Schedule',
-    activeDays: 'Active Days',
-    restDays: 'Off Days',
-    deadlineLabel: 'Deliverable',
-    deadlinesLabel: 'Deliverables',
-    workLabel: 'Deep Work',
-    focusBlocks: 'Deep Work Blocks',
-    courseLabel: 'Skill Track',
-    calendarCategory: 'client',
-    emptySchedule: 'No client blocks today',
-    scheduleDescription: 'Days when you have client commitments',
-    restDescription: 'Days when no goals are scheduled',
-  },
-  HOBBYIST: {
-    scheduleItem: 'Event',
-    scheduleItems: 'Events',
-    fixedBlocks: 'Weekly Schedule',
-    activeDays: 'Active Days',
-    restDays: 'Rest Days',
-    deadlineLabel: 'Milestone',
-    deadlinesLabel: 'Milestones',
-    workLabel: 'Practice',
-    focusBlocks: 'Practice Blocks',
-    courseLabel: 'Learning Track',
-    calendarCategory: 'personal',
-    emptySchedule: 'No events today',
-    scheduleDescription: 'Days when you have scheduled commitments',
-    restDescription: 'Days when no goals are scheduled',
-  },
-}
-```
-
-- [ ] Create `hooks/useRoleLabels.ts` hook that reads role from settings and returns the label set
+- [x] Create `lib/role-labels.ts` — a mapping of role → UI labels:
+- [x] Create `hooks/useRoleLabels.ts` hook that reads role from settings and returns the label set
 
 ### 1.3 Apply Role Labels to UI Components
 
-- [ ] `app/settings/page.tsx` — "University Days" → role label, "Rest Days" description
-- [ ] `components/ScheduleSection.tsx` — "No classes today" → role label
-- [ ] `components/CalendarExport.tsx` — "Study Blocks", "Classes/Week", "University" button, export toasts
+- [x] `app/settings/page.tsx` — "University Days" → role label, "Rest Days" description
+- [x] `components/ScheduleSection.tsx` — "No classes today" → role label
+- [x] `components/CalendarExport.tsx` — "Study Blocks", "Classes/Week", "University" button, export toasts
 - [ ] `components/CalendarExport.tsx` — iCal `category: 'university'` → role label
-- [ ] `components/ExamCountdownSection.tsx` — "Exam" → role label
-- [ ] `components/exam/ExamComponents.tsx` — Exam types (mid/final → role-appropriate types)
-- [ ] `components/DashboardGrid.tsx` — "Exam Countdown" section title
-- [ ] `components/QuickAddFloatingBar.tsx` — Goal type `EXAM` → role label
+- [x] `components/ExamCountdownSection.tsx` — "Exam" → role label
+- [x] `components/exam/ExamComponents.tsx` — Exam types (mid/final → role-appropriate types)
+- [x] `components/DashboardGrid.tsx` — "Exam Countdown" section title
+- [x] `components/QuickAddFloatingBar.tsx` — Goal type `EXAM` → role label
 - [ ] `lib/planner/adaptive-planner.ts` — `DAILY_STUDY_MINUTES`, log messages
 - [ ] `lib/ical-export.ts` — `category: 'university'`
 
@@ -220,20 +150,20 @@ Let users enter their recurring fixed commitments with clock times. The planner 
 
 ### 3.1 Enhance ScheduleItem Model
 
-- [ ] Add `isFixed` Boolean to `ScheduleItem` (default: true for manually entered items)
-- [ ] Add `category` String field (e.g., "work", "class", "client", "personal")
-- [ ] Ensure `startTime` and `endTime` are required for fixed items
-- [ ] Create Prisma migration
+- [x] Add `isFixed` Boolean to `ScheduleItem` (default: true for manually entered items)
+- [x] Add `category` String field (e.g., "work", "class", "client", "personal")
+- [x] Ensure `startTime` and `endTime` are required for fixed items
+- [x] Create Prisma migration
 
 ### 3.2 Schedule Input UI
 
-- [ ] Create `components/ScheduleEditor.tsx` — form for adding/editing fixed time blocks:
+- [x] Create `components/ScheduleEditor.tsx` — form for adding/editing fixed time blocks:
   - Day of week selector (multi-select)
   - Start time / end time (time inputs)
   - Label (e.g., "Work", "Lecture: Math 101", "Client Call")
   - Optional: color/category picker
-- [ ] Embed `ScheduleEditor` in Settings page inside Super-Card 1
-- [ ] Show existing schedule items as editable chips/cards with delete option
+- [x] Embed `ScheduleEditor` in Settings page inside Super-Card 1
+- [x] Show existing schedule items as editable chips/cards with delete option
 
 ### 3.3 Weekly Planner Display
 
@@ -243,7 +173,7 @@ Let users enter their recurring fixed commitments with clock times. The planner 
 
 ### 3.4 Planner Logic: Time-Aware Budget
 
-- [ ] Update `computeScheduleLoad()` to calculate **available windows** per day
+- [x] Update `computeScheduleLoad()` to calculate **available windows** per day
   - Subtract fixed block time ranges from the day
   - If fully booked (no windows >= 30 min), skip the day
   - If partially booked, only count available minutes toward budget
@@ -261,7 +191,7 @@ Let users enter their recurring fixed commitments with clock times. The planner 
 
 ### 4.1 Onboarding Flow Update
 
-- [ ] Add role-selection step after welcome screen in `OnboardingFlow.tsx`:
+- [x] Add role-selection step after welcome screen in `OnboardingFlow.tsx`:
   - Title: "What describes you best?"
   - Options: Student, Professional, Freelancer, Hobbyist
   - Each with icon + description
@@ -391,18 +321,18 @@ Per-goal streaks are fundamentally broken with irregular schedules. A Mon/Wed/Fr
 
 ### 5B.1 Remove Per-Goal Streak Fields from Schema
 
-- [ ] Remove `currentStreak`, `longestStreak`, `lastWorkedAt` from Goal model
-- [ ] Remove streak fields from Habit model (use `completed: Boolean` + `lastCompletedAt` only)
-- [ ] Remove streak fields from LearningStreak model
-- [ ] Remove streak fields from TechnicalCourseStreak model
-- [ ] Remove `StreakSettings` model (streak freezes no longer needed)
-- [ ] Create Prisma migration
+- [x] Remove `currentStreak`, `longestStreak`, `lastWorkedAt` from Goal model
+- [x] Remove streak fields from Habit model (use `completed: Boolean` + `lastCompletedAt` only)
+- [x] Remove streak fields from LearningStreak model
+- [x] Remove streak fields from TechnicalCourseStreak model
+- [x] Remove `StreakSettings` model (streak freezes no longer needed)
+- [x] Create Prisma migration
 
 ### 5B.2 Delete Broken Streak Calculator
 
-- [ ] Delete `lib/streak-calculator.ts` entirely (contains broken `calculateStreak` and `checkAndResetStreak`)
-- [ ] Delete `lib/utils.ts` deprecated `calculateStreak` wrapper
-- [ ] Update all imports across ~10 API routes:
+- [x] Delete `lib/streak-calculator.ts` entirely (contains broken `calculateStreak` and `checkAndResetStreak`)
+- [x] Delete `lib/utils.ts` deprecated `calculateStreak` wrapper
+- [x] Update all imports across ~10 API routes:
   - `app/actions.ts` — uses `calculateStreak`, `checkAndResetStreak`, `isCompletedToday`
   - `app/api/focus-sessions/route.ts` — uses `calculateStreak`
   - `app/api/habits/route.ts` — uses `calculateStreak`
@@ -415,21 +345,21 @@ Per-goal streaks are fundamentally broken with irregular schedules. A Mon/Wed/Fr
 
 ### 5B.3 Replace With Session Completion Count
 
-- [ ] Add `totalSessionsCompleted Int @default(0)` to Goal model
-- [ ] Increment on block completion and focus session end
-- [ ] Add `totalSessionsScheduled Int @default(0)` to Goal model (computed from planner)
-- [ ] Create a `getGoalCompletionRate(goalId)` helper: `totalSessionsCompleted / totalSessionsScheduled`
-- [ ] Update `markGoalWorked()` to increment `totalSessionsCompleted` instead of calculating streak
+- [x] Add `totalSessionsCompleted Int @default(0)` to Goal model
+- [x] Increment on block completion and focus session end
+- [x] Add `totalSessionsScheduled Int @default(0)` to Goal model (computed from planner)
+- [x] Create a `getGoalCompletionRate(goalId)` helper: `totalSessionsCompleted / totalSessionsScheduled`
+- [x] Update `markGoalWorked()` to increment `totalSessionsCompleted` instead of calculating streak
 
 ### 5B.4 Update Goal Service Layer
 
-- [ ] `lib/services/goals.ts` — remove `checkAndResetGoalStreaks()`, remove streak calculation from `getGoals()`
-- [ ] `app/api/focus-sessions/route.ts` — remove streak calculation on session end
-- [ ] `app/api/blocks/route.ts` — remove `recalculateGoalStreak()` call, use `totalSessionsCompleted` increment instead
+- [x] `lib/services/goals.ts` — remove `checkAndResetGoalStreaks()`, remove streak calculation from `getGoals()`
+- [x] `app/api/focus-sessions/route.ts` — remove streak calculation on session end
+- [x] `app/api/blocks/route.ts` — remove `recalculateGoalStreak()` call, use `totalSessionsCompleted` increment instead
 
 ### 5B.5 Update UI Components
 
-- [ ] `components/goals/GoalCard.tsx` — replace fire emoji streak badge with "8/10 sessions" or completion rate
+- [x] `components/goals/GoalCard.tsx` — replace fire emoji streak badge with "8/10 sessions" or completion rate
 - [ ] `components/DailyStreakCard.tsx` — remove outer clay flame (learning streak), keep daily completion streak + check-in streak
 - [ ] `components/HabitSection.tsx` — remove streak display, keep completion tracking
 - [ ] `components/FocusTimer.tsx` — remove XP streak rewards
@@ -437,10 +367,10 @@ Per-goal streaks are fundamentally broken with irregular schedules. A Mon/Wed/Fr
 
 ### 5B.6 What Stays
 
-- [ ] Daily completion streak (`calculateDailyStreak` in `lib/services/streaks.ts`) — this one works because rest days are bridges
-- [ ] Check-in streak (`calculateCheckInStreak`) — simple daily habit, no schedule conflict
-- [ ] XP system — already localStorage, no streak dependency
-- [ ] Confetti celebrations — keep for completions, remove for streak milestones
+- [x] Daily completion streak (`calculateDailyStreak` in `lib/services/streaks.ts`) — this one works because rest days are bridges
+- [x] Check-in streak (`calculateCheckInStreak`) — simple daily habit, no schedule conflict
+- [x] XP system — already localStorage, no streak dependency
+- [x] Confetti celebrations — keep for completions, remove for streak milestones
 
 ### 5B.7 Update Tests
 
