@@ -228,22 +228,28 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         const activeDay = plan.days?.find(b => b.id === active.id)?.dayOfWeek
         const overDay = plan.days?.find(b => b.id === over.id)?.dayOfWeek
 
-        if (activeDay !== overDay) return
+        if (!activeDay || !overDay) return
 
+        // Optimistic update (works for both same-day and cross-day)
         setPlan(prev => {
             if (!prev) return prev
-            const dayBlocks = prev.days?.filter(b => b.dayOfWeek === activeDay) || []
-            const oldIndex = dayBlocks.findIndex(b => b.id === active.id)
-            const newIndex = dayBlocks.findIndex(b => b.id === over.id)
+            const activeBlock = prev.days?.find(b => b.id === active.id)
+            if (!activeBlock) return prev
 
-            if (oldIndex === -1 || newIndex === -1) return prev
-
-            const reordered = arrayMove(dayBlocks, oldIndex, newIndex)
-            const otherBlocks = prev.days?.filter(b => b.dayOfWeek !== activeDay) || []
-
-            return {
-                ...prev,
-                days: [...otherBlocks, ...reordered],
+            if (activeDay === overDay) {
+                // Same-day reorder
+                const dayBlocks = prev.days?.filter(b => b.dayOfWeek === activeDay) || []
+                const oldIndex = dayBlocks.findIndex(b => b.id === active.id)
+                const newIndex = dayBlocks.findIndex(b => b.id === over.id)
+                if (oldIndex === -1 || newIndex === -1) return prev
+                const reordered = arrayMove(dayBlocks, oldIndex, newIndex)
+                const otherBlocks = prev.days?.filter(b => b.dayOfWeek !== activeDay) || []
+                return { ...prev, days: [...otherBlocks, ...reordered] }
+            } else {
+                // Cross-day move
+                const movedBlock = { ...activeBlock, dayOfWeek: overDay }
+                const otherBlocks = prev.days?.filter(b => b.id !== active.id) || []
+                return { ...prev, days: [...otherBlocks, movedBlock] }
             }
         })
 
@@ -251,7 +257,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             await fetch('/api/blocks/reorder', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ blockId: active.id, targetBlockId: over.id }),
+                body: JSON.stringify({
+                    blockId: active.id,
+                    targetBlockId: over.id,
+                    targetDayOfWeek: overDay,
+                }),
             })
         } catch (error) {
             console.error('Error reordering blocks:', error)

@@ -46,11 +46,11 @@ export async function POST(request: NextRequest) {
     }
 }
 
-// PATCH - Reorder single block relative to another
+// PATCH - Reorder single block relative to another (supports cross-day moves)
 export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
-        const { blockId, targetBlockId } = await request.json()
+        const { blockId, targetBlockId, targetDayOfWeek } = await request.json()
 
         if (!blockId || !targetBlockId) {
             return NextResponse.json({ success: false, error: 'Missing blockId or targetBlockId' }, { status: 400 })
@@ -74,34 +74,84 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 })
         }
 
-        if (sourceBlock.dayOfWeek !== targetBlock.dayOfWeek) {
-            return NextResponse.json({ success: false, error: 'Cannot move blocks between days' }, { status: 400 })
-        }
+        // Determine target day
+        const destDay = targetDayOfWeek || targetBlock.dayOfWeek
 
-        const dayBlocks = await prisma.dailyBlock.findMany({
-            where: { dayOfWeek: sourceBlock.dayOfWeek, weeklyPlanId: sourceBlock.weeklyPlanId },
-            orderBy: { order: 'asc' },
-        })
+        // If moving to a different day, update the block's day and date
+        if (sourceBlock.dayOfWeek !== destDay) {
+            // Get the date for the target day from the target block's date
+            const targetDate = targetBlock.date
 
-        const sourceIndex = dayBlocks.findIndex(b => b.id === blockId)
-        const targetIndex = dayBlocks.findIndex(b => b.id === targetBlockId)
+            await prisma.dailyBlock.update({
+                where: { id: blockId },
+                data: {
+                    dayOfWeek: destDay,
+                    date: targetDate,
+                    order: targetBlock.order,
+                },
+            })
 
-        if (sourceIndex === -1 || targetIndex === -1) {
-            return NextResponse.json({ success: false, error: 'Block not in day list' }, { status: 404 })
-        }
+            // Reorder all blocks in the target day
+            const targetDayBlocks = await prisma.dailyBlock.findMany({
+                where: { dayOfWeek: destDay, weeklyPlanId: sourceBlock.weeklyPlanId },
+                orderBy: { order: 'asc' },
+            })
 
-        const reordered = [...dayBlocks]
-        const [moved] = reordered.splice(sourceIndex, 1)
-        reordered.splice(targetIndex, 0, moved)
+            // Insert the moved block at the target position
+            const filtered = targetDayBlocks.filter(b => b.id !== blockId)
+            const insertIndex = filtered.findIndex(b => b.id === targetBlockId)
+            filtered.splice(insertIndex, 0, { ...sourceBlock, dayOfWeek: destDay, date: targetDate } as any)
 
-        await prisma.$transaction(
-            reordered.map((block, index) =>
-                prisma.dailyBlock.update({
-                    where: { id: block.id },
-                    data: { order: index },
-                })
+            await prisma.$transaction(
+                filtered.map((block, index) =>
+                    prisma.dailyBlock.update({
+                        where: { id: block.id },
+                        data: { order: index },
+                    })
+                )
             )
-        )
+
+            // Also reorder source day blocks
+            const sourceDayBlocks = await prisma.dailyBlock.findMany({
+                where: { dayOfWeek: sourceBlock.dayOfWeek, weeklyPlanId: sourceBlock.weeklyPlanId },
+                orderBy: { order: 'asc' },
+            })
+
+            await prisma.$transaction(
+                sourceDayBlocks.map((block, index) =>
+                    prisma.dailyBlock.update({
+                        where: { id: block.id },
+                        data: { order: index },
+                    })
+                )
+            )
+        } else {
+            // Same-day reorder (existing logic)
+            const dayBlocks = await prisma.dailyBlock.findMany({
+                where: { dayOfWeek: sourceBlock.dayOfWeek, weeklyPlanId: sourceBlock.weeklyPlanId },
+                orderBy: { order: 'asc' },
+            })
+
+            const sourceIndex = dayBlocks.findIndex(b => b.id === blockId)
+            const targetIndex = dayBlocks.findIndex(b => b.id === targetBlockId)
+
+            if (sourceIndex === -1 || targetIndex === -1) {
+                return NextResponse.json({ success: false, error: 'Block not in day list' }, { status: 404 })
+            }
+
+            const reordered = [...dayBlocks]
+            const [moved] = reordered.splice(sourceIndex, 1)
+            reordered.splice(targetIndex, 0, moved)
+
+            await prisma.$transaction(
+                reordered.map((block, index) =>
+                    prisma.dailyBlock.update({
+                        where: { id: block.id },
+                        data: { order: index },
+                    })
+                )
+            )
+        }
 
         return NextResponse.json({ success: true })
     } catch (error) {
