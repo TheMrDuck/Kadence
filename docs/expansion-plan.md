@@ -387,15 +387,15 @@ Larger enhancements to make the planner smarter. Note: strict time-slot scheduli
 
 ### 6.1 Multi-Week Planning
 
-- [ ] Currently each week is planned independently
-- [ ] Add semester/project-level view: "I have 8 weeks to finish this course"
-- [ ] Distribute workload evenly across weeks based on deadline proximity
-- [ ] Show progress toward long-term goals, not just this week
+- [x] Currently each week is planned independently
+- [x] Add semester/project-level view: "I have 8 weeks to finish this course"
+- [x] Distribute workload evenly across weeks based on deadline proximity
+- [x] Show progress toward long-term goals, not just this week
 
 ### 6.2 Energy-Aware Scheduling
 
-- [ ] Track energy patterns from focus session data (when does the user do their best work?)
-- [ ] Schedule HEAVY goals during peak energy windows
+- [x] Track energy patterns from focus session data (when does the user do their best work?)
+- [x] Schedule HEAVY goals during peak energy windows
 - [ ] Schedule RECOVERY/SECONDARY goals during low-energy windows
 - [ ] Learn from completion data: if user always skips afternoon blocks, reduce afternoon scheduling
 
