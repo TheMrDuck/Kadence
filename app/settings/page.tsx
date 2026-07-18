@@ -44,7 +44,7 @@ export default function SettingsPage() {
     const [pomodoroBreak, setPomodoroBreak] = useState(5)
     const [notificationSound, setNotificationSound] = useState('bell')
     const [timezone, setTimezone] = useState('')
-    const [universityDays, setUniversityDays] = useState<string[]>(['Saturday', 'Sunday', 'Monday', 'Tuesday'])
+    const [activeDays, setActiveDays] = useState<string[]>(['Saturday', 'Sunday', 'Monday', 'Tuesday'])
     const [restDays, setRestDays] = useState<string[]>(['Friday'])
     const { schedule, study } = useRoleLabels()
 
@@ -67,7 +67,7 @@ export default function SettingsPage() {
                     setPomodoroWork(data.data.pomodoroWork || 25)
                     setPomodoroBreak(data.data.pomodoroBreak || 5)
                     setNotificationSound(data.data.notificationSound || 'bell')
-                    if (data.data.universityDays) setUniversityDays(data.data.universityDays)
+                    if (data.data.activeDays) setActiveDays(data.data.activeDays)
                     if (data.data.restDays) setRestDays(data.data.restDays)
                 }
             })
@@ -119,7 +119,7 @@ export default function SettingsPage() {
                     pomodoroWork,
                     pomodoroBreak,
                     notificationSound,
-                    universityDays,
+                    activeDays,
                     restDays,
                 })
             })
@@ -473,8 +473,8 @@ export default function SettingsPage() {
                                 <DaySelector
                                     label={schedule}
                                     description={`Days when you have ${schedule.toLowerCase()} commitments.`}
-                                    days={universityDays}
-                                    setDays={setUniversityDays}
+                                    days={activeDays}
+                                    setDays={setActiveDays}
                                 />
                                 <DaySelector
                                     label="Rest Days"

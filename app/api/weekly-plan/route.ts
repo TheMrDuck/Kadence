@@ -302,22 +302,22 @@ export async function POST(request: NextRequest) {
             title: s.title,
         }))
 
-        // Fetch upcoming exams for planner awareness (exams boost goal priority)
+        // Fetch upcoming deadlines for planner awareness (deadlines boost goal priority)
         const now = new Date()
         const sevenDaysFromNow = new Date(now)
         sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 14)
-        const rawExams = await prisma.exam.findMany({
+        const rawDeadlines = await prisma.deadline.findMany({
             where: {
                 userId,
-                examDate: { gte: now, lte: sevenDaysFromNow },
+                dueDate: { gte: now, lte: sevenDaysFromNow },
             },
         })
-        const exams: ExamInput[] = rawExams.map((e: any) => {
-            const daysUntil = Math.ceil((new Date(e.examDate).getTime() - now.getTime()) / 86400000)
+        const exams: ExamInput[] = rawDeadlines.map((d: any) => {
+            const daysUntil = Math.ceil((new Date(d.dueDate).getTime() - now.getTime()) / 86400000)
             return {
-                goalId: e.goalId || null,
-                goalName: e.name,
-                examDate: new Date(e.examDate),
+                goalId: d.goalId || null,
+                goalName: d.name,
+                examDate: new Date(d.dueDate),
                 daysUntil,
             }
         })

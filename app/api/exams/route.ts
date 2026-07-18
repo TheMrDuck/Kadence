@@ -11,48 +11,48 @@ export async function GET(request: NextRequest) {
 
         const now = startOfDay(new Date())
 
-        // Fetch all exams
-        const exams = await prisma.exam.findMany({
+        // Fetch all deadlines
+        const deadlines = await prisma.deadline.findMany({
             where: {
                 userId,
             },
             orderBy: {
-                examDate: 'asc',
+                dueDate: 'asc',
             },
         })
 
-        // Calculate countdown for each exam
-        const examsWithCountdown = exams.map((exam) => {
-            const daysUntil = differenceInDays(new Date(exam.examDate), now)
+        // Calculate countdown for each deadline
+        const deadlinesWithCountdown = deadlines.map((deadline) => {
+            const daysUntil = differenceInDays(new Date(deadline.dueDate), now)
             return {
-                ...exam,
+                ...deadline,
                 daysUntil: daysUntil >= 0 ? daysUntil : 0,
             }
         })
 
         // Determine if section should be hidden
-        // Hide only if ALL exams are in the past
+        // Hide only if ALL deadlines are in the past
         let hideSection = false
-        if (exams.length > 0) {
-            const allExamsPast = exams.every((exam) => {
-                return new Date(exam.examDate) < now
+        if (deadlines.length > 0) {
+            const allDeadlinesPast = deadlines.every((deadline) => {
+                return new Date(deadline.dueDate) < now
             })
-            hideSection = allExamsPast
+            hideSection = allDeadlinesPast
         }
 
         return NextResponse.json({
             success: true,
             data: {
-                exams: examsWithCountdown,
+                deadlines: deadlinesWithCountdown,
                 hideSection,
             },
         })
     } catch (error) {
-        console.error('Error fetching exams:', error)
+        console.error('Error fetching deadlines:', error)
         return NextResponse.json(
             {
                 success: false,
-                error: 'Failed to fetch exams',
+                error: 'Failed to fetch deadlines',
             },
             { status: 500 }
         )
@@ -63,67 +63,67 @@ export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { subject, examDate, examType = 'mid' } = body
+        const { name, dueDate, deadlineType = 'mid' } = body
 
-        if (!subject || !examDate) {
+        if (!name || !dueDate) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Subject and exam date are required',
+                    error: 'Name and due date are required',
                 },
                 { status: 400 }
             )
         }
 
-        const exam = await prisma.exam.create({
+        const deadline = await prisma.deadline.create({
             data: {
                 userId,
-                subject,
-                examDate: new Date(examDate),
-                examType,
+                name,
+                dueDate: new Date(dueDate),
+                deadlineType,
             },
         })
 
         return NextResponse.json({
             success: true,
-            data: exam,
+            data: deadline,
         })
     } catch (error) {
-        console.error('Error creating exam:', error)
+        console.error('Error creating deadline:', error)
         return NextResponse.json(
             {
                 success: false,
-                error: 'Failed to create exam',
+                error: 'Failed to create deadline',
             },
             { status: 500 }
         )
     }
 }
 
-// PUT - Update exam (edit)
+// PUT - Update deadline (edit)
 export async function PUT(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { examId, subject, examDate, examType } = body
+        const { deadlineId, name, dueDate, deadlineType } = body
 
-        if (!examId) {
+        if (!deadlineId) {
             return NextResponse.json(
-                { success: false, error: 'examId is required' },
+                { success: false, error: 'deadlineId is required' },
                 { status: 400 }
             )
         }
 
         // Verify ownership
-        const exam = await prisma.exam.findUnique({ where: { id: examId } })
-        if (!exam) {
+        const deadline = await prisma.deadline.findUnique({ where: { id: deadlineId } })
+        if (!deadline) {
             return NextResponse.json(
-                { success: false, error: 'Exam not found' },
+                { success: false, error: 'Deadline not found' },
                 { status: 404 }
             )
         }
 
-        if (exam.userId !== userId) {
+        if (deadline.userId !== userId) {
             return NextResponse.json(
                 { success: false, error: 'Unauthorized' },
                 { status: 403 }
@@ -132,12 +132,12 @@ export async function PUT(request: NextRequest) {
 
         // Update with new values (partial update)
         const updateData: any = {}
-        if (subject !== undefined) updateData.subject = subject
-        if (examDate !== undefined) updateData.examDate = new Date(examDate)
-        if (examType !== undefined) updateData.examType = examType
+        if (name !== undefined) updateData.name = name
+        if (dueDate !== undefined) updateData.dueDate = new Date(dueDate)
+        if (deadlineType !== undefined) updateData.deadlineType = deadlineType
 
-        const updated = await prisma.exam.update({
-            where: { id: examId },
+        const updated = await prisma.deadline.update({
+            where: { id: deadlineId },
             data: updateData,
         })
 
@@ -146,9 +146,9 @@ export async function PUT(request: NextRequest) {
             data: updated,
         })
     } catch (error) {
-        console.error('Error updating exam:', error)
+        console.error('Error updating deadline:', error)
         return NextResponse.json(
-            { success: false, error: 'Failed to update exam' },
+            { success: false, error: 'Failed to update deadline' },
             { status: 500 }
         )
     }
@@ -158,34 +158,34 @@ export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { examId, isCompleted } = body
+        const { deadlineId, isCompleted } = body
 
-        if (!examId) {
+        if (!deadlineId) {
             return NextResponse.json(
-                { success: false, error: 'examId is required' },
+                { success: false, error: 'deadlineId is required' },
                 { status: 400 }
             )
         }
 
         // Verify ownership
-        const exam = await prisma.exam.findUnique({ where: { id: examId } })
-        if (!exam) {
+        const deadline = await prisma.deadline.findUnique({ where: { id: deadlineId } })
+        if (!deadline) {
             return NextResponse.json(
-                { success: false, error: 'Exam not found' },
+                { success: false, error: 'Deadline not found' },
                 { status: 404 }
             )
         }
 
-        if (exam.userId !== userId) {
+        if (deadline.userId !== userId) {
             return NextResponse.json(
                 { success: false, error: 'Unauthorized' },
                 { status: 403 }
             )
         }
 
-        const updated = await prisma.exam.update({
+        const updated = await prisma.deadline.update({
             where: {
-                id: examId,
+                id: deadlineId,
             },
             data: {
                 isCompleted,
@@ -198,11 +198,11 @@ export async function PATCH(request: NextRequest) {
             data: updated,
         })
     } catch (error) {
-        console.error('Error updating exam:', error)
+        console.error('Error updating deadline:', error)
         return NextResponse.json(
             {
                 success: false,
-                error: 'Failed to update exam',
+                error: 'Failed to update deadline',
             },
             { status: 500 }
         )
@@ -213,50 +213,50 @@ export async function DELETE(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
-        const examId = searchParams.get('examId')
+        const deadlineId = searchParams.get('deadlineId')
 
-        if (!examId) {
+        if (!deadlineId) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Exam ID is required',
+                    error: 'Deadline ID is required',
                 },
                 { status: 400 }
             )
         }
 
         // Verify ownership
-        const exam = await prisma.exam.findUnique({ where: { id: examId } })
-        if (!exam) {
+        const deadline = await prisma.deadline.findUnique({ where: { id: deadlineId } })
+        if (!deadline) {
             return NextResponse.json(
-                { success: false, error: 'Exam not found' },
+                { success: false, error: 'Deadline not found' },
                 { status: 404 }
             )
         }
 
-        if (exam.userId !== userId) {
+        if (deadline.userId !== userId) {
             return NextResponse.json(
                 { success: false, error: 'Unauthorized' },
                 { status: 403 }
             )
         }
 
-        await prisma.exam.delete({
+        await prisma.deadline.delete({
             where: {
-                id: examId,
+                id: deadlineId,
             },
         })
 
         return NextResponse.json({
             success: true,
-            message: 'Exam deleted successfully',
+            message: 'Deadline deleted successfully',
         })
     } catch (error) {
-        console.error('Error deleting exam:', error)
+        console.error('Error deleting deadline:', error)
         return NextResponse.json(
             {
                 success: false,
-                error: 'Failed to delete exam',
+                error: 'Failed to delete deadline',
             },
             { status: 500 }
         )

@@ -16,11 +16,11 @@ export async function getLearningPaths(userId: string) {
 }
 
 /**
- * Get technical courses with progress records
+ * Get skill tracks with progress records
  */
-export async function getTechnicalCourses(userId: string) {
+export async function getSkillTracks(userId: string) {
     try {
-        const courses = await prisma.technicalCourse.findMany({
+        const tracks = await prisma.skillTrack.findMany({
             where: { userId },
             include: {
                 progressRecords: {
@@ -29,9 +29,9 @@ export async function getTechnicalCourses(userId: string) {
                 },
             },
         })
-        return courses
+        return tracks
     } catch (error) {
-        console.error('Error fetching technical courses:', error)
+        console.error('Error fetching skill tracks:', error)
         return []
     }
 }

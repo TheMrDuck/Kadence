@@ -66,24 +66,24 @@ async function main() {
     }
     console.log('✓ Created schedule items')
 
-    // Create exams
-    const exams = [
-        { subject: 'Network Fundamentals', examDate: new Date('2024-12-01') },
-        { subject: 'Machine Learning', examDate: new Date('2024-12-02') },
-        { subject: 'Machine Learning', examDate: new Date('2024-12-06') },
-        { subject: 'Mobile Computing', examDate: new Date('2024-12-08') },
-        { subject: 'Language Skills', examDate: new Date('2024-12-13') },
+    // Create deadlines
+    const deadlines = [
+        { name: 'Network Fundamentals', dueDate: new Date('2024-12-01') },
+        { name: 'Machine Learning', dueDate: new Date('2024-12-02') },
+        { name: 'Machine Learning', dueDate: new Date('2024-12-06') },
+        { name: 'Mobile Computing', dueDate: new Date('2024-12-08') },
+        { name: 'Language Skills', dueDate: new Date('2024-12-13') },
     ]
 
-    for (const exam of exams) {
-        await prisma.exam.create({
+    for (const deadline of deadlines) {
+        await prisma.deadline.create({
             data: {
                 userId,
-                ...exam,
+                ...deadline,
             },
         })
     }
-    console.log('✓ Created exams')
+    console.log('✓ Created deadlines')
 
     // Create learning paths
     const learningPaths = [
@@ -106,14 +106,14 @@ async function main() {
     }
     console.log('✓ Created learning paths')
 
-    // Create technical courses
+    // Create skill tracks
     const courses = [
         { name: 'Python Capstone (Coursera)', platform: 'Coursera', progress: 0 },
         { name: 'IBM Full-Stack Cloud Developer', platform: 'IBM', progress: 0 },
     ]
 
     for (const course of courses) {
-        await prisma.technicalCourse.upsert({
+        await prisma.skillTrack.upsert({
             where: { userId_name: { userId, name: course.name } },
             update: { platform: course.platform },
             create: {
@@ -122,7 +122,7 @@ async function main() {
             },
         })
     }
-    console.log('✓ Created technical courses')
+    console.log('✓ Created skill tracks')
 
     // Create translation task (upsert)
     await prisma.translationTask.upsert({

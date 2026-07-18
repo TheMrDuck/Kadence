@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { format } from 'date-fns'
 
-const DEFAULT_UNIVERSITY_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
+const DEFAULT_ACTIVE_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday']
 
 /**
  * Get schedule for a specific day (defaults to today)
@@ -13,12 +13,12 @@ export async function getSchedule(userId: string) {
 
         const settings = await prisma.userSettings.findUnique({
             where: { userId },
-            select: { universityDays: true },
+            select: { activeDays: true },
         })
 
-        const universityDays = settings?.universityDays || DEFAULT_UNIVERSITY_DAYS
+        const activeDays = settings?.activeDays || DEFAULT_ACTIVE_DAYS
 
-        if (!universityDays.includes(dayOfWeek)) {
+        if (!activeDays.includes(dayOfWeek)) {
             return {
                 items: [],
                 dayOfWeek,

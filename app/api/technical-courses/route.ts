@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
 
-        const courses = await prisma.technicalCourse.findMany({
+        const tracks = await prisma.skillTrack.findMany({
             where: { userId },
             include: {
                 progressRecords: {
@@ -18,11 +18,11 @@ export async function GET(request: NextRequest) {
             },
         })
 
-        return NextResponse.json({ success: true, data: courses })
+        return NextResponse.json({ success: true, data: tracks })
     } catch (error) {
-        console.error('Error fetching technical courses:', error)
+        console.error('Error fetching skill tracks:', error)
         return NextResponse.json(
-            { success: false, error: 'Failed to fetch technical courses' },
+            { success: false, error: 'Failed to fetch skill tracks' },
             { status: 500 }
         )
     }
@@ -32,20 +32,20 @@ export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { technicalCourseId, progress } = body
+        const { skillTrackId, progress } = body
 
-        const course = await prisma.technicalCourse.findUnique({
-            where: { id: technicalCourseId },
+        const track = await prisma.skillTrack.findUnique({
+            where: { id: skillTrackId },
         })
 
-        if (!course) {
+        if (!track) {
             return NextResponse.json(
-                { success: false, error: 'Technical course not found' },
+                { success: false, error: 'Skill track not found' },
                 { status: 404 }
             )
         }
 
-        if (course.userId !== userId) {
+        if (track.userId !== userId) {
             return NextResponse.json(
                 { success: false, error: 'Unauthorized' },
                 { status: 403 }
@@ -54,16 +54,16 @@ export async function POST(request: NextRequest) {
 
         // Update progress if provided
         if (progress !== undefined) {
-            await prisma.technicalCourse.update({
-                where: { id: technicalCourseId },
+            await prisma.skillTrack.update({
+                where: { id: skillTrackId },
                 data: { progress },
             })
 
             // Record progress history
-            await prisma.technicalCourseProgress.create({
+            await prisma.skillTrackProgress.create({
                 data: {
                     userId,
-                    technicalCourseId,
+                    skillTrackId,
                     progressSnapshot: progress,
                 },
             })
@@ -71,12 +71,12 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({
             success: true,
-            data: { ...course, progress: progress ?? course.progress },
+            data: { ...track, progress: progress ?? track.progress },
         })
     } catch (error) {
-        console.error('Error updating technical course:', error)
+        console.error('Error updating skill track:', error)
         return NextResponse.json(
-            { success: false, error: 'Failed to update technical course' },
+            { success: false, error: 'Failed to update skill track' },
             { status: 500 }
         )
     }

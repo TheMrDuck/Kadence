@@ -51,11 +51,11 @@ export async function POST(request: NextRequest) {
 
         if (action === 'save') {
             // Capture current state
-            const [goals, subGoals, learningPaths, technicalCourses, globalStreak] = await Promise.all([
+            const [goals, subGoals, learningPaths, skillTracks, globalStreak] = await Promise.all([
                 prisma.goal.findMany({ where: { userId } }),
                 prisma.subGoal.findMany({ where: { goal: { userId } } }),
                 prisma.learningPath.findMany({ where: { userId } }),
-                prisma.technicalCourse.findMany({ where: { userId } }),
+                prisma.skillTrack.findMany({ where: { userId } }),
                 prisma.globalStreak.findMany({ where: { userId } }),
             ])
 
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
                     goals: JSON.stringify(goals),
                     subGoals: JSON.stringify(subGoals),
                     learningPaths: JSON.stringify(learningPaths),
-                    technicalCourses: JSON.stringify(technicalCourses),
+                    technicalCourses: JSON.stringify(skillTracks),
                     globalStreak: JSON.stringify({ streaks: globalStreak }),
                 }
             })
@@ -94,14 +94,14 @@ export async function POST(request: NextRequest) {
             const savedGoals = JSON.parse(snapshot.goals as string)
             const savedSubGoals = JSON.parse(snapshot.subGoals as string)
             const savedLearningPaths = JSON.parse(snapshot.learningPaths as string)
-            const savedTechnicalCourses = JSON.parse(snapshot.technicalCourses as string)
+            const savedSkillTracks = JSON.parse(snapshot.technicalCourses as string)
 
             // Delete current data
             await Promise.all([
                 prisma.subGoal.deleteMany({ where: { goal: { userId } } }),
                 prisma.goal.deleteMany({ where: { userId } }),
                 prisma.learningPath.deleteMany({ where: { userId } }),
-                prisma.technicalCourse.deleteMany({ where: { userId } }),
+                prisma.skillTrack.deleteMany({ where: { userId } }),
             ])
 
             // Restore goals
@@ -139,11 +139,11 @@ export async function POST(request: NextRequest) {
                 })
             }
 
-            // Restore technical courses
-            for (const tc of savedTechnicalCourses) {
-                const { id, userId: _, ...tcData } = tc
-                await prisma.technicalCourse.create({
-                    data: { ...tcData, userId }
+            // Restore skill tracks
+            for (const st of savedSkillTracks) {
+                const { id, userId: _, ...stData } = st
+                await prisma.skillTrack.create({
+                    data: { ...stData, userId }
                 })
             }
 

@@ -1,40 +1,40 @@
 import { prisma } from '@/lib/prisma'
 import { differenceInDays, startOfDay } from 'date-fns'
-import { Exam } from '@/types'
+import { Deadline } from '@/types'
 
 /**
- * Get exams with countdown days
+ * Get deadlines with countdown days
  */
-export async function getExamsWithCountdown(userId: string) {
+export async function getDeadlinesWithCountdown(userId: string) {
     try {
         const now = startOfDay(new Date())
 
-        const exams = await prisma.exam.findMany({
+        const deadlines = await prisma.deadline.findMany({
             where: { userId },
-            orderBy: { examDate: 'asc' },
+            orderBy: { dueDate: 'asc' },
         })
 
-        const examsWithCountdown = exams.map((exam: Exam) => {
-            const daysUntil = differenceInDays(new Date(exam.examDate), now)
+        const deadlineWithCountdown = deadlines.map((deadline: Deadline) => {
+            const daysUntil = differenceInDays(new Date(deadline.dueDate), now)
             return {
-                ...exam,
+                ...deadline,
                 daysUntil: daysUntil >= 0 ? daysUntil : 0,
             }
         })
 
-        // Hide section if all exams are past
+        // Hide section if all deadlines are past
         let hideSection = false
-        if (exams.length > 0) {
-            const allExamsPast = exams.every((exam: Exam) => new Date(exam.examDate) < now)
-            hideSection = allExamsPast
+        if (deadlines.length > 0) {
+            const allDeadlinesPast = deadlines.every((deadline: Deadline) => new Date(deadline.dueDate) < now)
+            hideSection = allDeadlinesPast
         }
 
         return {
-            exams: examsWithCountdown,
+            deadlines: deadlineWithCountdown,
             hideSection,
         }
     } catch (error) {
-        console.error('Error fetching exams:', error)
+        console.error('Error fetching deadlines:', error)
         return null
     }
 }

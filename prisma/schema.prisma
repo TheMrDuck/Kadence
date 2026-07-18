@@ -31,10 +31,10 @@ model User {
   // Existing relations
   scheduleItems    ScheduleItem[]
   prayerTimes      PrayerTime[]
-  exams            Exam[]
+  deadlines       Deadline[]
   learningPaths    LearningPath[]
-  technicalCourses TechnicalCourse[]
-  courseProgress   TechnicalCourseProgress[]
+  skillTracks     SkillTrack[]
+  skillTrackProgress SkillTrackProgress[]
   translationTasks TranslationTask[]
   globalStreaks    GlobalStreak[]
   todoItems        TodoItem[]
@@ -125,19 +125,19 @@ model PrayerTime {
   @@index([userId, date])
 }
 
-model Exam {
-  id          String    @id @default(cuid())
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject     String
-  examDate    DateTime  @db.Date
-  examType    String    @default("mid") // "mid" or "final"
-  isCompleted Boolean   @default(false)
-  completedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+model Deadline {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  dueDate       DateTime  @db.Date
+  deadlineType  String    @default("mid") // "mid" or "final"
+  isCompleted   Boolean   @default(false)
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  @@index([userId, examDate])
+  @@index([userId, dueDate])
 }
 
 model LearningPath {
@@ -155,7 +155,7 @@ model LearningPath {
   @@index([userId])
 }
 
-model TechnicalCourse {
+model SkillTrack {
   id               String @id @default(cuid())
   userId           String
   user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -171,23 +171,23 @@ model TechnicalCourse {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  progressRecords TechnicalCourseProgress[]
+  progressRecords SkillTrackProgress[]
 
   @@unique([userId, name])
   @@index([userId])
 }
 
-model TechnicalCourseProgress {
-  id                String          @id @default(cuid())
-  userId            String
-  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  technicalCourseId String
-  technicalCourse   TechnicalCourse @relation(fields: [technicalCourseId], references: [id], onDelete: Cascade)
-  completedAt       DateTime        @default(now())
-  progressSnapshot  Float // Progress at time of completion
-  createdAt         DateTime        @default(now())
+model SkillTrackProgress {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillTrackId    String
+  skillTrack      SkillTrack   @relation(fields: [skillTrackId], references: [id], onDelete: Cascade)
+  completedAt     DateTime     @default(now())
+  progressSnapshot Float // Progress at time of completion
+  createdAt       DateTime     @default(now())
 
-  @@index([userId, technicalCourseId])
+  @@index([userId, skillTrackId])
 }
 
 model TranslationTask {
@@ -279,7 +279,7 @@ model UserSettings {
   pomodoroWork  Int    @default(25)
   pomodoroBreak Int    @default(5)
 
-  universityDays String[] @default(["Saturday", "Sunday", "Monday", "Tuesday"])
+  activeDays     String[] @default(["Saturday", "Sunday", "Monday", "Tuesday"])
   restDays       String[] @default(["Friday"])
 
   createdAt DateTime @default(now())

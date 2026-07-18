@@ -32,12 +32,12 @@ export interface PrayerTime {
     updatedAt: Date
 }
 
-export interface Exam {
+export interface Deadline {
     id: string
     userId: string
-    subject: string
-    examDate: Date
-    examType: string
+    name: string
+    dueDate: Date
+    deadlineType: string
     isCompleted: boolean
     completedAt?: Date | null
     createdAt: Date
@@ -66,7 +66,7 @@ export interface LearningStreak {
     updatedAt: Date
 }
 
-export interface TechnicalCourse {
+export interface SkillTrack {
     id: string
     userId: string
     name: string
@@ -76,24 +76,13 @@ export interface TechnicalCourse {
     updatedAt: Date
 }
 
-export interface TechnicalCourseProgress {
+export interface SkillTrackProgress {
     id: string
     userId: string
-    technicalCourseId: string
+    skillTrackId: string
     completedAt: Date
     progressSnapshot: number
     createdAt: Date
-}
-
-export interface TechnicalCourseStreak {
-    id: string
-    userId: string
-    technicalCourseId: string
-    currentStreak: number
-    longestStreak: number
-    lastCompletedAt?: Date | null
-    createdAt: Date
-    updatedAt: Date
 }
 
 export interface DailyTask {
@@ -183,16 +172,12 @@ export interface PrayerTimesResponse {
     lastUpdated: Date
 }
 
-export interface ExamWithCountdown extends Exam {
+export interface DeadlineWithCountdown extends Deadline {
     daysUntil: number
 }
 
 export interface LearningPathWithStreak extends LearningPath {
     streaks: LearningStreak[]
-}
-
-export interface TechnicalCourseWithStreak extends TechnicalCourse {
-    streaks: TechnicalCourseStreak[]
 }
 
 export interface GlobalStreakSummary {
