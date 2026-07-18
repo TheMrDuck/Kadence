@@ -196,20 +196,20 @@ Let users enter their recurring fixed commitments with clock times. The planner 
   - Options: Student, Professional, Freelancer, Hobbyist
   - Each with icon + description
   - Selection saves to `role` in UserSettings
-- [ ] Based on role, pre-configure default section visibility
+- [x] Based on role, pre-configure default section visibility
 - [ ] Update rest of onboarding tour to use role-appropriate labels
 
 ### 4.2 Section Visibility Defaults by Role
 
-- [ ] Define defaults:
+- [x] Define defaults:
   ```
   STUDENT:      hidden = ['prayer'] (unless enabled)
   PROFESSIONAL: hidden = ['prayer']
   FREELANCER:   hidden = ['prayer']
   HOBBYIST:     hidden = ['prayer']
   ```
-- [ ] Apply when creating new UserSettings
-- [ ] Allow users to show/hide any section regardless of role
+- [x] Apply when creating new UserSettings
+- [x] Allow users to show/hide any section regardless of role
 
 ---
 
