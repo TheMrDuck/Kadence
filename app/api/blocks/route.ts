@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
-import { recordDailyCompletion, recalculateGoalStreak } from '@/lib/services/streaks'
+import { recordDailyCompletion } from '@/lib/services/streaks'
 
 // GET - Fetch blocks for a date range
 export async function GET(request: NextRequest) {
@@ -128,9 +128,12 @@ export async function PATCH(request: NextRequest) {
             },
         })
 
-        // Recalculate goal-specific agenda-aware streak
+        // Increment goal session count
         if (block.goalId) {
-            await recalculateGoalStreak(block.goalId)
+            await prisma.goal.update({
+                where: { id: block.goalId },
+                data: { totalSessionsCompleted: { increment: 1 } },
+            })
         }
 
         // Update weekly plan actual hours
@@ -274,10 +277,6 @@ export async function PUT(request: NextRequest) {
             },
             include: { goal: true },
         })
-
-        if (updatedBlock.goalId) {
-            await recalculateGoalStreak(updatedBlock.goalId)
-        }
 
         return NextResponse.json({
             success: true,

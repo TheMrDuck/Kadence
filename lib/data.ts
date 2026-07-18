@@ -6,13 +6,13 @@ export { getPrayerTimes } from './services/prayer'
 export { getHabits } from './services/habit'
 export { getActivityHistory, logActivity } from './services/activity'
 export { getExamsWithCountdown } from './services/exam'
-export { getLearningPathsWithStreaks, getTechnicalCoursesWithStreaks } from './services/learning'
+export { getLearningPaths, getTechnicalCourses } from './services/learning'
 export { getTodos } from './services/todo'
 
 // Legacy exports (deprecated - kept for compatibility)
 export { getExamsWithCountdown as getExams } from './services/exam'
-export { getLearningPathsWithStreaks as getLearningPaths } from './services/learning'
-export { getTechnicalCoursesWithStreaks as getTechnicalCourses } from './services/learning'
+export { getLearningPaths as getLearningPathsWithStreaks } from './services/learning'
+export { getTechnicalCourses as getTechnicalCoursesWithStreaks } from './services/learning'
 
 // Note: getGlobalStreak and getTranslationTask are deprecated
 // GlobalStreak logic moved to app/actions.ts -> maintainStreaks()

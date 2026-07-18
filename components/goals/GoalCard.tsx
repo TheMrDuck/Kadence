@@ -73,11 +73,11 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                     </div>
                 </div>
 
-                {/* Streak Badge */}
-                {goal.currentStreak > 0 && (
+                {/* Session Count Badge */}
+                {goal.totalSessionsCompleted > 0 && (
                     <div className="bg-background px-3 py-1 rounded-lg border border-border text-center">
-                        <p className="text-amber-500 font-bold text-lg">{goal.currentStreak}</p>
-                        <p className="text-muted-foreground text-xs">🔥 streak</p>
+                        <p className="text-primary font-bold text-lg">{goal.totalSessionsCompleted}</p>
+                        <p className="text-muted-foreground text-xs">sessions</p>
                     </div>
                 )}
             </div>

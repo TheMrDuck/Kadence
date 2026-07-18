@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
-import { calculateStreak } from '@/lib/streak-calculator'
 
 // GET - Fetch all habits
 export async function GET(request: NextRequest) {
@@ -98,17 +97,11 @@ export async function PATCH(request: NextRequest) {
 
         const isCompleting = completed ?? !habit.completed
 
-        // Calculate proper streak using centralized calculator
-        const newStreak = isCompleting
-            ? calculateStreak(habit.lastCompletedAt, habit.currentStreak, habit.longestStreak).currentStreak
-            : Math.max(0, habit.currentStreak - 1)
-
         const updatedHabit = await prisma.habit.update({
             where: { id: habitId },
             data: {
                 completed: isCompleting,
                 lastCompletedAt: isCompleting ? today : habit.lastCompletedAt,
-                currentStreak: newStreak,
             },
         })
 

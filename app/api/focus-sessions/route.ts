@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
-import { calculateStreak } from '@/lib/streak-calculator'
 
 interface FocusSessionData {
     durationMinutes: number
@@ -146,11 +145,10 @@ export async function POST(request: NextRequest) {
             }
         }
 
-        // If linked to a goal, update the goal's lastWorkedAt and increment streak
+        // If linked to a goal, update totalMinutes and session count
         if (goalId) {
             const goal = await prisma.goal.findUnique({ where: { id: goalId } })
             if (goal && goal.userId === userId) {
-                const now = new Date()
                 const currentTotalMinutes = goal.totalMinutes || 0
                 const newTotalMinutes = currentTotalMinutes + duration
 
@@ -161,15 +159,10 @@ export async function POST(request: NextRequest) {
                     progressValue = newProgress
                 }
 
-                // Use centralized streak calculator for consistency
-                const streakData = calculateStreak(goal.lastWorkedAt, goal.currentStreak, goal.longestStreak)
-
                 await prisma.goal.update({
                     where: { id: goalId },
                     data: {
-                        lastWorkedAt: now,
-                        currentStreak: streakData.currentStreak,
-                        longestStreak: streakData.longestStreak,
+                        totalSessionsCompleted: { increment: 1 },
                         totalMinutes: newTotalMinutes,
                         progressValue,
                     }

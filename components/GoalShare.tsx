@@ -8,7 +8,7 @@ interface Goal {
     name: string
     description?: string | null
     type: string
-    currentStreak: number
+    totalSessionsCompleted: number
     progressValue: number
     targetValue?: number | null
 }
@@ -29,7 +29,7 @@ export default function GoalShare({ goal }: GoalShareProps) {
                 type: goal.type,
                 progress: goal.progressValue,
                 target: goal.targetValue,
-                streak: goal.currentStreak,
+                sessions: goal.totalSessionsCompleted,
             },
             v: 1,
         }
@@ -45,7 +45,7 @@ export default function GoalShare({ goal }: GoalShareProps) {
         return `🎯 My Goal: ${goal.name}
 ${goal.type === 'CORE' ? '⭐ Core Goal' : '🛰️ Secondary Goal'}
 📊 Progress: ${progress}
-🔥 Streak: ${goal.currentStreak} days
+📈 Sessions: ${goal.totalSessionsCompleted}
 ${goal.description ? `📝 ${goal.description}` : ''}
 
 Track my progress: ${generateShareUrl()}`

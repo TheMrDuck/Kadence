@@ -4,29 +4,6 @@
 
 import { prisma } from '@/lib/prisma'
 import { Goal, GoalWithSubGoals, GoalType, CognitiveLoad, GoalStatus, ProgressType } from '@/types'
-import { checkAndResetStreak, calculateStreak } from '@/lib/streak-calculator'
-
-/**
- * Check and reset goal streaks if they've gone stale (>1 day gap)
- * Uses centralized streak-calculator service
- */
-async function checkAndResetGoalStreaks(goals: { id: string; lastWorkedAt: Date | null | undefined; currentStreak: number; longestStreak: number }[]) {
-    for (const goal of goals) {
-        const lastWorkedAt = goal.lastWorkedAt ?? null
-        const resetData = checkAndResetStreak(
-            lastWorkedAt,
-            goal.currentStreak,
-            goal.longestStreak
-        )
-        
-        if (resetData && resetData.currentStreak === 0 && goal.currentStreak > 0) {
-            await prisma.goal.update({
-                where: { id: goal.id },
-                data: { currentStreak: 0 }
-            })
-        }
-    }
-}
 
 /**
  * Get all goals for a user
@@ -41,9 +18,6 @@ export async function getGoals(userId: string, status?: GoalStatus): Promise<Goa
         ],
     })
     
-    // Check and reset stale streaks
-    await checkAndResetGoalStreaks(goals as any)
-    
     return goals as GoalWithSubGoals[]
 }
 
@@ -55,9 +29,6 @@ export async function getActiveGoals(userId: string): Promise<Goal[]> {
         where: { userId, status: 'ACTIVE' },
         orderBy: [{ type: 'asc' }, { createdAt: 'asc' }],
     })
-    
-    // Check and reset stale streaks
-    await checkAndResetGoalStreaks(goals as any)
     
     return goals as Goal[]
 }
@@ -139,22 +110,11 @@ export async function updateGoal(
 }
 
 /**
- * Mark work done on a goal (updates streak and lastWorkedAt)
- * Uses centralized streak-calculator service
+ * Mark work done on a goal (increments session count and progress)
  */
 export async function markGoalWorked(goalId: string, minutesWorked?: number): Promise<Goal> {
     const goal = await prisma.goal.findUnique({ where: { id: goalId } })
     if (!goal) throw new Error('Goal not found')
-
-    const now = new Date()
-    const lastWorkedAt = goal.lastWorkedAt ?? null
-
-    // Use centralized streak calculation
-    const streakData = calculateStreak(
-        lastWorkedAt,
-        goal.currentStreak,
-        goal.longestStreak
-    )
 
     // Update progress if tracking artifacts
     let progressValue = goal.progressValue
@@ -166,9 +126,7 @@ export async function markGoalWorked(goalId: string, minutesWorked?: number): Pr
     return prisma.goal.update({
         where: { id: goalId },
         data: {
-            lastWorkedAt: now,
-            currentStreak: streakData.currentStreak,
-            longestStreak: streakData.longestStreak,
+            totalSessionsCompleted: { increment: 1 },
             progressValue,
         },
     }) as Promise<Goal>

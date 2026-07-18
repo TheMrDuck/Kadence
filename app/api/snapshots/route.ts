@@ -51,14 +51,12 @@ export async function POST(request: NextRequest) {
 
         if (action === 'save') {
             // Capture current state
-            const [goals, subGoals, learningPaths, technicalCourses, globalStreak, learningStreaks, techCourseStreaks] = await Promise.all([
+            const [goals, subGoals, learningPaths, technicalCourses, globalStreak] = await Promise.all([
                 prisma.goal.findMany({ where: { userId } }),
                 prisma.subGoal.findMany({ where: { goal: { userId } } }),
                 prisma.learningPath.findMany({ where: { userId } }),
                 prisma.technicalCourse.findMany({ where: { userId } }),
                 prisma.globalStreak.findMany({ where: { userId } }),
-                prisma.learningStreak.findMany({ where: { learningPath: { userId } } }),
-                prisma.technicalCourseStreak.findMany({ where: { technicalCourse: { userId } } }),
             ])
 
             const snapshot = await prisma.snapshot.create({
@@ -69,7 +67,7 @@ export async function POST(request: NextRequest) {
                     subGoals: JSON.stringify(subGoals),
                     learningPaths: JSON.stringify(learningPaths),
                     technicalCourses: JSON.stringify(technicalCourses),
-                    globalStreak: JSON.stringify({ streaks: globalStreak, learningStreaks, techCourseStreaks }),
+                    globalStreak: JSON.stringify({ streaks: globalStreak }),
                 }
             })
 
@@ -104,8 +102,6 @@ export async function POST(request: NextRequest) {
                 prisma.goal.deleteMany({ where: { userId } }),
                 prisma.learningPath.deleteMany({ where: { userId } }),
                 prisma.technicalCourse.deleteMany({ where: { userId } }),
-                prisma.learningStreak.deleteMany({ where: { learningPath: { userId } } }),
-                prisma.technicalCourseStreak.deleteMany({ where: { technicalCourse: { userId } } }),
             ])
 
             // Restore goals

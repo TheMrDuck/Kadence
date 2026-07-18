@@ -68,9 +68,15 @@ export function calculateGoalPriority(goal: Goal, context: PriorityContext): Goa
     // 1. Base priority: Core goals weighted higher
     factors.baseTypePriority = goal.type === 'CORE' ? 100 : 50
 
-    // 2. Urgency: Days since last worked on (capped at 30 points)
-    const daysSinceWork = getDaysSince(goal.lastWorkedAt)
-    factors.urgencyBonus = Math.min(daysSinceWork * 5, 30)
+    // 2. Urgency: Based on session completion ratio (less completed = more urgent)
+    const completed = goal.totalSessionsCompleted || 0
+    const scheduled = goal.totalSessionsScheduled || 0
+    if (scheduled > 0) {
+        const ratio = completed / scheduled
+        factors.urgencyBonus = Math.min(Math.round((1 - ratio) * 30), 30)
+    } else if (completed === 0) {
+        factors.urgencyBonus = 15 // Never started
+    }
 
     // 3. Deadline proximity bonus
     if (goal.deadline) {
@@ -84,8 +90,9 @@ export function calculateGoalPriority(goal: Goal, context: PriorityContext): Goa
         }
     }
 
-    // 4. Progress momentum: Reward consistency
-    factors.momentumBonus = Math.min(goal.currentStreak * 2, 20)
+    // 4. Progress momentum: Reward completion ratio
+    const completionRatio = scheduled > 0 ? completed / scheduled : 0
+    factors.momentumBonus = Math.min(Math.round(completionRatio * 20), 20)
 
     // 5. Cognitive balance: Favor light tasks after heavy days
     if (context.previousDayWasHeavy && goal.cognitiveLoad === 'LIGHT') {

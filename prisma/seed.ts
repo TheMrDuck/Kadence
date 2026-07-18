@@ -103,18 +103,6 @@ async function main() {
                 ...path,
             },
         })
-
-        // Create initial streak record (upsert to avoid duplicates)
-        await prisma.learningStreak.upsert({
-            where: { userId_learningPathId: { userId, learningPathId: learningPath.id } },
-            update: {},
-            create: {
-                userId,
-                learningPathId: learningPath.id,
-                currentStreak: 0,
-                longestStreak: 0,
-            },
-        })
     }
     console.log('✓ Created learning paths')
 
@@ -125,24 +113,12 @@ async function main() {
     ]
 
     for (const course of courses) {
-        const technicalCourse = await prisma.technicalCourse.upsert({
+        await prisma.technicalCourse.upsert({
             where: { userId_name: { userId, name: course.name } },
             update: { platform: course.platform },
             create: {
                 userId,
                 ...course,
-            },
-        })
-
-        // Create initial streak record (upsert)
-        await prisma.technicalCourseStreak.upsert({
-            where: { userId_technicalCourseId: { userId, technicalCourseId: technicalCourse.id } },
-            update: {},
-            create: {
-                userId,
-                technicalCourseId: technicalCourse.id,
-                currentStreak: 0,
-                longestStreak: 0,
             },
         })
     }
@@ -157,8 +133,6 @@ async function main() {
             name: 'Renshuu UI Translation (10 sentences)',
             targetCount: 10,
             isCompleted: false,
-            currentStreak: 0,
-            longestStreak: 0,
         },
     })
     console.log('✓ Created translation task')

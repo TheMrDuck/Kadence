@@ -33,10 +33,8 @@ model User {
   prayerTimes      PrayerTime[]
   exams            Exam[]
   learningPaths    LearningPath[]
-  learningStreaks  LearningStreak[]
   technicalCourses TechnicalCourse[]
   courseProgress   TechnicalCourseProgress[]
-  courseStreaks    TechnicalCourseStreak[]
   translationTasks TranslationTask[]
   globalStreaks    GlobalStreak[]
   todoItems        TodoItem[]
@@ -57,7 +55,6 @@ model User {
   // Daily completion streak system
   dailyCompletions DailyCompletion[]
   streakSettings   StreakSettings?
-  categoryStreaks  CategoryStreak[]
 
   // User settings (cascade delete)
   settings UserSettings?
@@ -154,26 +151,8 @@ model LearningPath {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  streaks LearningStreak[]
-
   @@unique([userId, name])
   @@index([userId])
-}
-
-model LearningStreak {
-  id              String       @id @default(cuid())
-  userId          String
-  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  learningPathId  String
-  learningPath    LearningPath @relation(fields: [learningPathId], references: [id], onDelete: Cascade)
-  currentStreak   Int          @default(0)
-  longestStreak   Int          @default(0)
-  lastCompletedAt DateTime?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-
-  @@unique([userId, learningPathId])
-  @@index([userId, learningPathId])
 }
 
 model TechnicalCourse {
@@ -193,7 +172,6 @@ model TechnicalCourse {
   updatedAt DateTime @updatedAt
 
   progressRecords TechnicalCourseProgress[]
-  streaks         TechnicalCourseStreak[]
 
   @@unique([userId, name])
   @@index([userId])
@@ -212,22 +190,6 @@ model TechnicalCourseProgress {
   @@index([userId, technicalCourseId])
 }
 
-model TechnicalCourseStreak {
-  id                String          @id @default(cuid())
-  userId            String
-  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  technicalCourseId String
-  technicalCourse   TechnicalCourse @relation(fields: [technicalCourseId], references: [id], onDelete: Cascade)
-  currentStreak     Int             @default(0)
-  longestStreak     Int             @default(0)
-  lastCompletedAt   DateTime?
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
-
-  @@unique([userId, technicalCourseId])
-  @@index([userId, technicalCourseId])
-}
-
 model TranslationTask {
   id              String    @id @default(cuid())
   userId          String
@@ -236,9 +198,6 @@ model TranslationTask {
   targetCount     Int       @default(10)
   isCompleted     Boolean   @default(false)
   completedAt     DateTime?
-  currentStreak   Int       @default(0)
-  longestStreak   Int       @default(0)
-  lastCompletedAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -335,8 +294,6 @@ model Habit {
   description     String?
   category        String? // "Health", "Study", "Fitness", etc.
   completed       Boolean   @default(false)
-  currentStreak   Int       @default(0)
-  longestStreak   Int       @default(0)
   lastCompletedAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -515,10 +472,9 @@ model Goal {
   isDynamic        Boolean  @default(true) // false = static (stays on preferredDays), true = dynamic (distributed)
   estimatedMinutes Int      @default(60)
 
-  // Streak & consistency
-  currentStreak Int       @default(0)
-  longestStreak Int       @default(0)
-  lastWorkedAt  DateTime?
+  // Session tracking (replaces per-goal streaks)
+  totalSessionsCompleted Int @default(0)
+  totalSessionsScheduled Int @default(0)
 
   // Metadata
   deadline  DateTime?
@@ -546,8 +502,6 @@ model SubGoal {
   // Tracking
   isCompleted     Boolean   @default(false)
   completedAt     DateTime?
-  currentStreak   Int       @default(0)
-  lastCompletedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -705,27 +659,6 @@ model StreakSettings {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-}
-
-// Track category-specific streaks (optional layer)
-model CategoryStreak {
-  id     String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Category name (e.g., "Technical", "Language", "Health")
-  category String
-
-  // Streak data
-  currentStreak   Int       @default(0)
-  longestStreak   Int       @default(0)
-  lastCompletedAt DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([userId, category])
-  @@index([userId])
 }
 
 // ============================================

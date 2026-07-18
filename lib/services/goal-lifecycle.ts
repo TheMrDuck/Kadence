@@ -266,21 +266,23 @@ export async function analyzeAndSuggest(userId: string): Promise<LifecycleReport
         })
     }
 
-    // 3. Stagnant goals: Not worked on recently
-    const oneWeekAgo = new Date()
-    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7)
-
-    const stagnantGoals = activeGoals.filter(g => !g.lastWorkedAt || new Date(g.lastWorkedAt) < oneWeekAgo)
+    // 3. Stagnant goals: Low session completion
+    const stagnantGoals = activeGoals.filter(g => {
+        const completed = g.totalSessionsCompleted || 0
+        const scheduled = g.totalSessionsScheduled || 0
+        if (scheduled > 0) return completed / scheduled < 0.3
+        return completed === 0
+    })
 
     for (const goal of stagnantGoals) {
-        const daysSince = goal.lastWorkedAt
-            ? Math.floor((Date.now() - new Date(goal.lastWorkedAt).getTime()) / 86400000)
-            : 999
+        const completed = goal.totalSessionsCompleted || 0
+        const scheduled = goal.totalSessionsScheduled || 0
+        const ratio = scheduled > 0 ? Math.round((completed / scheduled) * 100) : 0
 
         suggestions.push({
             type: 'review',
-            priority: daysSince > 14 ? 'high' : 'medium',
-            title: `📊 ${goal.name} - ${daysSince} days since last session`,
+            priority: ratio < 20 ? 'high' : 'medium',
+            title: `📊 ${goal.name} - ${ratio}% completion rate`,
             description: 'Would you like to continue, adjust, or archive this goal?',
             action: 'Review this goal\'s priority',
             goalId: goal.id

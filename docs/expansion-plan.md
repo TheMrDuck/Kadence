@@ -4,7 +4,7 @@
 **Tagline:** "Find your rhythm."
 **Goal:** Make the app usable by anyone — students, professionals, freelancers, hobbyists — by adding role-based terminology, fixed schedule input, generalized features, and fixing known planner limitations.
 
-**Status:** Planning
+**Status:** In Progress — Phase 0, 1, 3, 4 complete. Phase 5B (Streak Redesign) added.
 
 ---
 
@@ -385,6 +385,71 @@ Fix all known issues with the adaptive planner.
 
 ---
 
+## Phase 5B: Streak Redesign (Remove Per-Goal Streaks)
+
+Per-goal streaks are fundamentally broken with irregular schedules. A Mon/Wed/Fri goal can't sustain a "consecutive days" streak. Replace with honest metrics.
+
+### 5B.1 Remove Per-Goal Streak Fields from Schema
+
+- [ ] Remove `currentStreak`, `longestStreak`, `lastWorkedAt` from Goal model
+- [ ] Remove streak fields from Habit model (use `completed: Boolean` + `lastCompletedAt` only)
+- [ ] Remove streak fields from LearningStreak model
+- [ ] Remove streak fields from TechnicalCourseStreak model
+- [ ] Remove `StreakSettings` model (streak freezes no longer needed)
+- [ ] Create Prisma migration
+
+### 5B.2 Delete Broken Streak Calculator
+
+- [ ] Delete `lib/streak-calculator.ts` entirely (contains broken `calculateStreak` and `checkAndResetStreak`)
+- [ ] Delete `lib/utils.ts` deprecated `calculateStreak` wrapper
+- [ ] Update all imports across ~10 API routes:
+  - `app/actions.ts` — uses `calculateStreak`, `checkAndResetStreak`, `isCompletedToday`
+  - `app/api/focus-sessions/route.ts` — uses `calculateStreak`
+  - `app/api/habits/route.ts` — uses `calculateStreak`
+  - `app/api/global-streak/route.ts` — uses `checkAndResetStreak`, `calculateGlobalStreak`
+  - `app/api/learning-paths/route.ts` — uses `calculateStreak`, `checkAndResetStreak`
+  - `app/api/subgoals/route.ts` — uses `calculateStreak`
+  - `app/api/translation-task/route.ts` — uses `calculateStreak`, `checkAndResetStreak`
+  - `app/api/technical-courses/route.ts` — uses `calculateStreak`, `checkAndResetStreak`
+  - `lib/services/goals.ts` — uses `calculateStreak`, `checkAndResetStreak`, `checkAndResetGoalStreaks`
+
+### 5B.3 Replace With Session Completion Count
+
+- [ ] Add `totalSessionsCompleted Int @default(0)` to Goal model
+- [ ] Increment on block completion and focus session end
+- [ ] Add `totalSessionsScheduled Int @default(0)` to Goal model (computed from planner)
+- [ ] Create a `getGoalCompletionRate(goalId)` helper: `totalSessionsCompleted / totalSessionsScheduled`
+- [ ] Update `markGoalWorked()` to increment `totalSessionsCompleted` instead of calculating streak
+
+### 5B.4 Update Goal Service Layer
+
+- [ ] `lib/services/goals.ts` — remove `checkAndResetGoalStreaks()`, remove streak calculation from `getGoals()`
+- [ ] `app/api/focus-sessions/route.ts` — remove streak calculation on session end
+- [ ] `app/api/blocks/route.ts` — remove `recalculateGoalStreak()` call, use `totalSessionsCompleted` increment instead
+
+### 5B.5 Update UI Components
+
+- [ ] `components/goals/GoalCard.tsx` — replace fire emoji streak badge with "8/10 sessions" or completion rate
+- [ ] `components/DailyStreakCard.tsx` — remove outer clay flame (learning streak), keep daily completion streak + check-in streak
+- [ ] `components/HabitSection.tsx` — remove streak display, keep completion tracking
+- [ ] `components/FocusTimer.tsx` — remove XP streak rewards
+- [ ] `hooks/useXP.tsx` — remove streak-based XP bonuses, keep task/session/goal completion XP
+
+### 5B.6 What Stays
+
+- [ ] Daily completion streak (`calculateDailyStreak` in `lib/services/streaks.ts`) — this one works because rest days are bridges
+- [ ] Check-in streak (`calculateCheckInStreak`) — simple daily habit, no schedule conflict
+- [ ] XP system — already localStorage, no streak dependency
+- [ ] Confetti celebrations — keep for completions, remove for streak milestones
+
+### 5B.7 Update Tests
+
+- [ ] Update `tests/unit/streaks-simulation.test.ts` — remove `recalculateGoalStreak` tests
+- [ ] Update `tests/unit/utils.test.ts` — remove `calculateStreak` tests
+- [ ] Add tests for `getGoalCompletionRate()`
+
+---
+
 ## Phase 6: Planner Architecture Improvements
 
 Larger enhancements to make the planner smarter. Note: strict time-slot scheduling (assigning exact clock times to focus blocks) was intentionally excluded — it creates a "missed the window" psychology where users skip tasks if they're even a few minutes late. The budget + windows model (Phase 3) is the right level of structure.
@@ -453,10 +518,11 @@ Larger enhancements to make the planner smarter. Note: strict time-slot scheduli
 | Phase 3 (Fixed Schedule) | Phase 2 | 4-5 hours |
 | Phase 4 (Onboarding) | Phase 1 | 1-2 hours |
 | Phase 5 (Planner Fixes) | Phase 2 | 4-5 hours |
+| Phase 5B (Streak Redesign) | Phase 1 | 3-4 hours |
 | Phase 6 (Planner Architecture) | Phase 5 | 4-5 hours |
 | Phase 7 (Polish) | Phases 0-6 | 2-3 hours |
 
-**Total estimated: 22-28 hours**
+**Total estimated: 25-32 hours**
 
 ---
 
@@ -470,3 +536,4 @@ Larger enhancements to make the planner smarter. Note: strict time-slot scheduli
 | Role switching | Yes, configurable in Settings |
 | Backwards compatibility | Existing users default to `STUDENT` role |
 | Focus timer manual completion | Show planned time as default in time prompt |
+| Per-goal streaks | **Removed** — replace with session completion count (irregular schedules break streak concept) |

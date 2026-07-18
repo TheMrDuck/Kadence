@@ -193,80 +193,6 @@ export async function calculateDailyStreak(userId: string): Promise<StreakResult
     }
 }
 
-export async function recalculateGoalStreak(goalId: string): Promise<{ currentStreak: number; longestStreak: number }> {
-    const today = getUserDateString()
-
-    const goal = await prisma.goal.findUnique({
-        where: { id: goalId },
-        include: { dailyBlocks: true }
-    })
-
-    if (!goal) {
-        return { currentStreak: 0, longestStreak: 0 }
-    }
-
-    const blocks = goal.dailyBlocks
-
-    if (blocks.length === 0) {
-        await prisma.goal.update({
-            where: { id: goalId },
-            data: { currentStreak: 0, longestStreak: 0 }
-        })
-        return { currentStreak: 0, longestStreak: 0 }
-    }
-
-    // Group blocks by date (YYYY-MM-DD)
-    const blocksByDate: Record<string, typeof blocks> = {}
-    for (const block of blocks) {
-        const dateStr = format(block.date, 'yyyy-MM-dd')
-        if (!blocksByDate[dateStr]) {
-            blocksByDate[dateStr] = []
-        }
-        blocksByDate[dateStr].push(block)
-    }
-
-    // Sort dates ascending
-    const sortedDates = Object.keys(blocksByDate).sort()
-
-    let currentStreak = 0
-    let longestStreak = goal.longestStreak || 0
-    let lastWorkedAt: Date | null = goal.lastWorkedAt
-
-    for (const dateStr of sortedDates) {
-        const dayBlocks = blocksByDate[dateStr]
-        const allCompleted = dayBlocks.every(b => b.isCompleted)
-
-        if (allCompleted) {
-            currentStreak++
-            longestStreak = Math.max(longestStreak, currentStreak)
-            const maxCompletedAt = dayBlocks.reduce((latest, b) => {
-                if (!b.completedAt) return latest
-                if (!latest) return b.completedAt
-                return b.completedAt.getTime() > latest.getTime() ? b.completedAt : latest
-            }, null as Date | null)
-            if (maxCompletedAt) {
-                lastWorkedAt = maxCompletedAt
-            }
-        } else {
-            if (dateStr < today) {
-                // Strictly in the past -> Missed! Streak breaks.
-                currentStreak = 0
-            }
-        }
-    }
-
-    await prisma.goal.update({
-        where: { id: goalId },
-        data: {
-            currentStreak,
-            longestStreak,
-            lastWorkedAt,
-        }
-    })
-
-    return { currentStreak, longestStreak }
-}
-
 
 export async function recordDailyCompletion(
     userId: string,
@@ -298,11 +224,6 @@ export async function recordDailyCompletion(
         },
     })
 
-    // Update category streaks if any
-    for (const category of categoriesAttempted) {
-        await updateCategoryStreak(userId, category)
-    }
-
     // Calculate derived completionRate on read
     const completionRate = completion.totalTasks > 0 
         ? completion.tasksCompleted / completion.totalTasks 
@@ -312,54 +233,6 @@ export async function recordDailyCompletion(
         ...completion,
         completionRate
     }
-}
-
-export async function updateCategoryStreak(userId: string, category: string): Promise<void> {
-    const now = new Date()
-    const today = getUserDateString()
-    const yesterday = getYesterdayString()
-
-    const categoryStreak = await prisma.categoryStreak.findUnique({
-        where: { userId_category: { userId, category } },
-    })
-
-    if (!categoryStreak) {
-        await prisma.categoryStreak.create({
-            data: {
-                userId,
-                category,
-                currentStreak: 1,
-                longestStreak: 1,
-                lastCompletedAt: now,
-            },
-        })
-        return
-    }
-
-    const lastCompleted = categoryStreak.lastCompletedAt
-    let newStreak = categoryStreak.currentStreak
-
-    if (lastCompleted) {
-        const lastDate = format(startOfDay(lastCompleted), 'yyyy-MM-dd')
-        const daysDiff = daysBetween(today, lastDate)
-
-        if (daysDiff <= 1) {
-            newStreak = categoryStreak.currentStreak + 1
-        } else {
-            newStreak = 1
-        }
-    } else {
-        newStreak = 1
-    }
-
-    await prisma.categoryStreak.update({
-        where: { userId_category: { userId, category } },
-        data: {
-            currentStreak: newStreak,
-            longestStreak: Math.max(newStreak, categoryStreak.longestStreak),
-            lastCompletedAt: now,
-        },
-    })
 }
 
 export async function calculateCheckInStreak(userId: string): Promise<{ currentStreak: number }> {
@@ -406,17 +279,9 @@ export async function calculateCheckInStreak(userId: string): Promise<{ currentS
     return { currentStreak }
 }
 
-export async function getCategoryStreaks(userId: string) {
-    return prisma.categoryStreak.findMany({
-        where: { userId },
-        orderBy: { currentStreak: 'desc' },
-    })
-}
-
 export async function getStreakStatus(userId: string): Promise<any> {
-    const [dailyStreak, categoryStreaks, settings, recentCompletions, checkInStreak] = await Promise.all([
+    const [dailyStreak, settings, recentCompletions, checkInStreak] = await Promise.all([
         calculateDailyStreak(userId),
-        getCategoryStreaks(userId),
         getStreakSettings(userId),
         prisma.dailyCompletion.findMany({
             where: { userId },
@@ -432,7 +297,6 @@ export async function getStreakStatus(userId: string): Promise<any> {
     return {
         dailyStreak,
         checkInStreak: checkInStreak.currentStreak,
-        categoryStreaks,
         settings,
         todayProgress: todayCompletion ? {
             tasksCompleted: todayCompletion.tasksCompleted,
@@ -452,41 +316,13 @@ export async function getStreakStatus(userId: string): Promise<any> {
 
 export async function checkAndResetStaleStreaks(userId: string): Promise<{
     dailyStreakReset: boolean
-    categoryStreaksReset: number
 }> {
-    const today = getUserDateString()
-    const settings = await getStreakSettings(userId)
-
-    // Get all category streaks
-    const categoryStreaks = await prisma.categoryStreak.findMany({
-        where: { userId },
-    })
-
-    let categoryResetCount = 0
-
-    for (const streak of categoryStreaks) {
-        if (!streak.lastCompletedAt) continue
-
-        const lastDate = format(startOfDay(streak.lastCompletedAt), 'yyyy-MM-dd')
-        const daysSince = daysBetween(today, lastDate)
-        const gracePeriod = settings.freezesUsed < settings.freezesAvailable ? DEFAULT_GRACE_PERIOD + 1 : DEFAULT_GRACE_PERIOD
-
-        if (daysSince > gracePeriod) {
-            await prisma.categoryStreak.update({
-                where: { id: streak.id },
-                data: { currentStreak: 0 },
-            })
-            categoryResetCount++
-        }
-    }
-
     // Check daily streak
     const dailyStreak = await calculateDailyStreak(userId)
     const dailyStreakReset = dailyStreak.currentStreak === 0 && dailyStreak.lastActiveDate !== null
 
     return {
         dailyStreakReset,
-        categoryStreaksReset: categoryResetCount,
     }
 }
 

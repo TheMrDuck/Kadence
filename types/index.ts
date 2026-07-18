@@ -243,9 +243,8 @@ export interface Goal {
     preferredDays: string[]
     isDynamic: boolean
     estimatedMinutes: number
-    currentStreak: number
-    longestStreak: number
-    lastWorkedAt?: Date | null
+    totalSessionsCompleted: number
+    totalSessionsScheduled: number
     deadline?: Date | null
     createdAt: Date
     updatedAt: Date
@@ -261,8 +260,6 @@ export interface SubGoal {
     order: number
     isCompleted: boolean
     completedAt?: Date | null
-    currentStreak: number
-    lastCompletedAt?: Date | null
     createdAt: Date
     updatedAt: Date
 }

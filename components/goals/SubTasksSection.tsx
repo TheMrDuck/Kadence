@@ -12,8 +12,6 @@ export interface SubGoal {
     order: number
     isCompleted: boolean
     completedAt?: Date | null
-    currentStreak: number
-    lastCompletedAt?: Date | null
 }
 
 interface SubTasksSectionProps {
@@ -186,13 +184,6 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                             </p>
                                         )}
                                     </div>
-
-                                    {/* Streak Badge */}
-                                    {subTask.currentStreak > 0 && (
-                                        <span className="text-amber-500 text-xs font-semibold flex-shrink-0">
-                                            🔥{subTask.currentStreak}
-                                        </span>
-                                    )}
 
                                     {/* Delete Button */}
                                     <button

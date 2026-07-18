@@ -1,13 +1,12 @@
 import { prisma } from '@/lib/prisma'
 
 /**
- * Get learning paths with their streaks
+ * Get learning paths
  */
-export async function getLearningPathsWithStreaks(userId: string) {
+export async function getLearningPaths(userId: string) {
     try {
         const learningPaths = await prisma.learningPath.findMany({
             where: { userId },
-            include: { streaks: true },
         })
         return learningPaths
     } catch (error) {
@@ -17,14 +16,13 @@ export async function getLearningPathsWithStreaks(userId: string) {
 }
 
 /**
- * Get technical courses with their streaks
+ * Get technical courses with progress records
  */
-export async function getTechnicalCoursesWithStreaks(userId: string) {
+export async function getTechnicalCourses(userId: string) {
     try {
         const courses = await prisma.technicalCourse.findMany({
             where: { userId },
             include: {
-                streaks: true,
                 progressRecords: {
                     orderBy: { completedAt: 'desc' },
                     take: 10,

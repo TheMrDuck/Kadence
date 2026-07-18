@@ -4,8 +4,7 @@ import {
     recordDailyCompletion, 
     getStreakStatus, 
     updateStreakSettings,
-    checkAndResetStaleStreaks,
-    getCategoryStreaks
+    checkAndResetStaleStreaks
 } from '@/lib/services/streaks'
 import { requireAuth } from '@/lib/auth'
 import { AuthenticationError, handleError } from '@/lib/api-errors'
@@ -24,11 +23,6 @@ export async function GET(request: NextRequest) {
         if (type === 'status') {
             const status = await getStreakStatus(userId)
             return NextResponse.json(status)
-        }
-
-        if (type === 'category') {
-            const categories = await getCategoryStreaks(userId)
-            return NextResponse.json({ categoryStreaks: categories })
         }
 
         // Default: get daily streak

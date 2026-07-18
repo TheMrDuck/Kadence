@@ -306,24 +306,29 @@ function calculateCognitiveLoadScore(
 
 /**
  * Momentum Score (0-100)
- * Based on recent progress - higher = more momentum
+ * Based on session completion ratio - higher = more momentum
  */
 function calculateMomentumScore(goal: Goal): number {
-    if (!goal.lastWorkedAt) return 30 // Never worked
+    const completed = goal.totalSessionsCompleted || 0
+    const scheduled = goal.totalSessionsScheduled || 0
 
-    const daysSince = Math.floor((Date.now() - new Date(goal.lastWorkedAt).getTime()) / 86400000)
+    // Never started
+    if (completed === 0) return 30
 
-    // Good momentum: worked within last 3 days
-    if (daysSince <= 3) return 80 + (20 - daysSince * 5)
+    // No scheduled sessions yet — use raw completion count
+    if (scheduled === 0) {
+        if (completed >= 10) return 90
+        if (completed >= 5) return 70
+        if (completed >= 2) return 50
+        return 40
+    }
 
-    // Decaying momentum: 4-7 days
-    if (daysSince <= 7) return 60 - (daysSince - 3) * 10
-
-    // Stagnating: 8-14 days
-    if (daysSince <= 14) return 40 - (daysSince - 7) * 5
-
-    // Dead: haven't worked in 2+ weeks
-    return Math.max(0, 20 - (daysSince - 14) * 2)
+    // Good momentum: completing most sessions
+    const ratio = completed / scheduled
+    if (ratio >= 0.8) return 90
+    if (ratio >= 0.6) return 70
+    if (ratio >= 0.4) return 50
+    return 30
 }
 
 /**
@@ -331,24 +336,23 @@ function calculateMomentumScore(goal: Goal): number {
  * Higher = more risk of giving up
  */
 function calculateStagnationScore(goal: Goal): number {
-    if (!goal.lastWorkedAt) return 80 // Never started = high risk
+    const completed = goal.totalSessionsCompleted || 0
+    const scheduled = goal.totalSessionsScheduled || 0
 
-    const daysSince = Math.floor((Date.now() - new Date(goal.lastWorkedAt).getTime()) / 86400000)
+    // Never started = high risk
+    if (completed === 0) return 80
 
-    // Fresh: worked today/yesterday
-    if (daysSince <= 1) return 0
+    // Low completion ratio = high risk
+    if (scheduled > 0) {
+        const ratio = completed / scheduled
+        if (ratio < 0.3) return 70
+        if (ratio < 0.5) return 50
+        return 20
+    }
 
-    // Building: 2-3 days
-    if (daysSince <= 3) return 20
-
-    // Warning: 4-7 days
-    if (daysSince <= 7) return 40 + (daysSince - 3) * 10
-
-    // Danger: 1-2 weeks
-    if (daysSince <= 14) return 80 + (daysSince - 7) * 3
-
-    // Critical: 2+ weeks
-    return 100
+    // Few sessions completed without a schedule
+    if (completed <= 2) return 60
+    return 20
 }
 
 /**

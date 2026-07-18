@@ -8,7 +8,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
-import { calculateStreak } from '@/lib/streak-calculator'
 import { updateHybridProgress } from '@/lib/services/goals'
 
 // PATCH /api/subgoals - Toggle subtask completion
@@ -47,21 +46,11 @@ export async function PATCH(request: NextRequest) {
         const now = new Date()
 
         if (isCompleted) {
-            // Use centralized streak calculator for consistency
-            // SubGoal doesn't have longestStreak, so we track it separately via currentStreak
-            const streakData = calculateStreak(
-                existing.lastCompletedAt,
-                existing.currentStreak,
-                existing.currentStreak // Use currentStreak as fallback for longest
-            )
-
             const updated = await prisma.subGoal.update({
                 where: { id: subGoalId },
                 data: {
                     isCompleted: true,
                     completedAt: now,
-                    currentStreak: streakData.currentStreak,
-                    lastCompletedAt: streakData.lastCompletedAt,
                 },
             })
 
