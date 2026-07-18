@@ -48,6 +48,7 @@ model User {
   goals         Goal[]
   weeklyPlans   WeeklyPlan[]
   weekTemplates WeekTemplate[]
+  weeklyReflections WeeklyReflection[]
 
   // Snapshots for backup/restore
   snapshots Snapshot[]
@@ -139,6 +140,20 @@ model Deadline {
   updatedAt     DateTime  @updatedAt
 
   @@index([userId, dueDate])
+}
+
+model WeeklyReflection {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart DateTime
+  wentWell  String?
+  improve   String?
+  focusNext String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, weekStart])
+  @@index([userId, weekStart])
 }
 
 model LearningPath {

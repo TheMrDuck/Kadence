@@ -87,15 +87,45 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
     useEffect(() => {
         if (isOpen && weeklyPlanId) {
             fetchStats()
+            // Load existing reflection from DB
+            fetch(`/api/weekly-reflections?week=${weeklyPlanId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        setReflection({
+                            wentWell: data.data.wentWell || '',
+                            couldImprove: data.data.improve || '',
+                            nextWeekFocus: data.data.focusNext || '',
+                        })
+                    }
+                })
+                .catch(() => {})
         }
     }, [isOpen, weeklyPlanId, fetchStats])
 
-    const handleSaveReflection = () => {
-        // Save to localStorage for now
-        const key = `weekly-reflection-${weeklyPlanId}`
-        localStorage.setItem(key, JSON.stringify(reflection))
-        toast.success('Reflection saved!')
-        setIsOpen(false)
+    const handleSaveReflection = async () => {
+        if (!weeklyPlanId) return
+        try {
+            const response = await fetch('/api/weekly-reflections', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    weekStart: weeklyPlanId,
+                    wentWell: reflection.wentWell,
+                    improve: reflection.couldImprove,
+                    focusNext: reflection.nextWeekFocus,
+                }),
+            })
+            if (response.ok) {
+                toast.success('Reflection saved!')
+                setIsOpen(false)
+            } else {
+                toast.error('Failed to save reflection')
+            }
+        } catch (error) {
+            console.error('Error saving reflection:', error)
+            toast.error('Failed to save reflection')
+        }
     }
 
     if (!weeklyPlanId) return null
