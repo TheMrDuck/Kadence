@@ -4,7 +4,7 @@
 **Tagline:** "Find your rhythm."
 **Goal:** Make the app usable by anyone — students, professionals, freelancers, hobbyists — by adding role-based terminology, fixed schedule input, generalized features, and fixing known planner limitations.
 
-**Status:** In Progress — Phases 0, 1, 3, 4, 5B complete. Phase 1.3 (role labels) complete.
+**Status:** In Progress — Phases 0, 1, 2, 3, 4, 5B complete.
 
 ---
 
@@ -104,43 +104,43 @@ Rename student-specific models and fields to generic equivalents.
 
 ### 2.1 Model Renames
 
-- [ ] `Exam` → `Deadline`
-  - [ ] `examDate` → `dueDate`
-  - [ ] `examType` → `deadlineType` (values: "milestone", "deliverable", "review", "assessment")
-  - [ ] `subject` → `name`
-  - [ ] Update all foreign keys and relations
-- [ ] `TechnicalCourse` → `SkillTrack`
-  - [ ] `TechnicalCourseProgress` → `SkillTrackProgress`
-  - [ ] `TechnicalCourseStreak` → `SkillTrackStreak`
-  - [ ] Update all foreign keys and relations
-- [ ] `universityDays` → `activeDays` in `UserSettings`
+- [x] `Exam` → `Deadline`
+  - [x] `examDate` → `dueDate`
+  - [x] `examType` → `deadlineType` (values: "milestone", "deliverable", "review", "assessment")
+  - [x] `subject` → `name`
+  - [x] Update all foreign keys and relations
+- [x] `TechnicalCourse` → `SkillTrack`
+  - [x] `TechnicalCourseProgress` → `SkillTrackProgress`
+  - [x] `TechnicalCourseStreak` → `SkillTrackStreak` (dropped in Phase 5B)
+  - [x] Update all foreign keys and relations
+- [x] `universityDays` → `activeDays` in `UserSettings`
 
 ### 2.2 API Route Updates
 
-- [ ] `app/api/exams/route.ts` → rename to `app/api/deadlines/route.ts`
-- [ ] `app/api/technical-courses/route.ts` → rename to `app/api/skill-tracks/route.ts`
-- [ ] Update all fetch calls in components to use new endpoints
-- [ ] `app/api/settings/route.ts` — `universityDays` → `activeDays`
+- [x] `app/api/exams/route.ts` → rename to `app/api/deadlines/route.ts`
+- [x] `app/api/technical-courses/route.ts` → rename to `app/api/skill-tracks/route.ts`
+- [x] Update all fetch calls in components to use new endpoints
+- [x] `app/api/settings/route.ts` — `universityDays` → `activeDays`
 
 ### 2.3 Component Updates
 
-- [ ] `components/ExamCountdownSection.tsx` → rename to `DeadlineTracker.tsx`
-- [ ] `components/exam/ExamComponents.tsx` → rename to `deadline/DeadlineComponents.tsx`
-- [ ] Update imports across all files
-- [ ] `types/index.ts` — `Exam` → `Deadline`, `ExamWithCountdown` → `DeadlineWithCountdown`
+- [x] `components/ExamCountdownSection.tsx` → rename to `DeadlineTracker.tsx`
+- [x] `components/exam/ExamComponents.tsx` → rename to `deadline/DeadlineComponents.tsx`
+- [x] Update imports across all files
+- [x] `types/index.ts` — `Exam` → `Deadline`, `ExamWithCountdown` → `DeadlineWithCountdown`
 
 ### 2.4 Service Layer Updates
 
-- [ ] `lib/services/schedule.ts` — `DEFAULT_UNIVERSITY_DAYS` → `DEFAULT_ACTIVE_DAYS`
-- [ ] `lib/planner/adaptive-planner.ts` — all `study` variable names → `work`
-- [ ] `app/actions.ts` — technical course streak computation
-- [ ] `prisma/seed.ts` — update demo data
+- [x] `lib/services/schedule.ts` — `DEFAULT_UNIVERSITY_DAYS` → `DEFAULT_ACTIVE_DAYS`
+- [x] `lib/planner/adaptive-planner.ts` — all `study` variable names → `work`
+- [x] `app/actions.ts` — technical course streak computation
+- [x] `prisma/seed.ts` — update demo data
 
 ### 2.5 Migration & Testing
 
-- [ ] Run `npx prisma migrate dev --name rename-student-models`
-- [ ] Verify no data loss
-- [ ] Test all CRUD operations on renamed models
+- [x] Run `npx prisma migrate dev --name rename-student-models`
+- [x] Verify no data loss
+- [x] Test all CRUD operations on renamed models
 
 ---
 
