@@ -19,6 +19,16 @@ interface ScheduleItemDisplay {
     type?: string
 }
 
+interface GoalProgress {
+    id: string
+    name: string
+    deadline: string | null
+    estimatedMinutes: number
+    totalSessionsCompleted: number
+    totalSessionsScheduled: number
+    category: string | null
+}
+
 interface WeeklyPlannerProps {
     initialPlan: WeeklyPlanWithBlocks | null
     weekStart?: string
@@ -183,6 +193,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
     const [scheduleItems, setScheduleItems] = useState<ScheduleItemDisplay[]>([])
+    const [goalsWithDeadlines, setGoalsWithDeadlines] = useState<GoalProgress[]>([])
     const { addXP, celebrateLevelUp, XP_REWARDS, levelInfo } = useXP()
 
     // Time prompt modal state
@@ -339,6 +350,29 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             setShowWizard(false)
         }
     }
+
+    // Fetch goals with deadlines for semester progress
+    useEffect(() => {
+        fetch('/api/goals')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    const withDeadlines = data.data
+                        .filter((g: any) => g.deadline && g.status === 'ACTIVE')
+                        .map((g: any) => ({
+                            id: g.id,
+                            name: g.name,
+                            deadline: g.deadline,
+                            estimatedMinutes: g.estimatedMinutes || 60,
+                            totalSessionsCompleted: g.totalSessionsCompleted || 0,
+                            totalSessionsScheduled: g.totalSessionsScheduled || 0,
+                            category: g.category,
+                        }))
+                    setGoalsWithDeadlines(withDeadlines)
+                }
+            })
+            .catch(() => {})
+    }, [])
 
     useEffect(() => {
         fetchPlan()
@@ -651,6 +685,57 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                         <div className="text-2xl mb-1">🎯</div>
                         <p className="text-2xl font-bold text-blue-500">{plan.plannedHours.toFixed(0)}h</p>
                         <p className="text-xs text-muted-foreground">Planned</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Semester Progress - Goals with Deadlines */}
+            {goalsWithDeadlines.length > 0 && (
+                <div className="bg-secondary/30 rounded-xl border border-border/50 p-4">
+                    <h3 className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
+                        <span className="text-lg">📚</span>
+                        Semester Progress
+                    </h3>
+                    <div className="space-y-3">
+                        {goalsWithDeadlines.map(goal => {
+                            const deadlineDate = new Date(goal.deadline!)
+                            const now = new Date()
+                            const weeksUntilDeadline = Math.max(0, Math.ceil((deadlineDate.getTime() - now.getTime()) / (7 * 24 * 60 * 60 * 1000)))
+                            const estimatedWeeks = Math.ceil(goal.estimatedMinutes / (5 * 60)) // Assuming 5h/week study
+                            const progress = goal.totalSessionsCompleted > 0
+                                ? Math.min(100, Math.round((goal.totalSessionsCompleted * 25 / goal.estimatedMinutes) * 100)) // Assuming 25min per session
+                                : 0
+                            const isBehind = weeksUntilDeadline < estimatedWeeks * 0.5 && progress < 50
+
+                            return (
+                                <div key={goal.id} className="flex items-center gap-3">
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <p className="text-sm font-medium text-foreground truncate">{goal.name}</p>
+                                            {isBehind && (
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-medium">
+                                                    Behind
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center gap-3 mt-1">
+                                            <span className="text-xs text-muted-foreground">
+                                                {weeksUntilDeadline}w left
+                                            </span>
+                                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                                                <div
+                                                    className={`h-full rounded-full transition-all ${isBehind ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                                                    style={{ width: `${progress}%` }}
+                                                />
+                                            </div>
+                                            <span className="text-xs text-muted-foreground">
+                                                {progress}%
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )
+                        })}
                     </div>
                 </div>
             )}
