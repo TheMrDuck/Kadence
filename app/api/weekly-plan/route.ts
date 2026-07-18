@@ -190,10 +190,25 @@ export async function GET(request: NextRequest) {
             // Also get performance context for insights
             const performance = await buildPerformanceContext(userId)
 
+            // Fetch schedule items (fixed blocks) for display in planner
+            const rawSchedule = await prisma.scheduleItem.findMany({
+                where: { userId },
+                orderBy: { startTime: 'asc' },
+            })
+            const scheduleItems = rawSchedule.map((s: any) => ({
+                id: s.id,
+                title: s.title,
+                dayOfWeek: s.dayOfWeek,
+                startTime: s.startTime,
+                endTime: s.endTime,
+                type: s.type,
+            }))
+
             return NextResponse.json({
                 success: true,
                 data: existingPlan,
                 generated: false,
+                scheduleItems,
                 performance: {
                     lastWeekCompletionRate: performance.lastWeekCompletionRate,
                     missedDays: performance.missedDays,
@@ -400,10 +415,21 @@ export async function POST(request: NextRequest) {
             },
         })
 
+        // Return schedule items alongside the plan
+        const displayScheduleItems = rawSchedule.map((s: any) => ({
+            id: s.id,
+            title: s.title,
+            dayOfWeek: s.dayOfWeek,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            type: s.type,
+        }))
+
         return NextResponse.json({
             success: true,
             data: completePlan,
             generated: true,
+            scheduleItems: displayScheduleItems,
             // Return adaptive-specific data
             adaptive: {
                 metrics: adaptivePlan.metrics,

@@ -443,14 +443,18 @@ function calculateExamBoost(goal: Goal, exams: ExamInput[]): number {
 
 /**
  * Compute schedule load per day from class items
- * Returns study minutes consumed and energy cost per day
+ * Returns study minutes consumed, energy cost, and available time windows per day
  */
-function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string, { studyMinutes: number; energyCost: number }> {
-    const loadByDay: Record<string, { studyMinutes: number; energyCost: number }> = {}
+function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string, { studyMinutes: number; energyCost: number; availableWindows: { start: number; end: number }[] }> {
+    const loadByDay: Record<string, { studyMinutes: number; energyCost: number; availableWindows: { start: number; end: number }[] }> = {}
+
+    // Default available hours: 8am-22pm (14 hours)
+    const DAY_START_HOUR = 8
+    const DAY_END_HOUR = 22
 
     for (const item of scheduleItems) {
         if (!loadByDay[item.dayOfWeek]) {
-            loadByDay[item.dayOfWeek] = { studyMinutes: 0, energyCost: 0 }
+            loadByDay[item.dayOfWeek] = { studyMinutes: 0, energyCost: 0, availableWindows: [] }
         }
 
         // Parse start/end times to calculate duration
@@ -463,6 +467,34 @@ function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string,
             // Each class hour costs ~40min of mental energy (passive but draining)
             loadByDay[item.dayOfWeek].energyCost += Math.round((durationMinutes / 60) * CLASS_ENERGY_COST_PER_HOUR)
         }
+    }
+
+    // Compute available windows for each day with schedule items
+    for (const dayOfWeek of Object.keys(loadByDay)) {
+        const dayItems = scheduleItems
+            .filter(s => s.dayOfWeek === dayOfWeek)
+            .map(s => {
+                const [sh, sm] = s.startTime.split(':').map(Number)
+                const [eh, em] = s.endTime.split(':').map(Number)
+                return { start: sh * 60 + sm, end: eh * 60 + em }
+            })
+            .sort((a, b) => a.start - b.start)
+
+        const windows: { start: number; end: number }[] = []
+        let cursor = DAY_START_HOUR * 60
+
+        for (const item of dayItems) {
+            if (cursor < item.start) {
+                windows.push({ start: cursor, end: item.start })
+            }
+            cursor = Math.max(cursor, item.end)
+        }
+
+        if (cursor < DAY_END_HOUR * 60) {
+            windows.push({ start: cursor, end: DAY_END_HOUR * 60 })
+        }
+
+        loadByDay[dayOfWeek].availableWindows = windows
     }
 
     return loadByDay

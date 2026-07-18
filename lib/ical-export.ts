@@ -86,7 +86,8 @@ export function generateComprehensiveICal(
         startTime: string
         endTime: string
         type?: string
-    }>
+    }>,
+    category: 'study' | 'university' | 'focus' = 'university'
 ): string {
     const events: CalendarEvent[] = []
 
@@ -123,7 +124,7 @@ export function generateComprehensiveICal(
                 description: item.type ? `Type: ${item.type}` : undefined,
                 start,
                 end,
-                category: 'university',
+                category,
             })
         }
     })
@@ -203,7 +204,8 @@ export function generateScheduleItemsICal(
         startTime: string
         endTime: string
         type?: string
-    }>
+    }>,
+    category: 'study' | 'university' | 'focus' = 'university'
 ): CalendarEvent[] {
     const events: CalendarEvent[] = []
     const dayMap: Record<string, number> = {
@@ -236,7 +238,7 @@ export function generateScheduleItemsICal(
                 description: item.type ? `Type: ${item.type}` : undefined,
                 start,
                 end,
-                category: 'university',
+                category,
             })
         }
     })

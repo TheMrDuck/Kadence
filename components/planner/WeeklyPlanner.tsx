@@ -10,6 +10,15 @@ import confetti from 'canvas-confetti'
 import { useXP } from '@/hooks/useXP'
 import { toast } from 'sonner'
 
+interface ScheduleItemDisplay {
+    id: string
+    title: string
+    dayOfWeek: string
+    startTime: string
+    endTime: string
+    type?: string
+}
+
 interface WeeklyPlannerProps {
     initialPlan: WeeklyPlanWithBlocks | null
     weekStart?: string
@@ -173,6 +182,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     const [markingComplete, setMarkingComplete] = useState<string | null>(null)
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
+    const [scheduleItems, setScheduleItems] = useState<ScheduleItemDisplay[]>([])
     const { addXP, celebrateLevelUp, XP_REWARDS, levelInfo } = useXP()
 
     // Time prompt modal state
@@ -264,6 +274,9 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             const data = await response.json()
             if (data.success && data.data) {
                 setPlan(data.data)
+                if (data.scheduleItems) {
+                    setScheduleItems(data.scheduleItems)
+                }
                 if (data.performance) {
                     setPerformance(data.performance)
                 }
@@ -297,6 +310,9 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             const data = await response.json()
             if (data.success && data.data) {
                 setPlan(data.data)
+                if (data.scheduleItems) {
+                    setScheduleItems(data.scheduleItems)
+                }
                 if (data.performance) {
                     setPerformance(data.performance)
                 }
@@ -435,6 +451,12 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         acc[day] = plan?.days?.filter(b => b.dayOfWeek === day) || []
         return acc
     }, {} as Record<string, (DailyBlockWithGoal | any)[]>)
+
+    // Group schedule items by day
+    const scheduleByDay = DAYS_OF_WEEK.reduce((acc, day) => {
+        acc[day] = scheduleItems.filter(s => s.dayOfWeek === day)
+        return acc
+    }, {} as Record<string, ScheduleItemDisplay[]>)
 
     // Calculate weekly stats
     const totalPlannedMinutes = plan?.days?.reduce((sum, b) => sum + b.plannedMinutes, 0) || 0
@@ -804,35 +826,71 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                     )}
 
                                     {/* Day Blocks */}
-                                    <SortableContext
-                                        items={blocks.map(b => b.id)}
-                                        strategy={verticalListSortingStrategy}
-                                    >
-                                        <div className="space-y-2 min-h-[60px]">
-                                            {blocks.length === 0 ? (
-                                                <div className="text-center py-4 text-emerald-400 text-xs">
-                                                    <span className="text-lg">🌿</span>
-                                                    <p className="mt-1">Rest day</p>
-                                                </div>
-                                            ) : (
-                                                blocks.map(block => (
+                                    <div className="space-y-2 min-h-[60px]">
+                                        {/* Fixed schedule blocks (non-draggable) */}
+                                        {scheduleByDay[day]?.length > 0 && (
+                                            <div className="space-y-1.5">
+                                                {scheduleByDay[day].map(item => (
                                                     <div
-                                                        key={block.id}
-                                                        onMouseEnter={() => setHoveredBlock(block.id)}
-                                                        onMouseLeave={() => setHoveredBlock(null)}
+                                                        key={`fixed-${item.id}`}
+                                                        className="p-2 rounded-lg text-sm bg-muted/50 border border-dashed border-muted-foreground/30 opacity-70"
+                                                        title={`${item.startTime} - ${item.endTime} (Fixed)`}
                                                     >
-                                                        <SortableBlock
-                                                            block={block}
-                                                            hoveredBlock={hoveredBlock}
-                                                            markingComplete={markingComplete}
-                                                            onComplete={openTimePrompt}
-                                                            onSkip={(id) => setSkippingBlock(id)}
-                                                        />
+                                                        <div className="flex items-start justify-between gap-1">
+                                                            <div className="flex items-start gap-1 flex-1 min-w-0">
+                                                                <span className="text-xs text-muted-foreground mt-0.5" aria-hidden="true">🔒</span>
+                                                                <div className="flex-1 min-w-0">
+                                                                    <p className="font-medium truncate text-xs text-muted-foreground">
+                                                                        {item.title}
+                                                                    </p>
+                                                                    <div className="flex items-center gap-1 mt-0.5">
+                                                                        <span className="text-muted-foreground text-[10px]">
+                                                                            {item.startTime} - {item.endTime}
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                ))
-                                            )}
-                                        </div>
-                                    </SortableContext>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        {/* Regular planner blocks (draggable) */}
+                                        <SortableContext
+                                            items={blocks.map(b => b.id)}
+                                            strategy={verticalListSortingStrategy}
+                                        >
+                                            <div className="space-y-2">
+                                                {blocks.length === 0 && scheduleByDay[day]?.length === 0 ? (
+                                                    <div className="text-center py-4 text-emerald-400 text-xs">
+                                                        <span className="text-lg">🌿</span>
+                                                        <p className="mt-1">Rest day</p>
+                                                    </div>
+                                                ) : blocks.length === 0 ? (
+                                                    <div className="text-center py-2 text-xs text-muted-foreground">
+                                                        <p>No tasks scheduled</p>
+                                                    </div>
+                                                ) : (
+                                                    blocks.map(block => (
+                                                        <div
+                                                            key={block.id}
+                                                            onMouseEnter={() => setHoveredBlock(block.id)}
+                                                            onMouseLeave={() => setHoveredBlock(null)}
+                                                        >
+                                                            <SortableBlock
+                                                                block={block}
+                                                                hoveredBlock={hoveredBlock}
+                                                                markingComplete={markingComplete}
+                                                                onComplete={openTimePrompt}
+                                                                onSkip={(id) => setSkippingBlock(id)}
+                                                            />
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
+                                        </SortableContext>
+                                    </div>
 
                                     {/* Day Completion Status */}
                                     {blocks.length > 0 && (

@@ -329,3 +329,10 @@ export interface PlannerContext {
     availableHours: number
     userEnergy: string
 }
+
+// Day capacity with available time windows after subtracting fixed schedule blocks
+export interface DayCapacity {
+    studyMinutes: number
+    energyCost: number
+    availableWindows: { start: number; end: number }[]
+}
