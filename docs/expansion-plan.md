@@ -232,9 +232,9 @@ Fix all known issues with the adaptive planner.
 **Problem:** Users can reorder blocks within a day but can't move blocks between days.
 
 **Fix:**
-- [ ] In `WeeklyPlanner.tsx`, remove the same-day restriction on `onDragEnd`
-- [ ] Allow `SortableBlock` to be dropped into different day containers
-- [ ] Update `PATCH /api/blocks/reorder` to accept day changes (update `dayOfWeek` and `date`)
+- [x] In `WeeklyPlanner.tsx`, remove the same-day restriction on `onDragEnd`
+- [x] Allow `SortableBlock` to be dropped into different day containers
+- [x] Update `PATCH /api/blocks/reorder` to accept day changes (update `dayOfWeek` and `date`)
 - [ ] Add visual feedback: highlight valid drop targets across all days
 - [ ] Recalculate cognitive load barometer for both source and destination days after drop
 
@@ -243,7 +243,7 @@ Fix all known issues with the adaptive planner.
 **Problem:** Weekly review saves reflections to `localStorage`, not the database.
 
 **Fix:**
-- [ ] Create `WeeklyReflection` model in Prisma:
+- [x] Create `WeeklyReflection` model in Prisma:
   ```prisma
   model WeeklyReflection {
     id          String   @id @default(cuid())
@@ -256,10 +256,10 @@ Fix all known issues with the adaptive planner.
     @@unique([userId, weekStart])
   }
   ```
-- [ ] Create `app/api/weekly-reflections/route.ts` — GET/POST
-- [ ] Update `WeeklyReview.tsx` to POST reflections to API instead of localStorage
-- [ ] Load existing reflections when opening review for a past week
-- [ ] Create Prisma migration
+- [x] Create `app/api/weekly-reflections/route.ts` — GET/POST
+- [x] Update `WeeklyReview.tsx` to POST reflections to API instead of localStorage
+- [x] Load existing reflections when opening review for a past week
+- [x] Create Prisma migration
 
 ### 5.4 Dynamic Class Energy Cost
 
