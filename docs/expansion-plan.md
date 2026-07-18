@@ -290,8 +290,8 @@ Fix all known issues with the adaptive planner.
 **Problem:** Only checks previous 2 days, not a rolling window.
 
 **Fix:**
-- [ ] In `shouldBeRecoveryDay()`, check rolling 3-day window instead of just previous day + day-before-yesterday
-- [ ] Calculate: if any of the last 3 days had cognitive load >= 12, today is a recovery day
+- [x] In `shouldBeRecoveryDay()`, check rolling 3-day window instead of just previous day + day-before-yesterday
+- [x] Calculate: if any of the last 3 days had cognitive load >= 12, today is a recovery day
 - [ ] Add a "recovery cooldown" — can't have 2 recovery days in a row (unless rest day follows)
 
 ### 5.7 Fix Sunday Over-Scheduling
@@ -308,10 +308,10 @@ Fix all known issues with the adaptive planner.
 **Problem:** The time prompt shows hardcoded `[25, 50, 75]` min options regardless of the block's planned time.
 
 **Fix:**
-- [ ] In `TodaysFocus.tsx`, update the quick-pick buttons to include the block's `plannedMinutes` as the first option
-- [ ] Example: if block is planned for 45 min, show `[45 min (planned), 25 min, 50 min, 75 min, Custom]`
-- [ ] Highlight the planned time option as the default/recommended choice
-- [ ] This gives users context about what was planned vs what they actually did
+- [x] In `TodaysFocus.tsx`, update the quick-pick buttons to include the block's `plannedMinutes` as the first option
+- [x] Example: if block is planned for 45 min, show `[45 min (planned), 25 min, 50 min, 75 min, Custom]`
+- [x] Highlight the planned time option as the default/recommended choice
+- [x] This gives users context about what was planned vs what they actually did
 
 ---
 
