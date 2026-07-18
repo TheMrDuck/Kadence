@@ -266,13 +266,13 @@ Fix all known issues with the adaptive planner.
 **Problem:** Energy cost is fixed at 40 min/hour regardless of class type (lecture vs lab vs seminar).
 
 **Fix:**
-- [ ] Add `energyMultiplier` field to `ScheduleItem` (default: 1.0)
-- [ ] Allow users to set energy level per schedule item type:
+- [x] Add `energyMultiplier` field to `ScheduleItem` (default: 1.0)
+- [x] Allow users to set energy level per schedule item type:
   - Lecture: 1.0 (40 min/hour)
   - Lab/Workshop: 1.3 (52 min/hour) — more draining
   - Seminar/Discussion: 0.7 (28 min/hour) — less draining
   - Meeting: 0.8 (32 min/hour)
-- [ ] Update `computeScheduleLoad()` to use `energyMultiplier` instead of fixed 40
+- [x] Update `computeScheduleLoad()` to use `energyMultiplier` instead of fixed 40
 
 ### 5.5 Decouple Buffer Goal from Name
 
