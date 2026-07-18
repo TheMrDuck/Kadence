@@ -849,9 +849,9 @@ export function generateAdaptivePlan(
     // 5. Calculate metrics
     let metrics = calculateWeekMetrics(days, adjustments, burnoutRisk)
 
-    // 5.5. Buffer & Margin Scrap recovery block injection for high-stress days
+    // 5.5. Buffer recovery block injection for high-stress days
     if (burnoutRisk === 'high' || metrics.completionRatePrediction < 0.70) {
-        const bufferGoalObj = goals.find(g => g.name === 'Buffer & Margin Scrap')
+        const bufferGoalObj = goals.find(g => g.isBuffer)
         if (bufferGoalObj) {
             // Find active non-rest day with the highest cognitive load
             let targetDay: AdaptiveDay | null = null
@@ -866,7 +866,7 @@ export function generateAdaptivePlan(
             }
 
             if (targetDay) {
-                const alreadyHasBuffer = targetDay.blocks.some(b => b.goal.name === 'Buffer & Margin Scrap')
+                const alreadyHasBuffer = targetDay.blocks.some(b => b.goal.isBuffer)
                 if (!alreadyHasBuffer) {
                     targetDay.blocks.push({
                         goal: bufferGoalObj,
@@ -879,10 +879,10 @@ export function generateAdaptivePlan(
                     targetDay.totalMinutes += 30
                     // Note: cognitiveLoadSum remains same as recovery load is 0
                     
-                    if (!adjustments.some(a => a.type === 'catch_up' && a.reason.includes('Buffer & Margin Scrap'))) {
+                    if (!adjustments.some(a => a.type === 'catch_up' && a.reason.includes('Buffer'))) {
                         adjustments.push({
                             type: 'catch_up',
-                            reason: `Injected 30-min Buffer & Margin Scrap recovery block on ${targetDay.dayOfWeek} (highest load day) to prevent burnout.`,
+                            reason: `Injected 30-min Buffer recovery block on ${targetDay.dayOfWeek} (highest load day) to prevent burnout.`,
                             affectedGoals: [bufferGoalObj.name]
                         })
                     }

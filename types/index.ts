@@ -228,6 +228,7 @@ export interface Goal {
     preferredDays: string[]
     isDynamic: boolean
     estimatedMinutes: number
+    isBuffer: boolean
     totalSessionsCompleted: number
     totalSessionsScheduled: number
     deadline?: Date | null

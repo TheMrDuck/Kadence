@@ -471,6 +471,7 @@ model Goal {
   preferredDays    String[] // ["Monday", "Wednesday"]
   isDynamic        Boolean  @default(true) // false = static (stays on preferredDays), true = dynamic (distributed)
   estimatedMinutes Int      @default(60)
+  isBuffer         Boolean  @default(false) // true = system-generated buffer/recovery goal
 
   // Session tracking (replaces per-goal streaks)
   totalSessionsCompleted Int @default(0)

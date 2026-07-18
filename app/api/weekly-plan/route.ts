@@ -92,8 +92,40 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
         context.burnoutRisk = 'low'
     }
 
-    // Calculate average for last 4 weeks
-    context.averageCompletionLast4Weeks = context.lastWeekCompletionRate
+    // Calculate average for last 4 weeks (true rolling average)
+    const fourWeeksAgo = new Date()
+    fourWeeksAgo.setDate(fourWeeksAgo.getDate() - 28)
+    fourWeeksAgo.setHours(0, 0, 0, 0)
+
+    const last4WeekPlans = await prisma.weeklyPlan.findMany({
+        where: {
+            userId,
+            weekStart: { gte: fourWeeksAgo },
+            status: 'ACTIVE',
+        },
+        orderBy: { weekStart: 'desc' },
+        take: 4,
+    })
+
+    if (last4WeekPlans.length > 0) {
+        // For each plan, get its blocks and compute completion rate
+        const completionRates: number[] = []
+        for (const plan of last4WeekPlans) {
+            const blocks = await prisma.dailyBlock.findMany({
+                where: { weeklyPlanId: plan.id },
+            })
+            const total = blocks.length
+            const completed = blocks.filter(b => b.isCompleted).length
+            if (total > 0) {
+                completionRates.push(completed / total)
+            }
+        }
+        context.averageCompletionLast4Weeks = completionRates.length > 0
+            ? completionRates.reduce((a, b) => a + b, 0) / completionRates.length
+            : context.lastWeekCompletionRate
+    } else {
+        context.averageCompletionLast4Weeks = context.lastWeekCompletionRate
+    }
 
     // Determine energy level
     if (context.lastWeekCompletionRate > 0.85 && context.missedDays.length <= 1) {
@@ -258,9 +290,9 @@ export async function POST(request: NextRequest) {
             weekStart.setHours(0, 0, 0, 0)
         }
 
-        // Check if Buffer & Margin Scrap goal exists for the user; if not, create it
+        // Check if Buffer goal exists for the user; if not, create it
         let bufferGoal = await prisma.goal.findFirst({
-            where: { userId, name: 'Buffer & Margin Scrap' }
+            where: { userId, isBuffer: true }
         })
 
         if (!bufferGoal) {
@@ -275,6 +307,7 @@ export async function POST(request: NextRequest) {
                     status: 'ACTIVE',
                     progressType: 'COMPLETION',
                     isDynamic: true,
+                    isBuffer: true,
                     estimatedMinutes: 30,
                     preferredDays: []
                 }
@@ -291,7 +324,7 @@ export async function POST(request: NextRequest) {
             )
         }
 
-        // Ensure Buffer & Margin Scrap is in the goals array for scheduling if it is active
+        // Ensure buffer goal is in the goals array for scheduling if it is active
         if (bufferGoal.status === 'ACTIVE' && !goals.some(g => g.id === bufferGoal!.id)) {
             goals.push(bufferGoal as any)
         }

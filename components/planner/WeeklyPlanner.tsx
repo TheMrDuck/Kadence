@@ -700,7 +700,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 'HEAVY': 8
                             }
                             const cognitiveLoadSum = blocks.reduce((sum, b) => {
-                                if (b.blockType === 'RECOVERY' || b.goal?.name === 'Buffer & Margin Scrap') return sum
+                                if (b.blockType === 'RECOVERY' || b.goal?.isBuffer) return sum
                                 return sum + (COGNITIVE_LOAD_MAP[b.goal?.cognitiveLoad] || 5)
                             }, 0)
 
@@ -732,7 +732,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 loadLabel = 'Light'
                             }
 
-                            const hasBufferBlock = blocks.some(b => b.goal?.name === 'Buffer & Margin Scrap')
+                            const hasBufferBlock = blocks.some(b => b.goal?.isBuffer)
 
                             return (
                                 <div
