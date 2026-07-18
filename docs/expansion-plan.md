@@ -222,10 +222,10 @@ Fix all known issues with the adaptive planner.
 **Problem:** `averageCompletionLast4Weeks` is set to `lastWeekCompletionRate`, not a true rolling average.
 
 **Fix:**
-- [ ] In `buildPerformanceContext()` (`app/api/weekly-plan/route.ts`), fetch last 4 weeks of `WeeklyPlan` records
-- [ ] Calculate true average: `sum(completionRate for weeks N-3 to N) / 4`
-- [ ] If fewer than 4 weeks exist, average what's available
-- [ ] Use this real average in burnout detection and intensity calculations
+- [x] In `buildPerformanceContext()` (`app/api/weekly-plan/route.ts`), fetch last 4 weeks of `WeeklyPlan` records
+- [x] Calculate true average: `sum(completionRate for weeks N-3 to N) / 4`
+- [x] If fewer than 4 weeks exist, average what's available
+- [x] Use this real average in burnout detection and intensity calculations
 
 ### 5.2 Add Cross-Day Drag-and-Drop
 
@@ -279,11 +279,11 @@ Fix all known issues with the adaptive planner.
 **Problem:** Buffer injection fails silently if user renames "Buffer & Margin Scrap" goal.
 
 **Fix:**
-- [ ] Add `isBuffer` Boolean field to `Goal` model (default: false)
-- [ ] Mark the buffer goal with `isBuffer: true` instead of relying on name match
-- [ ] Update `generateAdaptivePlan()` to find buffer goal by `isBuffer` flag
-- [ ] Create Prisma migration
-- [ ] Update `app/api/weekly-plan/route.ts` buffer goal creation to set `isBuffer: true`
+- [x] Add `isBuffer` Boolean field to `Goal` model (default: false)
+- [x] Mark the buffer goal with `isBuffer: true` instead of relying on name match
+- [x] Update `generateAdaptivePlan()` to find buffer goal by `isBuffer` flag
+- [x] Create Prisma migration
+- [x] Update `app/api/weekly-plan/route.ts` buffer goal creation to set `isBuffer: true`
 
 ### 5.6 Improve Recovery Day Detection
 
@@ -299,9 +299,9 @@ Fix all known issues with the adaptive planner.
 **Problem:** If nothing was scheduled on Sunday historically, it's treated as 100% capacity.
 
 **Fix:**
-- [ ] In `buildPerformanceContext()`, if a day has zero scheduled blocks in history, set its completion rate to `null` (unknown) instead of `1.0`
-- [ ] In `computeWeekdayCalibration()`, skip days with unknown rates instead of treating them as perfect
-- [ ] Sunday (or any rest day) should not get extra capacity just because nothing was scheduled
+- [x] In `buildPerformanceContext()`, if a day has zero scheduled blocks in history, set its completion rate to `null` (unknown) instead of `1.0`
+- [x] In `computeWeekdayCalibration()`, skip days with unknown rates instead of treating them as perfect
+- [x] Sunday (or any rest day) should not get extra capacity just because nothing was scheduled
 
 ### 5.8 Improve Manual Completion Time Prompt
 
