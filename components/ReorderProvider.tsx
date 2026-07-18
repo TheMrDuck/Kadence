@@ -88,6 +88,22 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
                 const parsed = JSON.parse(storedHidden) as string[]
                 setHiddenSections(new Set(parsed))
             } catch {}
+        } else {
+            // First-time users: set role-based defaults
+            fetch('/api/settings')
+                .then(res => res.json())
+                .then(data => {
+                    const role = data.data?.role || 'STUDENT'
+                    const defaults = new Set<string>(['prayer'])
+                    setHiddenSections(defaults)
+                    localStorage.setItem(HIDDEN_KEY, JSON.stringify([...defaults]))
+                })
+                .catch(() => {
+                    // Fallback: hide prayer by default
+                    const defaults = new Set<string>(['prayer'])
+                    setHiddenSections(defaults)
+                    localStorage.setItem(HIDDEN_KEY, JSON.stringify([...defaults]))
+                })
         }
     }, [])
 
