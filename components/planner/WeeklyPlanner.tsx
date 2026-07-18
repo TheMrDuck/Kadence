@@ -706,7 +706,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                             // Dynamic capacity calibration based on historical weekday completion rates
                             const dayRate = performance?.weekdayCompletionRates?.[day]
-                            const isFailingDay = dayRate !== undefined && dayRate < 0.45
+                            const isFailingDay = dayRate != null && dayRate < 0.45
                             const maxCognitiveLoad = isFailingDay ? 13 : 20 // 65% of 20 is 13
                             const loadPercentage = Math.min(100, Math.round((cognitiveLoadSum / maxCognitiveLoad) * 100))
 

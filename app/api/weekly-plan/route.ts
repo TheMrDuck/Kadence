@@ -137,7 +137,7 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
     }
 
     // Calculate weekday completion rates for dynamic calibration
-    const weekdayCompletionRates: Record<string, number> = {}
+    const weekdayCompletionRates: Record<string, number | null> = {}
     const weekdayTotal: Record<string, number> = {}
     const weekdayCompleted: Record<string, number> = {}
     const allDaysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -159,7 +159,7 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
         if (weekdayTotal[d] > 0) {
             weekdayCompletionRates[d] = weekdayCompleted[d] / weekdayTotal[d]
         } else {
-            weekdayCompletionRates[d] = 1.0 // If nothing scheduled, assume 100% capacity
+            weekdayCompletionRates[d] = null // Unknown — don't treat as 100% capacity
         }
     }
     context.weekdayCompletionRates = weekdayCompletionRates

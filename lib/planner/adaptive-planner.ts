@@ -26,7 +26,7 @@ export interface PerformanceContext {
     burnoutRisk: 'low' | 'medium' | 'high'
     energyLevel: 'low' | 'normal' | 'high'
     lateCompletionRate?: number         // 0-1, how often tasks completed on different day
-    weekdayCompletionRates?: Record<string, number> // Dynamic load calibration rates
+    weekdayCompletionRates?: Record<string, number | null> // Dynamic load calibration rates (null = no history)
 }
 
 /** Goal with computed scores */
@@ -662,7 +662,7 @@ export function generateAdaptivePlan(
 
             // Dynamic capacity calibration based on historical weekday completion rates
             const dayRate = performance.weekdayCompletionRates?.[day]
-            const isFailingDay = dayRate !== undefined && dayRate < 0.45
+            const isFailingDay = dayRate != null && dayRate < 0.45
             const dayBudget = isFailingDay ? Math.round(dailyStudyMinutes * 0.65) : dailyStudyMinutes
 
             // Only add if it fits in the daily study budget
@@ -692,7 +692,7 @@ export function generateAdaptivePlan(
 
         // Dynamic capacity calibration based on historical weekday completion rates
         const weekdayRate = performance.weekdayCompletionRates?.[dayOfWeek]
-        const isFailingWeekday = weekdayRate !== undefined && weekdayRate < 0.45
+        const isFailingWeekday = weekdayRate != null && weekdayRate < 0.45
         let dayStudyBudget = isFailingWeekday ? Math.round(dailyStudyMinutes * 0.65) : dailyStudyMinutes
 
         // Subtract class energy cost from available study budget
