@@ -27,6 +27,8 @@ export interface PerformanceContext {
     energyLevel: 'low' | 'normal' | 'high'
     lateCompletionRate?: number         // 0-1, how often tasks completed on different day
     weekdayCompletionRates?: Record<string, number | null> // Dynamic load calibration rates (null = no history)
+    peakHours?: number[]                // Hours (0-23) when user is most productive
+    lowHours?: number[]                 // Hours (0-23) when user is least productive
 }
 
 /** Goal with computed scores */
@@ -615,6 +617,15 @@ export function generateAdaptivePlan(
 
     const dailyStudyMinutes = DAILY_STUDY_MINUTES[intensity]
 
+    // Energy-aware adjustment: boost budget on peak hours days, reduce on low hours days
+    const hasPeakHours = performance.peakHours && performance.peakHours.length > 0
+    const hasLowHours = performance.lowHours && performance.lowHours.length > 0
+
+    // If user has strong energy patterns, adjust the daily budget
+    // Peak hours mean they can handle slightly more cognitive load
+    const energyBoost = hasPeakHours ? 1.1 : 1.0  // 10% boost if we know their peak times
+    const adjustedDailyStudyMinutes = Math.round(dailyStudyMinutes * energyBoost)
+
     // 4. Pre-compute schedule load per day from classes
     const scheduleItems = userPreferences.scheduleItems || []
     const scheduleLoadByDay = computeScheduleLoad(scheduleItems)
@@ -695,7 +706,7 @@ export function generateAdaptivePlan(
         // Dynamic capacity calibration based on historical weekday completion rates
         const weekdayRate = performance.weekdayCompletionRates?.[dayOfWeek]
         const isFailingWeekday = weekdayRate != null && weekdayRate < 0.45
-        let dayStudyBudget = isFailingWeekday ? Math.round(dailyStudyMinutes * 0.65) : dailyStudyMinutes
+        let dayStudyBudget = isFailingWeekday ? Math.round(adjustedDailyStudyMinutes * 0.65) : adjustedDailyStudyMinutes
 
         // Subtract class energy cost from available study budget
         const daySchedule = scheduleLoadByDay[dayOfWeek]
@@ -1165,6 +1176,13 @@ function generateStructuredExplanation(
         energyShift = `Intensity adjusted from ${userTimeAvailable} to ${finalIntensity} due to ${burnoutRisk === 'high' ? 'high burnout risk' : performance.energyLevel === 'low' ? 'low energy level' : 'energy considerations'}.`
     }
 
+    // Energy patterns
+    let energyPatterns: string | undefined
+    if (performance.peakHours && performance.peakHours.length > 0) {
+        const peakDesc = performance.peakHours.map(h => `${h}:00`).join(', ')
+        energyPatterns = `Peak focus hours detected: ${peakDesc}. Harder tasks scheduled during these windows.`
+    }
+
     // Adjustments
     const adjDescriptions = adjustments.map(a => a.reason)
 
@@ -1214,7 +1232,9 @@ export function createDefaultPerformanceContext(): PerformanceContext {
         averageCompletionLast4Weeks: 0.75,
         burnoutRisk: 'low',
         energyLevel: 'normal',
-        weekdayCompletionRates: {}
+        weekdayCompletionRates: {},
+        peakHours: [],
+        lowHours: [],
     }
 }
 

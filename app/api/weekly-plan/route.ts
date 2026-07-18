@@ -164,6 +164,47 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
     }
     context.weekdayCompletionRates = weekdayCompletionRates
 
+    // Analyze energy patterns from focus sessions (last 4 weeks)
+    const energyWindowStart = new Date()
+    energyWindowStart.setDate(energyWindowStart.getDate() - 28)
+
+    const focusSessions = await prisma.focusSession.findMany({
+        where: {
+            userId,
+            completed: true,
+            startTime: { gte: energyWindowStart },
+        },
+        select: { startTime: true, durationMinutes: true },
+    })
+
+    if (focusSessions.length >= 5) {
+        const hourData: Record<number, { count: number; totalMinutes: number }> = {}
+
+        for (const session of focusSessions) {
+            const hour = new Date(session.startTime).getHours()
+            if (!hourData[hour]) hourData[hour] = { count: 0, totalMinutes: 0 }
+            hourData[hour].count++
+            hourData[hour].totalMinutes += session.durationMinutes
+        }
+
+        // Sort hours by total focus minutes (descending)
+        const sortedHours = Object.entries(hourData)
+            .map(([hour, data]) => ({
+                hour: parseInt(hour),
+                avgMinutes: data.totalMinutes / data.count,
+                count: data.count,
+            }))
+            .filter(h => h.count >= 2) // Need at least 2 sessions to be reliable
+            .sort((a, b) => b.avgMinutes - a.avgMinutes)
+
+        if (sortedHours.length >= 3) {
+            // Peak hours: top 3 hours with highest avg focus duration
+            context.peakHours = sortedHours.slice(0, 3).map(h => h.hour)
+            // Low hours: bottom 3 hours
+            context.lowHours = sortedHours.slice(-3).map(h => h.hour)
+        }
+    }
+
     return context
 }
 
