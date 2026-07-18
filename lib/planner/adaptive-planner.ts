@@ -47,6 +47,7 @@ export interface ScheduleItemInput {
     startTime: string   // "HH:MM"
     endTime: string     // "HH:MM"
     title: string
+    energyMultiplier?: number // 1.0=lecture, 1.3=lab, 0.7=seminar, 0.8=meeting
 }
 
 /** Simple exam input for planner awareness */
@@ -464,8 +465,9 @@ function computeScheduleLoad(scheduleItems: ScheduleItemInput[]): Record<string,
 
         if (durationMinutes > 0) {
             loadByDay[item.dayOfWeek].studyMinutes += durationMinutes
-            // Each class hour costs ~40min of mental energy (passive but draining)
-            loadByDay[item.dayOfWeek].energyCost += Math.round((durationMinutes / 60) * CLASS_ENERGY_COST_PER_HOUR)
+            // Energy cost varies by activity type
+            const multiplier = item.energyMultiplier || 1.0
+            loadByDay[item.dayOfWeek].energyCost += Math.round((durationMinutes / 60) * CLASS_ENERGY_COST_PER_HOUR * multiplier)
         }
     }
 

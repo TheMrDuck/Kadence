@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
         const body = await request.json()
         
         // Handle both create and update
-        const { id, dayOfWeek, title, startTime, endTime, type } = body
+        const { id, dayOfWeek, title, startTime, endTime, type, energyMultiplier } = body
 
         if (!title || !dayOfWeek || !startTime || !endTime) {
             return NextResponse.json(
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
             }
             scheduleItem = await prisma.scheduleItem.update({
                 where: { id },
-                data: { title, dayOfWeek, startTime, endTime, type }
+                data: { title, dayOfWeek, startTime, endTime, type, energyMultiplier: energyMultiplier ?? 1.0 }
             })
         } else {
             // Create new
@@ -77,6 +77,7 @@ export async function POST(request: NextRequest) {
                     startTime,
                     endTime,
                     type,
+                    energyMultiplier: energyMultiplier ?? 1.0,
                 },
             })
         }

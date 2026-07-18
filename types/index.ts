@@ -15,6 +15,7 @@ export interface ScheduleItem {
     startTime: string
     endTime: string
     type: string
+    energyMultiplier: number
     createdAt: Date
     updatedAt: Date
 }

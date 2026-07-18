@@ -348,6 +348,7 @@ export async function POST(request: NextRequest) {
             startTime: s.startTime,
             endTime: s.endTime,
             title: s.title,
+            energyMultiplier: s.energyMultiplier ?? 1.0,
         }))
 
         // Fetch upcoming deadlines for planner awareness (deadlines boost goal priority)
