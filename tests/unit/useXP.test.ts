@@ -18,10 +18,4 @@ describe('useXP exports', () => {
         expect(mod.DailyXPCounter).toBeDefined();
         expect(typeof mod.DailyXPCounter).toBe('function');
     });
-
-    it('should export StreakFreezeBadge component', async () => {
-        const mod = await import('../../hooks/useXP');
-        expect(mod.StreakFreezeBadge).toBeDefined();
-        expect(typeof mod.StreakFreezeBadge).toBe('function');
-    });
 });

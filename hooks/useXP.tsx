@@ -5,7 +5,6 @@ import confetti from 'canvas-confetti'
 
 const XP_STORAGE_KEY = 'userXP'
 const LEVEL_STORAGE_KEY = 'userLevel'
-const STREAK_FREEZE_KEY = 'streakFreeze'
 const DAILY_XP_KEY = 'dailyXP'
 const LAST_RESET_KEY = 'lastDailyReset'
 
@@ -15,7 +14,6 @@ interface XPState {
     xpToNextLevel: number
     xpInCurrentLevel: number
     dailyXP: number
-    streakFreezeAvailable: number
 }
 
 interface LevelConfig {
@@ -50,11 +48,8 @@ const LEVELS: LevelConfig[] = [
 const XP_REWARDS = {
     COMPLETE_TASK: 10,
     COMPLETE_FOCUS_SESSION: 25,
-    MAINTAIN_STREAK_DAY: 15,
-    REACH_STREAK_MILESTONE: 50,
     COMPLETE_GOAL: 100,
     DAILY_CHECK_IN: 5,
-    USE_STREAK_FREEZE: -25,
 }
 
 function getLevelInfo(totalXP: number): { level: number; title: string; xpRequired: number; xpToNext: number; progress: number } {
@@ -90,7 +85,6 @@ export function useXP() {
         xpToNextLevel: 100,
         xpInCurrentLevel: 0,
         dailyXP: 0,
-        streakFreezeAvailable: 1,
     })
     const [loading, setLoading] = useState(true)
 
@@ -111,7 +105,6 @@ export function useXP() {
         try {
             const savedXP = localStorage.getItem(XP_STORAGE_KEY)
             const savedLevel = localStorage.getItem(LEVEL_STORAGE_KEY)
-            const savedFreeze = localStorage.getItem(STREAK_FREEZE_KEY)
             const savedDailyXP = localStorage.getItem(DAILY_XP_KEY)
             const lastReset = localStorage.getItem(LAST_RESET_KEY)
 
@@ -134,7 +127,6 @@ export function useXP() {
                 xpToNextLevel: levelInfo.xpToNext,
                 xpInCurrentLevel: levelInfo.xpRequired,
                 dailyXP,
-                streakFreezeAvailable: savedFreeze ? parseInt(savedFreeze) : 1,
             })
         } catch (error) {
             console.error('Failed to load XP state:', error)
@@ -214,36 +206,12 @@ export function useXP() {
         return levelConfig?.title || 'Level Up!'
     }
 
-    const activateStreakFreeze = useCallback((): boolean => {
-        if (state.streakFreezeAvailable <= 0) return false
-
-        setState(prev => {
-            const newCount = prev.streakFreezeAvailable - 1
-            localStorage.setItem(STREAK_FREEZE_KEY, newCount.toString())
-            return { ...prev, streakFreezeAvailable: newCount }
-        })
-
-        addXP(XP_REWARDS.USE_STREAK_FREEZE, 'Used streak freeze')
-        return true
-    }, [state.streakFreezeAvailable, addXP])
-
-    const addStreakFreeze = useCallback(() => {
-        setState(prev => {
-            const newCount = prev.streakFreezeAvailable + 1
-            localStorage.setItem(STREAK_FREEZE_KEY, newCount.toString())
-            return { ...prev, streakFreezeAvailable: newCount }
-        })
-        window.dispatchEvent(new Event('xpUpdated'))
-    }, [])
-
     const getRewardForAction = (action: keyof typeof XP_REWARDS) => XP_REWARDS[action]
 
     return {
         ...state,
         loading,
         addXP,
-        activateStreakFreeze,
-        addStreakFreeze,
         celebrateLevelUp,
         getRewardForAction,
         XP_REWARDS,
@@ -299,25 +267,6 @@ export function DailyXPCounter() {
             <span className="text-amber-500">⚡</span>
             <span className="font-medium">{dailyXP}</span>
             <span className="text-muted-foreground text-xs">today</span>
-        </div>
-    )
-}
-
-export function StreakFreezeBadge() {
-    const { streakFreezeAvailable, activateStreakFreeze } = useXP()
-
-    if (streakFreezeAvailable <= 0) return null
-
-    return (
-        <div className="flex items-center gap-1">
-            <button
-                onClick={activateStreakFreeze}
-                className="flex items-center gap-1 px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs hover:bg-blue-500/30 transition-colors"
-                title="Use streak freeze to protect your streak"
-            >
-                <span>❄️</span>
-                <span>{streakFreezeAvailable}</span>
-            </button>
         </div>
     )
 }

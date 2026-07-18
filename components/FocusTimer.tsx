@@ -323,19 +323,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
             // Award XP for focus session
             addXP(XP_REWARDS.COMPLETE_FOCUS_SESSION, `Focus session: ${elapsedMinutes} min`)
-
-            // Check if this triggered a milestone (streak increase)
-            if (response.ok && selectedGoalId) {
-                // Refetch the goal to get updated streak
-                const goalRes = await fetch(`/api/goals`)
-                const goalData = await goalRes.json()
-                if (goalData.success) {
-                    const updatedGoal = goalData.data.find((g: Goal) => g.id === selectedGoalId)
-                    if (updatedGoal && updatedGoal.currentStreak > (selectedGoal?.currentStreak || 0)) {
-                        toast.success(`🔥 Streak milestone! ${updatedGoal.currentStreak} days!`)
-                    }
-                }
-            }
             
             toast.success(`⏱️ ${elapsedMinutes} min session saved!`)
         } catch (error) {

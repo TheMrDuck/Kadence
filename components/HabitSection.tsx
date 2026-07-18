@@ -11,7 +11,6 @@ interface Habit {
     title: string
     category: string | null
     completed: boolean
-    currentStreak: number
 }
 
 interface HabitSectionProps {
@@ -215,12 +214,6 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                                 </div>
 
                                 <div className="flex items-center gap-3">
-                                    {habit.currentStreak > 0 && (
-                                        <span className="text-xs text-amber-500 tabular-mono fire-glow">
-                                            {habit.currentStreak}
-                                        </span>
-                                    )}
-
                                     <button
                                         onClick={() => handleDelete(habit.id)}
                                         className="text-muted-foreground/20 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-colors p-1"
