@@ -167,9 +167,9 @@ Let users enter their recurring fixed commitments with clock times. The planner 
 
 ### 3.3 Weekly Planner Display
 
-- [ ] Update `WeeklyPlanner.tsx` to show fixed blocks as gray/locked blocks in day columns
-- [ ] Fixed blocks visually distinct (different color, lock icon, no drag)
-- [ ] Show time labels on fixed blocks (e.g., "09:00 - 17:00 Work")
+- [x] Update `WeeklyPlanner.tsx` to show fixed blocks as gray/locked blocks in day columns
+- [x] Fixed blocks visually distinct (different color, lock icon, no drag)
+- [x] Show time labels on fixed blocks (e.g., "09:00 - 17:00 Work")
 
 ### 3.4 Planner Logic: Time-Aware Budget
 
@@ -177,13 +177,13 @@ Let users enter their recurring fixed commitments with clock times. The planner 
   - Subtract fixed block time ranges from the day
   - If fully booked (no windows >= 30 min), skip the day
   - If partially booked, only count available minutes toward budget
-- [ ] Update `DayCapacity` type to include `availableWindows: { start: number, end: number }[]`
+- [x] Update `DayCapacity` type to include `availableWindows: { start: number, end: number }[]`
 - [ ] Log which windows are used when placing focus blocks
 
 ### 3.5 Calendar Export Updates
 
-- [ ] Export fixed blocks as timed events in iCal
-- [ ] Category matches role label (university/work/client/personal)
+- [x] Export fixed blocks as timed events in iCal
+- [x] Category matches role label (university/work/client/personal)
 
 ---
 
