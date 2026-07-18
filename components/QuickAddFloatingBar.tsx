@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { useXP } from '@/hooks/useXP'
 import { useHaptics } from '@/hooks/useHaptics'
 import { Plus, X, Target, CheckSquare, Timer, BookOpen, Languages, Briefcase, GraduationCap, Home } from 'lucide-react'
+import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 interface QuickAddProps {
     onAddGoal?: (name: string, type: string) => void
@@ -24,6 +25,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
     const menuRef = useRef<HTMLDivElement>(null)
     const { XP_REWARDS } = useXP()
     const { hapticMedium, hapticSelection } = useHaptics()
+    const { goal, exam } = useRoleLabels()
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -102,8 +104,8 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
 
     const goalTypes = [
         { value: 'HABIT', label: 'Habit', icon: Home, color: 'bg-emerald-500' },
-        { value: 'COURSE', label: 'Course', icon: BookOpen, color: 'bg-blue-500' },
-        { value: 'EXAM', label: 'Exam', icon: GraduationCap, color: 'bg-red-500' },
+        { value: 'COURSE', label: goal, icon: BookOpen, color: 'bg-blue-500' },
+        { value: 'EXAM', label: exam, icon: GraduationCap, color: 'bg-red-500' },
         { value: 'LANGUAGE', label: 'Language', icon: Languages, color: 'bg-purple-500' },
         { value: 'PROJECT', label: 'Project', icon: Briefcase, color: 'bg-amber-500' },
     ]
@@ -123,8 +125,8 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                 <Target size={16} className="text-primary" />
                             </div>
                             <div>
-                                <p className="font-medium text-sm text-foreground">Add Goal</p>
-                                <p className="text-xs text-foreground/60">Track a new learning goal</p>
+                                <p className="font-medium text-sm text-foreground">Add {goal}</p>
+                                <p className="text-xs text-foreground/60">Track a new {goal.toLowerCase()}</p>
                             </div>
                         </button>
 

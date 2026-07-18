@@ -7,6 +7,7 @@ import EmptyState from './EmptyState'
 import { Skeleton } from './Skeleton'
 import { Clock, Plus, CalendarDays, ChevronRight } from 'lucide-react'
 import Portal from './Portal'
+import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 const ScheduleEditor = dynamic(() => import('./ScheduleEditor'), { ssr: false })
 
@@ -18,6 +19,7 @@ interface ScheduleSectionProps {
 export default function ScheduleSection({ items, isLoading = false }: ScheduleSectionProps) {
     const [showEditor, setShowEditor] = useState(false)
     const [view, setView] = useState<'day' | 'week'>('day')
+    const { classes } = useRoleLabels()
 
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
     const todayItems = items.filter(item => item.dayOfWeek === today)
@@ -75,7 +77,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         <div className="py-6 text-center">
                             <EmptyState
                                 icon={<CalendarDays size={24} className="text-muted-foreground/30" />}
-                                title="No classes today"
+                                title={`No ${classes.toLowerCase()} today`}
                                 description={`Enjoy your day off — ${today}`}
                                 action={{ label: 'Manage Schedule', onClick: () => setShowEditor(true) }}
                             />

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 // Exam form component
 interface ExamFormProps {
@@ -14,6 +15,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
     const [date, setDate] = useState('')
     const [examType, setExamType] = useState('final')
     const [showForm, setShowForm] = useState(false)
+    const { exam } = useRoleLabels()
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -32,7 +34,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 onClick={() => setShowForm(true)}
                 className="w-full py-2 border-2 border-dashed border-border rounded-lg text-muted-foreground hover:border-primary hover:text-primary transition-colors"
             >
-                + Add Exam
+                + Add {exam}
             </button>
         )
     }
@@ -41,7 +43,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
         <form onSubmit={handleSubmit} className="space-y-3 p-4 bg-secondary rounded-lg">
             <input
                 type="text"
-                placeholder="Exam name..."
+                placeholder={`${exam} name...`}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="input-standard"
@@ -80,7 +82,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                     disabled={isSubmitting || !name.trim() || !date}
                     className="flex-1 py-2 bg-primary text-primary-foreground rounded-lg font-semibold disabled:opacity-50"
                 >
-                    {isSubmitting ? 'Adding...' : 'Add Exam'}
+                    {isSubmitting ? 'Adding...' : `Add ${exam}`}
                 </button>
             </div>
         </form>

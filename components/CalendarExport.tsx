@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { generateComprehensiveICal, generateWeeklyBlocksICal, generateScheduleItemsICal, generateFocusSessionsICal, downloadICalFile, CalendarEvent } from '@/lib/ical-export'
+import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 interface CalendarExportProps {
     compact?: boolean
@@ -20,6 +21,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
     const [stats, setStats] = useState<ExportStats>({ studyBlocks: 0, scheduleItems: 0, focusSessions: 0 })
     const [lastSync, setLastSync] = useState<Date | null>(null)
     const fetchedOnceRef = useRef(false)
+    const { classes, class: className, study, schedule } = useRoleLabels()
 
     const refreshData = async () => {
         // Prevent repeated calls
@@ -157,10 +159,10 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             if (data.success && data.data && data.data.length > 0) {
                 const blocks = data.data
                 const events = generateWeeklyBlocksICal(blocks)
-                downloadICalFile(events, 'weekly-study-blocks.ics')
-                toast.success(`Exported ${blocks.length} study blocks!`)
+                downloadICalFile(events, `weekly-${study.toLowerCase()}-blocks.ics`)
+                toast.success(`Exported ${blocks.length} ${study.toLowerCase()} blocks!`)
             } else {
-                toast.error('No study blocks to export')
+                toast.error(`No ${study.toLowerCase()} blocks to export`)
             }
         } catch (error) {
             console.error('Error exporting blocks:', error)
@@ -181,10 +183,10 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
 
             if (data.success && data.data && data.data.length > 0) {
                 const events = generateScheduleItemsICal(data.data)
-                downloadICalFile(events, 'university-schedule.ics')
-                toast.success(`Exported ${data.data.length} university classes!`)
+                downloadICalFile(events, `${schedule.toLowerCase()}.ics`)
+                toast.success(`Exported ${data.data.length} ${className.toLowerCase()}s!`)
             } else {
-                toast.error('No university schedule to export')
+                toast.error(`No ${schedule.toLowerCase()} to export`)
             }
         } catch (error) {
             console.error('Error exporting schedule:', error)
@@ -235,7 +237,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
             'PRODID:-//Daily Schedule App//EN',
-            'X-WR-CALNAME:Study Blocks',
+            `X-WR-CALNAME:${study} Blocks`,
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
         ]
@@ -293,11 +295,11 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.studyBlocks}</p>
-                    <p className="text-[10px] text-muted-foreground">Study Blocks</p>
+                    <p className="text-[10px] text-muted-foreground">{study} Blocks</p>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.scheduleItems}</p>
-                    <p className="text-[10px] text-muted-foreground">Classes/Week</p>
+                    <p className="text-[10px] text-muted-foreground">{className}s/Week</p>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.focusSessions}</p>
@@ -332,7 +334,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                         disabled={loading === 'blocks'}
                         className="py-2 px-3 bg-secondary text-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors disabled:opacity-50"
                     >
-                        {loading === 'blocks' ? '...' : '📚 Study Blocks'}
+                        {loading === 'blocks' ? '...' : `📚 ${study} Blocks`}
                     </button>
 
                     <button
@@ -340,7 +342,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                         disabled={loading === 'university'}
                         className="py-2 px-3 bg-secondary text-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors disabled:opacity-50"
                     >
-                        {loading === 'university' ? '...' : '🎓 University'}
+                        {loading === 'university' ? '...' : `📅 ${schedule}`}
                     </button>
                 </div>
 

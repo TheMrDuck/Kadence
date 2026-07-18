@@ -13,6 +13,7 @@ import ThemeCustomizer from '@/components/ThemeCustomizer'
 import ParchmentWrapper from '@/components/ParchmentWrapper'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 interface ArchivedGoal {
     id: string
@@ -45,6 +46,7 @@ export default function SettingsPage() {
     const [timezone, setTimezone] = useState('')
     const [universityDays, setUniversityDays] = useState<string[]>(['Saturday', 'Sunday', 'Monday', 'Tuesday'])
     const [restDays, setRestDays] = useState<string[]>(['Friday'])
+    const { schedule, study } = useRoleLabels()
 
     const [notificationsEnabled, setNotificationsEnabled] = useState(false)
     const [dailyReminder, setDailyReminder] = useState(true)
@@ -469,14 +471,14 @@ export default function SettingsPage() {
                             {/* Schedule */}
                             <div className="space-y-3">
                                 <DaySelector
-                                    label="University Days"
-                                    description="Days when you have university classes."
+                                    label={schedule}
+                                    description={`Days when you have ${schedule.toLowerCase()} commitments.`}
                                     days={universityDays}
                                     setDays={setUniversityDays}
                                 />
                                 <DaySelector
                                     label="Rest Days"
-                                    description="Days when no study goals are scheduled."
+                                    description={`Days when no ${study.toLowerCase()} goals are scheduled.`}
                                     days={restDays}
                                     setDays={setRestDays}
                                 />

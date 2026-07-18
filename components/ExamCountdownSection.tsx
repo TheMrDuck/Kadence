@@ -6,6 +6,7 @@ import EmptyState from './EmptyState'
 import { GridSkeleton } from './Skeleton'
 import { toast } from 'sonner'
 import { Plus, X, Calendar, Pencil, Trash2, Check, Circle, GraduationCap } from 'lucide-react'
+import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 interface ExamCountdownSectionProps {
     initialData: {
@@ -32,6 +33,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     const [editDate, setEditDate] = useState('')
     const [editTime, setEditTime] = useState('')
     const [editType, setEditType] = useState<'mid' | 'final'>('mid')
+
+    const { exam, exams: examsLabel } = useRoleLabels()
 
     useEffect(() => { fetchExams() }, [])
 
@@ -77,7 +80,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     }
 
     const handleDeleteExam = async (examId: string) => {
-        if (!confirm('Delete this exam?')) return
+        if (!confirm(`Delete this ${exam.toLowerCase()}?`)) return
         try {
             const response = await fetch(`/api/exams?examId=${examId}`, { method: 'DELETE' })
             const data = await response.json()
@@ -138,7 +141,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 className="w-full text-sm text-foreground/60 hover:text-foreground transition-colors flex items-center gap-2 min-h-[44px]"
             >
                 <Calendar size={14} />
-                Show exams
+                Show {examsLabel.toLowerCase()}
             </button>
         )
     }
@@ -147,12 +150,12 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
         <div>
             <div className="flex justify-between items-center mb-3">
                 <span className="text-[10px] text-foreground/60 tabular-mono uppercase tracking-wider">
-                    Upcoming Exams
+                    Upcoming {examsLabel}
                 </span>
                 <button
                     onClick={() => setShowForm(!showForm)}
                     className="text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm"
-                    aria-label={showForm ? 'Close exam form' : 'Add exam'}
+                    aria-label={showForm ? `Close ${exam.toLowerCase()} form` : `Add ${exam.toLowerCase()}`}
                 >
                     {showForm ? <X size={14} /> : <Plus size={14} />}
                 </button>
@@ -164,7 +167,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                         type="text"
                         value={newExamSubject}
                         onChange={(e) => setNewExamSubject(e.target.value)}
-                        placeholder="Subject"
+                        placeholder="Name"
                         className="w-full px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
                         required
                     />
@@ -185,7 +188,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                         </label>
                     </div>
                     <button type="submit" className="w-full py-2 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90 transition-colors">
-                        Add Exam
+                        Add {exam}
                     </button>
                 </form>
             )}
@@ -196,8 +199,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 <div className="py-4">
                     <EmptyState 
                         icon={<GraduationCap size={20} className="text-muted-foreground/30" />} 
-                        title="No exams" 
-                        description="Add your first exam" 
+                        title={`No ${examsLabel.toLowerCase()}`} 
+                        description={`Add your first ${exam.toLowerCase()}`} 
                         action={{ label: 'Add', onClick: () => setShowForm(true) }} 
                     />
                 </div>
@@ -248,8 +251,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                     <div className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-2xl animate-scale-up">
                         <div className="flex justify-between items-center mb-4">
-                            <h3 className="font-serif text-base text-foreground">Edit Exam</h3>
-                            <button onClick={() => setEditingExam(null)} className="text-muted-foreground hover:text-foreground touch-target-sm" aria-label="Close edit exam"><X size={16} /></button>
+                            <h3 className="font-serif text-base text-foreground">Edit {exam}</h3>
+                            <button onClick={() => setEditingExam(null)} className="text-muted-foreground hover:text-foreground touch-target-sm" aria-label={`Close edit ${exam.toLowerCase()}`}><X size={16} /></button>
                         </div>
                         <form onSubmit={handleEditExam} className="space-y-3">
                             <input type="text" value={editSubject} onChange={(e) => setEditSubject(e.target.value)}

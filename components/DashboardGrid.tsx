@@ -12,6 +12,7 @@ import MoodHistory from '@/components/MoodHistory'
 import QuestPanel from '@/components/QuestPanel'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
 import { Eye } from 'lucide-react'
+import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 interface DashboardGridProps {
     todos: any
@@ -33,6 +34,7 @@ export default function DashboardGrid({
 }: DashboardGridProps) {
     const { order, hiddenSections, toggleSectionHidden } = useOrder()
     const isUnlocked = useUnlocked()
+    const { exams: examsLabel } = useRoleLabels()
 
     const getComponent = (id: string) => {
         switch (id) {
@@ -55,7 +57,7 @@ export default function DashboardGrid({
             case 'schedule': return 'Schedule'
             case 'habits': return 'Habits'
             case 'prayer': return 'Prayer Times'
-            case 'exams': return 'Exam Countdown'
+            case 'exams': return `${examsLabel} Countdown`
             case 'quote': return 'Daily Quote'
             case 'checkin': return 'Check-in'
             case 'mood': return 'Mood'
