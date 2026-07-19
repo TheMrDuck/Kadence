@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cadence-v1';
+const CACHE_NAME = 'cadence-v2';
 const STATIC_ASSETS = [
     '/manifest.json',
     '/icon-192.png',
@@ -58,7 +58,14 @@ self.addEventListener('fetch', (event) => {
             fetch(request, { redirect: 'follow' })
                 .catch(() => {
                     return caches.match(request).then((response) => {
-                        return response || caches.match('/');
+                        if (response) return response;
+                        return caches.match('/').then((cachedRoot) => {
+                            if (cachedRoot) return cachedRoot;
+                            return new Response(
+                                '<!DOCTYPE html><html><head><title>Offline</title></head><body><h1>You are offline</h1><p>Please check your connection and try again.</p></body></html>',
+                                { headers: { 'Content-Type': 'text/html' }, status: 503 }
+                            );
+                        });
                     });
                 })
         );
