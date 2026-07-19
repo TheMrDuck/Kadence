@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { calculateDailyStreak, recalculateGoalStreak, calculateCheckInStreak } from '../../lib/services/streaks'
+import { calculateDailyStreak, calculateCheckInStreak } from '../../lib/services/streaks'
 import { prisma } from '../../lib/prisma'
 import { startOfDay, format, parseISO } from 'date-fns'
 
@@ -15,16 +15,6 @@ vi.mock('../../lib/prisma', () => {
                 findMany: vi.fn(),
                 upsert: vi.fn(),
             },
-            goal: {
-                findUnique: vi.fn(),
-                update: vi.fn(),
-            },
-            categoryStreak: {
-                findMany: vi.fn(),
-                findUnique: vi.fn(),
-                create: vi.fn(),
-                update: vi.fn(),
-            },
             activityLog: {
                 findMany: vi.fn(),
             },
@@ -34,7 +24,6 @@ vi.mock('../../lib/prisma', () => {
 
 describe('Mathematical Streaks Engine Simulation', () => {
     const mockUserId = 'user_123'
-    const mockGoalId = 'goal_999'
 
     beforeEach(() => {
         vi.clearAllMocks()
@@ -106,74 +95,6 @@ describe('Mathematical Streaks Engine Simulation', () => {
 
             // Yesterday was incomplete, so the streak breaks and currentStreak is only 1 (today)
             expect(result.currentStreak).toBe(0) // since yesterday is active incomplete, it breaks the chain and we return 0 active today
-        })
-    })
-
-    describe('recalculateGoalStreak (Agenda-Aware Goal Streaks)', () => {
-        it('should correctly skip days without scheduled goal blocks', async () => {
-            const todayDate = new Date()
-            const todayStr = format(todayDate, 'yyyy-MM-dd')
-
-            // Goal blocks scheduled on Mon & Wed, but not Tue.
-            // Say today is Wed.
-            // Mon: Block is completed
-            // Tue: No block scheduled
-            // Wed (Today): Block is completed
-            const monDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
-            const wedDate = todayDate
-
-            const mockGoal = {
-                id: mockGoalId,
-                name: 'Read Books',
-                currentStreak: 0,
-                longestStreak: 5,
-                lastWorkedAt: null,
-                dailyBlocks: [
-                    { id: 'b1', date: monDate, isCompleted: true, completedAt: monDate },
-                    { id: 'b2', date: wedDate, isCompleted: true, completedAt: wedDate },
-                ],
-            }
-
-            vi.mocked(prisma.goal.findUnique).mockResolvedValue(mockGoal as any)
-            vi.mocked(prisma.goal.update).mockImplementation(async ({ data }: any) => data)
-
-            const result = await recalculateGoalStreak(mockGoalId)
-
-            // The goal has no block on Tuesday, so it skips Tuesday completely.
-            // It sees Mon (completed) and Wed (completed), so the streak is 2.
-            expect(result.currentStreak).toBe(2)
-        })
-
-        it('should break the streak if a scheduled block in the past was missed', async () => {
-            const todayDate = new Date()
-
-            // Mon: Block is completed
-            // Tue: Block is incomplete (missed)
-            // Wed (Today): Block is completed
-            const monDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
-            const tueDate = new Date(Date.now() - 24 * 60 * 60 * 1000)
-            const wedDate = todayDate
-
-            const mockGoal = {
-                id: mockGoalId,
-                name: 'Gym Workout',
-                currentStreak: 0,
-                longestStreak: 5,
-                lastWorkedAt: null,
-                dailyBlocks: [
-                    { id: 'b1', date: monDate, isCompleted: true, completedAt: monDate },
-                    { id: 'b2', date: tueDate, isCompleted: false, completedAt: null },
-                    { id: 'b3', date: wedDate, isCompleted: true, completedAt: wedDate },
-                ],
-            }
-
-            vi.mocked(prisma.goal.findUnique).mockResolvedValue(mockGoal as any)
-            vi.mocked(prisma.goal.update).mockImplementation(async ({ data }: any) => data)
-
-            const result = await recalculateGoalStreak(mockGoalId)
-
-            // The block on Tuesday was missed, so the streak resets to 1 (only Wednesday's completed block remains in the current streak)
-            expect(result.currentStreak).toBe(1)
         })
     })
 

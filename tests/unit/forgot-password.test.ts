@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createHash } from 'crypto'
-import { PASSWORD_REGEX, PASSWORD_ERROR, resetPasswordSchema, forgotPasswordSchema } from '@/lib/validations/auth'
+import { PASSWORD_REGEX, PASSWORD_ERROR, resetPasswordSchema, forgotPasswordSchema } from '../../lib/validations/auth'
 
 describe('Password Validation', () => {
     it('should accept a valid password', () => {

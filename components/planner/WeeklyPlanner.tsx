@@ -867,32 +867,32 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                                                     {/* Hover details overlay (parchment handwritten-style) */}
                                                     <div className="absolute right-0 top-8 z-50 hidden group-hover/baro:block w-52 p-3 bg-[#fdfaf2] text-[#2c2621] border border-[#d2c2ad] rounded-lg shadow-xl font-serif text-xs leading-relaxed transform translate-x-12 sm:translate-x-0 border-l-4 border-l-[#c38e70]">
-                                                        <div className="border-b border-[#ebdcb9] pb-1 mb-1 font-bold flex items-center justify-between">
+                                                        <div className="border-b border-[#ebdcb9] pb-1.5 mb-1.5 font-bold flex items-center justify-between text-sm">
                                                             <span>Cognitive Load</span>
-                                                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] text-stone-100 ${barometerColor}`}>
+                                                            <span className={`px-2 py-0.5 rounded-full text-xs text-stone-100 ${barometerColor}`}>
                                                                 {loadLabel}
                                                             </span>
                                                         </div>
-                                                        <div className="space-y-1.5 text-left">
-                                                            <div className="flex justify-between">
+                                                        <div className="space-y-2 text-left">
+                                                            <div className="flex justify-between text-sm">
                                                                 <span>Current Load:</span>
                                                                 <span className="font-mono font-bold">{cognitiveLoadSum} pts</span>
                                                             </div>
-                                                            <div className="flex justify-between">
+                                                            <div className="flex justify-between text-sm">
                                                                 <span>Day Capacity:</span>
                                                                 <span className="font-mono">{maxCognitiveLoad} pts</span>
                                                             </div>
                                                             {isFailingDay && (
-                                                                <div className="text-[10px] text-amber-700 italic border-t border-[#ebdcb9]/40 pt-1 mt-1 font-sans">
+                                                                <div className="text-xs text-amber-700 italic border-t border-[#ebdcb9]/40 pt-1 mt-1 font-sans">
                                                                     ⚠️ Reduced by 35% based on low historical completion ({Math.round((dayRate || 0) * 100)}%).
                                                                 </div>
                                                             )}
                                                             {hasBufferBlock && (
-                                                                <div className="text-[10px] text-emerald-700 italic border-t border-[#ebdcb9]/40 pt-1 font-sans">
+                                                                <div className="text-xs text-emerald-700 italic border-t border-[#ebdcb9]/40 pt-1 font-sans">
                                                                     🌿 30-m Buffer block injected to prevent fatigue.
                                                                 </div>
                                                             )}
-                                                            <div className="border-t border-[#ebdcb9] pt-1 mt-1 text-[9px] text-stone-500 italic text-center font-serif leading-tight">
+                                                            <div className="border-t border-[#ebdcb9] pt-1.5 mt-1 text-xs text-stone-600 italic text-center font-serif leading-snug">
                                                                 &ldquo;Rest is not a void; it is the soil from which focus grows.&rdquo;
                                                             </div>
                                                         </div>

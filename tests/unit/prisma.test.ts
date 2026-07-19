@@ -36,9 +36,9 @@ describe('Prisma Module', () => {
       const models = [
         'user',
         'scheduleItem',
-        'exam',
+        'deadline',
         'learningPath',
-        'technicalCourse',
+        'skillTrack',
         'focusSession',
         'goal',
         'weeklyPlan',
@@ -76,11 +76,11 @@ describe('Prisma Module', () => {
       expect(methods).toContain('create');
     });
 
-    it('should have Exam delegate with standard Prisma methods', () => {
-      const examDelegate = prisma.exam;
-      expect(examDelegate).toBeDefined();
+    it('should have Deadline delegate with standard Prisma methods', () => {
+      const deadlineDelegate = prisma.deadline;
+      expect(deadlineDelegate).toBeDefined();
 
-      const methods = Object.keys(examDelegate);
+      const methods = Object.keys(deadlineDelegate);
       expect(methods).toContain('findUnique');
       expect(methods).toContain('findMany');
       expect(methods).toContain('create');
@@ -95,8 +95,8 @@ describe('Prisma Module', () => {
       expect(methods).toContain('findMany');
     });
 
-    it('should have TechnicalCourse delegate with standard Prisma methods', () => {
-      const delegate = prisma.technicalCourse;
+    it('should have SkillTrack delegate with standard Prisma methods', () => {
+      const delegate = prisma.skillTrack;
       expect(delegate).toBeDefined();
 
       const methods = Object.keys(delegate);
