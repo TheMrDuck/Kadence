@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cadence-v2';
+const CACHE_NAME = 'cadence-v3';
 const STATIC_ASSETS = [
     '/manifest.json',
     '/icon-192.png',

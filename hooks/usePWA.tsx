@@ -56,21 +56,28 @@ export function usePWA() {
 
     async function registerServiceWorker() {
         try {
-            const registration = await navigator.serviceWorker.register('/sw.js')
-            // Service Worker registered
+            const registration = await navigator.serviceWorker.register('/sw.js?v=3')
             setSwRegistration(registration)
+
+            // Auto-refresh when a new SW takes over
+            let refreshing = false
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    refreshing = true
+                    window.location.reload()
+                }
+            })
 
             registration.addEventListener('updatefound', () => {
                 const newWorker = registration.installing
                 if (newWorker) {
                     newWorker.addEventListener('statechange', () => {
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            toast.info('New version available!', {
-                                description: 'Refresh to update.',
-                                action: {
-                                    label: 'Refresh',
-                                    onClick: () => window.location.reload(),
-                                },
+                            // New SW installed — it will activate via skipWaiting()
+                            // controllerchange listener above will handle the reload
+                            toast.info('Updating app...', {
+                                description: 'New version loaded.',
+                                duration: 3000,
                             })
                         }
                     })
