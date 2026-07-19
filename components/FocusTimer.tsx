@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { toast } from 'sonner'
-import { useXP } from '@/hooks/useXP'
 
 interface Goal {
     id: string
@@ -45,7 +44,6 @@ interface FocusTimerProps {
 }
 
 export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimerProps = {}) {
-    const { addXP, XP_REWARDS } = useXP()
 
     // Timer state — initialized from localStorage if an active session exists
     const [timeLeft, setTimeLeft] = useState(() => {
@@ -321,15 +319,12 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                 }),
             })
 
-            // Award XP for focus session
-            addXP(XP_REWARDS.COMPLETE_FOCUS_SESSION, `Focus session: ${elapsedMinutes} min`)
-            
             toast.success(`⏱️ ${elapsedMinutes} min session saved!`)
         } catch (error) {
             console.error('Failed to save session to DB:', error)
             // Session is still saved locally
         }
-    }, [sessionStartTime, goals, selectedGoalId, workDuration, timeLeft, sessions, addXP, XP_REWARDS])
+    }, [sessionStartTime, goals, selectedGoalId, workDuration, timeLeft, sessions])
 
     // Timer logic
     useEffect(() => {

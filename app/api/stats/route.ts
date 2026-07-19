@@ -62,19 +62,6 @@ export async function GET(request: NextRequest) {
             }
         })
 
-        // Get Total XP (based on completed todos + streak bonus)
-        const streak = await prisma.globalStreak.findUnique({
-            where: { userId }
-        })
-
-        const allCompletedCount = await prisma.todoItem.count({
-            where: { userId, isCompleted: true }
-        })
-
-        // XP = completed todos * 20 + streak bonus * 100
-        const streakBonus = streak?.currentStreak || 0
-        const totalXp = (allCompletedCount * 20) + (streakBonus * 100)
-
         // Weekly comparison data
         let weeklyData: {
             daily: { name: string; thisWeek: number; lastWeek: number; productivity: number }[]
@@ -231,7 +218,6 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
             success: true,
             chartData,
-            totalXp,
             ...(includeActivity && { activityHistory }),
             ...(includeWeekly && { weeklyData })
         })

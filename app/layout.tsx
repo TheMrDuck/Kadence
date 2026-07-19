@@ -13,7 +13,6 @@ import { Toaster } from 'sonner'
 import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
 import { OfflineIndicator } from '@/hooks/useOfflineQueue'
 import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
-import { XPDisplay, DailyXPCounter } from '@/hooks/useXP'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 
@@ -95,8 +94,6 @@ export default function RootLayout({
                                     <NavigationBar />
                                 </div>
                                 <div className="flex items-center gap-4">
-                                    <DailyXPCounter />
-                                    <XPDisplay />
                                     <ThemeToggle />
                                 </div>
                             </div>

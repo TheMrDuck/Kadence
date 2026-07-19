@@ -41,8 +41,7 @@ model User {
   habits           Habit[]
   activityLogs     ActivityLog[]
   moodEntries      MoodEntry[]
-  quests           Quest[]
-  questCompletions QuestCompletion[]
+
 
   // Learning OS relations
   goals         Goal[]
@@ -340,58 +339,6 @@ model MoodEntry {
 
   @@unique([userId, date])
   @@index([userId, date])
-}
-
-// Quest system - Daily and Mastery challenges
-model Quest {
-  id     String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Quest identification
-  title       String
-  description String?
-
-  // Quest type
-  type String // "daily" or "mastery"
-
-  // Difficulty and rewards
-  difficulty String @default("medium") // "easy", "medium", "hard"
-  xpReward   Int    @default(10)
-
-  // Requirements
-  targetCount Int     @default(1) // How many times to complete
-  requirement String? // e.g., "focus_30min", "complete_blocks", "check_in"
-
-  // Status
-  isActive  Boolean   @default(true)
-  expiresAt DateTime? // For daily quests
-
-  // Category
-  category String? // "focus", "health", "learning", "social"
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // Relations
-  completions QuestCompletion[]
-
-  @@index([userId, type])
-  @@index([userId, isActive])
-}
-
-// Track quest completions
-model QuestCompletion {
-  id      String @id @default(cuid())
-  userId  String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  questId String
-  quest   Quest  @relation(fields: [questId], references: [id], onDelete: Cascade)
-
-  completedAt DateTime @default(now())
-  xpEarned    Int
-
-  @@index([userId, questId])
 }
 
 model ActivityLog {

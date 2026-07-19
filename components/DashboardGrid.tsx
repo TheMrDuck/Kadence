@@ -9,7 +9,6 @@ import PrayerTimesSection from './PrayerTimesSection'
 import MotivationalQuote from '@/components/MotivationalQuote'
 import DailyCheckIn from '@/components/DailyCheckIn'
 import MoodHistory from '@/components/MoodHistory'
-import QuestPanel from '@/components/QuestPanel'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
 import { Eye } from 'lucide-react'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
@@ -22,7 +21,7 @@ interface DashboardGridProps {
     examsData: any
 }
 
-const SIDEBAR_IDS = ['quote', 'checkin', 'mood', 'quest']
+const SIDEBAR_IDS = ['quote', 'checkin', 'mood']
 const TOP_SECTIONS = ['todays-focus', 'daily-streak', 'progress-insights']
 
 export default function DashboardGrid({
@@ -45,7 +44,6 @@ export default function DashboardGrid({
             case 'quote': return <MotivationalQuote />
             case 'checkin': return <DailyCheckIn />
             case 'mood': return <MoodHistory />
-            case 'quest': return <QuestPanel />
             case 'exams': return <ExamCountdownSection initialData={examsData} />
             default: return null
         }
@@ -61,7 +59,6 @@ export default function DashboardGrid({
             case 'quote': return 'Daily Quote'
             case 'checkin': return 'Check-in'
             case 'mood': return 'Mood'
-            case 'quest': return 'Quests'
             default: return undefined
         }
     }

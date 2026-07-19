@@ -27,7 +27,7 @@ const HIDDEN_KEY = 'dashboard_hidden_sections'
 export const DEFAULT_ORDER = [
     'todays-focus', 'daily-streak', 'progress-insights',
     'todo', 'schedule', 'habits', 'prayer', 'exams',
-    'quote', 'checkin', 'mood', 'quest'
+    'quote', 'checkin', 'mood'
 ]
 
 interface ReorderContextType {

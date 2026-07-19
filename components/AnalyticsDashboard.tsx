@@ -31,7 +31,6 @@ const COLORS = ['#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e'
 export default function AnalyticsDashboard() {
     // Data State
     const [chartData, setChartData] = useState<{ name: string, tasks: number }[]>([])
-    const [xp, setXp] = useState(0)
     const [activityHistory, setActivityHistory] = useState<ActivityData[]>([])
     const [goals, setGoals] = useState<Goal[]>([])
     const [focusSessions, setFocusSessions] = useState<FocusSession[]>([])
@@ -62,7 +61,6 @@ export default function AnalyticsDashboard() {
         ]).then(([statsData, activityData, weeklyData, goalsData]) => {
             if (statsData.success) {
                 setChartData(statsData.chartData || [])
-                setXp(statsData.totalXp || 0)
             }
             if (activityData.activityHistory) {
                 setActivityHistory(activityData.activityHistory)
@@ -154,11 +152,6 @@ export default function AnalyticsDashboard() {
 
             {/* Top Stats Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="sticky-note sticky-note--yellow p-4 text-center">
-                    <div className="text-3xl mb-1">⚡</div>
-                    <p className="text-2xl font-bold text-primary">{xp}</p>
-                    <p className="text-xs text-muted-foreground">Total XP</p>
-                </div>
                 <div className="sticky-note sticky-note--mint p-4 text-center">
                     <div className="text-3xl mb-1">⏱️</div>
                     <p className="text-2xl font-bold text-emerald-500">{totalFocusHours}h</p>

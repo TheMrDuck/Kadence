@@ -14,7 +14,7 @@ interface SectionWrapperProps {
     variant?: 'default' | 'sticky-mint' | 'sticky-pink' | 'sticky-blue' | 'sticky-yellow' | 'sticky-peach' | 'pinned' | 'notebook'
 }
 
-const SECTION_ORDER = ['today-focus', 'daily-streak', 'progress', 'todo', 'schedule', 'habits', 'prayer', 'quote', 'checkin', 'mood', 'quest', 'exams']
+const SECTION_ORDER = ['today-focus', 'daily-streak', 'progress', 'todo', 'schedule', 'habits', 'prayer', 'quote', 'checkin', 'mood', 'exams']
 
 export default function SectionWrapper({ children, title, id, variant = 'default' }: SectionWrapperProps) {
     const isUnlocked = useUnlocked()

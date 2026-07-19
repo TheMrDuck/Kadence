@@ -7,7 +7,6 @@ import { CSS } from '@dnd-kit/utilities'
 import { WeeklyPlanWithBlocks, DailyBlockWithGoal } from '@/types'
 import PlanningWizard from './PlanningWizard'
 import confetti from 'canvas-confetti'
-import { useXP } from '@/hooks/useXP'
 import { toast } from 'sonner'
 
 interface ScheduleItemDisplay {
@@ -194,7 +193,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     const [activeId, setActiveId] = useState<string | null>(null)
     const [scheduleItems, setScheduleItems] = useState<ScheduleItemDisplay[]>([])
     const [goalsWithDeadlines, setGoalsWithDeadlines] = useState<GoalProgress[]>([])
-    const { addXP, celebrateLevelUp, XP_REWARDS, levelInfo } = useXP()
 
     // Time prompt modal state
     const [completingBlock, setCompletingBlock] = useState<string | null>(null)
@@ -402,19 +400,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 origin: { y: 0.7 },
                 colors: ['#6366f1', '#10b981', '#f59e0b'],
             })
-
-            // Award XP!
-            const xpAmount = block?.blockType === 'PRIMARY' 
-                ? XP_REWARDS.COMPLETE_TASK + 5 
-                : XP_REWARDS.COMPLETE_TASK
-            const { leveledUp, newLevel } = addXP(xpAmount, `Completed: ${block?.goal?.name || 'Task'}`)
-            
-            if (leveledUp) {
-                const title = celebrateLevelUp(newLevel)
-                toast.success(`🎉 Level Up! You reached ${title}!`, {
-                    duration: 5000,
-                })
-            }
 
             // Use blocks API for proper completion
             const response = await fetch('/api/blocks', {

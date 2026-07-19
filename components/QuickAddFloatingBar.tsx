@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { useXP } from '@/hooks/useXP'
 import { useHaptics } from '@/hooks/useHaptics'
 import { Plus, X, Target, CheckSquare, Timer, BookOpen, Languages, Briefcase, GraduationCap, Home } from 'lucide-react'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
@@ -23,7 +22,6 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
     const [todoText, setTodoText] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const menuRef = useRef<HTMLDivElement>(null)
-    const { XP_REWARDS } = useXP()
     const { hapticMedium, hapticSelection } = useHaptics()
     const { goal, exam } = useRoleLabels()
 
@@ -53,7 +51,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             })
             const data = await response.json()
             if (data.success) {
-                toast.success(`Goal "${goalName}" created! +${XP_REWARDS.COMPLETE_TASK} XP`)
+                toast.success(`Goal "${goalName}" created!`)
                 setGoalName('')
                 setShowGoalForm(false)
                 setIsOpen(false)
@@ -82,7 +80,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             })
             const data = await response.json()
             if (data.success) {
-                toast.success(`Todo added! +${XP_REWARDS.COMPLETE_TASK} XP`)
+                toast.success(`Todo added!`)
                 setTodoText('')
                 setShowTodoForm(false)
                 setIsOpen(false)

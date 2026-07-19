@@ -335,9 +335,9 @@ function ProfileContent() {
           </div>
         </div>
 
-        {/* Achievement Cards */}
+        {/* Collaboration Stats */}
         <div>
-          <h2 className="text-2xl font-bold text-foreground mb-4">Achievements</h2>
+          <h2 className="text-2xl font-bold text-foreground mb-4">Collaboration Stats</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {stats.total > 0 && (
               <div className="bg-primary/10 border border-primary/30 rounded-xl p-6">

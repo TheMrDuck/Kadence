@@ -71,13 +71,11 @@ export function downloadFile(content: string, filename: string, mimeType: string
 export function exportStatsReport(data: {
     goals: Goal[],
     sessions: FocusSession[],
-    totalXP: number,
 }): string {
     const date = new Date().toLocaleDateString()
     let report = `Cadence Progress Report - ${date}\n\n`
 
     report += `=== OVERVIEW ===\n`
-    report += `Total XP: ${data.totalXP}\n`
     report += `Active Goals: ${data.goals.filter(g => g.status === 'ACTIVE').length}\n`
     report += `Focus Sessions: ${data.sessions.length}\n`
     report += `Total Focus Time: ${data.sessions.reduce((sum, s) => sum + s.duration, 0)} minutes\n\n`
