@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, DragOverlay, DragStartEvent, DragOverEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { WeeklyPlanWithBlocks, DailyBlockWithGoal } from '@/types'
@@ -191,6 +191,8 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     const [markingComplete, setMarkingComplete] = useState<string | null>(null)
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
+    const [activeBlock, setActiveBlock] = useState<DailyBlockWithGoal | null>(null)
+    const [overDay, setOverDay] = useState<string | null>(null)
     const [scheduleItems, setScheduleItems] = useState<ScheduleItemDisplay[]>([])
     const [goalsWithDeadlines, setGoalsWithDeadlines] = useState<GoalProgress[]>([])
 
@@ -224,13 +226,27 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         })
     )
 
-    const handleDragStart = (event: any) => {
-        setActiveId(event.active.id)
+    const handleDragStart = (event: DragStartEvent) => {
+        setActiveId(String(event.active.id))
+        const block = plan?.days?.find(b => b.id === event.active.id) as any
+        setActiveBlock(block || null)
+    }
+
+    const handleDragOver = (event: DragOverEvent) => {
+        const { over } = event
+        if (!over || !plan) {
+            setOverDay(null)
+            return
+        }
+        const overBlock = plan.days?.find(b => b.id === over.id)
+        setOverDay(overBlock?.dayOfWeek || null)
     }
 
     const handleDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event
         setActiveId(null)
+        setActiveBlock(null)
+        setOverDay(null)
 
         if (!over || active.id === over.id || !plan) return
 
@@ -764,12 +780,14 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     sensors={sensors}
                     collisionDetection={closestCenter}
                     onDragStart={handleDragStart}
+                    onDragOver={handleDragOver}
                     onDragEnd={handleDragEnd}
                 >
                     <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
                         {DAYS_OF_WEEK.map(day => {
                             const blocks = blocksByDay[day]
                             const isToday = day === todayName
+                            const isDropTarget = overDay === day && activeId !== null
                             const dayMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)
                             const dayCompleted = blocks.filter(b => b.isCompleted).length
 
@@ -819,7 +837,9 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                     key={day}
                                     className={`journal-card-sketch-sm p-3 border-2 transition-all bg-gradient-to-br ${isToday
                                             ? 'bg-primary/10 border-primary/50 ring-2 ring-primary/20'
-                                            : `bg-secondary/30 ${DAY_STYLES[day]} ${DAY_COLORS[day]}`
+                                            : isDropTarget
+                                                ? 'bg-primary/5 border-primary/40 ring-2 ring-primary/10 scale-[1.02]'
+                                                : `bg-secondary/30 ${DAY_STYLES[day]} ${DAY_COLORS[day]}`
                                         }`}
                                 >
                                     {/* Day Header */}
@@ -991,6 +1011,17 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             )
                         })}
                     </div>
+                    <DragOverlay>
+                        {activeBlock ? (
+                            <div className="p-2 rounded-lg text-sm bg-primary/20 border border-primary/40 shadow-lg opacity-90 cursor-grabbing">
+                                <div className="flex items-center gap-1">
+                                    <span className="text-xs" aria-hidden="true">⋮⋮</span>
+                                    <p className="font-medium truncate text-xs">{activeBlock.goal?.name || 'Task'}</p>
+                                    <span className="text-muted-foreground text-[10px]">{activeBlock.plannedMinutes}m</span>
+                                </div>
+                            </div>
+                        ) : null}
+                    </DragOverlay>
                 </DndContext>
             )}
 

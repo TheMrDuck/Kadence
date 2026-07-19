@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import { getRoleLabels, UserRole } from '@/lib/role-labels'
 
 interface OnboardingStep {
     target: string
@@ -11,43 +12,46 @@ interface OnboardingStep {
     icon?: string
 }
 
-const ONBOARDING_STEPS: OnboardingStep[] = [
-    {
-        target: '[data-onboarding="today-focus"]',
-        title: "Today's Focus",
-        content: "Your daily tasks for achieving your goals. Complete them one by one to build momentum!",
-        position: 'bottom',
-        icon: '🎯',
-    },
-    {
-        target: '[data-onboarding="nav"]',
-        title: 'Navigation',
-        content: 'Switch between Today, Week planning, Goals management, and Stats. Use keyboard shortcuts for quick access!',
-        position: 'bottom',
-        icon: '🧭',
-    },
-    {
-        target: '[data-onboarding="focus-timer"]',
-        title: 'Focus Timer',
-        content: 'Tap a block to start the Focus Timer — it learns your pace and adapts your plan. Skip a block? Tell us why and we\'ll adjust. The more you use the timer, the smarter your schedule gets.',
-        position: 'bottom',
-        icon: '⏱️',
-    },
-    {
-        target: '[data-onboarding="habits"]',
-        title: 'Daily Habits',
-        content: 'Build consistent habits with streak tracking. Complete them daily to maintain your streak!',
-        position: 'top',
-        icon: '✨',
-    },
-    {
-        target: '[data-onboarding="keyboard"]',
-        title: 'Keyboard Shortcuts',
-        content: 'Press "?" anytime to see all available keyboard shortcuts. Navigate faster!',
-        position: 'left',
-        icon: '⌨️',
-    },
-]
+function getStepsForRole(role: UserRole): OnboardingStep[] {
+    const labels = getRoleLabels(role)
+    return [
+        {
+            target: '[data-onboarding="today-focus"]',
+            title: `Today's ${labels.study}`,
+            content: `Your daily tasks for achieving your ${labels.goals.toLowerCase()}. Complete them one by one to build momentum!`,
+            position: 'bottom',
+            icon: '🎯',
+        },
+        {
+            target: '[data-onboarding="nav"]',
+            title: 'Navigation',
+            content: `Switch between Today, Week planning, ${labels.goals} management, and Stats. Use keyboard shortcuts for quick access!`,
+            position: 'bottom',
+            icon: '🧭',
+        },
+        {
+            target: '[data-onboarding="focus-timer"]',
+            title: 'Focus Timer',
+            content: 'Tap a block to start the Focus Timer — it learns your pace and adapts your plan. Skip a block? Tell us why and we\'ll adjust. The more you use the timer, the smarter your schedule gets.',
+            position: 'bottom',
+            icon: '⏱️',
+        },
+        {
+            target: '[data-onboarding="habits"]',
+            title: 'Daily Habits',
+            content: 'Build consistent habits with streak tracking. Complete them daily to maintain your streak!',
+            position: 'top',
+            icon: '✨',
+        },
+        {
+            target: '[data-onboarding="keyboard"]',
+            title: 'Keyboard Shortcuts',
+            content: 'Press "?" anytime to see all available keyboard shortcuts. Navigate faster!',
+            position: 'left',
+            icon: '⌨️',
+        },
+    ]
+}
 
 interface TooltipPosition {
     top: number
@@ -64,6 +68,7 @@ export default function OnboardingFlow() {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [isPageReady, setIsPageReady] = useState(false)
     const [mounted, setMounted] = useState(false)
+    const [selectedRole, setSelectedRole] = useState<UserRole>('STUDENT')
     const tooltipRef = useRef<HTMLDivElement>(null)
 
     // Hydration safety: only render client-side after mount
@@ -142,15 +147,18 @@ export default function OnboardingFlow() {
         } catch {
             // Settings save failed, continue anyway
         }
+        setSelectedRole(role as UserRole)
         setShowRoleSelection(false)
         setIsActive(true)
         setCurrentStep(0)
     }
 
+    const steps = getStepsForRole(selectedRole)
+
     const positionTooltip = useCallback(() => {
         if (!isActive || !isPageReady) return
         
-        const step = ONBOARDING_STEPS[currentStep]
+        const step = steps[currentStep]
         if (!step) return
 
         const target = document.querySelector(step.target)
@@ -158,8 +166,8 @@ export default function OnboardingFlow() {
         // Only advance if target doesn't exist AND we're not at the last step
         if (!target) {
             // Find the next step that has a valid target
-            for (let i = currentStep + 1; i < ONBOARDING_STEPS.length; i++) {
-                const nextTarget = document.querySelector(ONBOARDING_STEPS[i].target)
+            for (let i = currentStep + 1; i < steps.length; i++) {
+                const nextTarget = document.querySelector(steps[i].target)
                 if (nextTarget) {
                     setCurrentStep(i)
                     return
@@ -217,10 +225,10 @@ export default function OnboardingFlow() {
     }
 
     const handleNext = () => {
-        const step = ONBOARDING_STEPS[currentStep]
+        const step = steps[currentStep]
         if (step) clearHighlight(step)
 
-        if (currentStep < ONBOARDING_STEPS.length - 1) {
+        if (currentStep < steps.length - 1) {
             setCurrentStep(prev => prev + 1)
         } else {
             completeOnboarding()
@@ -228,7 +236,7 @@ export default function OnboardingFlow() {
     }
 
     const handlePrevious = () => {
-        const step = ONBOARDING_STEPS[currentStep]
+        const step = steps[currentStep]
         if (step) clearHighlight(step)
 
         if (currentStep > 0) {
@@ -237,7 +245,7 @@ export default function OnboardingFlow() {
     }
 
     const handleSkip = () => {
-        ONBOARDING_STEPS.forEach(step => clearHighlight(step))
+        steps.forEach(step => clearHighlight(step))
         completeOnboarding()
     }
 
@@ -323,7 +331,7 @@ export default function OnboardingFlow() {
 
     if (!isActive) return null
 
-    const step = ONBOARDING_STEPS[currentStep]
+    const step = steps[currentStep]
 
     return (
         <>
@@ -362,7 +370,7 @@ export default function OnboardingFlow() {
                         )}
                         
                         <div className="flex gap-1.5">
-                            {ONBOARDING_STEPS.map((_, i) => (
+                            {steps.map((_, i) => (
                                 <div
                                     key={i}
                                     className={`w-2 h-2 rounded-full transition-all duration-300 ${
@@ -382,7 +390,7 @@ export default function OnboardingFlow() {
                                 hover:bg-primary/90 transition-all duration-300 text-sm font-medium
                                 hover:scale-105"
                         >
-                            {currentStep === ONBOARDING_STEPS.length - 1 ? 'Done!' : 'Next'}
+                            {currentStep === steps.length - 1 ? 'Done!' : 'Next'}
                         </button>
                     </div>
                 </div>

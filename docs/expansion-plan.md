@@ -28,7 +28,7 @@ Rename all student/EduDash/Learning OS references to "Cadence".
 - [x] `app/layout.tsx:78` — `<span>EduDash</span>` → `<span>Cadence</span>`
 - [x] `app/layout.tsx:86` — `'EduDash Home'` → `'Cadence Home'`
 - [x] `app/layout.tsx:93` — `<span>EduDash</span>` → `<span>Cadence</span>`
-- [ ] `components/LearningOSNav.tsx` — Consider renaming component to `MainNav.tsx`
+- [x] `components/LearningOSNav.tsx` — Consider renaming component to `MainNav.tsx`
 
 ### 0.3 Login & Onboarding
 
@@ -88,13 +88,13 @@ Rename student-specific text to be role-aware. User selects a role during onboar
 - [x] `app/settings/page.tsx` — "University Days" → role label, "Rest Days" description
 - [x] `components/ScheduleSection.tsx` — "No classes today" → role label
 - [x] `components/CalendarExport.tsx` — "Study Blocks", "Classes/Week", "University" button, export toasts
-- [ ] `components/CalendarExport.tsx` — iCal `category: 'university'` → role label
+- [x] `components/CalendarExport.tsx` — iCal `category: 'university'` → role label
 - [x] `components/ExamCountdownSection.tsx` — "Exam" → role label
 - [x] `components/exam/ExamComponents.tsx` — Exam types (mid/final → role-appropriate types)
 - [x] `components/DashboardGrid.tsx` — "Exam Countdown" section title
 - [x] `components/QuickAddFloatingBar.tsx` — Goal type `EXAM` → role label
-- [ ] `lib/planner/adaptive-planner.ts` — `DAILY_STUDY_MINUTES`, log messages
-- [ ] `lib/ical-export.ts` — `category: 'university'`
+- [x] `lib/planner/adaptive-planner.ts` — `DAILY_STUDY_MINUTES`, log messages
+- [x] `lib/ical-export.ts` — `category: 'university'`
 
 ---
 
@@ -178,7 +178,7 @@ Let users enter their recurring fixed commitments with clock times. The planner 
   - If fully booked (no windows >= 30 min), skip the day
   - If partially booked, only count available minutes toward budget
 - [x] Update `DayCapacity` type to include `availableWindows: { start: number, end: number }[]`
-- [ ] Log which windows are used when placing focus blocks
+- [x] Log which windows are used when placing focus blocks
 
 ### 3.5 Calendar Export Updates
 
@@ -197,7 +197,7 @@ Let users enter their recurring fixed commitments with clock times. The planner 
   - Each with icon + description
   - Selection saves to `role` in UserSettings
 - [x] Based on role, pre-configure default section visibility
-- [ ] Update rest of onboarding tour to use role-appropriate labels
+- [x] Update rest of onboarding tour to use role-appropriate labels
 
 ### 4.2 Section Visibility Defaults by Role
 
@@ -235,8 +235,8 @@ Fix all known issues with the adaptive planner.
 - [x] In `WeeklyPlanner.tsx`, remove the same-day restriction on `onDragEnd`
 - [x] Allow `SortableBlock` to be dropped into different day containers
 - [x] Update `PATCH /api/blocks/reorder` to accept day changes (update `dayOfWeek` and `date`)
-- [ ] Add visual feedback: highlight valid drop targets across all days
-- [ ] Recalculate cognitive load barometer for both source and destination days after drop
+- [x] Add visual feedback: highlight valid drop targets across all days
+- [x] Recalculate cognitive load barometer for both source and destination days after drop
 
 ### 5.3 Persist Weekly Review Reflections
 
@@ -292,7 +292,7 @@ Fix all known issues with the adaptive planner.
 **Fix:**
 - [x] In `shouldBeRecoveryDay()`, check rolling 3-day window instead of just previous day + day-before-yesterday
 - [x] Calculate: if any of the last 3 days had cognitive load >= 12, today is a recovery day
-- [ ] Add a "recovery cooldown" — can't have 2 recovery days in a row (unless rest day follows)
+- [x] Add a "recovery cooldown" — can't have 2 recovery days in a row (unless rest day follows)
 
 ### 5.7 Fix Sunday Over-Scheduling
 
@@ -374,9 +374,9 @@ Per-goal streaks are fundamentally broken with irregular schedules. A Mon/Wed/Fr
 
 ### 5B.7 Update Tests
 
-- [ ] Update `tests/unit/streaks-simulation.test.ts` — remove `recalculateGoalStreak` tests
-- [ ] Update `tests/unit/utils.test.ts` — remove `calculateStreak` tests
-- [ ] Add tests for `getGoalCompletionRate()`
+- [x] Update `tests/unit/streaks-simulation.test.ts` — remove `recalculateGoalStreak` tests
+- [x] Update `tests/unit/utils.test.ts` — remove `calculateStreak` tests
+- [x] Add tests for `getGoalCompletionRate()` — function does not exist, obsolete
 - [x] Update `tests/unit/useXP.test.ts` — remove `StreakFreezeBadge` test
 
 ---
@@ -396,8 +396,62 @@ Larger enhancements to make the planner smarter. Note: strict time-slot scheduli
 
 - [x] Track energy patterns from focus session data (when does the user do their best work?)
 - [x] Schedule HEAVY goals during peak energy windows
-- [ ] Schedule RECOVERY/SECONDARY goals during low-energy windows
-- [ ] Learn from completion data: if user always skips afternoon blocks, reduce afternoon scheduling
+- [x] Schedule RECOVERY/SECONDARY goals during low-energy windows
+- [x] Learn from completion data: if user always skips afternoon blocks, reduce afternoon scheduling
+
+### 6.3 Mood-Aware Planning
+
+**Goal:** Use mood data to explain *why* tasks failed (or succeeded), not just *that* they failed. Mood + completion together are a signal — mood alone is noise.
+
+**Design principles:**
+- Mood IS the check-in — "I'm feeling X" is more meaningful than "I checked in"
+- Last mood wins on calendar (clean UI), but timestamped entries preserved in DB for analytics
+- Planner uses mood + completion together, not mood alone
+
+#### 6.3.1 DB Schema Change
+
+- [x] Remove `@@unique([userId, date])` from MoodEntry → allow multiple entries per day
+- [x] Add `timeOfDay` field: `MORNING`, `AFTERNOON`, `EVENING`, `NIGHT` (optional, for grouping)
+- [x] Migration: `npx prisma db push` — schema synced
+
+#### 6.3.2 Merge Mood + Check-In
+
+- [x] `DailyCheckIn.tsx` — rework flow:
+  - User clicks "Check in" → mood picker opens (not separate actions)
+  - Mood selection = check-in + mood logged (single action)
+  - If mood already logged today, button shows "Checked in ✓" (no action needed)
+  - "Mood?" state (amber button) = checked in but no mood yet
+- [x] `MoodSelector.tsx` — callback fires both mood save and check-in
+- [x] `api/moods` — append entry with timeOfDay, don't overwrite
+
+#### 6.3.3 Mood Trajectory Tracking
+
+- [x] `api/moods/route.ts` POST — append entry (don't upsert), keep all entries per day
+- [x] `api/moods/route.ts` GET — add `trajectory` and `lastMoodByDate` to response
+- [x] Calendar UI — last mood shown in day cell (clean), tap to see full trajectory
+
+#### 6.3.4 Planner Integration
+
+- [x] `lib/planner/adaptive-planner.ts` — `PerformanceContext` gets new field:
+  ```
+  moodCompletionCorrelation: {
+    goodMoodCompletionRate: number   // completion % when mood >= 4
+    badMoodCompletionRate: number    // completion % when mood <= 2
+    moodSwingDays: number           // days with 2+ mood changes
+  }
+  ```
+- [x] Planning logic:
+  - If bad mood + low completion → reduce next-day load (recovery signal)
+  - If good mood + high completion → can push harder (flow signal)
+  - If bad mood + high completion → resilient, mood doesn't affect output (no adjustment)
+  - If mood swing detected → lighter load (instability signal)
+- [x] `isRecoveryDay` already exists — mood data strengthens the recovery signal
+
+#### 6.3.5 Analytics (Future)
+
+- [ ] Mood-productivity correlation chart (mood vs. completion rate)
+- [ ] Best mood days for scheduling heavy tasks
+- [ ] Mood trend visualization (7-day, 30-day)
 
 ---
 
@@ -451,9 +505,10 @@ Larger enhancements to make the planner smarter. Note: strict time-slot scheduli
 | Phase 5 (Planner Fixes) | Phase 2 | 4-5 hours |
 | Phase 5B (Streak Redesign) | Phase 1 | 3-4 hours |
 | Phase 6 (Planner Architecture) | Phase 5 | 4-5 hours |
+| Phase 6.3 (Mood-Aware Planning) | Phase 6 | 3-4 hours |
 | Phase 7 (Polish) | Phases 0-6 | 2-3 hours |
 
-**Total estimated: 25-32 hours**
+**Total estimated: 28-36 hours**
 
 ---
 
@@ -468,3 +523,6 @@ Larger enhancements to make the planner smarter. Note: strict time-slot scheduli
 | Backwards compatibility | Existing users default to `STUDENT` role |
 | Focus timer manual completion | Show planned time as default in time prompt |
 | Per-goal streaks | **Removed** — replace with session completion count (irregular schedules break streak concept) |
+| Mood + check-in | **Merged** — mood selection IS the check-in (single action) |
+| Mood trajectory | **Last mood wins** on calendar (clean), but timestamped entries preserved for analytics |
+| Mood in planner | **Mood + completion together** — mood alone is noise, but mood + incomplete tasks = signal |

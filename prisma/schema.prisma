@@ -331,14 +331,17 @@ model MoodEntry {
   // Optional energy level (1-5)
   energyLevel Int?
 
+  // Time of day for mood entry (allows multiple per day)
+  timeOfDay String? // "MORNING", "AFTERNOON", "EVENING", "NIGHT"
+
   // Date of the mood entry
   date DateTime @db.Date
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([userId, date])
   @@index([userId, date])
+  @@index([userId, createdAt])
 }
 
 model ActivityLog {

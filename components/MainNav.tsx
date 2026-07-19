@@ -9,7 +9,7 @@ const NAV_ITEMS = [
     { href: '/goals', label: 'Goals' },
 ]
 
-export default function LearningOSNav() {
+export default function MainNav() {
     const pathname = usePathname()
 
     return (

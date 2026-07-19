@@ -21,7 +21,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
     const [stats, setStats] = useState<ExportStats>({ studyBlocks: 0, scheduleItems: 0, focusSessions: 0 })
     const [lastSync, setLastSync] = useState<Date | null>(null)
     const fetchedOnceRef = useRef(false)
-    const { classes, class: className, study, schedule } = useRoleLabels()
+    const { classes, class: className, study, schedule, icalCategory } = useRoleLabels()
 
     const refreshData = async () => {
         // Prevent repeated calls
@@ -119,10 +119,10 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             }
 
             const blocksEvents = generateWeeklyBlocksICal(blocks)
-            const scheduleEvents = generateScheduleItemsICal(scheduleItems)
+            const scheduleEvents = generateScheduleItemsICal(scheduleItems, icalCategory)
             const allEvents: CalendarEvent[] = [...scheduleEvents, ...blocksEvents]
 
-            const icalContent = generateComprehensiveICal(blocks, scheduleItems)
+            const icalContent = generateComprehensiveICal(blocks, scheduleItems, icalCategory)
             const blob = new Blob([icalContent], { type: 'text/calendar' })
             const url = URL.createObjectURL(blob)
             const link = document.createElement('a')
@@ -182,7 +182,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             }
 
             if (data.success && data.data && data.data.length > 0) {
-                const events = generateScheduleItemsICal(data.data)
+                const events = generateScheduleItemsICal(data.data, icalCategory)
                 downloadICalFile(events, `${schedule.toLowerCase()}.ics`)
                 toast.success(`Exported ${data.data.length} ${className.toLowerCase()}s!`)
             } else {

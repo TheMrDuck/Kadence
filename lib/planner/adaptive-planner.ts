@@ -29,6 +29,12 @@ export interface PerformanceContext {
     weekdayCompletionRates?: Record<string, number | null> // Dynamic load calibration rates (null = no history)
     peakHours?: number[]                // Hours (0-23) when user is most productive
     lowHours?: number[]                 // Hours (0-23) when user is least productive
+    afternoonCompletionRate?: number    // 0-1, completion rate for afternoon blocks (12pm+)
+    moodCompletionCorrelation?: {       // Mood + completion correlation
+        goodMoodCompletionRate: number  // 0-1, completion rate when mood >= 4
+        badMoodCompletionRate: number   // 0-1, completion rate when mood <= 2
+        moodSwingDays: number           // Days with 2+ mood changes
+    }
 }
 
 /** Goal with computed scores */
@@ -80,6 +86,7 @@ export interface AdaptiveBlock {
     cognitiveLoad: number          // 1-10 scale
     order: number
     reasoning: string              // Why this was placed here
+    lowEnergySlot?: boolean        // True if this block should be placed during low-energy hours
 }
 
 /** Final generated week */
@@ -178,7 +185,7 @@ function studyTime(load: 'LIGHT' | 'MEDIUM' | 'HEAVY'): number {
  * Based on research: average person can do 2-6h of focused study per day.
  * These are TOTAL STUDY MINUTES (recovery time is added on top).
  */
-const DAILY_STUDY_MINUTES = {
+const DAILY_CAPACITY_MINUTES = {
     light: 120,    // 2 hours — gentle pace, good for recovery days
     normal: 240,   // 4 hours — sustainable for most people
     intense: 360,  // 6 hours — aggressive, only with high energy
@@ -561,6 +568,39 @@ function detectBurnoutAndAdjust(
         })
     }
 
+    // Factor 5: Mood-completion correlation
+    if (performance.moodCompletionCorrelation) {
+        const { goodMoodCompletionRate, badMoodCompletionRate, moodSwingDays } = performance.moodCompletionCorrelation
+
+        // Bad mood + low completion = recovery signal
+        if (badMoodCompletionRate < 0.4 && goodMoodCompletionRate > 0.6) {
+            burnoutRisk = burnoutRisk === 'high' ? 'high' : 'medium'
+            adjustments.push({
+                type: 'reduced_intensity',
+                reason: `Mood-completion correlation: Low completion (${Math.round(badMoodCompletionRate * 100)}%) during bad mood days — reducing intensity.`,
+                affectedGoals: []
+            })
+        }
+
+        // Good mood + high completion = flow signal (can push harder)
+        if (goodMoodCompletionRate > 0.85 && badMoodCompletionRate < 0.3) {
+            adjustments.push({
+                type: 'increased_challenge',
+                reason: `Mood-completion correlation: High completion (${Math.round(goodMoodCompletionRate * 100)}%) during good mood — can handle more.`,
+                affectedGoals: []
+            })
+        }
+
+        // Mood swings = instability signal
+        if (moodSwingDays >= 3) {
+            adjustments.push({
+                type: 'reduced_intensity',
+                reason: `Mood trajectory: ${moodSwingDays} days with mood swings — lighter load for stability.`,
+                affectedGoals: []
+            })
+        }
+    }
+
     return { burnoutRisk, adjustments }
 }
 
@@ -615,7 +655,7 @@ export function generateAdaptivePlan(
     if (burnoutRisk === 'high') intensity = 'light'
     else if (burnoutRisk === 'medium' && intensity === 'intense') intensity = 'normal'
 
-    const dailyStudyMinutes = DAILY_STUDY_MINUTES[intensity]
+    const dailyStudyMinutes = DAILY_CAPACITY_MINUTES[intensity]
 
     // Energy-aware adjustment: boost budget on peak hours days, reduce on low hours days
     const hasPeakHours = performance.peakHours && performance.peakHours.length > 0
@@ -625,6 +665,16 @@ export function generateAdaptivePlan(
     // Peak hours mean they can handle slightly more cognitive load
     const energyBoost = hasPeakHours ? 1.1 : 1.0  // 10% boost if we know their peak times
     const adjustedDailyStudyMinutes = Math.round(dailyStudyMinutes * energyBoost)
+
+    // If afternoon completion is low, flag secondary blocks for low-energy slots
+    const lowAfternoonCompletion = performance.afternoonCompletionRate != null && performance.afternoonCompletionRate < 0.5
+    if (lowAfternoonCompletion) {
+        adjustments.push({
+            type: 'reduced_intensity',
+            reason: `Afternoon completion rate is ${Math.round((performance.afternoonCompletionRate || 0) * 100)}% — routing secondary tasks to low-energy windows.`,
+            affectedGoals: []
+        })
+    }
 
     // 4. Pre-compute schedule load per day from classes
     const scheduleItems = userPreferences.scheduleItems || []
@@ -698,6 +748,7 @@ export function generateAdaptivePlan(
 
     // Get previous day load for balancing
     let previousDayLoad = 0
+    let previousDayWasRecovery = false
 
     for (const dayOfWeek of DAYS_OF_WEEK) {
         const isRestDay = restDays.includes(dayOfWeek)
@@ -734,7 +785,7 @@ export function generateAdaptivePlan(
         }
 
         // Determine if this should be a recovery day
-        const isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads)
+        const isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads, previousDayWasRecovery)
 
         if (isRestDay || isRecoveryDay) {
             // Even on recovery/rest days, preserve pre-placed STATIC goals
@@ -754,6 +805,7 @@ export function generateAdaptivePlan(
             })
             dayLoads[dayOfWeek] = isRestDay ? 0 : staticTotal
             previousDayLoad = isRestDay ? 0 : staticTotal
+            previousDayWasRecovery = true
             continue
         }
 
@@ -763,6 +815,19 @@ export function generateAdaptivePlan(
         let dayStudyUsed = staticStudyByDay.get(dayOfWeek) || 0
         let dayTimeUsed = staticTimeByDay.get(dayOfWeek) || 0
         let order = preplacedBlocks.length
+
+        // Log available windows for this day
+        const dayWindows = scheduleLoadByDay[dayOfWeek]?.availableWindows || []
+        if (dayWindows.length > 0) {
+            const windowDesc = dayWindows.map(w => {
+                const startH = Math.floor(w.start / 60)
+                const startM = w.start % 60
+                const endH = Math.floor(w.end / 60)
+                const endM = w.end % 60
+                return `${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')}-${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`
+            }).join(', ')
+            console.debug(`[Planner] ${dayOfWeek} available windows: ${windowDesc} (${dayStudyBudget}min budget)`)
+        }
 
         // Get available DYNAMIC goals for this day (static goals already placed above)
         let availableGoals = dynamicGoals.filter(sg => {
@@ -790,6 +855,7 @@ export function generateAdaptivePlan(
                 if (availableGoals.length === 0) {
                     // No lighter goals available, skip this day
                     previousDayLoad = dayTimeUsed
+                    previousDayWasRecovery = false
                     continue
                 }
             }
@@ -817,6 +883,9 @@ export function generateAdaptivePlan(
         }
 
         // SECONDARY BLOCKS: Fill remaining time with lighter tasks
+        // Mark secondary/recovery blocks as low-energy suitable when lowHours are known
+        const hasLowHours = performance.lowHours && performance.lowHours.length > 0
+        const lowAfternoonCompletion = performance.afternoonCompletionRate != null && performance.afternoonCompletionRate < 0.5
         for (let i = 1; i < availableGoals.length && i < 5; i++) {
             const sg = availableGoals[i]
             const sgType = sg.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
@@ -826,13 +895,17 @@ export function generateAdaptivePlan(
             if (dayStudyUsed + sgStudy > dayStudyBudget) break
 
             const reasoning = generateBlockReasoning(sg, dayOfWeek, scheduledGoals, 'secondary')
+            // Flag for low-energy slot if: user has known low hours, OR afternoon completion is poor
+            const isLowEnergyCandidate = (hasLowHours && (sg.cognitiveLoadScore <= 3 || sg.goal.type === 'SATELLITE'))
+                || lowAfternoonCompletion
             dayBlocks.push({
                 goal: sg.goal,
                 blockType: 'SECONDARY',
                 plannedMinutes: sgStudy,
                 cognitiveLoad: sg.cognitiveLoadScore,
                 order: order++,
-                reasoning
+                reasoning,
+                lowEnergySlot: isLowEnergyCandidate || undefined
             })
             dayStudyUsed += sgStudy
             dayTimeUsed += sgTotal
@@ -857,6 +930,7 @@ export function generateAdaptivePlan(
 
         dayLoads[dayOfWeek] = dayTimeUsed
         previousDayLoad = dayTimeUsed
+        previousDayWasRecovery = false
     }
 
     // 5. Calculate metrics
@@ -979,11 +1053,15 @@ function getMaxScheduledTimes(
 function shouldBeRecoveryDay(
     dayOfWeek: string,
     previousDayLoad: number,
-    allDayLoads: Record<string, number>
+    allDayLoads: Record<string, number>,
+    previousDayWasRecovery: boolean = false
 ): boolean {
     // After heavy days, suggest recovery (rolling 3-day window)
     const dayIndex = DAYS_OF_WEEK.indexOf(dayOfWeek)
     
+    // Cooldown: can't have 2 recovery days in a row (unless rest day follows)
+    if (previousDayWasRecovery) return false
+
     // Check if any of the last 3 days had cognitive load >= 12
     for (let i = 1; i <= 3; i++) {
         const checkIndex = dayIndex - i
@@ -1138,7 +1216,7 @@ function generateStructuredExplanation(
     performance: PerformanceContext
 ): PlanExplanation {
     // Time budget
-    const dailyHours = DAILY_STUDY_MINUTES[finalIntensity] / 60
+    const dailyHours = DAILY_CAPACITY_MINUTES[finalIntensity] / 60
     const weeklyHours = dailyHours * 7
     const intensityShifted = userTimeAvailable !== finalIntensity
     const timeBudgetDesc = intensityShifted

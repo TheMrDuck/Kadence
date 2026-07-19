@@ -13,6 +13,7 @@ export interface RoleLabels {
   semester: string    // "Semester" / "Quarter" / "Sprint" / "Season"
   professor: string   // "Professor" / "Manager" / "Client" / "Mentor"
   classmates: string  // "Classmates" / "Colleagues" / "Collaborators" / "Fellows"
+  icalCategory: string // iCal category for calendar exports
 }
 
 const ROLE_LABELS: Record<UserRole, RoleLabels> = {
@@ -29,6 +30,7 @@ const ROLE_LABELS: Record<UserRole, RoleLabels> = {
     semester: 'Semester',
     professor: 'Professor',
     classmates: 'Classmates',
+    icalCategory: 'study',
   },
   PROFESSIONAL: {
     goal: 'Project',
@@ -43,6 +45,7 @@ const ROLE_LABELS: Record<UserRole, RoleLabels> = {
     semester: 'Quarter',
     professor: 'Manager',
     classmates: 'Colleagues',
+    icalCategory: 'work',
   },
   FREELANCER: {
     goal: 'Client Work',
@@ -57,6 +60,7 @@ const ROLE_LABELS: Record<UserRole, RoleLabels> = {
     semester: 'Sprint',
     professor: 'Client',
     classmates: 'Collaborators',
+    icalCategory: 'focus',
   },
   HOBBYIST: {
     goal: 'Passion Project',
@@ -71,6 +75,7 @@ const ROLE_LABELS: Record<UserRole, RoleLabels> = {
     semester: 'Season',
     professor: 'Mentor',
     classmates: 'Fellows',
+    icalCategory: 'practice',
   },
 }
 

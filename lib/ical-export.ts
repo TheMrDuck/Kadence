@@ -8,7 +8,7 @@ export interface CalendarEvent {
     end: Date
     location?: string
     color?: string
-    category?: 'study' | 'university' | 'focus'
+    category?: string
 }
 
 function formatICalDate(date: Date): string {
@@ -87,7 +87,7 @@ export function generateComprehensiveICal(
         endTime: string
         type?: string
     }>,
-    category: 'study' | 'university' | 'focus' = 'university'
+    category: string = 'study'
 ): string {
     const events: CalendarEvent[] = []
 
@@ -205,7 +205,7 @@ export function generateScheduleItemsICal(
         endTime: string
         type?: string
     }>,
-    category: 'study' | 'university' | 'focus' = 'university'
+    category: string = 'study'
 ): CalendarEvent[] {
     const events: CalendarEvent[] = []
     const dayMap: Record<string, number> = {

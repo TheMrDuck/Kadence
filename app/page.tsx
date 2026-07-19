@@ -12,7 +12,7 @@ import ScheduleSection from '@/components/ScheduleSection'
 import PrayerTimesSection from '@/components/PrayerTimesSection'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
 import TodoListSection from '@/components/TodoListSection'
-import LearningOSNav from '@/components/LearningOSNav'
+import MainNav from '@/components/MainNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
 import VelocityInsights from '@/components/planner/VelocityInsights'
 import RescheduleSuggestions from '@/components/planner/RescheduleSuggestions'
@@ -114,7 +114,7 @@ export default async function Home() {
 
                 {/* Navigation */}
                 <div data-onboarding="nav">
-                    <LearningOSNav />
+                    <MainNav />
                 </div>
 
                 {/* Today's Focus */}

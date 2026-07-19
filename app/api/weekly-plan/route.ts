@@ -205,6 +205,81 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
         }
     }
 
+    // Mood-completion correlation analysis
+    const moodWindowStart = new Date()
+    moodWindowStart.setDate(moodWindowStart.getDate() - 28)
+
+    const moodEntries = await prisma.moodEntry.findMany({
+        where: {
+            userId,
+            createdAt: { gte: moodWindowStart },
+        },
+        orderBy: { createdAt: 'asc' },
+    })
+
+    if (moodEntries.length >= 3) {
+        // Group mood entries by date
+        const moodByDate: Record<string, number[]> = {}
+        for (const entry of moodEntries) {
+            const dateKey = entry.date.toISOString().split('T')[0]
+            if (!moodByDate[dateKey]) moodByDate[dateKey] = []
+            moodByDate[dateKey].push(entry.mood)
+        }
+
+        // Compute mood swing days (2+ mood changes in a day)
+        let moodSwingDays = 0
+        for (const moods of Object.values(moodByDate)) {
+            if (moods.length >= 2) {
+                const uniqueMoods = new Set(moods)
+                if (uniqueMoods.size >= 2) moodSwingDays++
+            }
+        }
+
+        // Correlate mood with focus session completion
+        const goodMoodDays = Object.entries(moodByDate)
+            .filter(([, moods]) => moods[moods.length - 1] >= 4)
+            .map(([date]) => date)
+        const badMoodDays = Object.entries(moodByDate)
+            .filter(([, moods]) => moods[moods.length - 1] <= 2)
+            .map(([date]) => date)
+
+        // Get focus sessions for those days
+        const allSessions = await prisma.focusSession.findMany({
+            where: {
+                userId,
+                completed: true,
+                startTime: { gte: moodWindowStart },
+            },
+            select: { startTime: true, completed: true },
+        })
+
+        const sessionsByDate: Record<string, number> = {}
+        const completedByDate: Record<string, number> = {}
+        for (const session of allSessions) {
+            const dateKey = new Date(session.startTime).toISOString().split('T')[0]
+            sessionsByDate[dateKey] = (sessionsByDate[dateKey] || 0) + 1
+            if (session.completed) {
+                completedByDate[dateKey] = (completedByDate[dateKey] || 0) + 1
+            }
+        }
+
+        const computeRate = (dates: string[]) => {
+            let total = 0
+            let completed = 0
+            for (const d of dates) {
+                total += sessionsByDate[d] || 0
+                completed += completedByDate[d] || 0
+            }
+            return total > 0 ? completed / total : 0.75
+        }
+
+        context.moodCompletionCorrelation = {
+            goodMoodCompletionRate: computeRate(goodMoodDays),
+            badMoodCompletionRate: computeRate(badMoodDays),
+            moodSwingDays,
+        }
+    }
+
     return context
 }
 

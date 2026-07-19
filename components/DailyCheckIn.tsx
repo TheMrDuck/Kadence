@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
+import MoodTrajectoryModal from './MoodTrajectoryModal'
 import { Check, Flame, Sparkles } from 'lucide-react'
 import Portal from './Portal'
 
@@ -18,6 +19,7 @@ export default function DailyCheckIn() {
     const [showReward, setShowReward] = useState(false)
     const [showMoodSelector, setShowMoodSelector] = useState(false)
     const [todayMood, setTodayMood] = useState<number | null>(null)
+    const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
     const fetchedRef = useRef(false)
 
@@ -89,10 +91,7 @@ export default function DailyCheckIn() {
         setStreak(currentStreak)
     }
 
-    const handleCheckIn = async () => {
-        if (todayChecked) return
-
-        const todayDateStr = getDateString(new Date())
+    const recordCheckIn = async (todayDateStr: string) => {
         const newCheckIns = [...checkIns]
         const existingIndex = newCheckIns.findIndex(c => c.date === todayDateStr)
         
@@ -114,17 +113,45 @@ export default function DailyCheckIn() {
         }
 
         setStreak(streak + 1)
-        setShowReward(true)
+    }
 
-        confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
+    const handleCheckIn = async () => {
+        if (todayChecked && todayMood !== null) return
 
-        const lastCelebration = localStorage.getItem('lastCheckInCelebration')
-        if (!lastCelebration || lastCelebration !== todayDateStr) {
-            localStorage.setItem('lastCheckInCelebration', todayDateStr)
-            setTimeout(() => {
-                confetti({ particleCount: 80, spread: 100, origin: { y: 0.6 } })
-            }, 500)
+        const todayDateStr = getDateString(new Date())
+
+        // If not checked in yet, record check-in
+        if (!todayChecked) {
+            await recordCheckIn(todayDateStr)
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
+
+            const lastCelebration = localStorage.getItem('lastCheckInCelebration')
+            if (!lastCelebration || lastCelebration !== todayDateStr) {
+                localStorage.setItem('lastCheckInCelebration', todayDateStr)
+                setTimeout(() => {
+                    confetti({ particleCount: 80, spread: 100, origin: { y: 0.6 } })
+                }, 500)
+            }
         }
+
+        // If no mood yet, show mood selector
+        if (!todayMood) {
+            setShowMoodSelector(true)
+        }
+    }
+
+    const handleMoodSelected = async (mood: number) => {
+        setTodayMood(mood)
+        setShowMoodSelector(false)
+
+        // If not checked in yet, also record check-in with mood
+        if (!todayChecked) {
+            const todayDateStr = getDateString(new Date())
+            await recordCheckIn(todayDateStr)
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
+        }
+
+        setShowReward(true)
     }
 
     const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -138,6 +165,8 @@ export default function DailyCheckIn() {
             isToday: i === 6,
         }
     })
+
+    const isComplete = todayChecked && todayMood !== null
 
     return (
         <>
@@ -154,35 +183,41 @@ export default function DailyCheckIn() {
                     </div>
                     <button
                         onClick={handleCheckIn}
-                        disabled={todayChecked}
+                        disabled={isComplete}
                         className={`touch-target-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                            todayChecked
+                            isComplete
                                 ? 'bg-primary/10 text-primary border border-primary/20'
-                                : 'bg-primary text-primary-foreground hover:bg-primary/90 border border-primary'
+                                : todayChecked && !todayMood
+                                    ? 'bg-amber-500/10 text-amber-600 border border-amber-500/30 animate-pulse'
+                                    : 'bg-primary text-primary-foreground hover:bg-primary/90 border border-primary'
                         }`}
-                        aria-label={todayChecked ? 'Checked in today' : 'Check in for today'}
+                        aria-label={isComplete ? 'Checked in today' : todayChecked ? 'Log mood to complete check-in' : 'Check in with mood'}
                     >
-                        {todayChecked ? (
+                        {isComplete ? (
                             <><Check size={14} /> Checked in</>
+                        ) : todayChecked ? (
+                            <><Check size={14} /> Mood?</>
                         ) : 'Check in'}
                     </button>
                 </div>
 
                 <div className="grid grid-cols-7 gap-1.5 mb-4">
                     {last7Days.map((day) => (
-                        <div
+                        <button
                             key={day.date}
-                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] transition-all
+                            onClick={() => setSelectedDate(day.date)}
+                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] transition-all cursor-pointer hover:scale-105 active:scale-95
                                 ${day.checked
-                                    ? 'bg-primary/15 text-primary border border-primary/20'
+                                    ? 'bg-primary/15 text-primary border border-primary/20 hover:bg-primary/25'
                                     : day.isToday
-                                        ? 'bg-primary/5 border border-primary/30 text-primary/70'
-                                        : 'bg-muted/20 text-muted-foreground/40 border border-border/30'
+                                        ? 'bg-primary/5 border border-primary/30 text-primary/70 hover:bg-primary/10'
+                                        : 'bg-muted/20 text-muted-foreground/40 border border-border/30 hover:bg-muted/30'
                                 }`}
+                            aria-label={`${day.dayName} ${day.dayNum} — tap to see mood trajectory`}
                         >
                             <span className="text-[8px] leading-none opacity-60">{day.dayName.charAt(0)}</span>
                             <span className="font-medium leading-none mt-0.5 tabular-mono">{day.dayNum}</span>
-                        </div>
+                        </button>
                     ))}
                 </div>
 
@@ -201,10 +236,7 @@ export default function DailyCheckIn() {
                             {showMoodSelector && (
                                 <div id="mood-selector" className="mt-3 animate-fade-in">
                                     <MoodSelector
-                                        onMoodSelected={(mood) => {
-                                            setTodayMood(mood)
-                                            setShowMoodSelector(false)
-                                        }}
+                                        onMoodSelected={handleMoodSelected}
                                     />
                                 </div>
                             )}
@@ -257,6 +289,13 @@ export default function DailyCheckIn() {
                         </div>
                     </div>
                 </Portal>
+            )}
+
+            {selectedDate && (
+                <MoodTrajectoryModal
+                    date={selectedDate}
+                    onClose={() => setSelectedDate(null)}
+                />
             )}
         </>
     )

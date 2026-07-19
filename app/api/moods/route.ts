@@ -5,6 +5,14 @@ import { requireAuth } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
+function getTimeOfDay(): string {
+    const hour = new Date().getHours()
+    if (hour < 12) return 'MORNING'
+    if (hour < 17) return 'AFTERNOON'
+    if (hour < 21) return 'EVENING'
+    return 'NIGHT'
+}
+
 export async function GET(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
@@ -21,9 +29,25 @@ export async function GET(request: NextRequest) {
                 },
             },
             orderBy: {
-                date: 'desc',
+                createdAt: 'desc',
             },
         })
+
+        // Group by date for trajectory view
+        const trajectoryByDate: Record<string, typeof moodEntries> = {}
+        for (const entry of moodEntries) {
+            const dateKey = entry.date.toISOString().split('T')[0]
+            if (!trajectoryByDate[dateKey]) trajectoryByDate[dateKey] = []
+            trajectoryByDate[dateKey].push(entry)
+        }
+
+        // Last mood per day (for calendar display)
+        const lastMoodByDate: Record<number, number> = {}
+        for (const entry of moodEntries) {
+            const dateKey = entry.date.toISOString().split('T')[0]
+            const dateMs = new Date(dateKey).getTime()
+            if (!lastMoodByDate[dateMs]) lastMoodByDate[dateMs] = entry.mood
+        }
 
         const avgMood = moodEntries.length > 0
             ? moodEntries.reduce((sum, entry) => sum + entry.mood, 0) / moodEntries.length
@@ -41,6 +65,8 @@ export async function GET(request: NextRequest) {
             success: true,
             data: {
                 entries: moodEntries,
+                trajectory: trajectoryByDate,
+                lastMoodByDate,
                 averageMood: Math.round(avgMood * 10) / 10,
                 totalEntries: moodEntries.length,
                 distribution: moodDistribution,
@@ -52,6 +78,8 @@ export async function GET(request: NextRequest) {
             success: true,
             data: {
                 entries: [],
+                trajectory: {},
+                lastMoodByDate: {},
                 averageMood: 0,
                 totalEntries: 0,
                 distribution: { great: 0, good: 0, okay: 0, bad: 0, terrible: 0 },
@@ -77,24 +105,16 @@ export async function POST(request: NextRequest) {
         }
 
         const moodDate = date ? startOfDay(new Date(date)) : startOfDay(new Date())
+        const timeOfDay = getTimeOfDay()
 
-        const moodEntry = await prisma.moodEntry.upsert({
-            where: {
-                userId_date: {
-                    userId,
-                    date: moodDate,
-                },
-            },
-            update: {
-                mood,
-                note: note || null,
-                energyLevel: energyLevel || null,
-            },
-            create: {
+        // Append new entry (don't overwrite) — allows mood trajectory tracking
+        const moodEntry = await prisma.moodEntry.create({
+            data: {
                 userId,
                 mood,
                 note: note || null,
                 energyLevel: energyLevel || null,
+                timeOfDay,
                 date: moodDate,
             },
         })
@@ -117,14 +137,21 @@ export async function DELETE(request: NextRequest) {
         const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
         const date = searchParams.get('date')
+        const entryId = searchParams.get('id')
 
-        if (date) {
+        if (entryId) {
+            // Delete single entry
             await prisma.moodEntry.delete({
                 where: {
-                    userId_date: {
-                        userId,
-                        date: startOfDay(new Date(date)),
-                    },
+                    id: entryId,
+                },
+            })
+        } else if (date) {
+            // Delete all entries for a date
+            await prisma.moodEntry.deleteMany({
+                where: {
+                    userId,
+                    date: startOfDay(new Date(date)),
                 },
             })
         } else {
