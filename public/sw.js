@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cadence-v3';
+const CACHE_NAME = 'cadence-v4';
 const STATIC_ASSETS = [
     '/manifest.json',
     '/icon-192.png',
@@ -52,13 +52,22 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Navigation requests: always network, offline fallback to cache
+    // Navigation requests: network-first with retry, then cache fallback
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request, { redirect: 'follow' })
-                .catch(() => {
-                    return caches.match(request).then((response) => {
-                        if (response) return response;
+            fetch(request, { redirect: 'follow' }).catch(() => {
+                // Retry once after 1.5s (handles WiFi reconnect after sleep)
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        fetch(request, { redirect: 'follow' })
+                            .then(resolve)
+                            .catch(() => resolve(null))
+                    }, 1500)
+                }).then((response) => {
+                    if (response && response.ok) return response;
+                    // Fall back to cached page
+                    return caches.match(request).then((cached) => {
+                        if (cached) return cached;
                         return caches.match('/').then((cachedRoot) => {
                             if (cachedRoot) return cachedRoot;
                             return new Response(
@@ -68,6 +77,7 @@ self.addEventListener('fetch', (event) => {
                         });
                     });
                 })
+            })
         );
         return;
     }
