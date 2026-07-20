@@ -419,6 +419,20 @@ export async function POST(request: NextRequest) {
         })
 
         if (!bufferGoal) {
+            // Fallback: find by name (handles pre-isBuffer orphan goals)
+            bufferGoal = await prisma.goal.findFirst({
+                where: { userId, name: 'Buffer & Margin Scrap' }
+            })
+            // Mark it as buffer if found without the flag
+            if (bufferGoal && !bufferGoal.isBuffer) {
+                bufferGoal = await prisma.goal.update({
+                    where: { id: bufferGoal.id },
+                    data: { isBuffer: true }
+                })
+            }
+        }
+
+        if (!bufferGoal) {
             bufferGoal = await prisma.goal.create({
                 data: {
                     userId,
