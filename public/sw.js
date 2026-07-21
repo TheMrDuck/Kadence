@@ -30,9 +30,15 @@ self.addEventListener('activate', (event) => {
 });
 
 async function fetchWithRetry(request, maxRetries, delays) {
+    const isSameOrigin = request.url.startsWith(self.location.origin)
+    const fetchOptions = { redirect: 'follow' }
+    if (isSameOrigin) {
+        fetchOptions.credentials = 'include'
+        fetchOptions.signal = AbortSignal.timeout(5000)
+    }
     for (let i = 0; i <= maxRetries; i++) {
         try {
-            const response = await fetch(request, { redirect: 'follow', credentials: 'include', signal: AbortSignal.timeout(5000) });
+            const response = await fetch(request, fetchOptions);
             if (response.ok) return response;
         } catch (e) {
             if (i < maxRetries) {
@@ -81,8 +87,12 @@ self.addEventListener('fetch', (event) => {
 
     // API requests: network only, offline fallback
     if (request.url.includes('/api/')) {
+        const apiOpts = { redirect: 'follow' }
+        if (request.url.startsWith(self.location.origin)) {
+            apiOpts.credentials = 'include'
+        }
         event.respondWith(
-            fetch(request, { redirect: 'follow', credentials: 'include' }).catch(() => {
+            fetch(request, apiOpts).catch(() => {
                 return new Response(
                     JSON.stringify({ success: false, error: 'Offline' }),
                     { headers: { 'Content-Type': 'application/json' } }
@@ -110,7 +120,11 @@ self.addEventListener('fetch', (event) => {
             if (response) {
                 return response;
             }
-            return fetch(request, { redirect: 'follow', credentials: 'include' }).then((response) => {
+            const assetOpts = { redirect: 'follow' }
+            if (request.url.startsWith(self.location.origin)) {
+                assetOpts.credentials = 'include'
+            }
+            return fetch(request, assetOpts).then((response) => {
                 if (response.status === 200) {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {

@@ -300,6 +300,8 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             if (!response.ok) {
                 await fetchBlocks()
                 toast.error('Failed to skip block')
+            } else {
+                toast.success('Block skipped')
             }
         } catch (error) {
             console.error('Error skipping block:', error)
@@ -373,7 +375,8 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                             className={`flex-1 min-w-0 ${hasSubGoals ? 'cursor-pointer' : ''}`}
                                             onClick={() => hasSubGoals && toggleExpand(block.id)}
                                         >
-                                            <p className={`font-medium text-sm truncate ${block.isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
+                                            <p className={`font-medium text-sm truncate ${block.isCompleted ? 'line-through text-muted-foreground' : block.isSkipped ? 'text-muted-foreground/50 italic' : 'text-foreground'}`}>
+                                                {block.isSkipped && <span className="mr-1 text-amber-400/60 text-xs">⏭ Skipped:</span>}
                                                 {hasSubGoals && (
                                                     <span className="mr-1 text-muted-foreground/50 text-xs">
                                                         {isExpanded ? '▾' : '▸'}
