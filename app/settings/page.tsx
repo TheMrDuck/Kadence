@@ -305,9 +305,9 @@ export default function SettingsPage() {
         }
     }
 
-    const toggleDay = (list: string[], setList: (v: string[]) => void, day: string) => {
+    const toggleDay = (list: string[], setList: (v: string[]) => void, day: string, minCount: number = 1) => {
         if (list.includes(day)) {
-            if (list.length > 1) {
+            if (list.length > minCount) {
                 setList(list.filter(d => d !== day))
             }
         } else {
@@ -315,7 +315,7 @@ export default function SettingsPage() {
         }
     }
 
-    const DaySelector = ({ label, description, days, setDays }: { label: string; description: string; days: string[]; setDays: (v: string[]) => void }) => (
+    const DaySelector = ({ label, description, days, setDays, minCount = 1 }: { label: string; description: string; days: string[]; setDays: (v: string[]) => void; minCount?: number }) => (
         <div>
             <label className="block text-sm font-medium mb-2">{label}</label>
             <p className="text-xs text-muted-foreground mb-3">{description}</p>
@@ -323,7 +323,7 @@ export default function SettingsPage() {
                 {DAYS_OF_WEEK.map(day => (
                     <button
                         key={day}
-                        onClick={() => toggleDay(days, setDays, day)}
+                        onClick={() => toggleDay(days, setDays, day, minCount)}
                         className={`min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-medium transition ${
                             days.includes(day)
                                 ? 'bg-primary text-primary-foreground'
@@ -502,6 +502,7 @@ export default function SettingsPage() {
                                     description={`Days when no ${study.toLowerCase()} goals are scheduled.`}
                                     days={restDays}
                                     setDays={setRestDays}
+                                    minCount={0}
                                 />
                             </div>
 

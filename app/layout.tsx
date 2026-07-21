@@ -15,6 +15,7 @@ import { OfflineIndicator } from '@/hooks/useOfflineQueue'
 import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 
 // Body font — humanist sans
 const dmSans = DM_Sans({
@@ -112,6 +113,7 @@ export default function RootLayout({
                     <OnboardingFlow />
                     <ThemeInitializer />
                     <ServiceWorkerRegistration />
+                    <SpeedInsights />
                     <Toaster />
                     {/* Dynamic 'The Living Journal' hand-drawn sketch filters */}
                     <svg className="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }}>
