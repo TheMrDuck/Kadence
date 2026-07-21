@@ -469,12 +469,13 @@ export async function POST(request: NextRequest) {
         // Build performance context from last week
         const performance = await buildPerformanceContext(userId)
 
-        // Get user settings for rest days
+        // Get user settings for rest days and active days
         const settings = await prisma.userSettings.findUnique({
             where: { userId },
-            select: { restDays: true },
+            select: { restDays: true, activeDays: true },
         })
         const restDays = settings?.restDays || ['Friday']
+        const activeDays = settings?.activeDays || []
 
         // Fetch schedule items for planner awareness (classes reduce available time)
         const rawSchedule = await prisma.scheduleItem.findMany({
@@ -513,6 +514,7 @@ export async function POST(request: NextRequest) {
             timeAvailable,
             energy,
             restDays,
+            activeDays,
             scheduleItems,
             exams,
         })

@@ -128,12 +128,33 @@ export async function PATCH(request: NextRequest) {
             },
         })
 
-        // Increment goal session count
+        // Increment goal session count and totalMinutes
         if (block.goalId) {
-            await prisma.goal.update({
-                where: { id: block.goalId },
-                data: { totalSessionsCompleted: { increment: 1 } },
-            })
+            const goalMinutes = actualMinutes ?? block.plannedMinutes
+            const goal = await prisma.goal.findUnique({ where: { id: block.goalId } })
+            if (goal) {
+                const newTotalMinutes = (goal.totalMinutes || 0) + goalMinutes
+                let progressValue = goal.progressValue
+                if (goal.targetValue && goal.targetValue > 0) {
+                    progressValue = Math.min((newTotalMinutes / goal.targetValue) * 100, 100)
+                } else if (goal.estimatedMinutes && goal.estimatedMinutes > 0) {
+                    progressValue = Math.min((newTotalMinutes / goal.estimatedMinutes) * 100, 100)
+                }
+
+                const updateData: Record<string, unknown> = {
+                    totalSessionsCompleted: { increment: 1 },
+                    totalMinutes: newTotalMinutes,
+                    progressValue,
+                }
+                if (progressValue >= 100 && goal.status === 'ACTIVE') {
+                    updateData.status = 'COMPLETED'
+                }
+                if (goal.estimatedMinutes > 0 && newTotalMinutes > goal.estimatedMinutes * 1.2 && goal.status === 'ACTIVE') {
+                    updateData.isUnderestimated = true
+                }
+
+                await prisma.goal.update({ where: { id: block.goalId }, data: updateData })
+            }
         }
 
         // Update weekly plan actual hours

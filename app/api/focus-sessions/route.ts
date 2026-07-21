@@ -157,6 +157,9 @@ export async function POST(request: NextRequest) {
                 if (goal.targetValue && goal.targetValue > 0) {
                     const newProgress = Math.min((newTotalMinutes / goal.targetValue) * 100, 100)
                     progressValue = newProgress
+                } else if (goal.estimatedMinutes && goal.estimatedMinutes > 0) {
+                    const newProgress = Math.min((newTotalMinutes / goal.estimatedMinutes) * 100, 100)
+                    progressValue = newProgress
                 }
 
                 const updateData: Record<string, unknown> = {

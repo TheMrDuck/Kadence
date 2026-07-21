@@ -618,6 +618,7 @@ export function generateAdaptivePlan(
         timeAvailable: 'light' | 'normal' | 'intense'
         energy: 'low' | 'normal' | 'high'
         restDays?: string[]
+        activeDays?: string[]
         scheduleItems?: ScheduleItemInput[]
         exams?: ExamInput[]
     }
@@ -683,6 +684,7 @@ export function generateAdaptivePlan(
     // 5. Generate daily plans
     const days: AdaptiveDay[] = []
     const restDays = userPreferences.restDays || ['Sunday']
+    const activeDays = userPreferences.activeDays || []
 
     // Track what's been scheduled to avoid duplicates
     const scheduledGoals = new Map<string, number>() // goalId -> times scheduled
@@ -772,6 +774,10 @@ export function generateAdaptivePlan(
                     affectedGoals: []
                 })
             }
+        } else if (activeDays.includes(dayOfWeek)) {
+            // Active day without explicit schedule items — still busier than usual
+            const activeDayReduction = 30
+            dayStudyBudget = Math.max(30, dayStudyBudget - activeDayReduction)
         }
 
         if (isFailingWeekday) {
