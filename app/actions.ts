@@ -103,7 +103,6 @@ export async function maintainStreaks(userId: string) {
             }
         }
 
-        revalidatePath('/')
         return { success: true, updates: false }
     } catch (error) {
         console.error('Error maintaining streaks:', error)
