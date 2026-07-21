@@ -305,24 +305,32 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         setSessions(newSessions)
         localStorage.setItem('focusSessions', JSON.stringify(newSessions))
 
-            // Then persist to database
-        try {
-            const response = await fetch('/api/focus-sessions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    duration: elapsedMinutes,
-                    goalId: selectedGoalId,
-                    goalName: selectedGoal?.name,
-                    dailyBlockId: selectedBlockId || null,
-                    completed: true,
-                }),
-            })
-
-            toast.success(`⏱️ ${elapsedMinutes} min session saved!`)
-        } catch (error) {
-            console.error('Failed to save session to DB:', error)
-            // Session is still saved locally
+            // Then persist to database with retry
+        const sessionBody = {
+            duration: elapsedMinutes,
+            goalId: selectedGoalId,
+            goalName: selectedGoal?.name,
+            dailyBlockId: selectedBlockId || null,
+            completed: true,
+        }
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                const response = await fetch('/api/focus-sessions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(sessionBody),
+                })
+                if (response.ok) {
+                    toast.success(`⏱️ ${elapsedMinutes} min session saved!`)
+                    break
+                }
+            } catch (error) {
+                if (attempt === 3) {
+                    console.error('Failed to save session to DB after 3 retries:', error)
+                } else {
+                    await new Promise(r => setTimeout(r, 1000 * attempt))
+                }
+            }
         }
     }, [sessionStartTime, goals, selectedGoalId, workDuration, timeLeft, sessions])
 
