@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
 import MoodTrajectoryModal from './MoodTrajectoryModal'
-import { Check, Flame, Sparkles } from 'lucide-react'
+import { Flame, Sparkles } from 'lucide-react'
 import Portal from './Portal'
 
 interface CheckInDay {
@@ -17,7 +17,6 @@ export default function DailyCheckIn() {
     const [todayChecked, setTodayChecked] = useState(false)
     const [streak, setStreak] = useState(0)
     const [showReward, setShowReward] = useState(false)
-    const [showMoodSelector, setShowMoodSelector] = useState(false)
     const [todayMood, setTodayMood] = useState<number | null>(null)
     const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
@@ -29,7 +28,7 @@ export default function DailyCheckIn() {
             loadCheckIns()
             loadTodayMood()
         }
-    }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    }, [])
 
     const loadCheckIns = async () => {
         const stored = localStorage.getItem('dailyCheckIns')
@@ -74,11 +73,11 @@ export default function DailyCheckIn() {
         const sorted = [...checkIns]
             .filter(c => c.checked)
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-        
+
         let currentStreak = 0
         const today = getDateString(new Date())
         const yesterday = getDateString(new Date(Date.now() - 86400000))
-        
+
         for (let i = 0; i < sorted.length; i++) {
             if (i === 0 && (sorted[i].date === today || sorted[i].date === yesterday)) {
                 currentStreak++
@@ -94,7 +93,7 @@ export default function DailyCheckIn() {
     const recordCheckIn = async (todayDateStr: string) => {
         const newCheckIns = [...checkIns]
         const existingIndex = newCheckIns.findIndex(c => c.date === todayDateStr)
-        
+
         if (existingIndex >= 0) newCheckIns[existingIndex].checked = true
         else newCheckIns.push({ date: todayDateStr, checked: true })
 
@@ -115,13 +114,11 @@ export default function DailyCheckIn() {
         setStreak(streak + 1)
     }
 
-    const handleCheckIn = async () => {
-        if (todayChecked && todayMood !== null) return
+    const handleMoodSelected = async (mood: number) => {
+        setTodayMood(mood)
 
-        const todayDateStr = getDateString(new Date())
-
-        // If not checked in yet, record check-in
         if (!todayChecked) {
+            const todayDateStr = getDateString(new Date())
             await recordCheckIn(todayDateStr)
             confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
 
@@ -132,23 +129,6 @@ export default function DailyCheckIn() {
                     confetti({ particleCount: 80, spread: 100, origin: { y: 0.6 } })
                 }, 500)
             }
-        }
-
-        // If no mood yet, show mood selector
-        if (!todayMood) {
-            setShowMoodSelector(true)
-        }
-    }
-
-    const handleMoodSelected = async (mood: number) => {
-        setTodayMood(mood)
-        setShowMoodSelector(false)
-
-        // If not checked in yet, also record check-in with mood
-        if (!todayChecked) {
-            const todayDateStr = getDateString(new Date())
-            await recordCheckIn(todayDateStr)
-            confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
         }
 
         setShowReward(true)
@@ -166,39 +146,17 @@ export default function DailyCheckIn() {
         }
     })
 
-    const isComplete = todayChecked && todayMood !== null
-
     return (
         <>
             <div>
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                        <Flame size={16} className={streak > 0 ? 'text-amber-500 fire-glow' : 'text-muted-foreground/40'} />
-                        <span className={`font-serif text-2xl tabular-mono ${streak > 0 ? 'fire-glow text-primary' : 'text-muted-foreground/60'}`}>
-                            {streak}
-                        </span>
-                        <span className="text-xs text-muted-foreground/60">
-                            {streak === 1 ? 'day' : 'days'}
-                        </span>
-                    </div>
-                    <button
-                        onClick={handleCheckIn}
-                        disabled={isComplete}
-                        className={`touch-target-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                            isComplete
-                                ? 'bg-primary/10 text-primary border border-primary/20'
-                                : todayChecked && !todayMood
-                                    ? 'bg-amber-500/10 text-amber-600 border border-amber-500/30 animate-pulse'
-                                    : 'bg-primary text-primary-foreground hover:bg-primary/90 border border-primary'
-                        }`}
-                        aria-label={isComplete ? 'Checked in today' : todayChecked ? 'Log mood to complete check-in' : 'Check in with mood'}
-                    >
-                        {isComplete ? (
-                            <><Check size={14} /> Checked in</>
-                        ) : todayChecked ? (
-                            <><Check size={14} /> Mood?</>
-                        ) : 'Check in'}
-                    </button>
+                <div className="flex items-center gap-2 mb-4">
+                    <Flame size={16} className={streak > 0 ? 'text-amber-500 fire-glow' : 'text-muted-foreground/40'} />
+                    <span className={`font-serif text-2xl tabular-mono ${streak > 0 ? 'fire-glow text-primary' : 'text-muted-foreground/60'}`}>
+                        {streak}
+                    </span>
+                    <span className="text-xs text-muted-foreground/60">
+                        {streak === 1 ? 'day' : 'days'}
+                    </span>
                 </div>
 
                 <div className="grid grid-cols-7 gap-1.5 mb-4">
@@ -223,24 +181,12 @@ export default function DailyCheckIn() {
 
                 <div className="pt-3 border-t border-border/30">
                     {!todayMood ? (
-                        <>
-                            <button
-                                onClick={() => setShowMoodSelector(!showMoodSelector)}
-                                className="w-full flex items-center justify-between text-xs text-muted-foreground/60 hover:text-foreground transition-colors"
-                                aria-expanded={showMoodSelector}
-                                aria-controls="mood-selector"
-                            >
-                                <span>How are you feeling?</span>
-                                <span className="text-muted-foreground/40">{showMoodSelector ? '▲' : '▼'}</span>
-                            </button>
-                            {showMoodSelector && (
-                                <div id="mood-selector" className="mt-3 animate-fade-in">
-                                    <MoodSelector
-                                        onMoodSelected={handleMoodSelected}
-                                    />
-                                </div>
-                            )}
-                        </>
+                        <div id="mood-selector" className="animate-fade-in">
+                            <p className="text-xs text-muted-foreground/60 mb-2">How are you feeling?</p>
+                            <MoodSelector
+                                onMoodSelected={handleMoodSelected}
+                            />
+                        </div>
                     ) : (
                         <div className="flex items-center justify-between">
                             <span className="text-xs text-muted-foreground/60 flex items-center gap-2">
@@ -248,7 +194,7 @@ export default function DailyCheckIn() {
                                 <span>{MOODS[todayMood - 1].label}</span>
                             </span>
                             <button
-                                onClick={() => { setTodayMood(null); setShowMoodSelector(true) }}
+                                onClick={() => setTodayMood(null)}
                                 className="text-xs text-muted-foreground/40 hover:text-foreground transition-colors py-1"
                                 aria-label="Change mood"
                             >
@@ -261,11 +207,11 @@ export default function DailyCheckIn() {
 
             {showReward && (
                 <Portal>
-                    <div 
+                    <div
                         className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto py-6"
                         onClick={() => setShowReward(false)}
                     >
-                        <div 
+                        <div
                             className="bg-card border border-primary/30 journal-card-sketch journal-paper-shadow relative paper-grain max-h-[90vh] overflow-y-auto my-auto scrollbar-ink p-8 max-w-sm w-full text-center shadow-2xl"
                             onClick={e => e.stopPropagation()}
                         >

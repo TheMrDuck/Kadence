@@ -65,13 +65,13 @@ self.addEventListener('fetch', (event) => {
                     }, 1500)
                 }).then((response) => {
                     if (response && response.ok) return response;
-                    // Fall back to cached page
+                    // Fall back to cached page, then app shell with redirect
                     return caches.match(request).then((cached) => {
                         if (cached) return cached;
                         return caches.match('/').then((cachedRoot) => {
                             if (cachedRoot) return cachedRoot;
                             return new Response(
-                                '<!DOCTYPE html><html><head><title>Offline</title></head><body><h1>You are offline</h1><p>Please check your connection and try again.</p></body></html>',
+                                '<!DOCTYPE html><html><head><title>Offline</title><meta http-equiv="refresh" content="5;url=/"></head><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0d0d0c;color:#e8e6e3"><div style="text-align:center;padding:2rem"><h1 style="font-size:1.5rem;margin-bottom:0.5rem">You are offline</h1><p style="opacity:0.6;font-size:0.875rem">Reconnecting in 5 seconds...</p><p style="opacity:0.4;font-size:0.75rem;margin-top:1rem">Or <a href="/" style="color:#6063ee">click here</a> to retry</p></div></body></html>',
                                 { headers: { 'Content-Type': 'text/html' }, status: 503 }
                             );
                         });
