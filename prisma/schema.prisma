@@ -433,6 +433,9 @@ model Goal {
   // Total time spent on this goal (in minutes)
   totalMinutes Int @default(0)
 
+  // Underestimated detection: user spent more time than estimated
+  isUnderestimated Boolean @default(false)
+
   // Scheduling hints
   preferredDays    String[] // ["Monday", "Wednesday"]
   isDynamic        Boolean  @default(true) // false = static (stays on preferredDays), true = dynamic (distributed)

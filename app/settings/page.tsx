@@ -46,6 +46,7 @@ export default function SettingsPage() {
     const [timezone, setTimezone] = useState('')
     const [activeDays, setActiveDays] = useState<string[]>(['Saturday', 'Sunday', 'Monday', 'Tuesday'])
     const [restDays, setRestDays] = useState<string[]>(['Friday'])
+    const [role, setRole] = useState<string>('STUDENT')
     const { schedule, study } = useRoleLabels()
 
     const [notificationsEnabled, setNotificationsEnabled] = useState(false)
@@ -69,6 +70,7 @@ export default function SettingsPage() {
                     setNotificationSound(data.data.notificationSound || 'bell')
                     if (data.data.activeDays) setActiveDays(data.data.activeDays)
                     if (data.data.restDays) setRestDays(data.data.restDays)
+                    if (data.data.role) setRole(data.data.role)
                 }
             })
             .finally(() => setLoading(false))
@@ -121,6 +123,7 @@ export default function SettingsPage() {
                     notificationSound,
                     activeDays,
                     restDays,
+                    role,
                 })
             })
             if (res.ok) {
@@ -464,6 +467,24 @@ export default function SettingsPage() {
                                         />
                                     </div>
                                 </div>
+                            </div>
+
+                            <hr className="super-card-divider" />
+
+                            {/* Role */}
+                            <div className="space-y-3">
+                                <h3 className="text-sm font-medium text-foreground/80">Your Role</h3>
+                                <p className="text-xs text-muted-foreground/50">Changes how labels appear throughout the app.</p>
+                                <select
+                                    value={role}
+                                    onChange={(e) => setRole(e.target.value)}
+                                    className="w-full px-3 py-2 rounded-lg bg-muted/30 border border-border/30 text-sm text-foreground focus:outline-none focus:border-primary/50"
+                                >
+                                    <option value="STUDENT">Student</option>
+                                    <option value="PROFESSIONAL">Professional</option>
+                                    <option value="FREELANCER">Freelancer</option>
+                                    <option value="HOBBYIST">Hobbyist</option>
+                                </select>
                             </div>
 
                             <hr className="super-card-divider" />

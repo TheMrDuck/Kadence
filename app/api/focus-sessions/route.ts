@@ -159,13 +159,25 @@ export async function POST(request: NextRequest) {
                     progressValue = newProgress
                 }
 
+                const updateData: Record<string, unknown> = {
+                    totalSessionsCompleted: { increment: 1 },
+                    totalMinutes: newTotalMinutes,
+                    progressValue,
+                }
+
+                // Auto-complete goal when progress reaches 100%
+                if (progressValue >= 100 && goal.status === 'ACTIVE') {
+                    updateData.status = 'COMPLETED'
+                }
+
+                // Detect underestimated goal: user studied more than estimated
+                if (goal.estimatedMinutes > 0 && newTotalMinutes > goal.estimatedMinutes * 1.2 && goal.status === 'ACTIVE') {
+                    updateData.isUnderestimated = true
+                }
+
                 await prisma.goal.update({
                     where: { id: goalId },
-                    data: {
-                        totalSessionsCompleted: { increment: 1 },
-                        totalMinutes: newTotalMinutes,
-                        progressValue,
-                    }
+                    data: updateData,
                 })
             }
         }
