@@ -496,6 +496,7 @@ export default function SettingsPage() {
                                     description={`Days when you have ${schedule.toLowerCase()} commitments.`}
                                     days={activeDays}
                                     setDays={setActiveDays}
+                                    minCount={0}
                                 />
                                 <DaySelector
                                     label="Rest Days"
