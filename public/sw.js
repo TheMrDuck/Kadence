@@ -32,7 +32,7 @@ self.addEventListener('activate', (event) => {
 async function fetchWithRetry(request, maxRetries, delays) {
     for (let i = 0; i <= maxRetries; i++) {
         try {
-            const response = await fetch(request, { redirect: 'follow', signal: AbortSignal.timeout(5000) });
+            const response = await fetch(request, { redirect: 'follow', credentials: 'include', signal: AbortSignal.timeout(5000) });
             if (response.ok) return response;
         } catch (e) {
             if (i < maxRetries) {
@@ -82,7 +82,7 @@ self.addEventListener('fetch', (event) => {
     // API requests: network only, offline fallback
     if (request.url.includes('/api/')) {
         event.respondWith(
-            fetch(request, { redirect: 'follow' }).catch(() => {
+            fetch(request, { redirect: 'follow', credentials: 'include' }).catch(() => {
                 return new Response(
                     JSON.stringify({ success: false, error: 'Offline' }),
                     { headers: { 'Content-Type': 'application/json' } }
@@ -110,7 +110,7 @@ self.addEventListener('fetch', (event) => {
             if (response) {
                 return response;
             }
-            return fetch(request, { redirect: 'follow' }).then((response) => {
+            return fetch(request, { redirect: 'follow', credentials: 'include' }).then((response) => {
                 if (response.status === 200) {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {
