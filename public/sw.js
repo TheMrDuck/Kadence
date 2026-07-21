@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cadence-v4';
+const CACHE_NAME = 'cadence-v5';
 const STATIC_ASSETS = [
     '/manifest.json',
     '/icon-192.png',
@@ -10,7 +10,6 @@ let reminderInterval = null;
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            console.log('Caching static assets, version:', CACHE_NAME);
             return cache.addAll(STATIC_ASSETS);
         })
     );
@@ -29,6 +28,47 @@ self.addEventListener('activate', (event) => {
     );
     self.clients.claim();
 });
+
+async function fetchWithRetry(request, maxRetries, delays) {
+    for (let i = 0; i <= maxRetries; i++) {
+        try {
+            const response = await fetch(request, { redirect: 'follow', signal: AbortSignal.timeout(5000) });
+            if (response.ok) return response;
+        } catch (e) {
+            if (i < maxRetries) {
+                await new Promise(r => setTimeout(r, delays[i]));
+            }
+        }
+    }
+    return null;
+}
+
+function getOfflinePage() {
+    return new Response(
+        `<!DOCTYPE html><html><head><title>Offline</title></head><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0d0d0c;color:#e8e6e3">
+<div style="text-align:center;padding:2rem">
+<h1 style="font-size:1.5rem;margin-bottom:0.5rem">You are offline</h1>
+<p style="opacity:0.6;font-size:0.875rem" id="status">Checking connection...</p>
+<script>
+let attempts = 0;
+function check() {
+    attempts++;
+    document.getElementById('status').textContent = 'Attempt ' + attempts + '...';
+    fetch('/api/health', { cache: 'no-store' }).then(function(r) {
+        if (r.ok) { window.location.reload(); }
+    }).catch(function() {
+        setTimeout(check, 2000);
+    });
+}
+if (navigator.onLine) { check(); } else {
+    window.addEventListener('online', function() { check(); });
+    document.getElementById('status').textContent = 'Waiting for connection...';
+}
+</script>
+</div></body></html>`,
+        { headers: { 'Content-Type': 'text/html' }, status: 503 }
+    );
+}
 
 self.addEventListener('fetch', (event) => {
     const request = event.request;
@@ -52,31 +92,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Navigation requests: network-first with retry, then cache fallback
+    // Navigation requests: network-first with 3 retries, then offline page with auto-recovery
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request, { redirect: 'follow' }).catch(() => {
-                // Retry once after 1.5s (handles WiFi reconnect after sleep)
-                return new Promise((resolve) => {
-                    setTimeout(() => {
-                        fetch(request, { redirect: 'follow' })
-                            .then(resolve)
-                            .catch(() => resolve(null))
-                    }, 1500)
-                }).then((response) => {
-                    if (response && response.ok) return response;
-                    // Fall back to cached page, then app shell with redirect
-                    return caches.match(request).then((cached) => {
-                        if (cached) return cached;
-                        return caches.match('/').then((cachedRoot) => {
-                            if (cachedRoot) return cachedRoot;
-                            return new Response(
-                                '<!DOCTYPE html><html><head><title>Offline</title><meta http-equiv="refresh" content="5;url=/"></head><body style="font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0d0d0c;color:#e8e6e3"><div style="text-align:center;padding:2rem"><h1 style="font-size:1.5rem;margin-bottom:0.5rem">You are offline</h1><p style="opacity:0.6;font-size:0.875rem">Reconnecting in 5 seconds...</p><p style="opacity:0.4;font-size:0.75rem;margin-top:1rem">Or <a href="/" style="color:#6063ee">click here</a> to retry</p></div></body></html>',
-                                { headers: { 'Content-Type': 'text/html' }, status: 503 }
-                            );
-                        });
-                    });
-                })
+            fetchWithRetry(request, 3, [500, 1000, 2000]).then((response) => {
+                if (response) return response;
+                // All retries failed — serve offline page with inline recovery script
+                return getOfflinePage();
             })
         );
         return;
