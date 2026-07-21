@@ -1,5 +1,5 @@
 /**
- * Cadence - Goals Page
+ * Kadence - Goals Page
  * Main view for managing all learning goals
  */
 

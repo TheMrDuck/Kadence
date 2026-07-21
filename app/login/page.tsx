@@ -100,7 +100,7 @@ export default function LoginPage() {
                             <span className="text-2xl">🎯</span>
                         </div>
                         <h1 className="text-3xl font-bold text-foreground mb-2">
-                            Cadence
+                            Kadence
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             Your personal rhythm for productivity, focus, and growth

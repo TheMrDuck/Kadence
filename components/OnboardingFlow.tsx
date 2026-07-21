@@ -263,7 +263,7 @@ export default function OnboardingFlow() {
                 <div className="max-w-md w-full text-center animate-scale-in">
                     <div className="text-6xl mb-6 animate-float">🎯</div>
                     <h1 className="text-3xl font-bold text-foreground mb-3">
-                        Welcome to Cadence!
+                        Welcome to Kadence!
                     </h1>
                     <p className="text-muted-foreground mb-8">
                         Your personal rhythm for productivity, focus, and growth. Let&apos;s take a quick tour to help you get started.

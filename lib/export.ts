@@ -73,7 +73,7 @@ export function exportStatsReport(data: {
     sessions: FocusSession[],
 }): string {
     const date = new Date().toLocaleDateString()
-    let report = `Cadence Progress Report - ${date}\n\n`
+    let report = `Kadence Progress Report - ${date}\n\n`
 
     report += `=== OVERVIEW ===\n`
     report += `Active Goals: ${data.goals.filter(g => g.status === 'ACTIVE').length}\n`

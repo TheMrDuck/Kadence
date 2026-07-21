@@ -1,5 +1,5 @@
 /**
- * Cadence - Week Page
+ * Kadence - Week Page
  * Weekly planning and view
  */
 

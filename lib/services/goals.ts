@@ -1,5 +1,5 @@
 /**
- * Goals Service - Database operations for Cadence goals
+ * Goals Service - Database operations for Kadence goals
  */
 
 import { prisma } from '@/lib/prisma'

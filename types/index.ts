@@ -204,7 +204,7 @@ export type ProgressType = 'COMPLETION' | 'PERCENTAGE' | 'ARTIFACTS'
 export type PlanStatus = 'DRAFT' | 'ACTIVE' | 'COMPLETED'
 export type BlockType = 'PRIMARY' | 'SECONDARY' | 'RECOVERY'
 
-// Goal - Core of Cadence
+// Goal - Core of Kadence
 export interface Goal {
     id: string
     userId: string
@@ -306,7 +306,7 @@ export interface WeekTemplateStructure {
     }
 }
 
-// API Response types for Cadence
+// API Response types for Kadence
 export interface GoalWithSubGoals extends Goal {
     subGoals: SubGoal[]
 }
