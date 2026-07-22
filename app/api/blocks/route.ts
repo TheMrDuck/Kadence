@@ -161,9 +161,9 @@ export async function PATCH(request: NextRequest) {
         if (block.weeklyPlan) {
             // Re-calculate with the updated block
             const completedMinutes = block.weeklyPlan.days
-                .map((b: { id: string; isCompleted: boolean; actualMinutes: number | null; plannedMinutes: number }) =>
+                .map((b: { id: string; isCompleted: boolean; isSkipped?: boolean; actualMinutes: number | null; plannedMinutes: number }) =>
                     b.id === blockId
-                        ? { ...b, isCompleted: true, actualMinutes: actualMinutes ?? b.plannedMinutes }
+                        ? { ...b, isCompleted: isSkipped ? false : (isCompleted ?? true), isSkipped: isSkipped ?? false, actualMinutes: isSkipped ? null : (actualMinutes ?? b.plannedMinutes) }
                         : b
                 )
                 .filter((b: { isCompleted: boolean }) => b.isCompleted)

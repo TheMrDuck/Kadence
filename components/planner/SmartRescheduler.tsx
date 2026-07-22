@@ -40,7 +40,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
                     const blockDate = new Date(block.date)
                     blockDate.setHours(0, 0, 0, 0)
 
-                    if (!block.isCompleted && blockDate < today) {
+                    if (!block.isCompleted && !block.isSkipped && blockDate < today) {
                         missed.push({
                             id: block.id,
                             goalId: block.goalId,

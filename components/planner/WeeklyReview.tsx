@@ -47,7 +47,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
 
                 // Calculate stats
                 const completed = blocks.filter((b: { isCompleted: boolean }) => b.isCompleted)
-                const missed = blocks.filter((b: { isCompleted: boolean }) => !b.isCompleted)
+                const missed = blocks.filter((b: { isCompleted: boolean; isSkipped?: boolean }) => !b.isCompleted && !b.isSkipped)
 
                 // Group by goal
                 const goalMap = new Map<string, { completed: number; planned: number; minutes: number }>()
@@ -61,10 +61,12 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                     })
                 })
 
+                const skipped = blocks.filter((b: { isSkipped?: boolean }) => b.isSkipped)
+
                 setStats({
-                    totalBlocks: blocks.length,
+                    totalBlocks: blocks.length - skipped.length,
                     completedBlocks: completed.length,
-                    totalMinutes: blocks.reduce((sum: number, b: { plannedMinutes: number }) => sum + b.plannedMinutes, 0),
+                    totalMinutes: blocks.filter((b: { isSkipped?: boolean }) => !b.isSkipped).reduce((sum: number, b: { plannedMinutes: number }) => sum + b.plannedMinutes, 0),
                     completedMinutes: completed.reduce((sum: number, b: { plannedMinutes: number }) => sum + b.plannedMinutes, 0),
                     goalBreakdown: Array.from(goalMap.entries()).map(([goalName, data]) => ({
                         goalName,
