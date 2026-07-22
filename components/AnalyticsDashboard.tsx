@@ -28,6 +28,39 @@ interface FocusSession {
 
 const COLORS = ['#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e']
 
+type TimeRange = '7d' | '30d' | '90d' | '6m' | '1y'
+
+const RANGE_OPTIONS: { value: TimeRange; label: string }[] = [
+    { value: '7d', label: '7d' },
+    { value: '30d', label: '30d' },
+    { value: '90d', label: '90d' },
+    { value: '6m', label: '6m' },
+    { value: '1y', label: '1y' },
+]
+
+function RangeFilter({ value, onChange }: { value: TimeRange; onChange: (v: TimeRange) => void }) {
+    return (
+        <div className="flex gap-1">
+            {RANGE_OPTIONS.map(opt => (
+                <button
+                    key={opt.value}
+                    onClick={() => onChange(opt.value)}
+                    className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
+                        value === opt.value
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
+                    }`}
+                >
+                    {opt.label}
+                </button>
+            ))}
+        </div>
+    )
+}
+
+const getRangeDays = (range: TimeRange) =>
+    range === '7d' ? 7 : range === '30d' ? 30 : range === '90d' ? 90 : range === '6m' ? 180 : 365
+
 export default function AnalyticsDashboard() {
     // Data State
     const [chartData, setChartData] = useState<{ name: string, tasks: number }[]>([])
@@ -40,13 +73,14 @@ export default function AnalyticsDashboard() {
     const [loading, setLoading] = useState(true)
     const [hideCompleted, setHideCompleted] = useState(true)
 
-    // Date range filter
-    const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d')
+    // Per-section date range filters
+    const [focusTimeRange, setFocusTimeRange] = useState<TimeRange>('30d')
+    const [recentRange, setRecentRange] = useState<TimeRange>('7d')
 
     // Filter sessions by date range
-    const getFilteredSessions = (sessions: FocusSession[]) => {
+    const getFilteredSessions = (sessions: FocusSession[], range: TimeRange) => {
         const now = new Date()
-        const days = dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : 90
+        const days = getRangeDays(range)
         const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
         return sessions.filter(s => new Date(s.completedAt) >= cutoff)
     }
@@ -110,7 +144,7 @@ export default function AnalyticsDashboard() {
         }))
 
     // Focus time by goal
-    const filteredSessions = getFilteredSessions(focusSessions)
+    const filteredSessions = getFilteredSessions(focusSessions, focusTimeRange)
     const focusTimeByGoal = filteredSessions.reduce((acc, session) => {
         const name = session.goalName || 'General'
         acc[name] = (acc[name] || 0) + session.duration
@@ -127,27 +161,13 @@ export default function AnalyticsDashboard() {
     const totalFocusMinutes = filteredSessions.reduce((sum, s) => sum + s.duration, 0)
     const totalFocusHours = (totalFocusMinutes / 60).toFixed(1)
 
+    // Recent sessions with their own range
+    const recentSessions = getFilteredSessions(focusSessions, recentRange)
+
     return (
         <div className="space-y-8 p-4 md:p-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <h1 className="text-3xl font-bold">Productivity Analytics</h1>
-
-                {/* Date Range Filter */}
-                <div className="flex gap-2">
-                    {(['7d', '30d', '90d'] as const).map(range => (
-                        <button
-                            key={range}
-                            onClick={() => setDateRange(range)}
-                            className={`px-3 py-1.5 rounded-lg text-sm transition-colors
-                                ${dateRange === range
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'bg-secondary text-foreground hover:bg-secondary/80'
-                                }`}
-                        >
-                            {range === '7d' ? '7 Days' : range === '30d' ? '30 Days' : '90 Days'}
-                        </button>
-                    ))}
-                </div>
             </div>
 
             {/* Top Stats Cards */}
@@ -268,7 +288,10 @@ export default function AnalyticsDashboard() {
 
                 {/* Focus Time by Goal */}
                 <div className="notebook-section section-card p-6 rounded-xl">
-                    <h2 className="text-lg font-semibold mb-4">⏱️ Focus Time by Goal</h2>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold">⏱️ Focus Time by Goal</h2>
+                        <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
+                    </div>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                             {focusTimeChartData.length > 0 ? (
@@ -307,11 +330,14 @@ export default function AnalyticsDashboard() {
             </div>
 
             {/* Recent Focus Sessions */}
-            {focusSessions.length > 0 && (
+            {recentSessions.length > 0 && (
                 <div className="notebook-section section-card p-6 rounded-xl">
-                    <h2 className="text-lg font-semibold mb-4">📝 Recent Focus Sessions</h2>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold">📝 Recent Focus Sessions</h2>
+                        <RangeFilter value={recentRange} onChange={setRecentRange} />
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {focusSessions.slice(0, 6).map((session, i) => (
+                        {recentSessions.slice(0, 6).map((session, i) => (
                             <div key={i} className="bg-secondary/30 rounded-lg p-3 flex items-center justify-between">
                                 <div>
                                     <p className="font-medium text-sm">{session.goalName || 'General Focus'}</p>
