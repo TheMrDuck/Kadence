@@ -100,6 +100,29 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     // Session history
     const [sessions, setSessions] = useState<FocusSession[]>([])
 
+    const loadQueuedSessions = useCallback(async (goalList: Goal[]) => {
+        const queued = localStorage.getItem('focusSessionsQueue')
+        if (!queued) return
+        const sessionsToFlush: { duration: number; goalId: string | null; goalName: string | null }[] = JSON.parse(queued)
+        localStorage.removeItem('focusSessionsQueue')
+        for (const s of sessionsToFlush) {
+            try {
+                const res = await fetch('/api/focus-sessions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...s, completed: true, dailyBlockId: null }),
+                })
+                if (!res.ok) throw new Error('flush failed')
+            } catch {
+                // Keep leftover in queue for next retry
+                const remaining = JSON.parse(localStorage.getItem('focusSessionsQueue') || '[]')
+                remaining.push(s)
+                localStorage.setItem('focusSessionsQueue', JSON.stringify(remaining))
+            }
+        }
+        fetchSessions(goalList)
+    }, [])
+
     const fetchSessions = useCallback(async (goalList: Goal[]) => {
         try {
             const res = await fetch('/api/focus-sessions?limit=10')
@@ -273,6 +296,8 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                     setGoals(activeGoals)
                     // Fetch sessions after goals are loaded (for name lookup)
                     fetchSessions(activeGoals)
+                    // Flush any queued sessions from previous failed saves
+                    loadQueuedSessions(activeGoals)
                 }
             })
             .finally(() => setLoadingGoals(false))
@@ -312,6 +337,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             dailyBlockId: selectedBlockId || null,
             completed: true,
         }
+        const delays = [3000, 8000]
         for (let attempt = 1; attempt <= 3; attempt++) {
             try {
                 const response = await fetch('/api/focus-sessions', {
@@ -331,11 +357,15 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             } catch (error) {
                 if (attempt === 3) {
                     console.error('Failed to save session to DB after 3 retries:', error)
-                    toast.error('Failed to save session — will retry on next visit')
+                    // Queue in localStorage so it retries on next page load
+                    const queued = JSON.parse(localStorage.getItem('focusSessionsQueue') || '[]')
+                    queued.push(sessionBody)
+                    localStorage.setItem('focusSessionsQueue', JSON.stringify(queued))
+                    toast.info('📦 Session queued — will save when server is back')
                 }
             }
             if (attempt < 3) {
-                await new Promise(r => setTimeout(r, 1000 * attempt))
+                await new Promise(r => setTimeout(r, delays[attempt - 1]))
             }
         }
     }, [goals, selectedGoalId, workDuration, timeLeft, fetchSessions])
