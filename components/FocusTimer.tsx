@@ -103,14 +103,14 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     const loadQueuedSessions = useCallback(async (goalList: Goal[]) => {
         const queued = localStorage.getItem('focusSessionsQueue')
         if (!queued) return
-        const sessionsToFlush: { duration: number; goalId: string | null; goalName: string | null }[] = JSON.parse(queued)
+        const sessionsToFlush: { duration: number; goalId: string | null; goalName: string | null; dailyBlockId: string | null }[] = JSON.parse(queued)
         localStorage.removeItem('focusSessionsQueue')
         for (const s of sessionsToFlush) {
             try {
                 const res = await fetch('/api/focus-sessions', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...s, completed: true, dailyBlockId: null }),
+                    body: JSON.stringify({ ...s, completed: true }),
                 })
                 if (!res.ok) throw new Error('flush failed')
             } catch {
