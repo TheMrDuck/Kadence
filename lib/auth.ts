@@ -1,4 +1,4 @@
-import { jwtVerify, SignJWT, jwtDecrypt } from 'jose'
+import { jwtVerify, SignJWT, decodeJwt } from 'jose'
 import { cookies } from 'next/headers'
 import { NextRequest } from 'next/server'
 import { randomUUID } from 'crypto'
@@ -214,6 +214,18 @@ export async function requireAuth(request: NextRequest): Promise<string> {
         }
         throw new Error('Unauthorized')
     }
+}
+
+/**
+ * Extract tokenId from a JWT string without verification (safe for recently-created tokens)
+ */
+export function extractTokenId(token: string): string | null {
+  try {
+    const payload = decodeJwt(token)
+    return (payload.tokenId as string) || null
+  } catch {
+    return null
+  }
 }
 
 /**

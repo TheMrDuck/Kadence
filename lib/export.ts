@@ -1,7 +1,3 @@
-/**
- * Data export utilities for CSV and PDF
- */
-
 interface Goal {
     name: string
     type: string
@@ -18,9 +14,21 @@ interface FocusSession {
     completedAt: string
 }
 
-/**
- * Export goals data to CSV format
- */
+interface Habit {
+    title: string
+    category: string | null
+    completed: boolean
+    lastCompletedAt: string | null
+}
+
+interface Todo {
+    title: string
+    description: string | null
+    isCompleted: boolean
+    priority: string
+    dueDate: string | null
+}
+
 export function exportGoalsToCSV(goals: Goal[]): string {
     const headers = ['Name', 'Type', 'Status', 'Current Streak', 'Longest Streak', 'Progress', 'Target']
     const rows = goals.map(g => [
@@ -36,9 +44,6 @@ export function exportGoalsToCSV(goals: Goal[]): string {
     return [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n')
 }
 
-/**
- * Export focus sessions to CSV format
- */
 export function exportSessionsToCSV(sessions: FocusSession[]): string {
     const headers = ['Goal', 'Duration (min)', 'Completed At']
     const rows = sessions.map(s => [
@@ -50,9 +55,31 @@ export function exportSessionsToCSV(sessions: FocusSession[]): string {
     return [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n')
 }
 
-/**
- * Download a string as a file
- */
+export function exportHabitsToCSV(habits: Habit[]): string {
+    const headers = ['Title', 'Category', 'Completed', 'Last Completed']
+    const rows = habits.map(h => [
+        h.title,
+        h.category || 'General',
+        h.completed ? 'Yes' : 'No',
+        h.lastCompletedAt ? new Date(h.lastCompletedAt).toLocaleString() : 'Never',
+    ])
+
+    return [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n')
+}
+
+export function exportTodosToCSV(todos: Todo[]): string {
+    const headers = ['Title', 'Description', 'Completed', 'Priority', 'Due Date']
+    const rows = todos.map(t => [
+        t.title,
+        t.description || '',
+        t.isCompleted ? 'Yes' : 'No',
+        t.priority,
+        t.dueDate ? new Date(t.dueDate).toLocaleDateString() : 'No due date',
+    ])
+
+    return [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n')
+}
+
 export function downloadFile(content: string, filename: string, mimeType: string = 'text/csv') {
     const blob = new Blob([content], { type: mimeType })
     const url = URL.createObjectURL(blob)
@@ -65,9 +92,6 @@ export function downloadFile(content: string, filename: string, mimeType: string
     URL.revokeObjectURL(url)
 }
 
-/**
- * Export combined stats report
- */
 export function exportStatsReport(data: {
     goals: Goal[],
     sessions: FocusSession[],

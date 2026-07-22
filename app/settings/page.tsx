@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import ThemeScheduler from '@/components/ThemeScheduler'
 import { restartOnboarding } from '@/components/OnboardingFlow'
-import { exportGoalsToCSV, exportSessionsToCSV, downloadFile } from '@/lib/export'
+import { exportGoalsToCSV, exportSessionsToCSV, exportHabitsToCSV, exportTodosToCSV, downloadFile } from '@/lib/export'
+import SessionManager from '@/components/SessionManager'
 import SnapshotManager from '@/components/SnapshotManager'
 import { enableNotifications, sendNotification } from '@/hooks/usePWA'
 import CalendarExport from '@/components/CalendarExport'
@@ -169,10 +170,12 @@ export default function SettingsPage() {
     const handleExport = async () => {
         setExporting(true)
         try {
-            const [goalsRes, weeklyPlanRes, statsRes] = await Promise.all([
+            const [goalsRes, weeklyPlanRes, statsRes, habitsRes, todosRes] = await Promise.all([
                 fetch('/api/goals'),
                 fetch('/api/weekly-plan'),
                 fetch('/api/stats'),
+                fetch('/api/habits'),
+                fetch('/api/todos'),
             ])
 
             if (!goalsRes.ok || !weeklyPlanRes.ok || !statsRes.ok) {
@@ -182,6 +185,8 @@ export default function SettingsPage() {
             const goals = await goalsRes.json()
             const weeklyPlan = await weeklyPlanRes.json()
             const stats = await statsRes.json()
+            const habits = habitsRes.ok ? await habitsRes.json() : { data: [] }
+            const todos = todosRes.ok ? await todosRes.json() : { data: [] }
 
             const focusSessions = JSON.parse(localStorage.getItem('focusSessions') || '[]')
             const reflections = JSON.parse(localStorage.getItem('weeklyReflections') || '[]')
@@ -191,6 +196,8 @@ export default function SettingsPage() {
                 version: '1.0',
                 goals: goals.data || [],
                 weeklyPlan: weeklyPlan.data || null,
+                habits: habits.data || [],
+                todos: todos.data || [],
                 stats,
                 focusSessions,
                 reflections,
@@ -696,7 +703,7 @@ export default function SettingsPage() {
                                         </span>
                                     </label>
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="grid grid-cols-2 gap-2">
                                     <button
                                         onClick={async () => {
                                             try {
@@ -705,26 +712,89 @@ export default function SettingsPage() {
                                                 if (data.success) {
                                                     const csv = exportGoalsToCSV(data.data)
                                                     downloadFile(csv, `goals-${new Date().toISOString().split('T')[0]}.csv`)
-                                                    toast.success('Goals exported to CSV!')
+                                                    toast.success('Goals exported!')
                                                 }
                                             } catch {
-                                                toast.error('Failed to export CSV')
+                                                toast.error('Failed to export')
                                             }
                                         }}
-                                        className="btn-settings-secondary flex-1 text-xs"
+                                        className="btn-settings-secondary text-xs"
                                     >
                                         Goals CSV
                                     </button>
                                     <button
-                                        onClick={() => {
-                                            const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]')
-                                            const csv = exportSessionsToCSV(sessions)
-                                            downloadFile(csv, `focus-sessions-${new Date().toISOString().split('T')[0]}.csv`)
-                                            toast.success('Focus sessions exported to CSV!')
+                                        onClick={async () => {
+                                            try {
+                                                const res = await fetch('/api/focus-sessions')
+                                                const data = await res.json()
+                                                if (data.success) {
+                                                    const csv = exportSessionsToCSV(
+                                                        (data.data || []).map((s: any) => ({
+                                                            goalName: s.goalName || s.tag || null,
+                                                            duration: s.durationMinutes,
+                                                            completedAt: s.createdAt,
+                                                        }))
+                                                    )
+                                                    downloadFile(csv, `sessions-${new Date().toISOString().split('T')[0]}.csv`)
+                                                    toast.success('Sessions exported!')
+                                                }
+                                            } catch {
+                                                toast.error('Failed to export')
+                                            }
                                         }}
-                                        className="btn-settings-secondary flex-1 text-xs"
+                                        className="btn-settings-secondary text-xs"
                                     >
                                         Sessions CSV
+                                    </button>
+                                    <button
+                                        onClick={async () => {
+                                            try {
+                                                const res = await fetch('/api/habits')
+                                                const data = await res.json()
+                                                if (data.success) {
+                                                    const csv = exportHabitsToCSV(data.data || [])
+                                                    downloadFile(csv, `habits-${new Date().toISOString().split('T')[0]}.csv`)
+                                                    toast.success('Habits exported!')
+                                                }
+                                            } catch {
+                                                toast.error('Failed to export')
+                                            }
+                                        }}
+                                        className="btn-settings-secondary text-xs"
+                                    >
+                                        Habits CSV
+                                    </button>
+                                    <button
+                                        onClick={async () => {
+                                            try {
+                                                const res = await fetch('/api/todos')
+                                                const data = await res.json()
+                                                if (data.success) {
+                                                    const csv = exportTodosToCSV(data.data || [])
+                                                    downloadFile(csv, `todos-${new Date().toISOString().split('T')[0]}.csv`)
+                                                    toast.success('Todos exported!')
+                                                }
+                                            } catch {
+                                                toast.error('Failed to export')
+                                            }
+                                        }}
+                                        className="btn-settings-secondary text-xs"
+                                    >
+                                        Todos CSV
+                                    </button>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => window.open('/api/export?format=json&type=all', '_blank')}
+                                        className="btn-settings-secondary flex-1 text-xs"
+                                    >
+                                        Export All (Server)
+                                    </button>
+                                    <button
+                                        onClick={() => window.open('/api/export?format=csv&type=all', '_blank')}
+                                        className="btn-settings-secondary flex-1 text-xs"
+                                    >
+                                        Export All CSV
                                     </button>
                                 </div>
                             </div>
@@ -783,6 +853,22 @@ export default function SettingsPage() {
                                 </div>
                                 </>
                             )}
+                        </div>
+
+                        {/* Super-Card 5: Sessions & Security */}
+                        <div className="dashboard-card p-6 space-y-5">
+                            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                                <span className="text-primary">🔐</span> Sessions & Security
+                            </h2>
+                            <hr className="super-card-divider" />
+
+                            <div className="space-y-3">
+                                <h3 className="text-sm font-medium text-foreground/80">Active Sessions</h3>
+                                <p className="text-xs text-muted-foreground">
+                                    Devices currently logged into your account. Revoke sessions you don't recognize.
+                                </p>
+                                <SessionManager />
+                            </div>
                         </div>
 
                     </div>

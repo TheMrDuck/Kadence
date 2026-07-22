@@ -70,8 +70,7 @@ model User {
   notifications       Notification[] @relation("Notifications")
   friendshipsAsUser1  Friendship[] @relation("FriendshipsAsUser1")
   friendshipsAsUser2  Friendship[] @relation("FriendshipsAsUser2")
-  messagesSent        Message[] @relation("MessagesSent")
-  messagesReceived    Message[] @relation("MessagesReceived")
+  sessions            UserSession[]
 }
 
 // Snapshot - Save/restore goals and progress state
@@ -835,22 +834,20 @@ model Friendship {
   @@index([user2Id])
 }
 
-// Messages for direct communication
-model Message {
-  id              String   @id @default(cuid())
-  senderId        String
-  sender          User     @relation("MessagesSent", fields: [senderId], references: [id], onDelete: Cascade)
-  recipientId     String
-  recipient       User     @relation("MessagesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
-  
-  content         String   @db.Text
-  read            Boolean  @default(false)
-  readAt          DateTime?
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+// User sessions for multi-device management
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([senderId])
-  @@index([recipientId])
-  @@index([recipientId, read])
+  tokenId   String   // UUID from JWT payload
+  device    String?  // User-agent derived device name
+  ip        String?  // IP address
+  isActive  Boolean  @default(true)
+  lastUsed  DateTime @default(now())
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId, isActive])
+  @@index([tokenId])
 }

@@ -1,14 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getUserFromRequest } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 
 export async function POST(request: NextRequest) {
   try {
-    // Create response that clears the auth_token cookie
+    // Deactivate the user's session
+    const user = await getUserFromRequest(request)
+    if (user?.tokenId) {
+      await prisma.userSession.updateMany({
+        where: { tokenId: user.tokenId, isActive: true },
+        data: { isActive: false },
+      })
+    }
+
     const response = NextResponse.json(
       { success: true, message: 'Logged out successfully' },
       { status: 200 }
     );
 
-    // Clear the auth token cookie by setting maxAge to 0
     response.cookies.set('auth_token', '', {
       maxAge: 0,
       httpOnly: true,

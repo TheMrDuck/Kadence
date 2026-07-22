@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createJWT } from '@/lib/auth'
+import { createJWT, extractTokenId } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { checkRateLimit, getRateLimitInfo } from '@/lib/rateLimit'
 import { PASSWORD_REGEX, PASSWORD_ERROR } from '@/lib/validations/auth'
@@ -196,6 +196,21 @@ async function createLoginResponse(user: { id: string; email: string; name: stri
         authenticated: true,
     }, rememberMe)
 
+    // Create a session record for session management
+    const tokenId = extractTokenId(token)
+    if (tokenId) {
+        const expiresAt = new Date()
+        expiresAt.setDate(expiresAt.getDate() + (rememberMe ? 30 : 1))
+        await prisma.userSession.create({
+            data: {
+                userId: user.id,
+                tokenId,
+                isActive: true,
+                expiresAt,
+            },
+        })
+    }
+
     const response = NextResponse.json({
         success: true,
         user: {
@@ -205,7 +220,6 @@ async function createLoginResponse(user: { id: string; email: string; name: stri
         },
     })
 
-    // If rememberMe is true, set maxAge to 30 days, otherwise 24 hours
     const maxAge = rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 24
 
     response.cookies.set('auth_token', token, {
