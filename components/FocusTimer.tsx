@@ -129,13 +129,16 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             const data = await res.json()
             if (data.success && data.data) {
                 const goalsMap = new Map(goalList.map(g => [g.id, g.name]))
-                const mapped = data.data.map((s: { id: string; tag: string | null; durationMinutes: number; createdAt: string }) => ({
-                    id: s.id,
-                    goalId: s.tag || null,
-                    goalName: (s.tag && goalsMap.get(s.tag)) || s.tag || null,
-                    duration: s.durationMinutes,
-                    completedAt: s.createdAt,
-                }))
+                const mapped = data.data.map((s: { id: string; tag: string | null; durationMinutes: number; createdAt: string }) => {
+                    const resolvedName = s.tag && goalsMap.get(s.tag)
+                    return {
+                        id: s.id,
+                        goalId: s.tag || null,
+                        goalName: resolvedName || null,
+                        duration: s.durationMinutes,
+                        completedAt: s.createdAt,
+                    }
+                })
                 setSessions(mapped)
             }
         } catch {
