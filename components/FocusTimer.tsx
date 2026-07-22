@@ -100,6 +100,26 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     // Session history
     const [sessions, setSessions] = useState<FocusSession[]>([])
 
+    const fetchSessions = useCallback(async (goalList: Goal[]) => {
+        try {
+            const res = await fetch('/api/focus-sessions?limit=10')
+            const data = await res.json()
+            if (data.success && data.data) {
+                const goalsMap = new Map(goalList.map(g => [g.id, g.name]))
+                const mapped = data.data.map((s: { id: string; tag: string | null; durationMinutes: number; createdAt: string }) => ({
+                    id: s.id,
+                    goalId: s.tag || null,
+                    goalName: (s.tag && goalsMap.get(s.tag)) || s.tag || null,
+                    duration: s.durationMinutes,
+                    completedAt: s.createdAt,
+                }))
+                setSessions(mapped)
+            }
+        } catch {
+            // sessions not available
+        }
+    }, [])
+
     // Ambient sounds
     const [ambientSound, setAmbientSound] = useState('none')
     const audioContextRef = useRef<AudioContext | null>(null)
@@ -249,8 +269,10 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.data) {
-                    // Filter out completed and archived goals
-                    setGoals(data.data.filter((g: Goal) => g.status !== 'COMPLETED' && g.status !== 'ARCHIVED'))
+                    const activeGoals = data.data.filter((g: Goal) => g.status !== 'COMPLETED' && g.status !== 'ARCHIVED')
+                    setGoals(activeGoals)
+                    // Fetch sessions after goals are loaded (for name lookup)
+                    fetchSessions(activeGoals)
                 }
             })
             .finally(() => setLoadingGoals(false))
@@ -262,7 +284,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                 if (data.success && data.data) {
                     if (data.data.pomodoroWork) {
                         setWorkDuration(data.data.pomodoroWork)
-                        // Only reset timeLeft if no active session is being restored from localStorage
                         const hasStoredSession = localStorage.getItem('focusTimerStartTime') && localStorage.getItem('focusTimerDuration')
                         if (!hasStoredSession) {
                             setTimeLeft(data.data.pomodoroWork * 60)
@@ -273,12 +294,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                     }
                 }
             })
-
-        // Load session history from localStorage
-        const savedSessions = localStorage.getItem('focusSessions')
-        if (savedSessions) {
-            setSessions(JSON.parse(savedSessions).slice(0, 10))
-        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
@@ -288,21 +303,8 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         // Calculate actual elapsed time in minutes
         const elapsedSeconds = (workDuration * 60) - timeLeft
         const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60))
-        
-        const session: FocusSession = {
-            id: Date.now().toString(),
-            goalId: selectedGoalId,
-            goalName: selectedGoal?.name || null,
-            duration: elapsedMinutes,
-            completedAt: new Date().toISOString(),
-        }
 
-        // Save to localStorage first (quick)
-        const newSessions = [session, ...sessions].slice(0, 10)
-        setSessions(newSessions)
-        localStorage.setItem('focusSessions', JSON.stringify(newSessions))
-
-        // Then persist to database with retry
+        // Persist to database with retry
         const sessionBody = {
             duration: elapsedMinutes,
             goalId: selectedGoalId,
@@ -319,6 +321,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                 })
                 if (response.ok) {
                     toast.success(`⏱️ ${elapsedMinutes} min session saved!`)
+                    fetchSessions(goals)
                     return
                 }
                 if (attempt === 3) {
@@ -335,7 +338,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                 await new Promise(r => setTimeout(r, 1000 * attempt))
             }
         }
-    }, [goals, selectedGoalId, workDuration, timeLeft, sessions])
+    }, [goals, selectedGoalId, workDuration, timeLeft, fetchSessions])
 
     // Timer logic
     useEffect(() => {
