@@ -67,6 +67,22 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
         }
     }
 
+    const handleReactivate = async (goalId: string) => {
+        try {
+            const response = await fetch('/api/goals', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ goalId, status: 'ACTIVE', progressValue: 0, totalMinutes: 0 }),
+            })
+
+            if (response.ok) {
+                fetchGoals()
+            }
+        } catch (error) {
+            console.error('Error reactivating goal:', error)
+        }
+    }
+
     const handleFormClose = () => {
         setIsAddingGoal(false)
         setEditingGoal(null)
@@ -179,6 +195,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                                         goal={goal}
                                         onComplete={handleComplete}
                                         onArchive={handleArchive}
+                                        onReactivate={handleReactivate}
                                         onEdit={setEditingGoal}
                                     />
                                 ))}
@@ -202,6 +219,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                                         goal={goal}
                                         onComplete={handleComplete}
                                         onArchive={handleArchive}
+                                        onReactivate={handleReactivate}
                                         onEdit={setEditingGoal}
                                     />
                                 ))}

@@ -9,6 +9,7 @@ interface GoalCardProps {
     goal: Goal & { subGoals?: SubGoal[] }
     onComplete?: (goalId: string) => void
     onArchive?: (goalId: string) => void
+    onReactivate?: (goalId: string) => void
     onEdit?: (goal: Goal) => void
     showActions?: boolean
     onSubTasksChange?: () => void
@@ -40,7 +41,7 @@ const STATUS_STYLES: Record<GoalStatus, { opacity: string; label: string }> = {
     ARCHIVED: { opacity: 'opacity-40', label: 'Archived' },
 }
 
-export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActions = true, onSubTasksChange }: GoalCardProps) {
+export default function GoalCard({ goal, onComplete, onArchive, onReactivate, onEdit, showActions = true, onSubTasksChange }: GoalCardProps) {
     const typeStyle = TYPE_STYLES[goal.type]
     const loadStyle = LOAD_STYLES[goal.cognitiveLoad]
     const statusStyle = STATUS_STYLES[goal.status]
@@ -211,6 +212,17 @@ export default function GoalCard({ goal, onComplete, onArchive, onEdit, showActi
                         </button>
                     )}
                     <GoalShare goal={goal} />
+                </div>
+            )}
+            {showActions && goal.status !== 'ACTIVE' && onReactivate && (
+                <div className="flex gap-2 mt-4 pt-4 border-t border-dashed border-border/40">
+                    <button
+                        onClick={() => onReactivate(goal.id)}
+                        className="flex-1 py-2 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 
+                            text-amber-600 dark:text-amber-400 text-sm font-medium transition-all duration-200 sketchy btn-press"
+                    >
+                        🔄 Reactivate
+                    </button>
                 </div>
             )}
         </div>
