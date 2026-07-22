@@ -99,7 +99,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
     // Session history
     const [sessions, setSessions] = useState<FocusSession[]>([])
-    const [sessionStartTime, setSessionStartTime] = useState<Date | null>(null)
 
     // Ambient sounds
     const [ambientSound, setAmbientSound] = useState('none')
@@ -284,8 +283,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     }, [])
 
     const saveSession = useCallback(async () => {
-        if (!sessionStartTime) return
-
         const selectedGoal = goals.find(g => g.id === selectedGoalId)
         
         // Calculate actual elapsed time in minutes
@@ -305,7 +302,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         setSessions(newSessions)
         localStorage.setItem('focusSessions', JSON.stringify(newSessions))
 
-            // Then persist to database with retry
+        // Then persist to database with retry
         const sessionBody = {
             duration: elapsedMinutes,
             goalId: selectedGoalId,
@@ -322,17 +319,23 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                 })
                 if (response.ok) {
                     toast.success(`⏱️ ${elapsedMinutes} min session saved!`)
-                    break
+                    return
+                }
+                if (attempt === 3) {
+                    const body = await response.json().catch(() => ({ error: 'Unknown error' }))
+                    toast.error(`Failed to save session: ${body.error || response.statusText}`)
                 }
             } catch (error) {
                 if (attempt === 3) {
                     console.error('Failed to save session to DB after 3 retries:', error)
-                } else {
-                    await new Promise(r => setTimeout(r, 1000 * attempt))
+                    toast.error('Failed to save session — will retry on next visit')
                 }
             }
+            if (attempt < 3) {
+                await new Promise(r => setTimeout(r, 1000 * attempt))
+            }
         }
-    }, [sessionStartTime, goals, selectedGoalId, workDuration, timeLeft, sessions])
+    }, [goals, selectedGoalId, workDuration, timeLeft, sessions])
 
     // Timer logic
     useEffect(() => {
@@ -421,7 +424,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
     const toggleTimer = () => {
         if (!isActive) {
-            setSessionStartTime(new Date())
             // Write to localStorage so UniversalFocusTimer can pick it up
             const selectedGoal = goals.find(g => g.id === selectedGoalId)
             localStorage.setItem('focusTimerStartTime', Date.now().toString())
@@ -448,7 +450,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         setIsActive(false)
         setTimeLeft(workDuration * 60)
         setIsBreak(false)
-        setSessionStartTime(null)
         localStorage.removeItem('focusTimerStartTime')
         localStorage.removeItem('focusTimerDuration')
         localStorage.removeItem('focusTimerGoalId')
