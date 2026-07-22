@@ -71,8 +71,24 @@ export async function POST(request: NextRequest) {
             success: true,
             data: goal,
         })
-    } catch (error) {
+    } catch (error: unknown) {
         console.error('[GOALS POST] Error:', error)
+        // Handle Prisma unique constraint violation
+        if (
+            error &&
+            typeof error === 'object' &&
+            'code' in error &&
+            (error as { code: string }).code === 'P2002'
+        ) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'A goal with this name already exists. Check your completed goals or use a different name.',
+                    details: 'unique_constraint',
+                },
+                { status: 409 }
+            )
+        }
         return handleError(error)
     }
 }
