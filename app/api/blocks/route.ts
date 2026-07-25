@@ -135,8 +135,8 @@ export async function PATCH(request: NextRequest) {
             if (goal) {
                 const newTotalMinutes = (goal.totalMinutes || 0) + goalMinutes
                 let progressValue = goal.progressValue
-                if (goal.targetValue && goal.targetValue > 0) {
-                    progressValue = Math.min((newTotalMinutes / goal.targetValue) * 100, 100)
+                if (goal.progressType === 'ARTIFACTS' && goal.targetValue && goal.targetValue > 0) {
+                    // ARTIFACTS goals: progress is updated via markGoalWorked, not time-based
                 } else if (goal.estimatedMinutes && goal.estimatedMinutes > 0) {
                     progressValue = Math.min((newTotalMinutes / goal.estimatedMinutes) * 100, 100)
                 }

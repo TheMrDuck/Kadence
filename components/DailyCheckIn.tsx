@@ -180,28 +180,13 @@ export default function DailyCheckIn() {
                 </div>
 
                 <div className="pt-3 border-t border-border/30">
-                    {!todayMood ? (
-                        <div id="mood-selector" className="animate-fade-in">
-                            <p className="text-xs text-muted-foreground/60 mb-2">How are you feeling?</p>
-                            <MoodSelector
-                                onMoodSelected={handleMoodSelected}
-                            />
-                        </div>
-                    ) : (
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs text-muted-foreground/60 flex items-center gap-2">
-                                <span className="text-sm">{MOODS[todayMood - 1].emoji}</span>
-                                <span>{MOODS[todayMood - 1].label}</span>
-                            </span>
-                            <button
-                                onClick={() => setTodayMood(null)}
-                                className="text-xs text-muted-foreground/40 hover:text-foreground transition-colors py-1"
-                                aria-label="Change mood"
-                            >
-                                Change
-                            </button>
-                        </div>
-                    )}
+                    <div id="mood-selector" className="animate-fade-in">
+                        <p className="text-xs text-muted-foreground/60 mb-2">How are you feeling?</p>
+                        <MoodSelector
+                            onMoodSelected={handleMoodSelected}
+                            initialMood={todayMood}
+                        />
+                    </div>
                 </div>
             </div>
 

@@ -154,9 +154,8 @@ export async function POST(request: NextRequest) {
 
                 // Calculate progress from totalMinutes
                 let progressValue = goal.progressValue
-                if (goal.targetValue && goal.targetValue > 0) {
-                    const newProgress = Math.min((newTotalMinutes / goal.targetValue) * 100, 100)
-                    progressValue = newProgress
+                if (goal.progressType === 'ARTIFACTS' && goal.targetValue && goal.targetValue > 0) {
+                    // ARTIFACTS goals: progress is updated via markGoalWorked, not time-based
                 } else if (goal.estimatedMinutes && goal.estimatedMinutes > 0) {
                     const newProgress = Math.min((newTotalMinutes / goal.estimatedMinutes) * 100, 100)
                     progressValue = newProgress
