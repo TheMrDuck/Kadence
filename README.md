@@ -1,21 +1,21 @@
-# Cadence
+# Kadence
 
-A personal productivity operating system built to help you manage goals, schedules, and habits. Features multi-user collaboration, gamification, focus timers, and AI-powered insights.
+A personal productivity operating system built to help you manage goals, schedules, and habits. Features adaptive weekly planning, focus tracking, and AI-powered insights.
 
-**Live Demo:** [dailyschedule-app.vercel.app](https://dailyschedule-app.vercel.app)
+**Live Demo:** [kadence-app.vercel.app](https://kadence-app.vercel.app)
 
 ## Features
 
 - **Dashboard** — Day arc visualization, daily streaks, progress insights, and reorderable sections
-- **Focus Timer** — Persistent countdown timer that syncs across tabs and pages via localStorage
-- **Goal Tracking** — Create, track, and streak goals with XP rewards and achievements
-- **8-Week Plan** — Import and manage a graduation curriculum with 280+ tasks
-- **Collaboration** — Pair with peers on coding challenges, submit solutions, rate and compare
-- **Leaderboard** — Rank by XP, win rate, and streak length
-- **Daily Check-in** — Log mood, energy, and intentions with streak tracking
-- **Prayer Times** — Auto-fetched from AlAdhan API with offline caching
-- **Analytics** — Performance trends, AI insights, and collaboration statistics
-- **Achievements** — Tiered badge system (Bronze, Silver, Gold, Platinum)
+- **Focus Timer** — Persistent countdown timer that syncs across tabs and pages, with ambient sounds
+- **Goal Tracking** — Create and track goals with multiple progress types (Percentage, Artifacts, Completion)
+- **Adaptive Weekly Planner** — AI-powered scheduling that adapts to your energy, pace, and performance
+- **Daily Check-in** — Log mood and energy with streak tracking
+- **Habit Tracker** — Build and maintain daily habits
+- **Todo List** — Task management with priorities
+- **Analytics** — Performance trends, AI insights, focus time by goal, and productivity patterns
+- **Session Management** — View and revoke active sessions across devices
+- **Data Export** — Download your goals, sessions, habits, and todos as JSON or CSV
 - **PWA** — Works offline with service worker caching
 - **Dark Mode** — Full light/dark theme with system preference detection
 
@@ -28,9 +28,7 @@ A personal productivity operating system built to help you manage goals, schedul
 | Database | PostgreSQL (Neon) |
 | ORM | Prisma |
 | Auth | JWT (jose), bcrypt, HttpOnly cookies |
-| Email | Gmail SMTP (nodemailer) |
 | Validation | Zod |
-| State | SWR, React hooks |
 | Animation | Framer Motion, canvas-confetti |
 | Testing | Vitest, Testing Library |
 | Deployment | Vercel |
@@ -60,9 +58,6 @@ cp .env.example .env
 npx prisma generate
 npx prisma migrate dev --name init
 
-# (Optional) Seed the database
-npx prisma db seed
-
 # Start development server
 npm run dev
 ```
@@ -76,26 +71,6 @@ Open [http://localhost:3000](http://localhost:3000).
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `JWT_SECRET` | Yes | Secret key for signing JWT tokens |
 | `NEXT_PUBLIC_APP_URL` | Yes | App URL (e.g., `http://localhost:3000`) |
-| `SMTP_EMAIL` | Yes | Gmail address for sending emails |
-| `SMTP_PASSWORD` | Yes | Gmail app password (see setup below) |
-| `ALADHAN_API_URL` | No | Prayer times API (`https://api.aladhan.com/v1`) |
-| `PRAYER_TIMES_CITY` | No | City for prayer times |
-| `PRAYER_TIMES_COUNTRY` | No | Country for prayer times |
-| `PRAYER_TIMES_METHOD` | No | Prayer calculation method |
-
-### Gmail SMTP Setup (for password reset emails)
-
-1. Enable **2-Factor Authentication** on your Google account
-2. Go to [Google App Passwords](https://myaccount.google.com/apppasswords)
-3. Select **Mail** and your device, then click **Generate**
-4. Copy the 16-character password (e.g., `xxxx-xxxx-xxxx-xxxx`)
-5. Add to your `.env` file:
-   ```
-   SMTP_EMAIL=you@gmail.com
-   SMTP_PASSWORD=xxxx-xxxx-xxxx-xxxx
-   ```
-
-> **Note:** Without SMTP credentials, password reset emails are mocked to the console. The feature still works — the reset token is printed in the server logs for development use.
 
 ## Available Scripts
 
@@ -106,8 +81,6 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm start` | Start production server |
 | `npm run lint` | Run ESLint |
 | `npm test` | Run test suite |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run test:coverage` | Run tests with coverage report |
 
 ## Deployment
 
@@ -124,21 +97,25 @@ After deployment, run migrations:
 npx prisma migrate deploy
 ```
 
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) or visit `/changelog` in the app for the full version history.
+
 ## Folder Structure
 
 ```
 ├── app/                    # Next.js pages and API routes
-│   ├── api/                # REST API endpoints (45 routes)
+│   ├── api/                # REST API endpoints
+│   ├── changelog/          # In-app changelog page
+│   ├── focus/              # Focus timer page
+│   ├── goals/              # Goal management page
+│   ├── settings/           # Settings page
 │   └── globals.css         # Global styles and CSS utilities
 ├── components/             # React components
-│   ├── collaboration/      # Collaboration features
-│   ├── exam/               # Exam components
-│   ├── goals/              # Goal management
-│   ├── notifications/      # Notification system
 │   ├── planner/            # Planner and schedule components
-│   ├── todo/               # Todo components
-│   └── ui/                 # Shared UI components (Skeleton)
-├── contexts/               # React contexts (Timer)
+│   ├── goals/              # Goal management components
+│   └── ui/                 # Shared UI components
+├── contexts/               # React contexts
 ├── hooks/                  # Custom React hooks
 ├── lib/                    # Utilities, services, and configuration
 │   ├── planner/            # Planner logic (adaptive, priority, recovery)
