@@ -5,19 +5,19 @@ All notable changes to Kadence will be documented in this file.
 ## [1.2.0] - 2026-07-25
 
 ### Fixed
-- **NaN streak in analytics** — Best Streak now fetches from `/api/daily-streak` instead of using removed `currentStreak` field
-- **Recent Focus Sessions data mismatch** — Analytics now reads from API instead of stale localStorage
-- **AI Insights false "Lower the bar"** — Fixed field name mismatch (`checked` → `completed`) that caused completion rate to always be 0
-- **Mood selector not collapsing** — Mood selector now collapses immediately after selection, re-expands on new day
-- **Goal auto-complete premature** — Fixed `progressValue` calculation using `targetValue` instead of `estimatedMinutes` for time-based goals
+- NaN streak in analytics — Best Streak now fetches from `/api/daily-streak` instead of using removed `currentStreak` field
+- Recent Focus Sessions data mismatch — Analytics now reads from API instead of stale localStorage
+- AI Insights false "Lower the bar" — Fixed field name mismatch (`checked` → `completed`) that caused completion rate to always be 0
+- Mood selector not collapsing — Mood selector now collapses immediately after selection, re-expands on new day
+- Goal auto-complete premature — Fixed `progressValue` calculation using `targetValue` instead of `estimatedMinutes` for time-based goals
 
 ### Added
-- **Focus sessions sync to analytics** — Block completion via time picker now creates a `FocusSession` record, so Focus Time stats, Focus Time by Goal, and Recent Sessions all reflect manual block completions
-- **Auto-create blocks from focus timer** — Focus sessions without a linked block now auto-create a `SECONDARY` block for today, keeping the planner in sync
-- **Streak tracking for all focus work** — Both block completions and standalone focus sessions now call `recordDailyCompletion` for streak tracking
-- **Session management** — View and revoke active sessions from Settings → Sessions & Security
-- **Data export** — Export goals, sessions, habits, and todos as JSON or CSV from Settings
-- **Changelog page** — In-app version history so users can see what's new
+- Focus sessions sync to analytics — Block completion via time picker now creates a `FocusSession` record
+- Auto-create blocks from focus timer — Focus sessions without a linked block now auto-create a `SECONDARY` block
+- Streak tracking for all focus work — Both block completions and standalone focus sessions now count toward streaks
+- Session management — View and revoke active sessions from Settings
+- Data export — Export goals, sessions, habits, and todos as JSON or CSV
+- In-app changelog page at `/changelog`
 
 ### Changed
 - "Goal Streaks" chart renamed to "Goal Sessions" (uses `totalSessionsCompleted`)
@@ -25,33 +25,42 @@ All notable changes to Kadence will be documented in this file.
 ## [1.1.0] - 2026-07-20
 
 ### Added
-- **Role-based labels** — Student/Professional/Freelancer/Hobbyist roles with dynamic section labels
-- **Weekly planner** — Adaptive budget-based planning with `activeDays` and rest days
-- **Multi-user authentication** — JWT-based auth with profile management
-- **Notification system** — Real-time polling with 5 notification types
-- **Social features** — Friends, user search, activity discovery
-- **Advanced analytics** — Win rates, scores, trends, per-section time range filters
-- **Tier achievements** — Bronze/Silver/Gold/Platinum with 12+ achievement types
+- Adaptive weekly planner with budget-based, energy-aware scheduling
+- Role-based labels — Student, Professional, Freelancer, Hobbyist
+- Mood-aware planning — mood affects next week's schedule
+- Per-section time range filters in analytics (7d/30d/90d/6m/1y)
+- Skip block feedback with visual prefix and toast
 
 ### Changed
 - Rebranded from "Learning OS" to "Kadence"
-- Fonts: Instrument Serif (headlines), DM Sans (body), JetBrains Mono (labels)
-- Dark mode colors: background `#0d0d0c`, surface `#1b1c1a`, primary `#6063ee`
+- Mood is now the daily check-in — no separate check-in needed
 
 ### Removed
-- Gamification system (Quests, XP, levels, achievements) — 1,489 lines removed
+- Gamification system (Quests, XP, levels, achievements) — streamlined for focus
 
-## [1.0.0] - 2026-07-01
+## [1.0.0] - 2026-01-30
 
 ### Added
-- Initial release as "Learning OS"
-- Goal tracking with progress types (Percentage, Artifacts, Completion)
-- Focus timer with Pomodoro support
-- Daily check-in with mood tracking
-- Habit tracker
-- Todo list
-- Basic analytics dashboard
-- Weekly plan visualization
-- Two-user collaboration system
-- PostgreSQL database with Prisma ORM
-- Next.js 16 + React + TypeScript + Tailwind CSS
+- Multi-user authentication with JWT and profiles
+- Focus timer with Pomodoro, ambient sounds, and cross-tab sync
+- Goal tracking with Percentage, Artifacts, and Completion types
+- Daily check-in with mood tracking and streak system
+- Habit tracker and todo list with drag-and-drop
+- Analytics dashboard with performance trends
+- Exam countdown feature
+- Server Components for improved performance
+- Mobile-responsive design with hamburger menu
+- Dark/light theme with system preference detection
+
+## [0.2.0] - 2026-01-07
+
+### Added
+- Exam countdown feature with full CRUD API
+- Dedicated exam countdown UI component
+
+## [0.1.0] - 2025-12-25
+
+### Added
+- Database schema and migrations (PostgreSQL + Prisma)
+- Basic project structure and deployment setup
+- Vercel deployment configuration
