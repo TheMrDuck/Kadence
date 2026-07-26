@@ -212,8 +212,8 @@ export default function AIInsights() {
 
             const [goalsRes, sessionsData, checkInsData, moodData] = await Promise.all([
                 fetch('/api/goals').then(r => r.json()),
-                Promise.resolve(JSON.parse(localStorage.getItem('focusSessions') || '[]') as FocusSession[]),
-                Promise.resolve(JSON.parse(localStorage.getItem('dailyCheckIns') || '[]') as DailyCheckIn[]),
+                fetch('/api/focus-sessions?limit=50').then(r => r.json()),
+                Promise.resolve(JSON.parse(localStorage.getItem('dailyCheckIns') || '[]')),
                 fetch('/api/moods?days=30').then(r => r.json()).catch(() => ({ success: false, data: { entries: [] } })),
             ])
 
@@ -221,10 +221,19 @@ export default function AIInsights() {
             setLoadingMessage('Analyzing patterns...')
 
             const goals: Goal[] = goalsRes.data || []
-            const sessions: FocusSession[] = sessionsData
+            const rawSessions = sessionsData.success ? sessionsData.data : []
+            const sessions: FocusSession[] = rawSessions.map((s: { tag: string | null; durationMinutes: number; createdAt: string }) => ({
+                goalName: s.tag || null,
+                duration: s.durationMinutes,
+                completedAt: s.createdAt,
+            }))
             const moodEntries: MoodEntry[] = moodData.success ? moodData.data.entries : []
+            const checkIns: DailyCheckIn[] = (checkInsData as { date: string; checked: boolean }[]).map(c => ({
+                date: c.date,
+                completed: c.checked,
+            }))
 
-            const result = analyzeProductivity(sessions, goals, checkInsData, moodEntries)
+            const result = analyzeProductivity(sessions, goals, checkIns, moodEntries)
 
             await new Promise(r => setTimeout(r, 200))
             setLoadingMessage('Generating insights...')

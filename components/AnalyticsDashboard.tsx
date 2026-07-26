@@ -16,11 +16,12 @@ interface Goal {
     name: string
     type: string
     status: string
-    currentStreak: number
-    longestStreak: number
+    totalSessionsCompleted: number
+    totalMinutes: number
 }
 
 interface FocusSession {
+    id?: string
     goalName: string | null
     duration: number
     completedAt: string
@@ -72,6 +73,7 @@ export default function AnalyticsDashboard() {
     const [bestDayData, setBestDayData] = useState<{ day: string, productivity: number }[]>([])
     const [loading, setLoading] = useState(true)
     const [hideCompleted, setHideCompleted] = useState(true)
+    const [bestStreak, setBestStreak] = useState(0)
 
     // Per-section date range filters
     const [focusTimeRange, setFocusTimeRange] = useState<TimeRange>('30d')
@@ -92,7 +94,9 @@ export default function AnalyticsDashboard() {
             fetch('/api/stats?activity=true').then(res => res.json()),
             fetch('/api/stats?weekly=true').then(res => res.json()),
             fetch('/api/goals').then(res => res.json()),
-        ]).then(([statsData, activityData, weeklyData, goalsData]) => {
+            fetch('/api/focus-sessions?limit=50').then(res => res.json()),
+            fetch('/api/daily-streak').then(res => res.json()),
+        ]).then(([statsData, activityData, weeklyData, goalsData, sessionsData, streakData]) => {
             if (statsData.success) {
                 setChartData(statsData.chartData || [])
             }
@@ -121,17 +125,23 @@ export default function AnalyticsDashboard() {
             if (goalsData.success && goalsData.data) {
                 setGoals(goalsData.data)
             }
+            if (sessionsData.success && sessionsData.data) {
+                const mapped = sessionsData.data.map((s: { id: string; tag: string | null; durationMinutes: number; createdAt: string; completed: boolean }) => ({
+                    id: s.id,
+                    goalName: s.tag || null,
+                    duration: s.durationMinutes,
+                    completedAt: s.createdAt,
+                }))
+                setFocusSessions(mapped)
+            }
+            if (streakData.longestStreak !== undefined) {
+                setBestStreak(streakData.longestStreak || 0)
+            }
         }).catch(err => {
             console.error('Error fetching data:', err)
         }).finally(() => {
             setLoading(false)
         })
-
-        // Load focus sessions from localStorage
-        const savedSessions = localStorage.getItem('focusSessions')
-        if (savedSessions) {
-            setFocusSessions(JSON.parse(savedSessions))
-        }
     }, [])
 
     // Calculate goal-specific stats
@@ -139,7 +149,7 @@ export default function AnalyticsDashboard() {
         .filter(goal => !hideCompleted || (goal.status !== 'COMPLETED' && goal.status !== 'ARCHIVED'))
         .map(goal => ({
             name: goal.name.length > 15 ? goal.name.substring(0, 15) + '...' : goal.name,
-            streak: goal.currentStreak,
+            sessions: goal.totalSessionsCompleted,
             fullName: goal.name,
         }))
 
@@ -185,7 +195,7 @@ export default function AnalyticsDashboard() {
                 <div className="sticky-note sticky-note--pink p-4 text-center">
                     <div className="text-3xl mb-1">🔥</div>
                     <p className="text-2xl font-bold text-amber-500">
-                        {Math.max(...goals.map(g => g.currentStreak), 0)}
+                        {bestStreak}
                     </p>
                     <p className="text-xs text-muted-foreground">Best Streak</p>
                 </div>
@@ -250,7 +260,7 @@ export default function AnalyticsDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="notebook-section section-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-semibold">🎯 Goal Streaks</h2>
+                        <h2 className="text-lg font-semibold">🎯 Goal Sessions</h2>
                         <button
                             onClick={() => setHideCompleted(!hideCompleted)}
                             className={`text-xs px-2 py-1 rounded-full transition-colors ${
@@ -272,9 +282,9 @@ export default function AnalyticsDashboard() {
                                         <YAxis dataKey="name" type="category" fontSize={10} stroke="#888888" width={80} />
                                         <Tooltip
                                             contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
-                                            formatter={(value, name, props) => [value, `${props.payload.fullName} Streak`]}
+                                            formatter={(value, name, props) => [value, `${props.payload.fullName} Sessions`]}
                                         />
-                                        <Bar dataKey="streak" fill="#f59e0b" radius={[0, 4, 4, 0]} />
+                                        <Bar dataKey="sessions" fill="#f59e0b" radius={[0, 4, 4, 0]} />
                                     </BarChart>
                                 </ResponsiveContainer>
                             ) : (

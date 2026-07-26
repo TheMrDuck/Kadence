@@ -128,6 +128,24 @@ export async function PATCH(request: NextRequest) {
             },
         })
 
+        // Create a FocusSession record so analytics reflect block completions
+        if (isCompleted && !isSkipped) {
+            const sessionMinutes = actualMinutes ?? block.plannedMinutes
+            await prisma.focusSession.create({
+                data: {
+                    userId,
+                    startTime: new Date(Date.now() - sessionMinutes * 60 * 1000),
+                    endTime: new Date(),
+                    durationMinutes: sessionMinutes,
+                    completed: true,
+                    tag: block.goalId || null,
+                    note: null,
+                    isActive: false,
+                    dailyBlockId: blockId,
+                },
+            })
+        }
+
         // Increment goal session count and totalMinutes
         if (block.goalId) {
             const goalMinutes = actualMinutes ?? block.plannedMinutes

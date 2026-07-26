@@ -921,6 +921,14 @@ export default function SettingsPage() {
                 </div>
 
                 {/* ═══ Save Button ═══ */}
+                <div className="flex justify-center pb-4">
+                    <Link
+                        href="/changelog"
+                        className="text-sm text-muted-foreground/60 hover:text-foreground transition-colors"
+                    >
+                        View Changelog →
+                    </Link>
+                </div>
                 <div className="flex justify-center pb-8">
                     <button
                         onClick={handleSave}

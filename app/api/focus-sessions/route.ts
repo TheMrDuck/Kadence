@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
+import { recordDailyCompletion } from '@/lib/services/streaks'
+import { startOfDay } from 'date-fns'
 
 interface FocusSessionData {
     durationMinutes: number
@@ -143,6 +145,120 @@ export async function POST(request: NextRequest) {
                     })
                 }
             }
+        }
+
+        // No block linked — find/create one and record streak
+        if (!dailyBlockId && goalId) {
+            const today = startOfDay(new Date())
+            const todayDayOfWeek = new Date().toLocaleDateString('en-US', { weekday: 'long' })
+            const firstCompletionTime = new Date().toTimeString().slice(0, 5)
+
+            // Find the user's active weekly plan
+            const activePlan = await prisma.weeklyPlan.findFirst({
+                where: { userId, status: 'ACTIVE' },
+                orderBy: { createdAt: 'desc' },
+            })
+
+            if (activePlan) {
+                // Check if there's already a block for today + this goal
+                const existingBlock = await prisma.dailyBlock.findFirst({
+                    where: {
+                        weeklyPlanId: activePlan.id,
+                        goalId,
+                        date: today,
+                    },
+                })
+
+                if (existingBlock) {
+                    // Update existing block
+                    await prisma.dailyBlock.update({
+                        where: { id: existingBlock.id },
+                        data: {
+                            actualMinutes: (existingBlock.actualMinutes || 0) + duration,
+                            isCompleted: true,
+                            completedAt: new Date(),
+                            completedDayOfWeek: todayDayOfWeek,
+                        },
+                    })
+                } else {
+                    // Get max order for today
+                    const maxOrder = await prisma.dailyBlock.findFirst({
+                        where: { weeklyPlanId: activePlan.id, dayOfWeek: todayDayOfWeek },
+                        orderBy: { order: 'desc' },
+                        select: { order: true },
+                    })
+
+                    // Auto-create a focus session block
+                    await prisma.dailyBlock.create({
+                        data: {
+                            weeklyPlanId: activePlan.id,
+                            goalId,
+                            date: today,
+                            dayOfWeek: todayDayOfWeek,
+                            order: (maxOrder?.order ?? -1) + 1,
+                            plannedMinutes: duration,
+                            actualMinutes: duration,
+                            blockType: 'SECONDARY',
+                            isCompleted: true,
+                            completedAt: new Date(),
+                            completedDayOfWeek: todayDayOfWeek,
+                        },
+                    })
+                }
+
+                // Recalculate weekly plan actualHours
+                const allBlocks = await prisma.dailyBlock.findMany({
+                    where: { weeklyPlanId: activePlan.id },
+                    include: { goal: { select: { type: true } } },
+                })
+                const completedMinutes = allBlocks
+                    .filter(b => b.isCompleted)
+                    .reduce((sum, b) => sum + (b.actualMinutes || b.plannedMinutes), 0)
+                await prisma.weeklyPlan.update({
+                    where: { id: activePlan.id },
+                    data: { actualHours: completedMinutes / 60 },
+                })
+
+                // Record daily completion for streak tracking
+                const todayBlocks = allBlocks.filter(b => {
+                    const blockDate = new Date(b.date)
+                    return blockDate.getTime() === today.getTime()
+                })
+                const tasksCompleted = todayBlocks.filter(b => b.isCompleted).length
+                const totalTasks = todayBlocks.length
+                const categoriesAttempted = [...new Set(todayBlocks.map(b => b.goal?.type).filter(Boolean))] as string[]
+                const totalMinutesWorked = todayBlocks.reduce((sum, b) => sum + (b.actualMinutes || 0), 0)
+
+                await recordDailyCompletion(
+                    userId,
+                    tasksCompleted,
+                    totalTasks,
+                    categoriesAttempted,
+                    firstCompletionTime,
+                    totalMinutesWorked
+                )
+            } else {
+                // No active plan — still record streak for free focus sessions
+                await recordDailyCompletion(
+                    userId,
+                    1,
+                    1,
+                    [],
+                    firstCompletionTime,
+                    duration
+                )
+            }
+        } else if (!dailyBlockId && !goalId) {
+            // Free focus session with no goal — still count for streak
+            const firstCompletionTime = new Date().toTimeString().slice(0, 5)
+            await recordDailyCompletion(
+                userId,
+                1,
+                1,
+                [],
+                firstCompletionTime,
+                duration
+            )
         }
 
         // If linked to a goal, update totalMinutes and session count

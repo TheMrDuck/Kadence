@@ -26,6 +26,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
         
         setSelectedMood(mood)
         setIsSubmitting(true)
+        onMoodSelected?.(mood)
 
         try {
             const response = await fetch('/api/moods', {
@@ -42,7 +43,6 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
             }
 
             toast.success(`Mood saved: ${MOODS[mood - 1].emoji} ${MOODS[mood - 1].label}`)
-            onMoodSelected?.(mood)
         } catch (error) {
             console.error('Error saving mood:', error)
             toast.error('Failed to save mood')
