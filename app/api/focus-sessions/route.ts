@@ -283,11 +283,6 @@ export async function POST(request: NextRequest) {
                     progressValue,
                 }
 
-                // Auto-complete goal when progress reaches 100%
-                if (progressValue >= 100 && goal.status === 'ACTIVE') {
-                    updateData.status = 'COMPLETED'
-                }
-
                 // Detect underestimated goal: user studied more than estimated
                 if (goal.estimatedMinutes > 0 && newTotalMinutes > goal.estimatedMinutes * 1.2 && goal.status === 'ACTIVE') {
                     updateData.isUnderestimated = true

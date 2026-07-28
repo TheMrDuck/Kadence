@@ -164,9 +164,6 @@ export async function PATCH(request: NextRequest) {
                     totalMinutes: newTotalMinutes,
                     progressValue,
                 }
-                if (progressValue >= 100 && goal.status === 'ACTIVE') {
-                    updateData.status = 'COMPLETED'
-                }
                 if (goal.estimatedMinutes > 0 && newTotalMinutes > goal.estimatedMinutes * 1.2 && goal.status === 'ACTIVE') {
                     updateData.isUnderestimated = true
                 }
