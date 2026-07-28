@@ -135,38 +135,43 @@ export default function AnalyticsDashboard() {
 
     return (
         <ParchmentWrapper>
-            <div className="max-w-5xl mx-auto space-y-6">
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
-                            <BarChart3 className="w-5 h-5 text-primary" />
+            <div className="max-w-5xl mx-auto space-y-3 md:space-y-6">
+                {/* Mobile-compact page header */}
+                <div className="page-header-mobile">
+                    <div className="page-header-left">
+                        <div className="page-header-icon">
+                            <BarChart3 className="w-4 h-4" />
                         </div>
                         <div>
-                            <h1 className="font-serif text-2xl text-foreground italic">Analytics</h1>
-                            <p className="text-xs text-foreground/60 tabular-mono">Performance overview & insights</p>
+                            <h1 className="page-title-mobile">Analytics</h1>
+                            <p className="page-subtitle-mobile">Performance overview</p>
                         </div>
                     </div>
-                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors min-h-[44px] py-2">
-                        <ArrowLeft size={14} />
-                        Dashboard
+                    <Link
+                        href="/"
+                        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        style={{ minHeight: 44, minWidth: 44, display: 'flex', alignItems: 'center' }}
+                        aria-label="Back to Dashboard"
+                    >
+                        <ArrowLeft size={16} />
+                        <span className="hidden md:inline">Dashboard</span>
                     </Link>
                 </div>
 
             {/* Main Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="section-card p-4">
-                    <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mb-1">Collaborations</p>
-                    <p className="font-serif text-2xl text-foreground tabular-mono">{analytics.totalCollaborations}</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+                <div className="stat-tile">
+                    <span className="stat-tile-label">Collaborations</span>
+                    <span className="stat-tile-value">{analytics.totalCollaborations}</span>
                 </div>
-                <div className="section-card p-4">
-                    <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mb-1">Win Rate</p>
-                    <p className="font-serif text-2xl text-primary tabular-mono">{analytics.winRate.toFixed(1)}%</p>
-                    <p className="text-[10px] text-muted-foreground/40 tabular-mono">{analytics.wins}W · {analytics.losses}L</p>
+                <div className="stat-tile">
+                    <span className="stat-tile-label">Win Rate</span>
+                    <span className="stat-tile-value text-primary">{analytics.winRate.toFixed(1)}%</span>
+                    <span className="text-[10px] text-muted-foreground tabular-mono">{analytics.wins}W · {analytics.losses}L</span>
                 </div>
-                <div className="section-card p-4">
-                    <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mb-1">Avg Time</p>
-                    <p className="font-serif text-2xl text-foreground tabular-mono">{analytics.averageTimeToSubmit.toFixed(1)}h</p>
+                <div className="stat-tile">
+                    <span className="stat-tile-label">Avg Time</span>
+                    <span className="stat-tile-value">{analytics.averageTimeToSubmit.toFixed(1)}h</span>
                 </div>
                 <div className="section-card p-4">
                     <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mb-1">Trend</p>

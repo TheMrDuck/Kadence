@@ -25,23 +25,36 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
     const { hapticMedium, hapticSelection } = useHaptics()
     const { goal, exam } = useRoleLabels()
 
+    // Close on outside click
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsOpen(false)
-                setShowGoalForm(false)
-                setShowTodoForm(false)
+                closeAll()
             }
         }
-        document.addEventListener('mousedown', handleClickOutside)
+        if (isOpen) {
+            document.addEventListener('mousedown', handleClickOutside)
+        }
         return () => document.removeEventListener('mousedown', handleClickOutside)
+    }, [isOpen])
+
+    // Close on Escape
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') closeAll()
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
     }, [])
 
+    const closeAll = () => {
+        setIsOpen(false)
+        setShowGoalForm(false)
+        setShowTodoForm(false)
+    }
+
     const handleAddGoal = async () => {
-        if (!goalName.trim()) {
-            toast.error('Please enter a goal name')
-            return
-        }
+        if (!goalName.trim()) { toast.error('Please enter a goal name'); return }
         setIsSubmitting(true)
         try {
             const response = await fetch('/api/goals', {
@@ -51,10 +64,9 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             })
             const data = await response.json()
             if (data.success) {
-                toast.success(`Goal "${goalName}" created!`)
+                toast.success('Goal created!')
                 setGoalName('')
-                setShowGoalForm(false)
-                setIsOpen(false)
+                closeAll()
                 onAddGoal?.(goalName, goalType)
             } else {
                 toast.error(data.error || 'Failed to create goal')
@@ -67,10 +79,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
     }
 
     const handleAddTodo = async () => {
-        if (!todoText.trim()) {
-            toast.error('Please enter a todo')
-            return
-        }
+        if (!todoText.trim()) { toast.error('Please enter a task'); return }
         setIsSubmitting(true)
         try {
             const response = await fetch('/api/todos', {
@@ -80,62 +89,147 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             })
             const data = await response.json()
             if (data.success) {
-                toast.success(`Todo added!`)
+                toast.success('Task added!')
                 setTodoText('')
-                setShowTodoForm(false)
-                setIsOpen(false)
+                closeAll()
                 onAddTodo?.(todoText)
             } else {
-                toast.error(data.error || 'Failed to add todo')
+                toast.error(data.error || 'Failed to add task')
             }
         } catch {
-            toast.error('Failed to add todo')
+            toast.error('Failed to add task')
         } finally {
             setIsSubmitting(false)
         }
     }
 
     const handleStartTimer = () => {
-        setIsOpen(false)
+        closeAll()
         router.push('/focus')
     }
 
     const goalTypes = [
-        { value: 'HABIT', label: 'Habit', icon: Home, color: 'bg-emerald-500' },
-        { value: 'COURSE', label: goal, icon: BookOpen, color: 'bg-blue-500' },
-        { value: 'EXAM', label: exam, icon: GraduationCap, color: 'bg-red-500' },
-        { value: 'LANGUAGE', label: 'Language', icon: Languages, color: 'bg-purple-500' },
-        { value: 'PROJECT', label: 'Project', icon: Briefcase, color: 'bg-amber-500' },
+        { value: 'HABIT',    label: 'Habit',    icon: Home,          color: 'bg-emerald-500' },
+        { value: 'COURSE',   label: goal,       icon: BookOpen,      color: 'bg-blue-500' },
+        { value: 'EXAM',     label: exam,       icon: GraduationCap, color: 'bg-red-500' },
+        { value: 'LANGUAGE', label: 'Language', icon: Languages,     color: 'bg-purple-500' },
+        { value: 'PROJECT',  label: 'Project',  icon: Briefcase,     color: 'bg-amber-500' },
+    ]
+
+    // Speed dial items (displayed from bottom to top above FAB)
+    const speedItems = [
+        {
+            id: 'todo',
+            label: 'Add Task',
+            icon: CheckSquare,
+            color: 'text-blue-500',
+            action: () => { hapticSelection(); setShowGoalForm(false); setShowTodoForm(v => !v) },
+            delay: '0ms',
+        },
+        {
+            id: 'goal',
+            label: `Add ${goal}`,
+            icon: Target,
+            color: 'text-primary',
+            action: () => { hapticSelection(); setShowTodoForm(false); setShowGoalForm(v => !v) },
+            delay: '40ms',
+        },
+        {
+            id: 'timer',
+            label: 'Start Focus',
+            icon: Timer,
+            color: 'text-orange-500',
+            action: () => { hapticMedium(); handleStartTimer() },
+            delay: '80ms',
+        },
     ]
 
     return (
         <>
-            <div ref={menuRef} className="fixed bottom-24 right-4 z-50 md:bottom-6 md:right-6">
-                {isOpen && (
-                    <div className="absolute bottom-16 right-0 w-72 bg-card border border-border/50 rounded-xl shadow-xl p-2 space-y-1 animate-in slide-in-from-bottom-2 fade-in duration-200">
-                        <button
-                            onClick={() => { hapticSelection(); setShowGoalForm(!showGoalForm); setShowTodoForm(false) }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left min-h-[44px]"
-                            aria-expanded={showGoalForm}
-                            aria-controls="goal-form"
-                        >
-                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                                <Target size={16} className="text-primary" />
+            {/* Backdrop */}
+            <div
+                className="fab-backdrop"
+                data-open={isOpen}
+                onClick={closeAll}
+                aria-hidden="true"
+            />
+
+            {/* FAB Dock — hidden on desktop via CSS */}
+            <div className="fab-dock" ref={menuRef} role="group" aria-label="Quick actions">
+
+                {/* Speed dial items — rendered bottom to top */}
+                <div className="flex flex-col-reverse gap-2">
+                    {speedItems.map((item) => {
+                        const Icon = item.icon
+                        return (
+                            <div
+                                key={item.id}
+                                className="fab-speed-item"
+                                data-visible={isOpen}
+                                style={{ transitionDelay: isOpen ? item.delay : '0ms' }}
+                            >
+                                {/* Label (left of button) */}
+                                <span className="fab-speed-item-label">{item.label}</span>
+                                <button
+                                    className="fab-speed-item-btn"
+                                    onClick={item.action}
+                                    aria-label={item.label}
+                                >
+                                    <Icon size={18} className={item.color} />
+                                </button>
                             </div>
-                            <div>
-                                <p className="font-medium text-sm text-foreground">Add {goal}</p>
-                                <p className="text-xs text-foreground/60">Track a new {goal.toLowerCase()}</p>
-                            </div>
-                        </button>
+                        )
+                    })}
+                </div>
+
+                {/* Main FAB button */}
+                <button
+                    className="fab-btn"
+                    data-open={isOpen}
+                    onClick={() => {
+                        hapticMedium()
+                        setIsOpen(v => !v)
+                        if (isOpen) { setShowGoalForm(false); setShowTodoForm(false) }
+                    }}
+                    aria-label={isOpen ? 'Close quick add' : 'Quick add'}
+                    aria-expanded={isOpen}
+                >
+                    <span
+                        style={{
+                            display: 'inline-block',
+                            transform: isOpen ? 'rotate(45deg)' : 'rotate(0deg)',
+                            transition: 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                        }}
+                    >
+                        <Plus size={22} />
+                    </span>
+                </button>
+            </div>
+
+            {/* Inline forms — bottom sheet on mobile, popover on desktop */}
+            {(showGoalForm || showTodoForm) && (
+                <div className="bottom-sheet" data-open="true" style={{ zIndex: 45 }}>
+                    <div className="bottom-sheet-handle" />
+                    <div className="p-4 pb-safe-area space-y-4" style={{ paddingBottom: `calc(1.5rem + env(safe-area-inset-bottom, 0px))` }}>
 
                         {showGoalForm && (
-                            <div id="goal-form" className="p-3 bg-secondary/30 rounded-lg space-y-3 border border-border/30">
+                            <>
+                                <div className="flex items-center justify-between">
+                                    <h3 className="font-semibold text-foreground">Add {goal}</h3>
+                                    <button
+                                        onClick={() => setShowGoalForm(false)}
+                                        className="header-icon-btn"
+                                        aria-label="Close"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                </div>
                                 <input
                                     type="text"
                                     value={goalName}
                                     onChange={(e) => setGoalName(e.target.value)}
                                     placeholder="Goal name..."
-                                    className="input-standard"
+                                    className="mobile-compact-input w-full bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary"
                                     onKeyDown={(e) => e.key === 'Enter' && handleAddGoal()}
                                     autoFocus
                                 />
@@ -146,13 +240,12 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                             <button
                                                 key={type.value}
                                                 onClick={() => setGoalType(type.value)}
-                                                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-all ${
+                                                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                                                     goalType === type.value
                                                         ? `${type.color} text-white shadow-sm`
                                                         : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                                                 }`}
-                                                aria-pressed={goalType === type.value}
-                                                aria-label={`Set goal type to ${type.label}`}
+                                                style={{ minHeight: 36 }}
                                             >
                                                 <Icon size={12} />
                                                 {type.label}
@@ -163,83 +256,54 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                 <button
                                     onClick={handleAddGoal}
                                     disabled={isSubmitting || !goalName.trim()}
-                                    className="w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="w-full h-11 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                                 >
-                                    {isSubmitting ? 'Creating...' : 'Create Goal'}
+                                    {isSubmitting ? 'Creating...' : `Create ${goal}`}
                                 </button>
-                            </div>
+                            </>
                         )}
 
-                        <button
-                            onClick={() => { hapticSelection(); setShowTodoForm(!showTodoForm); setShowGoalForm(false) }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left min-h-[44px]"
-                            aria-expanded={showTodoForm}
-                            aria-controls="todo-form"
-                        >
-                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                                <CheckSquare size={16} className="text-primary" />
-                            </div>
-                            <div>
-                                <p className="font-medium text-sm text-foreground">Add Todo</p>
-                                <p className="text-xs text-foreground/60">Quick task to remember</p>
-                            </div>
-                        </button>
-
                         {showTodoForm && (
-                            <div id="todo-form" className="p-3 bg-secondary/30 rounded-lg space-y-3 border border-border/30">
+                            <>
+                                <div className="flex items-center justify-between">
+                                    <h3 className="font-semibold text-foreground">Add Task</h3>
+                                    <button
+                                        onClick={() => setShowTodoForm(false)}
+                                        className="header-icon-btn"
+                                        aria-label="Close"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                </div>
                                 <input
                                     type="text"
                                     value={todoText}
                                     onChange={(e) => setTodoText(e.target.value)}
                                     placeholder="What needs to be done?"
-                                    className="input-standard"
+                                    className="mobile-compact-input w-full bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary"
                                     onKeyDown={(e) => e.key === 'Enter' && handleAddTodo()}
                                     autoFocus
                                 />
                                 <button
                                     onClick={handleAddTodo}
                                     disabled={isSubmitting || !todoText.trim()}
-                                    className="w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="w-full h-11 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                                 >
-                                    {isSubmitting ? 'Adding...' : 'Add Todo'}
+                                    {isSubmitting ? 'Adding...' : 'Add Task'}
                                 </button>
-                            </div>
+                            </>
                         )}
-
-                        <button
-                            onClick={() => { hapticMedium(); handleStartTimer() }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors text-left min-h-[44px]"
-                        >
-                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                                <Timer size={16} className="text-primary" />
-                            </div>
-                            <div>
-                                <p className="font-medium text-sm text-foreground">Start Timer</p>
-                                <p className="text-xs text-foreground/60">Begin a focus session</p>
-                            </div>
-                        </button>
                     </div>
-                )}
+                </div>
+            )}
 
-                <button
-                    onClick={() => {
-                        hapticMedium()
-                        setIsOpen(!isOpen)
-                        if (isOpen) { setShowGoalForm(false); setShowTodoForm(false) }
-                    }}
-                    className={`fixed bottom-20 left-1/2 -translate-x-1/2 md:bottom-4 md:left-auto md:right-4 md:translate-x-0 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50 ${
-                        isOpen ? 'rotate-45' : ''
-                    }`}
-                    aria-label="Quick add"
-                >
-                    {isOpen ? <X size={24} /> : <Plus size={24} />}
-                </button>
-            </div>
-
-            {isOpen && (
+            {/* Bottom sheet backdrop for inline forms */}
+            {(showGoalForm || showTodoForm) && (
                 <div
-                    className="fixed inset-0 bg-black/20 z-40"
-                    onClick={() => { setIsOpen(false); setShowGoalForm(false); setShowTodoForm(false) }}
+                    className="bottom-sheet-backdrop"
+                    data-open="true"
+                    style={{ zIndex: 44 }}
+                    onClick={() => { setShowGoalForm(false); setShowTodoForm(false) }}
                 />
             )}
         </>

@@ -16,14 +16,12 @@ import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 
-// Body font — humanist sans
 const dmSans = DM_Sans({
     subsets: ['latin'],
     variable: '--font-sans',
     display: 'swap',
 })
 
-// Numbers — monospace
 const jetbrainsMono = JetBrains_Mono({
     subsets: ['latin'],
     variable: '--font-mono',
@@ -33,7 +31,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
-    maximumScale: 1,
+    maximumScale: 5,
+    userScalable: true,
     themeColor: '#b5551f',
 }
 
@@ -59,26 +58,44 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-background text-foreground transition-colors duration-300 pb-20 md:pb-0`}>
+            <body className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-background text-foreground transition-colors duration-300`}>
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                     <SkipLink />
                     <AccessibilityAnnouncer />
                     <OfflineIndicator />
-                    <div className="flex flex-col min-h-screen">
-                        <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden" role="banner">
-                            <div className="flex h-14 items-center justify-between px-4">
-                                <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="Kadence Home">
-                                    <svg className="w-6 h-6 text-primary flex-shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        <path d="M 16,8 Q 11,7 6,9 L 6,24 Q 11,22 16,24" />
-                                        <path d="M 16,8 Q 21,7 26,9 L 26,24 Q 21,22 16,24" />
-                                        <path d="M 16,8 L 16,24" strokeWidth="3" />
-                                        <path d="M 16,24 L 16,28 L 19,26 Z" fill="currentColor" />
-                                    </svg>
-                                    <span>Kadence</span>
-                                </a>
+                    <div className="flex flex-col min-h-dvh">
+
+                        {/* ── Mobile Header — 52px compact ── */}
+                        <header className="header-mobile md:hidden" role="banner">
+                            <a
+                                className="header-mobile-logo font-serif"
+                                href="/"
+                                aria-label="Kadence Home"
+                            >
+                                <svg
+                                    className="w-5 h-5 text-primary flex-shrink-0"
+                                    viewBox="0 0 32 32"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M 16,8 Q 11,7 6,9 L 6,24 Q 11,22 16,24" />
+                                    <path d="M 16,8 Q 21,7 26,9 L 26,24 Q 21,22 16,24" />
+                                    <path d="M 16,8 L 16,24" strokeWidth="3" />
+                                    <path d="M 16,24 L 16,28 L 19,26 Z" fill="currentColor" />
+                                </svg>
+                                <span>Kadence</span>
+                            </a>
+
+                            <div className="header-mobile-actions">
                                 <ThemeToggle />
                             </div>
                         </header>
+
+                        {/* ── Desktop Header ── */}
                         <header className="hidden md:flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" role="banner">
                             <div className="container flex h-14 items-center justify-between">
                                 <div className="flex items-center gap-4 md:gap-6">
@@ -89,7 +106,7 @@ export default function RootLayout({
                                             <path d="M 16,8 L 16,24" strokeWidth="3" />
                                             <path d="M 16,24 L 16,28 L 19,26 Z" fill="currentColor" />
                                         </svg>
-                                        <span className="hidden md:inline">Kadence</span>
+                                        <span>Kadence</span>
                                     </a>
                                     <NavigationBar />
                                 </div>
@@ -98,22 +115,32 @@ export default function RootLayout({
                                 </div>
                             </div>
                         </header>
+
                         <KeyboardShortcutsProvider>
-                            <main id="main-content" className="flex-1 container py-4 md:py-6 px-3 md:px-4" role="main" tabIndex={-1}>
+                            <main
+                                id="main-content"
+                                className="flex-1 page-mobile md:container md:py-6 md:px-4"
+                                role="main"
+                                tabIndex={-1}
+                            >
                                 <PageTransition>
                                     {children}
                                 </PageTransition>
                             </main>
                         </KeyboardShortcutsProvider>
+
                         <BottomNav />
                     </div>
+
+                    {/* Global overlays — outside flex column so they layer above everything */}
                     <QuickAddFloatingBar />
                     <FocusTimerWrapper />
                     <OnboardingFlow />
                     <ThemeInitializer />
                     <ServiceWorkerRegistration />
-                    <Toaster />
-                    {/* Dynamic 'The Living Journal' hand-drawn sketch filters */}
+                    <Toaster position="top-center" />
+
+                    {/* SVG Filter Definitions (used by sketch effects) */}
                     <svg className="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }}>
                         <defs>
                             <filter id="sketch-filter" x="-10%" y="-10%" width="120%" height="120%">

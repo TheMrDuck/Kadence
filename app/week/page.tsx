@@ -1,8 +1,3 @@
-/**
- * Kadence - Week Page
- * Weekly planning and view
- */
-
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
@@ -36,7 +31,7 @@ function getWeekNumber(date: Date): number {
 async function getWeekPlan(weekStart: Date) {
     const { userId } = await getUserIdFromCookies()
     if (!userId) return null
-    
+
     const rangeStart = new Date(weekStart)
     rangeStart.setDate(rangeStart.getDate() - 1)
     const rangeEnd = new Date(weekStart)
@@ -45,10 +40,7 @@ async function getWeekPlan(weekStart: Date) {
     const plan = await prisma.weeklyPlan.findFirst({
         where: {
             userId,
-            weekStart: {
-                gte: rangeStart,
-                lte: rangeEnd,
-            },
+            weekStart: { gte: rangeStart, lte: rangeEnd },
         },
         include: {
             days: {
@@ -73,7 +65,7 @@ export default async function WeekPage({
 }) {
     const params = await searchParams
     const weekParam = params.week
-    
+
     const now = new Date()
     let currentWeekStart: Date
 
@@ -90,21 +82,26 @@ export default async function WeekPage({
 
     return (
         <ParchmentWrapper>
-            <div className="max-w-6xl mx-auto space-y-6">
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
-                            <CalendarDays className="w-5 h-5 text-primary" />
+            <div className="max-w-6xl mx-auto space-y-3 md:space-y-6">
+                {/* Mobile-compact page header */}
+                <div className="page-header-mobile">
+                    <div className="page-header-left">
+                        <div className="page-header-icon">
+                            <CalendarDays className="w-4 h-4" />
                         </div>
                         <div>
-                            <h1 className="font-serif text-2xl text-foreground italic">Weekly Plan</h1>
-                            <p className="text-xs text-foreground/60 tabular-mono">Week {weekNumber} · {year}</p>
+                            <h1 className="page-title-mobile">Weekly Plan</h1>
+                            <p className="page-subtitle-mobile">Week {weekNumber} · {year}</p>
                         </div>
                     </div>
-                    <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors min-h-[44px] py-2">
-                        <ArrowLeft size={14} />
-                        Dashboard
+                    <Link
+                        href="/"
+                        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        style={{ minHeight: 44, minWidth: 44, display: 'flex', alignItems: 'center' }}
+                        aria-label="Back to Dashboard"
+                    >
+                        <ArrowLeft size={16} />
+                        <span className="hidden md:inline">Dashboard</span>
                     </Link>
                 </div>
 
@@ -121,14 +118,14 @@ export default async function WeekPage({
                 {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
 
                 {/* Weekly Planner */}
-                <WeeklyPlanner 
+                <WeeklyPlanner
                     initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
                     weekStart={currentWeekStart.toISOString().split('T')[0]}
                 />
 
                 {/* Weekly Review */}
                 {plan && (
-                    <div className="section-card p-5">
+                    <div className="section-card p-3 md:p-5">
                         <WeeklyReview weeklyPlanId={plan.id} />
                     </div>
                 )}

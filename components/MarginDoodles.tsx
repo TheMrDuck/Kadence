@@ -6,7 +6,10 @@ import { usePathname } from 'next/navigation'
 export default function MarginDoodles() {
     const pathname = usePathname()
 
-    // Determine the set of doodles based on pathname
+    // Margin doodles are desktop-only — they consume too much horizontal space on mobile
+    // The CSS already hides them via @media, but returning null on mobile is cleaner
+    // Note: we use the wrapper div trick to avoid SSR hydration issues
+
     if (pathname === '/focus') {
         return (
             <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10">
