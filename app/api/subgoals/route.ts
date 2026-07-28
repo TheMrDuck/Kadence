@@ -14,7 +14,7 @@ import { updateHybridProgress } from '@/lib/services/goals'
 export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
-        const { subGoalId, isCompleted } = await request.json()
+        const { subGoalId, isCompleted, dailyBlockId } = await request.json()
 
         if (!subGoalId) {
             return NextResponse.json(
@@ -45,6 +45,29 @@ export async function PATCH(request: NextRequest) {
 
         const now = new Date()
 
+        // Per-block completion via junction table
+        if (dailyBlockId) {
+            if (isCompleted) {
+                await prisma.dailyBlockSubGoal.upsert({
+                    where: { dailyBlockId_subGoalId: { dailyBlockId, subGoalId } },
+                    update: { isCompleted: true, completedAt: now },
+                    create: { dailyBlockId, subGoalId, isCompleted: true, completedAt: now },
+                })
+            } else {
+                await prisma.dailyBlockSubGoal.deleteMany({
+                    where: { dailyBlockId, subGoalId },
+                })
+            }
+
+            // Update parent goal's hybrid progress
+            if (existing.goalId) {
+                await updateHybridProgress(existing.goalId).catch(console.error)
+            }
+
+            return NextResponse.json({ success: true, data: { dailyBlockId, subGoalId, isCompleted } })
+        }
+
+        // Legacy fallback: per-goal completion (no blockId)
         if (isCompleted) {
             const updated = await prisma.subGoal.update({
                 where: { id: subGoalId },
@@ -54,7 +77,6 @@ export async function PATCH(request: NextRequest) {
                 },
             })
 
-            // Update parent goal's hybrid progress
             if (existing.goalId) {
                 await updateHybridProgress(existing.goalId).catch(console.error)
             }
@@ -69,7 +91,6 @@ export async function PATCH(request: NextRequest) {
                 },
             })
 
-            // Update parent goal's hybrid progress
             if (existing.goalId) {
                 await updateHybridProgress(existing.goalId).catch(console.error)
             }

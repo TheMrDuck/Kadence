@@ -333,7 +333,10 @@ export async function GET(request: NextRequest) {
                     include: {
                         goal: {
                             include: { subGoals: { orderBy: { order: 'asc' } } }
-                        }
+                        },
+                        subGoalCompletions: {
+                            include: { subGoal: true },
+                        },
                     },
                     orderBy: [{ date: 'asc' }, { order: 'asc' }],
                 },
@@ -581,7 +584,10 @@ export async function POST(request: NextRequest) {
                     include: {
                         goal: {
                             include: { subGoals: { orderBy: { order: 'asc' } } }
-                        }
+                        },
+                        subGoalCompletions: {
+                            include: { subGoal: true },
+                        },
                     },
                     orderBy: [{ date: 'asc' }, { order: 'asc' }],
                 },

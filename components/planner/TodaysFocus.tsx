@@ -19,6 +19,12 @@ interface SubGoal {
     lastCompletedAt?: string | null
 }
 
+interface SubGoalCompletion {
+    subGoalId: string
+    isCompleted: boolean
+    completedAt?: string | null
+}
+
 interface DailyBlock {
     id: string
     goalId: string | null
@@ -28,6 +34,7 @@ interface DailyBlock {
     isCompleted: boolean
     isSkipped?: boolean
     skipReason?: string | null
+    subGoalCompletions?: SubGoalCompletion[]
     goal?: {
         id: string
         name: string
@@ -215,7 +222,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     }
 
     const handleSubGoalToggle = async (blockId: string, subGoal: SubGoal) => {
-        const isCurrentlyDone = isCompletedToday(subGoal.completedAt)
+        const block = blocks.find(b => b.id === blockId)
+        const blockCompletion = block?.subGoalCompletions?.find(c => c.subGoalId === subGoal.id)
+        const isCurrentlyDone = blockCompletion?.isCompleted ?? false
         const newCompleted = !isCurrentlyDone
         setCompletingSubGoal(subGoal.id)
         setIsSyncing(true)
@@ -223,33 +232,25 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
         try {
             // Optimistic update
             setBlocks(prev => prev.map(b => {
-                if (b.id !== blockId || !b.goal?.subGoals) return b
-                return {
-                    ...b,
-                    goal: {
-                        ...b.goal,
-                        subGoals: b.goal.subGoals.map(sg =>
-                            sg.id === subGoal.id
-                                ? {
-                                    ...sg,
-                                    isCompleted: newCompleted,
-                                    completedAt: newCompleted ? new Date().toISOString() : null,
-                                    currentStreak: newCompleted ? sg.currentStreak + 1 : Math.max(0, sg.currentStreak - 1),
-                                }
-                                : sg
-                        ),
-                    },
-                }
+                if (b.id !== blockId) return b
+                const existingCompletion = b.subGoalCompletions?.find(c => c.subGoalId === subGoal.id)
+                const newCompletions = existingCompletion
+                    ? (b.subGoalCompletions || []).map(c =>
+                        c.subGoalId === subGoal.id
+                            ? { ...c, isCompleted: newCompleted, completedAt: newCompleted ? new Date().toISOString() : null }
+                            : c
+                    )
+                    : [...(b.subGoalCompletions || []), { subGoalId: subGoal.id, isCompleted: newCompleted, completedAt: newCompleted ? new Date().toISOString() : null }]
+                return { ...b, subGoalCompletions: newCompletions }
             }))
 
             const response = await fetch('/api/subgoals', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ subGoalId: subGoal.id, isCompleted: newCompleted }),
+                body: JSON.stringify({ subGoalId: subGoal.id, isCompleted: newCompleted, dailyBlockId: blockId }),
             })
 
             if (!response.ok) {
-                // Revert
                 await fetchBlocks()
                 toast.error('Failed to update subtask')
                 return
@@ -259,13 +260,13 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 playSoundIfEnabled('complete')
 
                 // Check if all subtasks for this block are now complete
-                const block = blocks.find(b => b.id === blockId)
                 if (block?.goal?.subGoals) {
-                    const allSubDone = block.goal.subGoals.every(sg =>
-                        sg.id === subGoal.id ? true : isCompletedToday(sg.completedAt)
-                    )
+                    const allSubDone = block.goal.subGoals.every(sg => {
+                        if (sg.id === subGoal.id) return true
+                        const completion = block.subGoalCompletions?.find(c => c.subGoalId === sg.id)
+                        return completion?.isCompleted ?? false
+                    })
                     if (allSubDone && !block.isCompleted) {
-                        // Auto-complete the block
                         await handleComplete(blockId)
                         toast.success(`All ${block.goal.name} subtasks done! 🎉`)
                     } else {
@@ -355,7 +356,10 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                         const subGoals = block.goal?.subGoals || []
                         const hasSubGoals = subGoals.length > 0
                         const isExpanded = expandedBlocks.has(block.id)
-                        const subDoneToday = subGoals.filter(sg => isCompletedToday(sg.completedAt)).length
+                        const subDoneToday = subGoals.filter(sg => {
+                            const completion = block.subGoalCompletions?.find(c => c.subGoalId === sg.id)
+                            return completion?.isCompleted ?? false
+                        }).length
 
                         return (
                             <div
@@ -457,7 +461,8 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                 {hasSubGoals && isExpanded && (
                                     <div className="border-t border-border/30 px-3.5 pb-3 pt-2 space-y-1">
                                         {subGoals.map(sg => {
-                                            const isDoneToday = isCompletedToday(sg.completedAt)
+                                            const completion = block.subGoalCompletions?.find(c => c.subGoalId === sg.id)
+                                            const isDoneToday = completion?.isCompleted ?? false
                                             return (
                                                 <button
                                                     key={sg.id}

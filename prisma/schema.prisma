@@ -468,15 +468,38 @@ model SubGoal {
   description String?
   order       Int     @default(0)
 
-  // Tracking
+  // Legacy tracking (kept for backward compat, unused by app)
   isCompleted     Boolean   @default(false)
   completedAt     DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Per-block completion tracking
+  blockCompletions DailyBlockSubGoal[]
+
   @@unique([goalId, name])
   @@index([goalId])
+}
+
+// Junction table for per-block subtask completion
+model DailyBlockSubGoal {
+  id          String @id @default(cuid())
+  dailyBlockId String
+  subGoalId   String
+
+  dailyBlock DailyBlock @relation(fields: [dailyBlockId], references: [id], onDelete: Cascade)
+  subGoal    SubGoal    @relation(fields: [subGoalId], references: [id], onDelete: Cascade)
+
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([dailyBlockId, subGoalId])
+  @@index([dailyBlockId])
+  @@index([subGoalId])
 }
 
 // Weekly Plan - AI-generated or manually created week plan
@@ -545,6 +568,9 @@ model DailyBlock {
 
   // Focus sessions linked to this block
   focusSessions FocusSession[]
+
+  // Per-block subtask completion
+  subGoalCompletions DailyBlockSubGoal[]
 
   // Classification
   blockType BlockType @default(PRIMARY)
