@@ -126,9 +126,11 @@ export default function AnalyticsDashboard() {
                 setGoals(goalsData.data)
             }
             if (sessionsData.success && sessionsData.data) {
+                const goalsList = goalsData.success ? goalsData.data : []
+                const goalsMap = new Map(goalsList.map((g: { id: string; name: string }) => [g.id, g.name]))
                 const mapped = sessionsData.data.map((s: { id: string; tag: string | null; durationMinutes: number; createdAt: string; completed: boolean }) => ({
                     id: s.id,
-                    goalName: s.tag || null,
+                    goalName: (s.tag && goalsMap.get(s.tag)) || null,
                     duration: s.durationMinutes,
                     completedAt: s.createdAt,
                 }))
