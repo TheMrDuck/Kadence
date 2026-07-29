@@ -56,7 +56,7 @@ export function usePWA() {
 
     async function registerServiceWorker() {
         try {
-            const registration = await navigator.serviceWorker.register('/sw.js?v=5')
+            const registration = await navigator.serviceWorker.register('/sw.js?v=6')
             setSwRegistration(registration)
 
             // Auto-refresh when a new SW takes over
