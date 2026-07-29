@@ -2,6 +2,22 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.3.0] - 2026-07-29
+
+### Added
+- Mobile-first design system — compact cards, progress bars, stat pills, touch targets, bottom-sheet modals
+- Compact mobile header (48px) with glassmorphic blur
+- Redesigned bottom navigation with active indicator and rounded icons
+- FAB converted to bottom-sheet pattern with drag handle
+- Settings page uses accordion pattern on mobile for better navigation
+
+### Changed
+- All pages redesigned for compact mobile-first layout while preserving desktop parchment aesthetic
+- TodaysFocus blocks use compact cards with inline progress and checkbox touch targets
+- DailyStreakCard flame SVG reduced to 40px for mobile, tighter heatmap
+- Login, Forgot Password, Reset Password pages compact on mobile
+- Changelog timeline uses compact dots on mobile
+
 ## [1.2.0] - 2026-07-25
 
 ### Fixed
