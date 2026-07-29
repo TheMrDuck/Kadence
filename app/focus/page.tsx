@@ -13,26 +13,31 @@ function FocusContent() {
     const blockId = searchParams.get('blockId')
 
     return (
-        <div className="max-w-2xl mx-auto space-y-6">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
-                        <Zap className="w-5 h-5 text-primary" />
+        <div className="max-w-2xl mx-auto">
+            {/* Mobile-compact page header */}
+            <div className="page-header-mobile">
+                <div className="page-header-left">
+                    <div className="page-header-icon">
+                        <Zap className="w-4 h-4" />
                     </div>
                     <div>
-                        <h1 className="font-serif text-2xl text-foreground italic">Deep Work</h1>
-                        <p className="text-xs text-foreground/60 tabular-mono">Focus timer</p>
+                        <h1 className="page-title-mobile">Deep Work</h1>
+                        <p className="page-subtitle-mobile">Focus timer</p>
                     </div>
                 </div>
-                <Link href="/" className="flex items-center gap-1.5 text-sm text-muted-foreground/60 hover:text-foreground transition-colors min-h-[44px] py-2">
-                    <ArrowLeft size={14} />
-                    Dashboard
+                <Link
+                    href="/"
+                    className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    style={{ minHeight: 44, minWidth: 44, display: 'flex', alignItems: 'center' }}
+                    aria-label="Back to Dashboard"
+                >
+                    <ArrowLeft size={16} />
+                    <span className="hidden md:inline text-sm">Dashboard</span>
                 </Link>
             </div>
 
             {/* Timer */}
-            <div className="section-card p-6 overflow-hidden">
+            <div className="section-card p-3 md:p-6 overflow-hidden">
                 <FocusTimer initialGoalId={goalId} initialBlockId={blockId} />
             </div>
         </div>
@@ -43,7 +48,7 @@ export default function FocusPage() {
     return (
         <ParchmentWrapper>
             <Suspense fallback={
-                <div className="flex flex-col items-center justify-center min-h-[70vh]">
+                <div className="flex flex-col items-center justify-center min-h-[60vh]">
                     <div className="animate-pulse text-sm text-muted-foreground">Loading...</div>
                 </div>
             }>
@@ -52,4 +57,3 @@ export default function FocusPage() {
         </ParchmentWrapper>
     )
 }
-

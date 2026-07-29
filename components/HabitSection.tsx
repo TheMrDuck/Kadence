@@ -123,112 +123,115 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
 
     return (
         <div>
+            {/* Header row: Add + Templates buttons */}
             <div className="flex justify-between items-center mb-3">
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setIsAdding(!isAdding)}
-                        className={`text-xs px-2.5 py-1 rounded-md border transition-colors
+                        className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors touch-item
                             ${isAdding
                                 ? 'bg-primary text-primary-foreground border-primary'
                                 : 'text-muted-foreground hover:text-foreground border-border/40 hover:border-border'
                             }`}
+                        style={{ minHeight: 32 }}
                     >
-                        {isAdding ? 'Cancel' : 'Add'}
+                        {isAdding ? 'Cancel' : '+ Add'}
                     </button>
                     <button
                         onClick={() => setShowTemplates(!showTemplates)}
-                        className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1 rounded-md border border-border/40 hover:border-border transition-colors"
+                        className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg border border-border/40 hover:border-border transition-colors touch-item"
+                        style={{ minHeight: 32 }}
                     >
                         Templates
                     </button>
                 </div>
+                {habits.length > 0 && (
+                    <span className="text-[10px] text-muted-foreground tabular-mono">
+                        {habits.filter(h => h.completed).length}/{habits.length} done
+                    </span>
+                )}
             </div>
 
+            {/* Quick add form */}
             {isAdding && (
-                <form onSubmit={handleCreate} className="mb-4 flex gap-3 animate-fade-in items-end">
+                <form onSubmit={handleCreate} className="mb-3 flex gap-2 animate-fade-in items-end">
                     <input
                         type="text"
                         value={newHabitTitle}
                         onChange={(e) => setNewHabitTitle(e.target.value)}
-                        placeholder="habit name"
-                        className="flex-1 journal-input text-sm"
+                        placeholder="Habit name..."
+                        className="mobile-compact-input flex-1 bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary"
                         autoFocus
                     />
                     <button
                         type="submit"
-                        className="bg-primary text-primary-foreground px-4 py-1.5 rounded-lg text-sm hover:bg-primary/90 transition-colors sketchy btn-press"
+                        className="h-10 px-4 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors"
                     >
                         Save
                     </button>
                 </form>
             )}
 
-            <div className="space-y-0">
-                {isLoading ? (
-                    <>
-                        <ListItemSkeleton />
-                        <ListItemSkeleton />
-                        <ListItemSkeleton />
-                    </>
-                ) : displayHabits.length === 0 && !isAdding ? (
-                    <EmptyState
-                        icon="✨"
-                        title="No habits yet"
-                        description="Start building your streak today!"
-                        action={{
-                            label: 'Add First Habit',
-                            onClick: () => setIsAdding(true)
-                        }}
-                    />
-                ) : (
-                    <>
-                        {displayHabits.map((habit) => (
-                            <div
-                                key={habit.id}
-                                className="group flex items-center justify-between py-2.5 border-b border-border/30 last:border-0"
+            {/* Habit list — chip grid on mobile, full rows on desktop */}
+            {isLoading ? (
+                <div className="grid grid-cols-2 md:grid-cols-1 gap-2">
+                    {[1, 2, 3, 4].map(i => (
+                        <div key={i} className="animate-pulse h-12 bg-muted/50 rounded-xl" />
+                    ))}
+                </div>
+            ) : displayHabits.length === 0 && !isAdding ? (
+                <EmptyState
+                    icon="✨"
+                    title="No habits yet"
+                    description="Start building your streak today!"
+                    action={{ label: 'Add First Habit', onClick: () => setIsAdding(true) }}
+                />
+            ) : (
+                /* Mobile: 2-col chip grid | Desktop: single-col list rows */
+                <div className="grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-0">
+                    {displayHabits.map((habit) => (
+                        <div
+                            key={habit.id}
+                            className="habit-chip group touch-item"
+                            data-completed={habit.completed}
+                        >
+                            {/* Check button */}
+                            <button
+                                onClick={() => handleToggle(habit.id, !habit.completed)}
+                                className="habit-chip-check flex-shrink-0"
+                                aria-label={habit.completed ? 'Mark incomplete' : 'Mark complete'}
                             >
-                                <div className="flex items-center gap-3">
-                                    <button
-                                        onClick={() => handleToggle(habit.id, !habit.completed)}
-                                        className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1"
-                                        aria-label={habit.completed ? "Mark habit incomplete" : "Mark habit complete"}
-                                    >
-                                        {/* Sketch Circle Border */}
-                                        <svg className="absolute inset-0 w-full h-full text-foreground/30 hover:text-primary/70 transition-colors pointer-events-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-                                            <circle cx="10" cy="10" r="8" className="sketchy" />
-                                        </svg>
-                                        
-                                        {/* Ink Fill inside the circle */}
-                                        <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-all duration-300 absolute flex items-center justify-center ink-checkbox-fill ${habit.completed ? 'active' : ''}`}>
-                                            <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="text-primary-foreground">
-                                                <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="sketchy" />
-                                            </svg>
-                                        </div>
-                                    </button>
-                                    <span className="ink-strike-container text-sm">
-                                        <span className={`${habit.completed ? 'text-muted-foreground/45 italic' : 'text-foreground'} transition-colors duration-300`}>
-                                            {habit.title}
-                                        </span>
-                                        <span className={`ink-strike-line ${habit.completed ? 'active' : ''}`} />
-                                    </span>
-                                </div>
+                                {habit.completed && (
+                                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className="text-primary-foreground">
+                                        <path d="M2 5L4.5 7.5L8 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                )}
+                            </button>
 
-                                <div className="flex items-center gap-3">
-                                    <button
-                                        onClick={() => handleDelete(habit.id)}
-                                        className="text-muted-foreground/20 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-colors p-1"
-                                        title="Delete Habit"
-                                    >
-                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                                            <path d="M2 4H12M5 4V3C5 2.4 5.4 2 6 2H8C8.6 2 9 2.4 9 3V4M11 4V11C11 11.6 10.6 12 10 12H4C3.4 12 3 11.6 3 11V4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </>
-                )}
-            </div>
+                            {/* Title */}
+                            <span
+                                className={`flex-1 text-xs font-medium leading-snug truncate transition-colors ${
+                                    habit.completed ? 'text-muted-foreground line-through' : 'text-foreground'
+                                }`}
+                            >
+                                {habit.title}
+                            </span>
+
+                            {/* Delete — visible on hover/touch only on desktop; always accessible */}
+                            <button
+                                onClick={(e) => { e.stopPropagation(); handleDelete(habit.id) }}
+                                className="flex-shrink-0 text-muted-foreground/20 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                                style={{ minWidth: 24, minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                aria-label={`Delete ${habit.title}`}
+                            >
+                                <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                                    <path d="M2 4H12M5 4V3C5 2.4 5.4 2 6 2H8C8.6 2 9 2.4 9 3V4M11 4V11C11 11.6 10.6 12 10 12H4C3.4 12 3 11.6 3 11V4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             {/* Habit Templates Library */}
             {showTemplates && (
@@ -244,3 +247,4 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
         </div>
     )
 }
+

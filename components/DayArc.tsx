@@ -14,12 +14,12 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
     const [timeProgress, setTimeProgress] = useState(0)
     const [currentTime, setCurrentTime] = useState('')
     const [currentDate, setCurrentDate] = useState('')
+    const [currentDateShort, setCurrentDateShort] = useState('')
     const [completedBlocks, setCompletedBlocks] = useState(initialCompleted)
     const [completedMinutes, setCompletedMinutes] = useState(initialCompletedMinutes)
 
     const fetchProgress = useCallback(async () => {
         try {
-            // Small delay to ensure database has updated
             await new Promise(r => setTimeout(r, 300))
             const res = await fetch('/api/weekly-plan', { cache: 'no-store' })
             if (res.ok) {
@@ -43,11 +43,9 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
         fetchProgress()
     }, [fetchProgress])
 
-    // Listen for block completion events
     useEffect(() => {
         const handleBlockComplete = () => {
             fetchProgress()
-            // Also refresh the streak card
             window.dispatchEvent(new CustomEvent('streakRefresh'))
         }
         window.addEventListener('blockCompleted', handleBlockComplete)
@@ -78,6 +76,12 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                 month: 'long',
                 day: 'numeric',
             }))
+
+            setCurrentDateShort(now.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+            }))
         }
 
         updateTime()
@@ -88,8 +92,6 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
     const completionRate = totalBlocks > 0 ? completedBlocks / totalBlocks : 0
     const timePercentage = Math.round(timeProgress * 100)
     const completionPercentage = Math.round(completionRate * 100)
-    const displayCompleted = completedBlocks
-    const displayCompletedMinutes = completedMinutes
 
     const radius = 120
     const strokeWidth = 6
@@ -99,7 +101,50 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
 
     return (
         <div className={`relative animate-fade-in-up ${mounted ? '' : 'opacity-0'}`}>
-            <div className="mb-4">
+
+            {/* ── MOBILE: Compact horizontal hero strip ── */}
+            <div className="md:hidden hero-strip">
+                {/* Left — date + time */}
+                <div className="flex flex-col justify-center min-w-0 flex-1">
+                    <p className="hero-strip-date truncate">{currentDateShort}</p>
+                    <p className="hero-strip-time">{currentTime}</p>
+
+                    {/* Day progress bar */}
+                    <div className="mt-2 space-y-1">
+                        <div className="progress-bar-sm">
+                            <div
+                                className="progress-bar-fill bg-primary/40"
+                                style={{ width: `${timePercentage}%` }}
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <span className="text-[10px] text-muted-foreground">6 AM</span>
+                            <span className="text-[10px] text-muted-foreground">{timePercentage}% of day</span>
+                            <span className="text-[10px] text-muted-foreground">11 PM</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Divider */}
+                <div className="w-px self-stretch bg-border/40 mx-1" />
+
+                {/* Right — completion */}
+                <div className="flex flex-col items-end justify-center flex-shrink-0">
+                    <div className="flex items-baseline gap-0.5">
+                        <span className="hero-strip-pct">{completionPercentage}</span>
+                        <span className="hero-strip-pct-unit">%</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground tabular-mono text-right">
+                        {completedBlocks}/{totalBlocks} blocks
+                    </p>
+                    <p className="text-[10px] text-muted-foreground tabular-mono text-right">
+                        {completedMinutes}m done
+                    </p>
+                </div>
+            </div>
+
+            {/* ── DESKTOP: Full arc layout (unchanged) ── */}
+            <div className="hidden md:block mb-4">
                 <h1 className="font-serif text-3xl md:text-4xl text-foreground">
                     {currentDate}
                 </h1>
@@ -108,7 +153,7 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                 </p>
             </div>
 
-            <div className="relative flex items-end gap-6">
+            <div className="hidden md:flex relative items-end gap-6">
                 <div className="relative w-48 h-28 md:w-56 md:h-32 flex-shrink-0">
                     <svg viewBox="0 0 260 140" className="w-full h-full" style={{ overflow: 'visible' }}>
                         <path

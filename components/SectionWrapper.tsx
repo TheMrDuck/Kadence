@@ -43,34 +43,34 @@ export default function SectionWrapper({ children, title, id, variant = 'default
     }
 
     const sectionIndex = order.indexOf(sortId)
-    const animationDelay = mounted ? Math.min(sectionIndex * 80, 400) : 0
+    const animationDelay = mounted ? Math.min(sectionIndex * 60, 300) : 0
 
     const variantClasses = {
-        default: 'section-card paper-grain',
-        'sticky-mint': 'sticky-note sticky-note--mint',
-        'sticky-pink': 'sticky-note sticky-note--pink',
-        'sticky-blue': 'sticky-note sticky-note--blue',
-        'sticky-yellow': 'sticky-note sticky-note--yellow',
+        default:        'section-card paper-grain',
+        'sticky-mint':  'sticky-note sticky-note--mint',
+        'sticky-pink':  'sticky-note sticky-note--pink',
+        'sticky-blue':  'sticky-note sticky-note--blue',
+        'sticky-yellow':'sticky-note sticky-note--yellow',
         'sticky-peach': 'sticky-note sticky-note--peach',
-        pinned: 'pinned-note section-card paper-grain',
-        notebook: 'notebook-section section-card paper-grain',
+        pinned:         'pinned-note section-card paper-grain',
+        notebook:       'notebook-section section-card paper-grain',
     }
 
     return (
         <ErrorBoundary
             fallback={
-                <div className="section-card p-6">
+                <div className="section-card p-4">
                     <div className="text-center">
-                        <span className="text-4xl mb-4 block">⚠️</span>
-                        <h3 className="font-serif text-lg text-foreground mb-2">
+                        <span className="text-3xl mb-3 block">⚠️</span>
+                        <h3 className="font-semibold text-base text-foreground mb-1">
                             {title || 'Section'} Error
                         </h3>
-                        <p className="text-muted-foreground text-sm mb-4">
+                        <p className="text-muted-foreground text-sm mb-3">
                             This section encountered an error.
                         </p>
                         <button
                             onClick={() => window.location.reload()}
-                            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-sans text-sm font-medium transition-colors"
+                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-sans text-sm font-medium transition-colors"
                             aria-label="Refresh page"
                         >
                             Refresh
@@ -89,10 +89,13 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 `}
                 data-section-id={sortId}
             >
-                {/* Section Header — Editorial Style */}
+                {/* Section Header — compact on mobile, editorial on desktop */}
                 {title && (
-                    <div className="px-5 py-3 flex items-center justify-between">
-                        <h2 className="font-serif text-base text-foreground/90 italic" style={{ fontFamily: "'Instrument Serif', serif" }}>
+                    <div className="px-3 py-2 md:px-5 md:py-3 flex items-center justify-between">
+                        <h2
+                            className="font-serif text-sm md:text-base text-foreground/90 italic"
+                            style={{ fontFamily: "'Instrument Serif', serif" }}
+                        >
                             {title}
                         </h2>
                         {isUnlocked && (
@@ -102,8 +105,9 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                                     className="cursor-pointer text-muted-foreground/40 hover:text-muted-foreground touch-target-sm rounded transition-colors"
                                     title={hiddenSections.has(sortId) ? 'Show section' : 'Hide section'}
                                     aria-label={hiddenSections.has(sortId) ? `Show ${title}` : `Hide ${title}`}
+                                    style={{ minWidth: 32, minHeight: 32 }}
                                 >
-                                    {hiddenSections.has(sortId) ? <EyeOff size={14} /> : <Eye size={14} />}
+                                    {hiddenSections.has(sortId) ? <EyeOff size={13} /> : <Eye size={13} />}
                                 </button>
                                 <span
                                     {...attributes}
@@ -113,8 +117,9 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                                     role="button"
                                     aria-label="Drag to reorder section"
                                     tabIndex={0}
+                                    style={{ minWidth: 32, minHeight: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                                 >
-                                    <GripVertical size={14} />
+                                    <GripVertical size={13} />
                                 </span>
                             </div>
                         )}
@@ -122,10 +127,10 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 )}
 
                 {/* Decorative Rule */}
-                {title && <div className="rule-line mx-5" />}
+                {title && <div className="rule-line mx-3 md:mx-5" />}
 
                 {/* Section Content */}
-                <div className={title ? 'p-5' : ''}>
+                <div className={title ? 'p-3 md:p-5' : ''}>
                     {children}
                 </div>
             </div>

@@ -1,9 +1,5 @@
-import { getPrayerTimes,
-    getExamsWithCountdown,
-    getTodos,
-    getHabits,
-    getAllScheduleItems,
-} from '@/lib/data'
+import { redirect } from 'next/navigation'
+import { getPrayerTimes, getExamsWithCountdown, getTodos, getHabits, getAllScheduleItems } from '@/lib/data'
 import { maintainStreaks } from './actions'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
@@ -47,10 +43,7 @@ async function getTodaysBlocks(userId: string) {
     const plan = await prisma.weeklyPlan.findFirst({
         where: {
             userId,
-            weekStart: {
-                gte: rangeStart,
-                lte: rangeEnd,
-            },
+            weekStart: { gte: rangeStart, lte: rangeEnd },
         },
         include: {
             days: {
@@ -72,7 +65,7 @@ export default async function Home() {
     const { userId, authenticated } = await getUserIdFromCookies()
 
     if (!authenticated || !userId) {
-        // For SSR fallback, show empty state
+        redirect('/login')
     }
 
     if (userId) {
@@ -101,57 +94,59 @@ export default async function Home() {
     return (
         <ReorderProvider>
             <ParchmentWrapper>
-                <div className="max-w-6xl mx-auto space-y-8">
-                {/* Day Arc — Hero */}
-                <div className="pt-2">
-                    <DayArc
-                        completedBlocks={0}
-                        totalBlocks={totalBlocks}
-                        completedMinutes={0}
-                        totalMinutes={totalMinutes}
+                {/* Mobile: tighter vertical rhythm; Desktop: generous spacing */}
+                <div className="max-w-6xl mx-auto space-y-3 md:space-y-8">
+
+                    {/* Day Arc — Hero */}
+                    <div className="pt-0.5 md:pt-2">
+                        <DayArc
+                            completedBlocks={0}
+                            totalBlocks={totalBlocks}
+                            completedMinutes={0}
+                            totalMinutes={totalMinutes}
+                        />
+                    </div>
+
+                    {/* Navigation — desktop only (mobile uses bottom nav) */}
+                    <div data-onboarding="nav" className="hidden md:block">
+                        <MainNav />
+                    </div>
+
+                    {/* Today's Focus */}
+                    <HiddenSectionFilter id="todays-focus" title="Today's Focus">
+                        <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
+                            <div data-onboarding="today-focus">
+                                <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
+                            </div>
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
+
+                    {/* Daily Streak */}
+                    <HiddenSectionFilter id="daily-streak" title="Daily Streak">
+                        <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
+                            <DailyStreakCard />
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
+
+                    {/* Goals & Velocity */}
+                    <HiddenSectionFilter id="velocity-insights" title="Goals & Velocity">
+                        <SectionWrapper title="Goals & Velocity" id="velocity-insights" variant="sticky-mint">
+                            <VelocityInsights />
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
+
+                    {/* Smart Reschedule */}
+                    <RescheduleSuggestions />
+
+                    {/* Main Grid */}
+                    <DashboardGrid
+                        todos={todos}
+                        scheduleItems={scheduleItems}
+                        habits={habits}
+                        prayerTimes={prayerTimes}
+                        examsData={examsData}
                     />
                 </div>
-
-                {/* Navigation */}
-                <div data-onboarding="nav">
-                    <MainNav />
-                </div>
-
-                {/* Today's Focus */}
-                <HiddenSectionFilter id="todays-focus" title="Today's Focus">
-                    <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
-                        <div data-onboarding="today-focus">
-                            <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
-                        </div>
-                    </SectionWrapper>
-                </HiddenSectionFilter>
-
-                {/* Daily Streak */}
-                <HiddenSectionFilter id="daily-streak" title="Daily Streak">
-                    <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
-                        <DailyStreakCard />
-                    </SectionWrapper>
-                </HiddenSectionFilter>
-
-                {/* Learning Velocity (includes streaks + velocity) */}
-                <HiddenSectionFilter id="velocity-insights" title="Goals & Velocity">
-                    <SectionWrapper title="Goals & Velocity" id="velocity-insights" variant="sticky-mint">
-                        <VelocityInsights />
-                    </SectionWrapper>
-                </HiddenSectionFilter>
-
-                {/* Smart Reschedule Suggestions */}
-                <RescheduleSuggestions />
-
-                {/* Main Grid */}
-                <DashboardGrid
-                    todos={todos}
-                    scheduleItems={scheduleItems}
-                    habits={habits}
-                    prayerTimes={prayerTimes}
-                    examsData={examsData}
-                />
-            </div>
             </ParchmentWrapper>
         </ReorderProvider>
     )

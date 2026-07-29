@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kadence-v5';
+const CACHE_NAME = 'kadence-v6';
 const STATIC_ASSETS = [
     '/manifest.json',
     '/icon-192.png',
@@ -30,16 +30,13 @@ self.addEventListener('activate', (event) => {
 });
 
 async function fetchWithRetry(request, maxRetries, delays) {
-    const isSameOrigin = request.url.startsWith(self.location.origin)
-    const fetchOptions = { redirect: 'follow' }
-    if (isSameOrigin) {
-        fetchOptions.credentials = 'include'
-        fetchOptions.signal = AbortSignal.timeout(5000)
-    }
     for (let i = 0; i <= maxRetries; i++) {
         try {
-            const response = await fetch(request, fetchOptions);
-            if (response.ok) return response;
+            const response = await fetch(request);
+            // Accept 200s, redirects (3xx), or client/auth errors (4xx) — only retry on actual network errors or 5xx
+            if (response && (response.ok || response.status < 500)) {
+                return response;
+            }
         } catch (e) {
             if (i < maxRetries) {
                 await new Promise(r => setTimeout(r, delays[i]));
@@ -87,12 +84,8 @@ self.addEventListener('fetch', (event) => {
 
     // API requests: network only, offline fallback
     if (request.url.includes('/api/')) {
-        const apiOpts = { redirect: 'follow' }
-        if (request.url.startsWith(self.location.origin)) {
-            apiOpts.credentials = 'include'
-        }
         event.respondWith(
-            fetch(request, apiOpts).catch(() => {
+            fetch(request).catch(() => {
                 return new Response(
                     JSON.stringify({ success: false, error: 'Offline' }),
                     { headers: { 'Content-Type': 'application/json' } }
@@ -102,12 +95,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Navigation requests: network-first with 3 retries, then offline page with auto-recovery
+    // Navigation requests: network-first with 3 retries
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetchWithRetry(request, 3, [500, 1000, 2000]).then((response) => {
+            fetchWithRetry(request, 3, [300, 600, 1200]).then((response) => {
                 if (response) return response;
-                // All retries failed — serve offline page with inline recovery script
                 return getOfflinePage();
             })
         );
@@ -116,22 +108,18 @@ self.addEventListener('fetch', (event) => {
 
     // Static assets (JS/CSS chunks, fonts, images): cache-first
     event.respondWith(
-        caches.match(request).then((response) => {
-            if (response) {
-                return response;
+        caches.match(request).then((cachedResponse) => {
+            if (cachedResponse) {
+                return cachedResponse;
             }
-            const assetOpts = { redirect: 'follow' }
-            if (request.url.startsWith(self.location.origin)) {
-                assetOpts.credentials = 'include'
-            }
-            return fetch(request, assetOpts).then((response) => {
-                if (response.status === 200) {
-                    const responseClone = response.clone();
+            return fetch(request).then((networkResponse) => {
+                if (networkResponse && networkResponse.status === 200) {
+                    const responseClone = networkResponse.clone();
                     caches.open(CACHE_NAME).then((cache) => {
                         cache.put(request, responseClone);
                     });
                 }
-                return response;
+                return networkResponse;
             }).catch(() => {
                 return new Response('', { status: 404 });
             });
@@ -143,7 +131,7 @@ self.addEventListener('message', (event) => {
     if (event.ports && event.ports[0]) {
         event.ports[0].start();
     }
-    
+
     if (event.data.type === 'SCHEDULE_REMINDER') {
         scheduleDailyReminder(event.data.time);
     } else if (event.data.type === 'CANCEL_REMINDER') {

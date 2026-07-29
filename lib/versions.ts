@@ -8,9 +8,26 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.2.0'
+export const CURRENT_VERSION = '1.3.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.3.0',
+        date: '2026-07-29',
+        title: 'Mobile-First UI Redesign',
+        changes: [
+            { type: 'added', description: 'Mobile-first design system — compact cards, progress bars, stat pills, touch targets, bottom-sheet modals' },
+            { type: 'added', description: 'Compact mobile header (48px) with glassmorphic blur' },
+            { type: 'added', description: 'Redesigned bottom navigation with active indicator and rounded icons' },
+            { type: 'added', description: 'FAB converted to bottom-sheet pattern with drag handle' },
+            { type: 'added', description: 'Settings page uses accordion pattern on mobile for better navigation' },
+            { type: 'changed', description: 'All pages redesigned for compact mobile-first layout while preserving desktop parchment aesthetic' },
+            { type: 'changed', description: 'TodaysFocus blocks use compact cards with inline progress and checkbox touch targets' },
+            { type: 'changed', description: 'DailyStreakCard flame SVG reduced to 40px for mobile, tighter heatmap' },
+            { type: 'changed', description: 'Login, Forgot Password, Reset Password pages compact on mobile' },
+            { type: 'changed', description: 'Changelog timeline uses compact dots on mobile' },
+        ],
+    },
     {
         version: '1.2.0',
         date: '2026-07-25',
