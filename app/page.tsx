@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { getPrayerTimes, getExamsWithCountdown, getTodos, getHabits, getAllScheduleItems } from '@/lib/data'
 import { maintainStreaks } from './actions'
 import { prisma } from '@/lib/prisma'
@@ -64,7 +65,7 @@ export default async function Home() {
     const { userId, authenticated } = await getUserIdFromCookies()
 
     if (!authenticated || !userId) {
-        // For SSR fallback, show empty state
+        redirect('/login')
     }
 
     if (userId) {
