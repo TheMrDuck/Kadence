@@ -1,0 +1,44 @@
+version: 2
+
+updates:
+  # ── NPM Dependencies ──
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    reviewers: []
+    labels:
+      - "dependencies"
+
+    # Group minor + patch updates into one PR (less noise)
+    groups:
+      # Patch updates (x.x.1 → x.x.2) — safe, no breaking changes
+      patches:
+        update-types:
+          - "patch"
+        labels:
+          - "dependencies"
+          - "patch"
+
+      # Minor updates (x.1.x → x.2.x) — new features, no breaking changes
+      minor:
+        update-types:
+          - "minor"
+        labels:
+          - "dependencies"
+          - "minor"
+
+    # Major updates (1.x.x → 2.x.x) get their OWN PR — review required
+    # No grouping = each major bump is a separate PR for careful review
+
+  # ── GitHub Actions ──
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "ci"
