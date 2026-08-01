@@ -2,6 +2,26 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.3.1] - 2026-08-01
+
+### Changed
+- Wired `proxy.ts` as Next.js middleware — DDoS protection, auth enforcement, security headers now active
+- Settings endpoint validates role enum, pomodoro ranges (1-120min work, 1-60min break), day name arrays
+- Habit titles capped at 200 chars, focus sessions capped at 480 min (8h)
+
+### Fixed
+- IDOR in mood deletion — ownership check added before delete
+- Goals ownership null bypass — separate 404/403 responses in PATCH and DELETE
+- Health endpoint no longer leaks database error messages
+- Export endpoint uses field selection to avoid exposing internal DB columns (id, userId)
+
+### Removed
+- Removed unused `$executeRawUnsafe` / `$queryRawUnsafe` from PrismaModule
+
+### Added
+- Rate limiting on habits (10/min), focus-sessions (20/min), todos (20/min) POST endpoints
+- Dependabot configured for weekly grouped dependency updates (minor+patch in one PR, major separate)
+
 ## [1.3.0] - 2026-07-29
 
 ### Added

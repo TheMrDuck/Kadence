@@ -8,9 +8,26 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.3.0'
+export const CURRENT_VERSION = '1.3.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.3.1',
+        date: '2026-08-01',
+        title: 'Security Hardening',
+        changes: [
+            { type: 'changed', description: 'Wired proxy.ts as Next.js middleware — DDoS protection, auth enforcement, security headers now active' },
+            { type: 'fixed', description: 'IDOR in mood deletion — ownership check added before delete' },
+            { type: 'fixed', description: 'Goals ownership null bypass — separate 404/403 responses in PATCH and DELETE' },
+            { type: 'fixed', description: 'Health endpoint no longer leaks database error messages' },
+            { type: 'fixed', description: 'Export endpoint uses field selection to avoid exposing internal DB columns' },
+            { type: 'removed', description: 'Removed unused $executeRawUnsafe/$queryRawUnsafe from PrismaModule' },
+            { type: 'changed', description: 'Settings endpoint validates role enum, pomodoro ranges, and day name arrays' },
+            { type: 'changed', description: 'Habit titles capped at 200 chars, focus sessions capped at 480 min (8h)' },
+            { type: 'added', description: 'Rate limiting on habits (10/min), focus-sessions (20/min), todos (20/min) POST endpoints' },
+            { type: 'added', description: 'Dependabot configured for weekly grouped dependency updates' },
+        ],
+    },
     {
         version: '1.3.0',
         date: '2026-07-29',
