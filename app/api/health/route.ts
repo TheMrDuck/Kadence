@@ -12,11 +12,9 @@ export async function GET() {
             timestamp: new Date().toISOString(),
         })
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error'
         return NextResponse.json({
             status: 'error',
             database: 'disconnected',
-            error: message,
             timestamp: new Date().toISOString(),
         }, { status: 500 })
     }

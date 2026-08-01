@@ -30,14 +30,6 @@ export class PrismaModule {
     async disconnect(): Promise<void> {
         await prisma.$disconnect()
     }
-
-    async $executeRawUnsafe(query: string, ...params: any[]): Promise<number> {
-        return prisma.$executeRawUnsafe(query, ...params)
-    }
-
-    async $queryRawUnsafe<T>(query: string, ...params: any[]): Promise<T> {
-        return prisma.$queryRawUnsafe<T>(query, ...params)
-    }
 }
 
 export const prismaModule = new PrismaModule()

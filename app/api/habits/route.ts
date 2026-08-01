@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
+import { checkRateLimit, getClientIP } from '@/lib/rateLimit'
 
 // GET - Fetch all habits
 export async function GET(request: NextRequest) {
@@ -32,9 +33,25 @@ export async function POST(request: NextRequest) {
         const body = await request.json()
         const { title, category } = body
 
+        // Rate limit: 10 creates per minute
+        const ip = getClientIP(request.headers)
+        if (!checkRateLimit(`habit-create:${userId}:${ip}`, 10, 60 * 1000)) {
+            return NextResponse.json(
+                { success: false, error: 'Too many requests. Please try again later.' },
+                { status: 429 }
+            )
+        }
+
         if (!title?.trim()) {
             return NextResponse.json(
                 { success: false, error: 'Title is required' },
+                { status: 400 }
+            )
+        }
+
+        if (title.trim().length > 200) {
+            return NextResponse.json(
+                { success: false, error: 'Title must be 200 characters or less' },
                 { status: 400 }
             )
         }

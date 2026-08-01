@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
 import { createTodoSchema, updateTodoSchema } from '@/lib/validations'
 import { handleError } from '@/lib/api-errors'
+import { checkRateLimit, getClientIP } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,6 +42,15 @@ export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
+
+        // Rate limit: 20 creates per minute
+        const ip = getClientIP(request.headers)
+        if (!checkRateLimit(`todo-create:${userId}:${ip}`, 20, 60 * 1000)) {
+            return NextResponse.json(
+                { success: false, error: 'Too many requests. Please try again later.' },
+                { status: 429 }
+            )
+        }
 
         const parsed = createTodoSchema.safeParse(body)
         if (!parsed.success) {

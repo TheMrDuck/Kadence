@@ -111,8 +111,15 @@ export async function PATCH(request: NextRequest) {
         const existingGoal = await prisma?.goal?.findUnique?.({
             where: { id: goalId },
         })
-        
-        if (existingGoal && existingGoal.userId !== userId) {
+
+        if (!existingGoal) {
+            return NextResponse.json(
+                { success: false, error: 'Goal not found' },
+                { status: 404 }
+            )
+        }
+
+        if (existingGoal.userId !== userId) {
             return NextResponse.json(
                 { success: false, error: 'Unauthorized' },
                 { status: 403 }
@@ -170,8 +177,15 @@ export async function DELETE(request: NextRequest) {
         const existingGoal = await prisma.goal.findUnique({
             where: { id: goalId },
         })
-        
-        if (existingGoal && existingGoal.userId !== userId) {
+
+        if (!existingGoal) {
+            return NextResponse.json(
+                { success: false, error: 'Goal not found' },
+                { status: 404 }
+            )
+        }
+
+        if (existingGoal.userId !== userId) {
             return NextResponse.json(
                 { success: false, error: 'Unauthorized' },
                 { status: 403 }

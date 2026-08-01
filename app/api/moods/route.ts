@@ -140,11 +140,16 @@ export async function DELETE(request: NextRequest) {
         const entryId = searchParams.get('id')
 
         if (entryId) {
-            // Delete single entry
+            // Delete single entry — verify ownership
+            const entry = await prisma.moodEntry.findUnique({ where: { id: entryId } })
+            if (!entry || entry.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Not found' },
+                    { status: 404 }
+                )
+            }
             await prisma.moodEntry.delete({
-                where: {
-                    id: entryId,
-                },
+                where: { id: entryId },
             })
         } else if (date) {
             // Delete all entries for a date

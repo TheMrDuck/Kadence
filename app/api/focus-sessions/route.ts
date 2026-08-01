@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
+import { checkRateLimit, getClientIP } from '@/lib/rateLimit'
 import { recordDailyCompletion } from '@/lib/services/streaks'
 import { startOfDay } from 'date-fns'
 
@@ -55,6 +56,15 @@ export async function POST(request: NextRequest) {
         const body = await request.json()
         const { action, duration, goalId, goalName, completed = true, note, deviceId } = body
 
+        // Rate limit: 20 creates per minute
+        const ip = getClientIP(request.headers)
+        if (!checkRateLimit(`focus-session:${userId}:${ip}`, 20, 60 * 1000)) {
+            return NextResponse.json(
+                { success: false, error: 'Too many requests. Please try again later.' },
+                { status: 429 }
+            )
+        }
+
         // Handle start/stop actions for active session tracking
         if (action === 'start') {
             // Mark any previous active sessions from this device as inactive
@@ -96,6 +106,10 @@ export async function POST(request: NextRequest) {
         // Original session creation logic
         if (!duration || duration < 1) {
             return NextResponse.json({ success: false, error: 'Invalid duration' }, { status: 400 })
+        }
+
+        if (duration > 480) {
+            return NextResponse.json({ success: false, error: 'Duration cannot exceed 480 minutes (8 hours)' }, { status: 400 })
         }
 
         const { dailyBlockId } = body

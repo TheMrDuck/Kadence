@@ -12,6 +12,7 @@ const securityHeaders = {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'X-XSS-Protection': '1; mode=block',
+    'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
 }
 
 export async function proxy(request: NextRequest) {
@@ -57,12 +58,18 @@ export async function proxy(request: NextRequest) {
         }
     }
 
-    // 1. Protected route without valid token -> Redirect to Login
+    // Protected route without valid token -> Redirect to Login
     if (!verified && !isPublicPath) {
+        if (pathname.startsWith('/api/')) {
+            return NextResponse.json(
+                { success: false, error: 'Unauthorized' },
+                { status: 401 }
+            )
+        }
         return NextResponse.redirect(new URL('/login', request.url))
     }
 
-    // 2. Login page with valid token -> Redirect to Dashboard
+    // Login page with valid token -> Redirect to Dashboard
     if (verified && pathname === '/login') {
         return NextResponse.redirect(new URL('/', request.url))
     }

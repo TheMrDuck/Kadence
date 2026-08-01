@@ -15,16 +15,44 @@ export async function GET(request: NextRequest) {
 
     const [goals, focusSessions, habits, todos] = await Promise.all([
       fetchGoals
-        ? prisma.goal.findMany({ where: { userId } })
+        ? prisma.goal.findMany({
+            where: { userId },
+            select: {
+              name: true, type: true, status: true, category: true,
+              progressValue: true, targetValue: true, totalMinutes: true,
+              createdAt: true, cognitiveLoad: true, estimatedMinutes: true,
+              progressType: true,
+            },
+          })
         : Promise.resolve(null),
       fetchSessions
-        ? prisma.focusSession.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } })
+        ? prisma.focusSession.findMany({
+            where: { userId },
+            orderBy: { createdAt: 'desc' },
+            select: {
+              durationMinutes: true, completed: true, tag: true,
+              note: true, createdAt: true,
+            },
+          })
         : Promise.resolve(null),
       fetchHabits
-        ? prisma.habit.findMany({ where: { userId } })
+        ? prisma.habit.findMany({
+            where: { userId },
+            select: {
+              title: true, category: true, completed: true,
+              lastCompletedAt: true, createdAt: true,
+            },
+          })
         : Promise.resolve(null),
       fetchTodos
-        ? prisma.todoItem.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } })
+        ? prisma.todoItem.findMany({
+            where: { userId },
+            orderBy: { createdAt: 'desc' },
+            select: {
+              title: true, description: true, isCompleted: true,
+              priority: true, dueDate: true, createdAt: true,
+            },
+          })
         : Promise.resolve(null),
     ])
 
