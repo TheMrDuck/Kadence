@@ -135,9 +135,9 @@ export default function DailyCheckIn() {
                     confetti({ particleCount: 80, spread: 100, origin: { y: 0.6 } })
                 }, 500)
             }
-        }
 
-        setShowReward(true)
+            setShowReward(true)
+        }
     }
 
     const last7Days = Array.from({ length: 7 }, (_, i) => {
