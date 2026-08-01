@@ -57,6 +57,23 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 setTimeLeft(prev => {
                     if (prev <= 1) {
                         setIsRunning(false)
+                        const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
+                        const storedGoalId = localStorage.getItem(TIMER_GOAL_ID_KEY)
+                        const storedGoalName = localStorage.getItem(TIMER_GOAL_NAME_KEY)
+                        const storedBlockId = localStorage.getItem(TIMER_BLOCK_ID_KEY)
+                        const storedIsBreak = localStorage.getItem(TIMER_IS_BREAK_KEY)
+                        if (storedDuration) {
+                            const totalSeconds = parseInt(storedDuration) * 60
+                            const elapsedSeconds = totalSeconds - prev
+                            saveSessionOnComplete(
+                                parseInt(storedDuration),
+                                storedGoalId || null,
+                                storedGoalName || null,
+                                storedBlockId || null,
+                                storedIsBreak === 'true',
+                                elapsedSeconds
+                            )
+                        }
                         localStorage.removeItem(TIMER_START_KEY)
                         localStorage.removeItem(TIMER_DURATION_KEY)
                         localStorage.removeItem(TIMER_GOAL_ID_KEY)
@@ -145,6 +162,26 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
 
         handleReset()
     }
+
+    const saveSessionOnComplete = useCallback(async (durationMinutes: number, goalId: string | null, goalName: string | null, dailyBlockId: string | null, isBreak: boolean, elapsedSeconds: number) => {
+        if (isBreak || elapsedSeconds < 60) return
+        const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60))
+        try {
+            await fetch('/api/focus-sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    duration: elapsedMinutes,
+                    goalId,
+                    goalName,
+                    dailyBlockId,
+                    completed: false,
+                }),
+            })
+        } catch {
+            // Session not saved but timer still stops
+        }
+    }, [])
 
     if (timeLeft === 0 && !isRunning) return null
 
