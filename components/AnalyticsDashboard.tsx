@@ -27,7 +27,7 @@ interface FocusSession {
     completedAt: string
 }
 
-const COLORS = ['#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e']
+const COLORS = ['#c45a1f', '#d4a373', '#8f9e8b', '#b05b4b', '#c38e70', '#eab308']
 
 type TimeRange = '7d' | '30d' | '90d' | '6m' | '1y'
 
@@ -223,7 +223,7 @@ export default function AnalyticsDashboard() {
                                     <Tooltip
                                         contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
                                     />
-                                    <Bar dataKey="thisWeek" fill="#6366f1" name="This Week" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="thisWeek" fill="#c45a1f" name="This Week" radius={[4, 4, 0, 0]} />
                                     <Bar dataKey="lastWeek" fill="#94a3b8" name="Last Week" radius={[4, 4, 0, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>

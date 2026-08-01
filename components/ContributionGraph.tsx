@@ -27,8 +27,8 @@ export default function ContributionGraph({ data }: ContributionGraphProps) {
     // Theme using our app colors (assuming Tailwind CSS variables)
     // We'll hardcode some harmonious colors for now that match the "blue" theme
     const theme = {
-        light: ['#e2e8f0', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'],
-        dark: ['#1e293b', '#1e3a8a', '#3b82f6', '#60a5fa', '#93c5fd'],
+        light: ['#f5f0e8', '#e8cdb0', '#d4a373', '#c45a1f', '#8b3a0f'],
+        dark: ['#2b2720', '#8b3a0f', '#c45a1f', '#d4a373', '#e8cdb0'],
     }
 
     return (

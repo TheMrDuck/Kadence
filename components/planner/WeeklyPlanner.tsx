@@ -414,7 +414,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 particleCount: 50,
                 spread: 60,
                 origin: { y: 0.7 },
-                colors: ['#6366f1', '#10b981', '#f59e0b'],
+                colors: ['#c45a1f', '#d4a373', '#eab308'],
             })
 
             // Use blocks API for proper completion
