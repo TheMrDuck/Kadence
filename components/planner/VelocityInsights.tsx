@@ -49,7 +49,7 @@ export default function VelocityInsights() {
 
     useEffect(() => {
         Promise.all([
-            fetch('/api/velocity').then(res => res.json()),
+            fetch(`/api/velocity?period=${period}`).then(res => res.json()),
             fetch('/api/goals?status=ACTIVE').then(res => res.json()),
         ]).then(([velocityData, goalsData]) => {
             if (velocityData.success) {
@@ -66,7 +66,7 @@ export default function VelocityInsights() {
                 })))
             }
         }).finally(() => setLoading(false))
-    }, [])
+    }, [period])
 
     if (loading) {
         return (

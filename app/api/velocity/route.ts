@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
         const userId = await requireAuth(request)
         const { searchParams } = new URL(request.url)
         const weekParam = searchParams.get('week')
+        const period = searchParams.get('period') as 'week' | 'month' | null
 
         let weekStart: Date | undefined
         if (weekParam) {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
         }
 
         const [velocity, weeklySummary] = await Promise.all([
-            calculateVelocity(userId),
+            calculateVelocity(userId, period || undefined),
             getWeeklySummary(userId, weekStart),
         ])
 

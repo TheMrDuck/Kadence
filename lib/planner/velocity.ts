@@ -13,13 +13,32 @@ export interface VelocityData {
     suggestedAdjustment: number // percentage to adjust future allocation
 }
 
-export async function calculateVelocity(userId: string): Promise<VelocityData[]> {
-    // Get all completed blocks with actualMinutes for this user
+export async function calculateVelocity(userId: string, period?: 'week' | 'month'): Promise<VelocityData[]> {
+    // Build date filter based on period
+    const dateFilter: Record<string, Date> = {}
+    if (period === 'week') {
+        const now = new Date()
+        const day = now.getDay()
+        const daysToSubtract = day === 0 ? 6 : day - 1
+        const weekStart = new Date(now)
+        weekStart.setDate(now.getDate() - daysToSubtract)
+        weekStart.setHours(0, 0, 0, 0)
+        dateFilter.gte = weekStart
+    } else if (period === 'month') {
+        const now = new Date()
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+        dateFilter.gte = monthStart
+    }
+
+    // Get all blocks (completed + skipped) with their planned minutes for this user
     const blocks = await prisma.dailyBlock.findMany({
         where: {
             weeklyPlan: { userId },
-            isCompleted: true,
-            actualMinutes: { not: null },
+            OR: [
+                { isCompleted: true, actualMinutes: { not: null } },
+                { isSkipped: true },
+            ],
+            ...(Object.keys(dateFilter).length > 0 ? { date: dateFilter } : {}),
         },
         include: {
             goal: { select: { id: true, name: true } },
@@ -33,6 +52,7 @@ export async function calculateVelocity(userId: string): Promise<VelocityData[]>
         where: {
             weeklyPlan: { userId },
             isSkipped: true,
+            ...(Object.keys(dateFilter).length > 0 ? { date: dateFilter } : {}),
         },
         include: {
             goal: { select: { id: true, name: true } },
@@ -56,11 +76,16 @@ export async function calculateVelocity(userId: string): Promise<VelocityData[]>
             skips: {} as Record<string, number>,
         }
         existing.planned.push(block.plannedMinutes)
-        existing.actual.push(block.actualMinutes || block.plannedMinutes)
+        if (block.isCompleted) {
+            existing.actual.push(block.actualMinutes || block.plannedMinutes)
+        } else if (block.isSkipped) {
+            // Skipped blocks count as 0 actual time (they consumed planned time but produced nothing)
+            existing.actual.push(0)
+        }
         goalMap.set(block.goalId, existing)
     }
 
-    // Add skip data
+    // Add skip data (avoid double-counting blocks already in the main query)
     for (const block of skippedBlocks) {
         if (!block.goalId || !block.goal) continue
         const existing = goalMap.get(block.goalId) || {
@@ -186,7 +211,10 @@ export async function getWeeklySummary(userId: string, weekStart?: Date): Promis
         goal: { id: string; name: string } | null
     }>
     const totalPlanned = blocks.reduce((sum: number, b) => sum + b.plannedMinutes, 0)
-    const totalActual = blocks.reduce((sum: number, b) => sum + (b.actualMinutes || b.plannedMinutes), 0)
+    const totalActual = blocks.reduce((sum: number, b) => {
+        if (b.isSkipped) return sum // Skipped blocks contribute 0 actual time
+        return sum + (b.actualMinutes || b.plannedMinutes)
+    }, 0)
     const completedBlocks = blocks.filter((b) => b.isCompleted).length
     const skippedBlocks = blocks.filter((b) => b.isSkipped).length
 
@@ -209,7 +237,11 @@ export async function getWeeklySummary(userId: string, weekStart?: Date): Promis
             skipped: 0,
         }
         existing.planned += block.plannedMinutes
-        existing.actual += block.actualMinutes || block.plannedMinutes
+        if (block.isSkipped) {
+            // Skipped blocks don't contribute actual time
+        } else {
+            existing.actual += block.actualMinutes || block.plannedMinutes
+        }
         if (block.isCompleted) existing.completed++
         if (block.isSkipped) existing.skipped++
         goalMap.set(goalId, existing)

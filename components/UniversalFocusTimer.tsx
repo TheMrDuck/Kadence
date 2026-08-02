@@ -149,7 +149,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                         goalId: storedGoalId || null,
                         goalName: storedGoalName || null,
                         dailyBlockId: storedBlockId || null,
-                        completed: false,
+                        completed: true,
                     }),
                 })
                 if (response.ok) {
@@ -175,7 +175,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     goalId,
                     goalName,
                     dailyBlockId,
-                    completed: false,
+                    completed: true,
                 }),
             })
         } catch {

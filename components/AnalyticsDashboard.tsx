@@ -78,6 +78,11 @@ export default function AnalyticsDashboard() {
     // Per-section date range filters
     const [focusTimeRange, setFocusTimeRange] = useState<TimeRange>('30d')
     const [recentRange, setRecentRange] = useState<TimeRange>('7d')
+    const [dayRange, setDayRange] = useState<TimeRange>('30d')
+
+    // Raw data for recomputing Productivity by Day
+    const [allSessions, setAllSessions] = useState<FocusSession[]>([])
+    const [allBlocks, setAllBlocks] = useState<{ completedAt: Date | null; date: Date }[]>([])
 
     // Filter sessions by date range
     const getFilteredSessions = (sessions: FocusSession[], range: TimeRange) => {
@@ -87,6 +92,40 @@ export default function AnalyticsDashboard() {
         return sessions.filter(s => new Date(s.completedAt) >= cutoff)
     }
 
+    // Recompute Productivity by Day when range changes
+    useEffect(() => {
+        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        const now = new Date()
+        const days = getRangeDays(dayRange)
+        const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
+
+        const counts = new Map<string, number>()
+        dayNames.forEach(d => counts.set(d, 0))
+
+        // Count focus sessions in range by day of week
+        allSessions.forEach(s => {
+            const d = new Date(s.completedAt)
+            if (d >= cutoff) {
+                const dayName = dayNames[d.getDay()]
+                counts.set(dayName, (counts.get(dayName) || 0) + 1)
+            }
+        })
+
+        // Count completed blocks in range by day of week
+        allBlocks.forEach(b => {
+            const d = b.completedAt || b.date
+            if (d >= cutoff) {
+                const dayName = dayNames[d.getDay()]
+                counts.set(dayName, (counts.get(dayName) || 0) + 1)
+            }
+        })
+
+        setBestDayData(dayNames.map(day => ({
+            day,
+            productivity: counts.get(day) || 0,
+        })))
+    }, [dayRange, allSessions, allBlocks])
+
     useEffect(() => {
         // Fetch all data in parallel
         Promise.all([
@@ -94,9 +133,10 @@ export default function AnalyticsDashboard() {
             fetch('/api/stats?activity=true').then(res => res.json()),
             fetch('/api/stats?weekly=true').then(res => res.json()),
             fetch('/api/goals').then(res => res.json()),
-            fetch('/api/focus-sessions?limit=50').then(res => res.json()),
+            fetch('/api/focus-sessions?limit=500').then(res => res.json()),
             fetch('/api/daily-streak').then(res => res.json()),
-        ]).then(([statsData, activityData, weeklyData, goalsData, sessionsData, streakData]) => {
+            fetch('/api/blocks').then(res => res.json()),
+        ]).then(([statsData, activityData, weeklyData, goalsData, sessionsData, streakData, blocksData]) => {
             if (statsData.success) {
                 setChartData(statsData.chartData || [])
             }
@@ -105,21 +145,12 @@ export default function AnalyticsDashboard() {
             }
             if (weeklyData.success && weeklyData.weeklyData) {
                 setWeekComparison(weeklyData.weeklyData.daily)
-                setBestDayData(weeklyData.weeklyData.daily.map((d: { name: string; productivity: number }) => ({
-                    day: d.name,
-                    productivity: d.productivity
-                })))
             } else {
-                // Fallback: generate from chartData if weekly data not available
                 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
                 setWeekComparison(days.map(day => ({
                     name: day,
                     thisWeek: 0,
                     lastWeek: 0,
-                })))
-                setBestDayData(days.map((day: string) => ({
-                    day,
-                    productivity: 0,
                 })))
             }
             if (goalsData.success && goalsData.data) {
@@ -135,6 +166,13 @@ export default function AnalyticsDashboard() {
                     completedAt: s.createdAt,
                 }))
                 setFocusSessions(mapped)
+                setAllSessions(mapped)
+            }
+            if (blocksData.success && blocksData.data) {
+                setAllBlocks(blocksData.data.filter((b: { isCompleted: boolean; completedAt: string | null }) => b.isCompleted).map((b: { completedAt: string | null; date: string }) => ({
+                    completedAt: b.completedAt ? new Date(b.completedAt) : null,
+                    date: new Date(b.date),
+                })))
             }
             if (streakData.longestStreak !== undefined) {
                 setBestStreak(streakData.longestStreak || 0)
@@ -233,7 +271,10 @@ export default function AnalyticsDashboard() {
 
                 {/* Best Productivity Days */}
                 <div className="notebook-section section-card p-6 rounded-xl">
-                    <h2 className="text-lg font-semibold mb-4">📈 Productivity by Day</h2>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold">📈 Productivity by Day</h2>
+                        <RangeFilter value={dayRange} onChange={setDayRange} />
+                    </div>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                             <ResponsiveContainer width="99%" height="100%" minWidth={0}>

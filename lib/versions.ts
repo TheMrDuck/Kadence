@@ -8,10 +8,24 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.3.1'
+export const CURRENT_VERSION = '1.4.0'
 
 export const changelog: ChangelogEntry[] = [
     {
+        version: '1.4.0',
+        date: '2026-08-03',
+        title: 'Analytics & Velocity Fixes',
+        changes: [
+            { type: 'fixed', description: 'Focus sessions now save with correct duration — timer sends completed: true, blocks route enforces minimum 1 minute' },
+            { type: 'fixed', description: 'Subtasks auto-mark as completed when their parent block is completed' },
+            { type: 'fixed', description: 'Block uncheck→recheck no longer creates duplicate FocusSessions' },
+            { type: 'fixed', description: 'Productivity by Day chart now has a time filter (7d/30d/90d/6m/1y)' },
+            { type: 'fixed', description: 'Weekly planner navigation stuck on old week — removed UTC timezone mismatch' },
+            { type: 'fixed', description: 'Goals no longer show 100% from skipped blocks — skipped blocks no longer inflate totalMinutes or session count' },
+            { type: 'fixed', description: 'Velocity "Faster than planned" now accounts for skipped blocks (0 actual time)' },
+            { type: 'fixed', description: 'Week/Month filter on Goals & Velocity now actually re-fetches data' },
+        ],
+    },
         version: '1.3.1',
         date: '2026-08-01',
         title: 'Security Hardening',

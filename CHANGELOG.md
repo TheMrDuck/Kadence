@@ -2,6 +2,18 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.4.0] - 2026-08-03
+
+### Fixed
+- Focus sessions now save with correct duration — timer sends `completed: true`, blocks route enforces minimum 1 minute
+- Subtasks auto-mark as completed when their parent block is completed
+- Block uncheck→recheck no longer creates duplicate FocusSessions
+- Productivity by Day chart now has a time filter (7d/30d/90d/6m/1y)
+- Weekly planner navigation stuck on old week — removed UTC timezone mismatch
+- Goals no longer show 100% from skipped blocks — skipped blocks no longer inflate totalMinutes or session count
+- Velocity "Faster than planned" now accounts for skipped blocks (0 actual time)
+- Week/Month filter on Goals & Velocity now actually re-fetches data
+
 ## [1.3.1] - 2026-08-01
 
 ### Changed

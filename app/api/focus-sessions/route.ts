@@ -145,6 +145,25 @@ export async function POST(request: NextRequest) {
                     },
                 })
 
+                // Mark all subtasks as completed for this block
+                if (block.goalId) {
+                    const subGoals = await prisma.subGoal.findMany({
+                        where: { goalId: block.goalId },
+                    })
+                    for (const sg of subGoals) {
+                        await prisma.dailyBlockSubGoal.upsert({
+                            where: { dailyBlockId_subGoalId: { dailyBlockId, subGoalId: sg.id } },
+                            update: { isCompleted: true, completedAt: new Date() },
+                            create: { dailyBlockId, subGoalId: sg.id, isCompleted: true, completedAt: new Date() },
+                        })
+                        // Also update legacy per-goal completion field for UI compatibility
+                        await prisma.subGoal.update({
+                            where: { id: sg.id },
+                            data: { isCompleted: true, completedAt: new Date() },
+                        })
+                    }
+                }
+
                 // Recalculate weekly plan actualHours
                 if (block.weeklyPlan) {
                     const allBlocks = await prisma.dailyBlock.findMany({
@@ -210,8 +229,8 @@ export async function POST(request: NextRequest) {
                             date: today,
                             dayOfWeek: todayDayOfWeek,
                             order: (maxOrder?.order ?? -1) + 1,
-                            plannedMinutes: duration,
-                            actualMinutes: duration,
+                            plannedMinutes: Math.max(1, duration),
+                            actualMinutes: Math.max(1, duration),
                             blockType: 'SECONDARY',
                             isCompleted: true,
                             completedAt: new Date(),

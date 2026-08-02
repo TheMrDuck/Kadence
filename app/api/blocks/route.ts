@@ -129,25 +129,50 @@ export async function PATCH(request: NextRequest) {
         })
 
         // Create a FocusSession record so analytics reflect block completions
+        // Only if no session already exists for this block (prevents duplicate on uncheck→recheck)
         if (isCompleted && !isSkipped) {
-            const sessionMinutes = actualMinutes ?? block.plannedMinutes
-            await prisma.focusSession.create({
-                data: {
-                    userId,
-                    startTime: new Date(Date.now() - sessionMinutes * 60 * 1000),
-                    endTime: new Date(),
-                    durationMinutes: sessionMinutes,
-                    completed: true,
-                    tag: block.goalId || null,
-                    note: null,
-                    isActive: false,
-                    dailyBlockId: blockId,
-                },
+            const existingSession = await prisma.focusSession.findFirst({
+                where: { dailyBlockId: blockId }
             })
+            if (!existingSession) {
+                const sessionMinutes = Math.max(1, actualMinutes ?? block.plannedMinutes ?? 60)
+                await prisma.focusSession.create({
+                    data: {
+                        userId,
+                        startTime: new Date(Date.now() - sessionMinutes * 60 * 1000),
+                        endTime: new Date(),
+                        durationMinutes: sessionMinutes,
+                        completed: true,
+                        tag: block.goalId || null,
+                        note: null,
+                        isActive: false,
+                        dailyBlockId: blockId,
+                    },
+                })
+            }
         }
 
-        // Increment goal session count and totalMinutes
-        if (block.goalId) {
+        // Mark all subtasks as completed when block is completed
+        if (isCompleted && !isSkipped && block.goalId) {
+            const subGoals = await prisma.subGoal.findMany({
+                where: { goalId: block.goalId },
+            })
+            for (const sg of subGoals) {
+                await prisma.dailyBlockSubGoal.upsert({
+                    where: { dailyBlockId_subGoalId: { dailyBlockId: blockId, subGoalId: sg.id } },
+                    update: { isCompleted: true, completedAt: new Date() },
+                    create: { dailyBlockId: blockId, subGoalId: sg.id, isCompleted: true, completedAt: new Date() },
+                })
+                // Also update legacy per-goal completion field for UI compatibility
+                await prisma.subGoal.update({
+                    where: { id: sg.id },
+                    data: { isCompleted: true, completedAt: new Date() },
+                })
+            }
+        }
+
+        // Increment goal session count and totalMinutes — only for completed blocks, NOT skipped
+        if (block.goalId && isCompleted && !isSkipped) {
             const goalMinutes = actualMinutes ?? block.plannedMinutes
             const goal = await prisma.goal.findUnique({ where: { id: block.goalId } })
             if (goal) {

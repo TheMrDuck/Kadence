@@ -70,7 +70,7 @@ export default async function WeekPage({
     let currentWeekStart: Date
 
     if (weekParam) {
-        currentWeekStart = getWeekStart(new Date(weekParam + 'T00:00:00Z'))
+        currentWeekStart = getWeekStart(new Date(weekParam + 'T00:00:00'))
     } else {
         currentWeekStart = getWeekStart(now)
     }
