@@ -8,7 +8,6 @@ import { prisma } from '@/lib/prisma'
 import { getActiveGoals, getWeekTemplate } from '@/lib/services/goals'
 import { generateAdaptivePlan, createDefaultPerformanceContext, toLegacyFormat, PerformanceContext, ScheduleItemInput, ExamInput } from '@/lib/planner/adaptive-planner'
 import { generateWeeklyAdaptationAdvice } from '@/lib/services/goal-lifecycle'
-import { calculateVelocity } from '@/lib/planner/velocity'
 import { WeekTemplateStructure } from '@/types'
 import { requireAuth } from '@/lib/auth'
 
@@ -288,20 +287,42 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
         console.warn('[buildPerformanceContext] Mood correlation skipped:', moodError)
     }
 
-    // Build per-goal velocity ratios for dynamic time estimation
+    // Build per-goal rolling average minutes from last 10 focus sessions
     try {
-        const velocityData = await calculateVelocity(userId)
-        const goalVelocityRatios: Record<string, number> = {}
-        for (const v of velocityData) {
-            if (v.sessionsCount >= 2) { // Need at least 2 sessions for reliable ratio
-                goalVelocityRatios[v.goalId] = v.velocityRatio
+        // Focus sessions store goalId in the `tag` field
+        const recentSessions = await prisma.focusSession.findMany({
+            where: {
+                userId,
+                completed: true,
+                tag: { not: null },
+            },
+            select: { tag: true, durationMinutes: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+            take: 200, // Fetch enough to get 10 per goal
+        })
+
+        // Group by goal (tag = goalId), keep last 10 per goal
+        const sessionsByGoal = new Map<string, number[]>()
+        for (const session of recentSessions) {
+            const goalId = session.tag!
+            if (!sessionsByGoal.has(goalId)) sessionsByGoal.set(goalId, [])
+            const arr = sessionsByGoal.get(goalId)!
+            if (arr.length < 10) arr.push(session.durationMinutes)
+        }
+
+        // Compute averages
+        const goalAverageMinutes: Record<string, number> = {}
+        for (const [goalId, durations] of sessionsByGoal) {
+            if (durations.length >= 2) { // Need at least 2 sessions for reliable average
+                const avg = durations.reduce((a, b) => a + b, 0) / durations.length
+                goalAverageMinutes[goalId] = Math.round(avg)
             }
         }
-        if (Object.keys(goalVelocityRatios).length > 0) {
-            context.goalVelocityRatios = goalVelocityRatios
+        if (Object.keys(goalAverageMinutes).length > 0) {
+            context.goalAverageMinutes = goalAverageMinutes
         }
-    } catch (velocityError) {
-        console.warn('[buildPerformanceContext] Velocity data skipped:', velocityError)
+    } catch (avgError) {
+        console.warn('[buildPerformanceContext] Average minutes calculation skipped:', avgError)
     }
 
     return context
