@@ -296,7 +296,7 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
                 completed: true,
                 tag: { not: null },
             },
-            select: { tag: true, durationMinutes: true, createdAt: true },
+            select: { tag: true, durationMinutes: true, createdAt: true, dailyBlockId: true },
             orderBy: { createdAt: 'desc' },
             take: 200, // Fetch enough to get 10 per goal
         })
@@ -322,10 +322,26 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
             context.goalAverageMinutes = goalAverageMinutes
         }
 
+        // Compute planned vs unplanned session stats per goal
+        const sessionStats: Record<string, { planned: number; unplanned: number }> = {}
+        for (const session of recentSessions) {
+            const goalId = session.tag!
+            if (!sessionStats[goalId]) sessionStats[goalId] = { planned: 0, unplanned: 0 }
+            if (session.dailyBlockId) {
+                sessionStats[goalId].planned++
+            } else {
+                sessionStats[goalId].unplanned++
+            }
+        }
+        if (Object.keys(sessionStats).length > 0) {
+            context.sessionStats = sessionStats
+        }
+
         // Add recent sessions for daily capacity calculation
         context.recentSessions = recentSessions.map(s => ({
             durationMinutes: s.durationMinutes,
             startTime: s.createdAt,
+            hasBlock: !!s.dailyBlockId,
         }))
     } catch (avgError) {
         console.warn('[buildPerformanceContext] Average minutes calculation skipped:', avgError)

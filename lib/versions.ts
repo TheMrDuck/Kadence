@@ -8,9 +8,18 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.5.0'
+export const CURRENT_VERSION = '1.5.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.5.1',
+        date: '2026-08-03',
+        title: 'Unplanned Session Weighting',
+        changes: [
+            { type: 'changed', description: 'Unplanned focus sessions (no daily block) now count at 50% weight for momentum and stagnation scoring' },
+            { type: 'changed', description: 'Planner better distinguishes between planned priorities and spontaneous interest' },
+        ],
+    },
     {
         version: '1.5.0',
         date: '2026-08-03',

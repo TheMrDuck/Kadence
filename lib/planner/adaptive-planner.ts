@@ -36,7 +36,8 @@ export interface PerformanceContext {
         moodSwingDays: number           // Days with 2+ mood changes
     }
     goalAverageMinutes?: Record<string, number> // goalId → rolling avg of last 10 actual session minutes
-    recentSessions?: { durationMinutes: number; startTime: Date }[] // Last 14 days of focus sessions for daily capacity
+    recentSessions?: { durationMinutes: number; startTime: Date; hasBlock: boolean }[] // Last 14 days of focus sessions for daily capacity
+    sessionStats?: Record<string, { planned: number; unplanned: number }> // goalId → planned vs unplanned session counts
 }
 
 /** Goal with computed scores */
@@ -263,8 +264,8 @@ function scoreGoal(
 ): ScoredGoal {
     const priorityScore = calculatePriorityScore(goal, performance, allGoals)
     const cognitiveLoadScore = calculateCognitiveLoadScore(goal, performance)
-    const momentumScore = calculateMomentumScore(goal)
-    const stagnationRiskScore = calculateStagnationScore(goal)
+    const momentumScore = calculateMomentumScore(goal, performance)
+    const stagnationRiskScore = calculateStagnationScore(goal, performance)
 
     // Cognitive balance: prioritize opposite of yesterday's load
     const cognitiveBalanceScore = calculateCognitiveBalanceScore(goal, performance)
@@ -363,24 +364,32 @@ function calculateCognitiveLoadScore(
 /**
  * Momentum Score (0-100)
  * Based on session completion ratio - higher = more momentum
+ * Unplanned sessions count at 50% weight
  */
-function calculateMomentumScore(goal: Goal): number {
+function calculateMomentumScore(goal: Goal, performance: PerformanceContext): number {
     const completed = goal.totalSessionsCompleted || 0
     const scheduled = goal.totalSessionsScheduled || 0
 
+    // Compute effective sessions (planned = 1.0, unplanned = 0.5)
+    let effectiveCompleted = completed
+    const stats = performance.sessionStats?.[goal.id]
+    if (stats) {
+        effectiveCompleted = stats.planned + stats.unplanned * 0.5
+    }
+
     // Never started
-    if (completed === 0) return 30
+    if (effectiveCompleted === 0) return 30
 
     // No scheduled sessions yet — use raw completion count
     if (scheduled === 0) {
-        if (completed >= 10) return 90
-        if (completed >= 5) return 70
-        if (completed >= 2) return 50
+        if (effectiveCompleted >= 10) return 90
+        if (effectiveCompleted >= 5) return 70
+        if (effectiveCompleted >= 2) return 50
         return 40
     }
 
     // Good momentum: completing most sessions
-    const ratio = completed / scheduled
+    const ratio = effectiveCompleted / scheduled
     if (ratio >= 0.8) return 90
     if (ratio >= 0.6) return 70
     if (ratio >= 0.4) return 50
@@ -390,24 +399,32 @@ function calculateMomentumScore(goal: Goal): number {
 /**
  * Stagnation Risk Score (0-100)
  * Higher = more risk of giving up
+ * Unplanned sessions count at 50% weight
  */
-function calculateStagnationScore(goal: Goal): number {
+function calculateStagnationScore(goal: Goal, performance: PerformanceContext): number {
     const completed = goal.totalSessionsCompleted || 0
     const scheduled = goal.totalSessionsScheduled || 0
 
+    // Compute effective sessions (planned = 1.0, unplanned = 0.5)
+    let effectiveCompleted = completed
+    const stats = performance.sessionStats?.[goal.id]
+    if (stats) {
+        effectiveCompleted = stats.planned + stats.unplanned * 0.5
+    }
+
     // Never started = high risk
-    if (completed === 0) return 80
+    if (effectiveCompleted === 0) return 80
 
     // Low completion ratio = high risk
     if (scheduled > 0) {
-        const ratio = completed / scheduled
+        const ratio = effectiveCompleted / scheduled
         if (ratio < 0.3) return 70
         if (ratio < 0.5) return 50
         return 20
     }
 
     // Few sessions completed without a schedule
-    if (completed <= 2) return 60
+    if (effectiveCompleted <= 2) return 60
     return 20
 }
 
