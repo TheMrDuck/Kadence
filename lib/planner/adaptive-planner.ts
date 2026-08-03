@@ -36,6 +36,7 @@ export interface PerformanceContext {
         moodSwingDays: number           // Days with 2+ mood changes
     }
     goalAverageMinutes?: Record<string, number> // goalId → rolling avg of last 10 actual session minutes
+    recentSessions?: { durationMinutes: number; startTime: Date }[] // Last 14 days of focus sessions for daily capacity
 }
 
 /** Goal with computed scores */
@@ -185,6 +186,44 @@ function studyTime(load: 'LIGHT' | 'MEDIUM' | 'HEAVY', averageMinutes?: number):
     }
     // Fall back to cognitive load default
     return TASK_COST[load].studyMinutes
+}
+
+/**
+ * Compute daily capacity from recent focus sessions.
+ * Groups sessions by day, averages total minutes per day over last 14 days.
+ * Falls back to DAILY_CAPACITY_MINUTES if no data.
+ */
+function computeDailyCapacityFromSessions(
+    sessions: { durationMinutes: number; startTime: Date }[],
+    intensity: 'light' | 'normal' | 'intense'
+): number {
+    if (!sessions || sessions.length === 0) {
+        return DAILY_CAPACITY_MINUTES[intensity]
+    }
+
+    // Group sessions by day (YYYY-MM-DD)
+    const byDay = new Map<string, number>()
+    for (const s of sessions) {
+        const dayKey = s.startTime.toISOString().split('T')[0]
+        byDay.set(dayKey, (byDay.get(dayKey) || 0) + s.durationMinutes)
+    }
+
+    // Average daily total over the days we have data for
+    const dailyTotals = Array.from(byDay.values())
+    if (dailyTotals.length === 0) return DAILY_CAPACITY_MINUTES[intensity]
+
+    const avgDaily = dailyTotals.reduce((a, b) => a + b, 0) / dailyTotals.length
+
+    // Use 80th percentile (not max, not mean) to avoid outliers
+    dailyTotals.sort((a, b) => a - b)
+    const p80Index = Math.floor(dailyTotals.length * 0.8)
+    const p80Daily = dailyTotals[p80Index]
+
+    // Blend: 60% percentile, 40% average — stays close to actual but smooths spikes
+    const blended = p80Daily * 0.6 + avgDaily * 0.4
+
+    // Clamp to sane bounds
+    return Math.max(60, Math.min(480, Math.round(blended)))
 }
 
 /**
@@ -663,7 +702,10 @@ export function generateAdaptivePlan(
     if (burnoutRisk === 'high') intensity = 'light'
     else if (burnoutRisk === 'medium' && intensity === 'intense') intensity = 'normal'
 
-    const dailyStudyMinutes = DAILY_CAPACITY_MINUTES[intensity]
+    // Use actual session data for daily capacity if available, else fallback to defaults
+    const dailyStudyMinutes = performance.recentSessions && performance.recentSessions.length > 0
+        ? computeDailyCapacityFromSessions(performance.recentSessions, intensity)
+        : DAILY_CAPACITY_MINUTES[intensity]
 
     // Energy-aware adjustment: boost budget on peak hours days, reduce on low hours days
     const hasPeakHours = performance.peakHours && performance.peakHours.length > 0

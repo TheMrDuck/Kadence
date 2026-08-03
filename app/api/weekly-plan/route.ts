@@ -321,6 +321,12 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
         if (Object.keys(goalAverageMinutes).length > 0) {
             context.goalAverageMinutes = goalAverageMinutes
         }
+
+        // Add recent sessions for daily capacity calculation
+        context.recentSessions = recentSessions.map(s => ({
+            durationMinutes: s.durationMinutes,
+            startTime: s.createdAt,
+        }))
     } catch (avgError) {
         console.warn('[buildPerformanceContext] Average minutes calculation skipped:', avgError)
     }

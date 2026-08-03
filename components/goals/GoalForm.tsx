@@ -25,6 +25,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
     const [estimatedMinutes, setEstimatedMinutes] = useState(goal?.estimatedMinutes || 60)
     const [preferredDays, setPreferredDays] = useState<string[]>(goal?.preferredDays || [])
     const [isDynamic, setIsDynamic] = useState<boolean>(goal?.isDynamic ?? true)
+    const [deadline, setDeadline] = useState<string>(goal?.deadline ? new Date(goal.deadline).toISOString().split('T')[0] : '')
     const [isSubmitting, setIsSubmitting] = useState(false)
 
     const handleDayToggle = (day: string) => {
@@ -57,6 +58,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     totalModules,
                     preferredDays,
                     isDynamic,
+                    deadline: deadline || null,
                 }
                 : {
                     name,
@@ -70,6 +72,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     totalModules,
                     preferredDays,
                     isDynamic,
+                    deadline: deadline || null,
                 }
 
             const response = await fetch('/api/goals', {
@@ -363,6 +366,23 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     Select at least one day for static scheduling
                                 </p>
                             )}
+                        </div>
+
+                        {/* Deadline (optional) */}
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-1.5">
+                                Deadline (Optional)
+                            </label>
+                            <input
+                                type="date"
+                                value={deadline}
+                                onChange={(e) => setDeadline(e.target.value)}
+                                min={new Date().toISOString().split('T')[0]}
+                                className="journal-input w-full"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                                Optional target date. Helps with planning but won't auto-complete the goal.
+                            </p>
                         </div>
 
                         {/* Submit */}

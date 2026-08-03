@@ -8,9 +8,20 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.4.0'
+export const CURRENT_VERSION = '1.5.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.5.0',
+        date: '2026-08-03',
+        title: 'Goal Progress Rework & Smart Planning',
+        changes: [
+            { type: 'changed', description: 'Goal progress bar replaced with total time invested (hours + minutes) + session count' },
+            { type: 'added', description: 'Optional deadline field for goals — shows as badge, helps with planning' },
+            { type: 'fixed', description: 'Focus timer no longer loses state when paused and navigating away — remaining time saved to localStorage' },
+            { type: 'changed', description: 'Planner now learns your daily capacity from actual focus sessions (last 14 days, 80th percentile blend)' },
+        ],
+    },
     {
         version: '1.4.0',
         date: '2026-08-03',

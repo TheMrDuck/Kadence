@@ -10,6 +10,7 @@ const TIMER_GOAL_ID_KEY = 'focusTimerGoalId'
 const TIMER_GOAL_NAME_KEY = 'focusTimerGoalName'
 const TIMER_BLOCK_ID_KEY = 'focusTimerBlockId'
 const TIMER_IS_BREAK_KEY = 'focusTimerIsBreak'
+const TIMER_PAUSED_REMAINING_KEY = 'focusTimerPausedRemaining'
 
 interface UniversalFocusTimerProps {
     onClose?: () => void
@@ -29,6 +30,15 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
         const storedGoalName = localStorage.getItem(TIMER_GOAL_NAME_KEY)
         const storedBreak = localStorage.getItem(TIMER_IS_BREAK_KEY)
+        const pausedRemaining = localStorage.getItem(TIMER_PAUSED_REMAINING_KEY)
+
+        // If timer is paused, use the saved remaining time
+        if (pausedRemaining && storedDuration) {
+            const remaining = parseInt(pausedRemaining)
+            if (remaining > 0) {
+                return { remaining, duration: parseInt(storedDuration), goalName: storedGoalName, isBreak: storedBreak === 'true', isPaused: true }
+            }
+        }
 
         if (!storedStart || !storedDuration) return null
 
@@ -37,7 +47,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         const elapsed = Math.floor((Date.now() - startTime) / 1000)
         const remaining = Math.max(0, duration * 60 - elapsed)
 
-        return { remaining, duration, goalName: storedGoalName, isBreak: storedBreak === 'true' }
+        return { remaining, duration, goalName: storedGoalName, isBreak: storedBreak === 'true', isPaused: false }
     }, [])
 
     useEffect(() => {
@@ -47,7 +57,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             setTotalDuration(data.duration * 60)
             setGoalName(data.goalName)
             setIsBreak(data.isBreak)
-            setIsRunning(true)
+            setIsRunning(!data.isPaused)
         }
     }, [calculateRemaining])
 
@@ -103,9 +113,12 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
     const handlePause = () => {
         setIsRunning(false)
         if (intervalRef.current) clearInterval(intervalRef.current)
+        localStorage.setItem(TIMER_PAUSED_REMAINING_KEY, timeLeft.toString())
+        localStorage.removeItem(TIMER_START_KEY)
     }
 
     const handleResume = () => {
+        localStorage.removeItem(TIMER_PAUSED_REMAINING_KEY)
         localStorage.setItem(TIMER_START_KEY, Date.now().toString())
         setIsRunning(true)
     }
@@ -119,6 +132,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         localStorage.removeItem(TIMER_GOAL_NAME_KEY)
         localStorage.removeItem(TIMER_BLOCK_ID_KEY)
         localStorage.removeItem(TIMER_IS_BREAK_KEY)
+        localStorage.removeItem(TIMER_PAUSED_REMAINING_KEY)
         window.dispatchEvent(new Event('focusTimerStopped'))
         onClose?.()
     }

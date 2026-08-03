@@ -101,67 +101,25 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
                         {statusStyle.label}
                     </span>
                 )}
+                {goal.deadline && (
+                    <span className="px-2 py-0.5 text-xs font-medium rounded-full border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30">
+                        📅 {new Date(goal.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    </span>
+                )}
             </div>
 
-            {/* Progress Bar (if tracking percentage or artifacts) */}
-            {(goal.targetValue && goal.targetValue > 0) || (goal.totalModules && goal.totalModules > 0) ? (
-                <div className="mb-4">
-                    {/* Module Progress (if totalModules is set) */}
-                    {goal.totalModules && goal.totalModules > 0 && goal.progressType === 'PERCENTAGE' ? (
-                        <>
-                            <div className="flex justify-between text-sm text-muted-foreground mb-1">
-                                <span>Modules</span>
-                                <span>{Math.round((goal.progressValue / 100) * goal.totalModules)} / {goal.totalModules}</span>
-                            </div>
-                            <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden mb-1">
-                                <div
-                                    className="ink-fill h-full rounded-full"
-                                    style={{ width: `${Math.min(progress, 100)}%` }}
-                                />
-                            </div>
-                        </>
-                    ) : (
-                        <>
-                            <div className="flex justify-between text-sm text-muted-foreground mb-1">
-                                <span>Progress</span>
-                                <span>
-                                    {goal.progressType === 'ARTIFACTS'
-                                        ? `${Math.round(goal.progressValue)} / ${goal.targetValue}`
-                                        : `${Math.round(progress)}%`
-                                    }
-                                </span>
-                            </div>
-                            <div className="w-full bg-muted-foreground/20 rounded-full h-2.5 overflow-hidden">
-                                <div
-                                    className="ink-fill h-full rounded-full"
-                                    style={{ width: `${Math.min(progress, 100)}%` }}
-                                />
-                            </div>
-                        </>
-                    )}
-                    {/* Milestone markers */}
-                    <div className="flex justify-between mt-1">
-                        {[25, 50, 75, 100].map(milestone => {
-                            const achieved = progress >= milestone
-                            return (
-                                <div
-                                    key={milestone}
-                                    className={`text-[10px] ${achieved ? 'text-primary font-bold' : 'text-muted-foreground/50'}`}
-                                >
-                                    {milestone}%
-                                </div>
-                            )
-                        })}
-                    </div>
-                </div>
-            ) : null}
-
-            {/* Time estimate */}
+            {/* Time Invested */}
             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                 <span className="flex items-center gap-1">
                     <span>⏱️</span>
-                    {goal.estimatedMinutes} min
+                    {goal.totalMinutes ? `${Math.round(goal.totalMinutes / 60)}h ${goal.totalMinutes % 60}m` : '0h 0m'} invested
                 </span>
+                {goal.totalSessionsCompleted > 0 && (
+                    <span className="flex items-center gap-1">
+                        <span>🎯</span>
+                        {goal.totalSessionsCompleted} sessions
+                    </span>
+                )}
                 {goal.preferredDays?.length > 0 && (
                     <span className="flex items-center gap-1">
                         <span>📅</span>
