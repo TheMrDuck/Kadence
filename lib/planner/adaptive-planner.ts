@@ -35,6 +35,7 @@ export interface PerformanceContext {
         badMoodCompletionRate: number   // 0-1, completion rate when mood <= 2
         moodSwingDays: number           // Days with 2+ mood changes
     }
+    goalVelocityRatios?: Record<string, number> // goalId → velocity ratio (actual/planned, <1 = faster)
 }
 
 /** Goal with computed scores */
@@ -176,8 +177,15 @@ function totalCost(load: 'LIGHT' | 'MEDIUM' | 'HEAVY'): number {
 }
 
 /** Study-only time (what actually gets计入 productive minutes) */
-function studyTime(load: 'LIGHT' | 'MEDIUM' | 'HEAVY'): number {
-    return TASK_COST[load].studyMinutes
+function studyTime(load: 'LIGHT' | 'MEDIUM' | 'HEAVY', velocityRatio?: number): number {
+    const base = TASK_COST[load].studyMinutes
+    // Adjust based on velocity: if user consistently finishes faster/slower, adapt
+    // Clamp adjustment to ±40% to avoid extreme values
+    if (velocityRatio && velocityRatio > 0) {
+        const adjustment = Math.max(0.6, Math.min(1.4, velocityRatio))
+        return Math.round(base * adjustment)
+    }
+    return base
 }
 
 /**
@@ -722,7 +730,8 @@ export function generateAdaptivePlan(
             const currentStudy = staticStudyByDay.get(day) || 0
             const currentTotal = staticTimeByDay.get(day) || 0
             const goalType = sg.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
-            const goalStudyTime = studyTime(goalType)
+            const velocityRatio = performance.goalVelocityRatios?.[sg.goal.id]
+            const goalStudyTime = studyTime(goalType, velocityRatio)
             const goalTotalTime = totalCost(goalType)
 
             // Dynamic capacity calibration based on historical weekday completion rates
@@ -850,7 +859,8 @@ export function generateAdaptivePlan(
         if (availableGoals.length > 0 && dayStudyUsed < dayStudyBudget) {
             const primary = availableGoals[0]
             const primaryType = primary.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
-            const primaryStudy = studyTime(primaryType)
+            const primaryVelocity = performance.goalVelocityRatios?.[primary.goal.id]
+            const primaryStudy = studyTime(primaryType, primaryVelocity)
             const primaryTotal = totalCost(primaryType)
 
             // Smart load management: Don't stack 2 HEAVY goals on same day
@@ -868,7 +878,8 @@ export function generateAdaptivePlan(
 
             const finalPrimary = availableGoals[0]
             const finalType = finalPrimary.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
-            const finalStudy = studyTime(finalType)
+            const finalVelocity = performance.goalVelocityRatios?.[finalPrimary.goal.id]
+            const finalStudy = studyTime(finalType, finalVelocity)
             const finalTotal = totalCost(finalType)
 
             // Check if adding this would exceed the daily study budget
@@ -895,7 +906,8 @@ export function generateAdaptivePlan(
         for (let i = 1; i < availableGoals.length && i < 5; i++) {
             const sg = availableGoals[i]
             const sgType = sg.goal.cognitiveLoad as 'LIGHT' | 'MEDIUM' | 'HEAVY'
-            const sgStudy = studyTime(sgType)
+            const sgVelocity = performance.goalVelocityRatios?.[sg.goal.id]
+            const sgStudy = studyTime(sgType, sgVelocity)
             const sgTotal = totalCost(sgType)
 
             if (dayStudyUsed + sgStudy > dayStudyBudget) break

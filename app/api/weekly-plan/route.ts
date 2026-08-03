@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 import { getActiveGoals, getWeekTemplate } from '@/lib/services/goals'
 import { generateAdaptivePlan, createDefaultPerformanceContext, toLegacyFormat, PerformanceContext, ScheduleItemInput, ExamInput } from '@/lib/planner/adaptive-planner'
 import { generateWeeklyAdaptationAdvice } from '@/lib/services/goal-lifecycle'
+import { calculateVelocity } from '@/lib/planner/velocity'
 import { WeekTemplateStructure } from '@/types'
 import { requireAuth } from '@/lib/auth'
 
@@ -285,6 +286,22 @@ async function buildPerformanceContext(userId: string): Promise<PerformanceConte
     } catch (moodError) {
         // Non-critical — mood correlation is optional, don't break plan generation
         console.warn('[buildPerformanceContext] Mood correlation skipped:', moodError)
+    }
+
+    // Build per-goal velocity ratios for dynamic time estimation
+    try {
+        const velocityData = await calculateVelocity(userId)
+        const goalVelocityRatios: Record<string, number> = {}
+        for (const v of velocityData) {
+            if (v.sessionsCount >= 2) { // Need at least 2 sessions for reliable ratio
+                goalVelocityRatios[v.goalId] = v.velocityRatio
+            }
+        }
+        if (Object.keys(goalVelocityRatios).length > 0) {
+            context.goalVelocityRatios = goalVelocityRatios
+        }
+    } catch (velocityError) {
+        console.warn('[buildPerformanceContext] Velocity data skipped:', velocityError)
     }
 
     return context

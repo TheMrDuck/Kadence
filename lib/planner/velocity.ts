@@ -212,7 +212,7 @@ export async function getWeeklySummary(userId: string, weekStart?: Date): Promis
     }>
     const totalPlanned = blocks.reduce((sum: number, b) => sum + b.plannedMinutes, 0)
     const totalActual = blocks.reduce((sum: number, b) => {
-        if (b.isSkipped) return sum // Skipped blocks contribute 0 actual time
+        if (!b.isCompleted || b.isSkipped) return sum // Only completed blocks contribute actual time
         return sum + (b.actualMinutes || b.plannedMinutes)
     }, 0)
     const completedBlocks = blocks.filter((b) => b.isCompleted).length
@@ -237,9 +237,7 @@ export async function getWeeklySummary(userId: string, weekStart?: Date): Promis
             skipped: 0,
         }
         existing.planned += block.plannedMinutes
-        if (block.isSkipped) {
-            // Skipped blocks don't contribute actual time
-        } else {
+        if (block.isCompleted && !block.isSkipped) {
             existing.actual += block.actualMinutes || block.plannedMinutes
         }
         if (block.isCompleted) existing.completed++

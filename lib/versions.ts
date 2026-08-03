@@ -26,6 +26,7 @@ export const changelog: ChangelogEntry[] = [
             { type: 'fixed', description: 'Week/Month filter on Goals & Velocity now actually re-fetches data' },
         ],
     },
+    {
         version: '1.3.1',
         date: '2026-08-01',
         title: 'Security Hardening',
