@@ -430,6 +430,15 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         }
     }, [isActive, timeLeft, isBreak, workDuration, breakDuration, goals, selectedGoalId, saveSession])
 
+    // Keep server warm during long focus sessions
+    useEffect(() => {
+        if (!isActive) return
+        const heartbeat = setInterval(() => {
+            fetch('/api/health').catch(() => {})
+        }, 180000) // every 3 minutes
+        return () => clearInterval(heartbeat)
+    }, [isActive])
+
     const playNotificationSound = () => {
         try {
             const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()

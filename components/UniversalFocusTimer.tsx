@@ -102,6 +102,15 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         }
     }, [isRunning, timeLeft])
 
+    // Keep server warm during long focus sessions
+    useEffect(() => {
+        if (!isRunning) return
+        const heartbeat = setInterval(() => {
+            fetch('/api/health').catch(() => {})
+        }, 180000) // every 3 minutes
+        return () => clearInterval(heartbeat)
+    }, [isRunning])
+
     const formatTime = (seconds: number) => {
         const m = Math.floor(seconds / 60)
         const s = seconds % 60

@@ -8,9 +8,17 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.5.2'
+export const CURRENT_VERSION = '1.5.3'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.5.3',
+        date: '2026-08-03',
+        title: 'Server Warmth During Focus Sessions',
+        changes: [
+            { type: 'fixed', description: 'Focus timer now pings server every 3 minutes to prevent cold starts during long sessions' },
+        ],
+    },
     {
         version: '1.5.2',
         date: '2026-08-03',
