@@ -128,41 +128,20 @@ export async function POST(request: NextRequest) {
             }
         })
 
-        // If linked to a daily block, update actualMinutes and mark completed
+        // If linked to a daily block, accumulate actualMinutes (don't auto-complete)
         if (dailyBlockId) {
             const block = await prisma.dailyBlock.findUnique({
                 where: { id: dailyBlockId },
-                include: { weeklyPlan: true, goal: true },
+                include: { weeklyPlan: { select: { userId: true } } },
             })
-            if (block && block.goal?.userId === userId) {
+            if (block && block.weeklyPlan?.userId === userId) {
+                const newActualMinutes = (block.actualMinutes || 0) + duration
                 await prisma.dailyBlock.update({
                     where: { id: dailyBlockId },
                     data: {
-                        actualMinutes: duration,
-                        isCompleted: true,
-                        completedAt: new Date(),
-                        completedDayOfWeek: new Date().toLocaleDateString('en-US', { weekday: 'long' }),
+                        actualMinutes: newActualMinutes,
                     },
                 })
-
-                // Mark all subtasks as completed for this block
-                if (block.goalId) {
-                    const subGoals = await prisma.subGoal.findMany({
-                        where: { goalId: block.goalId },
-                    })
-                    for (const sg of subGoals) {
-                        await prisma.dailyBlockSubGoal.upsert({
-                            where: { dailyBlockId_subGoalId: { dailyBlockId, subGoalId: sg.id } },
-                            update: { isCompleted: true, completedAt: new Date() },
-                            create: { dailyBlockId, subGoalId: sg.id, isCompleted: true, completedAt: new Date() },
-                        })
-                        // Also update legacy per-goal completion field for UI compatibility
-                        await prisma.subGoal.update({
-                            where: { id: sg.id },
-                            data: { isCompleted: true, completedAt: new Date() },
-                        })
-                    }
-                }
 
                 // Recalculate weekly plan actualHours
                 if (block.weeklyPlan) {
@@ -170,7 +149,7 @@ export async function POST(request: NextRequest) {
                         where: { weeklyPlanId: block.weeklyPlanId },
                     })
                     const completedMinutes = allBlocks
-                        .map(b => b.id === dailyBlockId ? duration : (b.actualMinutes || 0))
+                        .map(b => b.id === dailyBlockId ? newActualMinutes : (b.actualMinutes || 0))
                         .reduce((sum, m) => sum + m, 0)
                     await prisma.weeklyPlan.update({
                         where: { id: block.weeklyPlanId },
@@ -203,14 +182,11 @@ export async function POST(request: NextRequest) {
                 })
 
                 if (existingBlock) {
-                    // Update existing block
+                    // Accumulate time on existing block (don't auto-complete)
                     await prisma.dailyBlock.update({
                         where: { id: existingBlock.id },
                         data: {
                             actualMinutes: (existingBlock.actualMinutes || 0) + duration,
-                            isCompleted: true,
-                            completedAt: new Date(),
-                            completedDayOfWeek: todayDayOfWeek,
                         },
                     })
                 } else {
@@ -221,7 +197,7 @@ export async function POST(request: NextRequest) {
                         select: { order: true },
                     })
 
-                    // Auto-create a focus session block
+                    // Auto-create a focus session block (not completed — user decides when done)
                     await prisma.dailyBlock.create({
                         data: {
                             weeklyPlanId: activePlan.id,
@@ -232,9 +208,6 @@ export async function POST(request: NextRequest) {
                             plannedMinutes: Math.max(1, duration),
                             actualMinutes: Math.max(1, duration),
                             blockType: 'SECONDARY',
-                            isCompleted: true,
-                            completedAt: new Date(),
-                            completedDayOfWeek: todayDayOfWeek,
                         },
                     })
                 }
@@ -242,14 +215,12 @@ export async function POST(request: NextRequest) {
                 // Recalculate weekly plan actualHours
                 const allBlocks = await prisma.dailyBlock.findMany({
                     where: { weeklyPlanId: activePlan.id },
-                    include: { goal: { select: { type: true } } },
                 })
-                const completedMinutes = allBlocks
-                    .filter(b => b.isCompleted)
-                    .reduce((sum, b) => sum + (b.actualMinutes || b.plannedMinutes), 0)
+                const totalActualMinutes = allBlocks
+                    .reduce((sum, b) => sum + (b.actualMinutes || 0), 0)
                 await prisma.weeklyPlan.update({
                     where: { id: activePlan.id },
-                    data: { actualHours: completedMinutes / 60 },
+                    data: { actualHours: totalActualMinutes / 60 },
                 })
 
                 // Record daily completion for streak tracking
@@ -259,7 +230,7 @@ export async function POST(request: NextRequest) {
                 })
                 const tasksCompleted = todayBlocks.filter(b => b.isCompleted).length
                 const totalTasks = todayBlocks.length
-                const categoriesAttempted = [...new Set(todayBlocks.map(b => b.goal?.type).filter(Boolean))] as string[]
+                const categoriesAttempted = [...new Set(todayBlocks.map(b => b.blockType).filter(Boolean))] as string[]
                 const totalMinutesWorked = todayBlocks.reduce((sum, b) => sum + (b.actualMinutes || 0), 0)
 
                 await recordDailyCompletion(
