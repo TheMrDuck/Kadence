@@ -13,13 +13,24 @@ export default function FocusTimerWrapper() {
     const checkForActiveSession = useCallback(() => {
         const startTime = localStorage.getItem('focusTimerStartTime')
         const duration = localStorage.getItem('focusTimerDuration')
+        const pausedRemaining = localStorage.getItem('focusTimerPausedRemaining')
+
+        // Check if timer is running (has start time)
         if (startTime && duration) {
             const elapsed = Math.floor((Date.now() - parseInt(startTime)) / 1000)
             const total = parseInt(duration) * 60
             setHasActiveSession(elapsed < total)
-        } else {
-            setHasActiveSession(false)
+            return
         }
+
+        // Check if timer is paused (has remaining time saved)
+        if (pausedRemaining && duration) {
+            const remaining = parseInt(pausedRemaining)
+            setHasActiveSession(remaining > 0)
+            return
+        }
+
+        setHasActiveSession(false)
     }, [])
 
     useEffect(() => {
@@ -44,7 +55,7 @@ export default function FocusTimerWrapper() {
     // Listen for storage changes (cross-tab)
     useEffect(() => {
         const handleStorage = (e: StorageEvent) => {
-            if (e.key === 'focusTimerStartTime' || e.key === 'focusTimerDuration') {
+            if (e.key === 'focusTimerStartTime' || e.key === 'focusTimerDuration' || e.key === 'focusTimerPausedRemaining') {
                 checkForActiveSession()
             }
         }

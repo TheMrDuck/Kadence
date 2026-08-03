@@ -8,9 +8,17 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.5.1'
+export const CURRENT_VERSION = '1.5.2'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.5.2',
+        date: '2026-08-03',
+        title: 'Timer Pause Fix',
+        changes: [
+            { type: 'fixed', description: 'Focus timer no longer disappears when paused and navigating away — FocusTimerWrapper now checks for paused state in localStorage' },
+        ],
+    },
     {
         version: '1.5.1',
         date: '2026-08-03',

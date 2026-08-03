@@ -468,16 +468,13 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             localStorage.setItem('focusTimerGoalName', selectedGoal?.name || '')
             localStorage.setItem('focusTimerBlockId', selectedBlockId || '')
             localStorage.setItem('focusTimerIsBreak', isBreak.toString())
+            localStorage.removeItem('focusTimerPausedRemaining')
             // Notify FocusTimerWrapper to re-check
             window.dispatchEvent(new Event('focusTimerStarted'))
         } else {
-            // Pausing — remove keys so universal timer hides
+            // Pausing — save remaining time so universal timer can restore it
+            localStorage.setItem('focusTimerPausedRemaining', timeLeft.toString())
             localStorage.removeItem('focusTimerStartTime')
-            localStorage.removeItem('focusTimerDuration')
-            localStorage.removeItem('focusTimerGoalId')
-            localStorage.removeItem('focusTimerGoalName')
-            localStorage.removeItem('focusTimerBlockId')
-            localStorage.removeItem('focusTimerIsBreak')
         }
         setIsActive(!isActive)
     }
@@ -492,6 +489,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         localStorage.removeItem('focusTimerGoalName')
         localStorage.removeItem('focusTimerBlockId')
         localStorage.removeItem('focusTimerIsBreak')
+        localStorage.removeItem('focusTimerPausedRemaining')
         window.dispatchEvent(new Event('focusTimerStopped'))
     }
 
