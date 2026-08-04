@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 
 interface MoodSelectorProps {
@@ -20,6 +20,17 @@ const MOODS = [
 export default function MoodSelector({ onMoodSelected, initialMood, compact = false }: MoodSelectorProps) {
     const [selectedMood, setSelectedMood] = useState<number | null>(initialMood || null)
     const [isSubmitting, setIsSubmitting] = useState(false)
+
+    // Listen for keyboard shortcuts
+    useEffect(() => {
+        const handleMoodKeyboardSelect = (e: CustomEvent<{ mood: number }>) => {
+            if (!selectedMood && !isSubmitting) {
+                handleMoodSelect(e.detail.mood)
+            }
+        }
+        window.addEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
+        return () => window.removeEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
+    }, [selectedMood, isSubmitting])
 
     const handleMoodSelect = async (mood: number) => {
         if (isSubmitting) return
@@ -42,7 +53,24 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                 throw new Error('Failed to save mood')
             }
 
-            toast.success(`Mood saved: ${MOODS[mood - 1].emoji} ${MOODS[mood - 1].label}`)
+            toast.success(`Mood saved: ${MOODS[mood - 1].emoji} ${MOODS[mood - 1].label}`, {
+                action: {
+                    label: 'Undo',
+                    onClick: async () => {
+                        setSelectedMood(null)
+                        onMoodSelected?.(0)
+                        try {
+                            await fetch('/api/moods', {
+                                method: 'DELETE',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ date: new Date().toISOString() }),
+                            })
+                        } catch (error) {
+                            console.error('Error undoing mood:', error)
+                        }
+                    },
+                },
+            })
         } catch (error) {
             console.error('Error saving mood:', error)
             toast.error('Failed to save mood')

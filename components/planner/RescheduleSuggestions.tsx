@@ -90,7 +90,20 @@ export default function RescheduleSuggestions() {
     return (
         <div className="section-card p-4">
             <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-foreground">Smart Suggestions</h3>
+                <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-medium text-foreground">Smart Suggestions</h3>
+                    <div className="relative group">
+                        <button className="text-muted-foreground hover:text-foreground transition-colors" aria-label="What is this?">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </button>
+                        <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-56 p-2 bg-popover text-popover-foreground text-xs rounded-lg shadow-lg border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none">
+                            <p className="font-medium mb-1">Smart Reschedule</p>
+                            <p className="text-muted-foreground">AI-powered suggestions to optimize your schedule. Based on your energy patterns, completion history, and current workload.</p>
+                        </div>
+                    </div>
+                </div>
                 <span className="text-xs text-muted-foreground">{suggestions.length} suggestions</span>
             </div>
 

@@ -8,9 +8,21 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.5.3'
+export const CURRENT_VERSION = '1.6.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.6.0',
+        date: '2026-08-04',
+        title: 'UX Polish & Productivity Shortcuts',
+        changes: [
+            { type: 'added', description: 'Loading states (skeleton screens) for DayArc, DailyCheckIn, VelocityInsights, and RescheduleSuggestions' },
+            { type: 'added', description: '"Complete All" button for habits — mark every habit done in one click' },
+            { type: 'added', description: '"Complete All" button for todos — mark all active tasks done in one click' },
+            { type: 'added', description: 'Keyboard shortcuts: 1-5 for mood, N for new todo, H for new habit' },
+            { type: 'added', description: 'Shortcut hint bar at bottom-left showing available keys' },
+        ],
+    },
     {
         version: '1.5.3',
         date: '2026-08-03',

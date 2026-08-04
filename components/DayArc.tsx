@@ -17,6 +17,7 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
     const [currentDateShort, setCurrentDateShort] = useState('')
     const [completedBlocks, setCompletedBlocks] = useState(initialCompleted)
     const [completedMinutes, setCompletedMinutes] = useState(initialCompletedMinutes)
+    const [loading, setLoading] = useState(true)
 
     const fetchProgress = useCallback(async () => {
         try {
@@ -35,6 +36,8 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
             }
         } catch (err) {
             console.error('DayArc fetchProgress error:', err)
+        } finally {
+            setLoading(false)
         }
     }, [])
 
@@ -99,6 +102,18 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
     const timeArcLength = circumference * timeProgress
     const completionArcLength = circumference * completionRate
 
+    if (loading) {
+        return (
+            <div className="section-card p-4 animate-pulse">
+                <div className="h-4 bg-muted rounded w-1/3 mb-3"></div>
+                <div className="space-y-2">
+                    <div className="h-3 bg-muted rounded w-full"></div>
+                    <div className="h-3 bg-muted rounded w-2/3"></div>
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className={`relative animate-fade-in-up ${mounted ? '' : 'opacity-0'}`}>
 
@@ -134,10 +149,10 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                         <span className="hero-strip-pct">{completionPercentage}</span>
                         <span className="hero-strip-pct-unit">%</span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground tabular-mono text-right">
+                    <p className="text-micro text-muted-foreground tabular-mono text-right">
                         {completedBlocks}/{totalBlocks} blocks
                     </p>
-                    <p className="text-[10px] text-muted-foreground tabular-mono text-right">
+                    <p className="text-nano text-muted-foreground tabular-mono text-right">
                         {completedMinutes}m done
                     </p>
                 </div>
@@ -185,7 +200,7 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                                 strokeLinecap="round"
                                 strokeDasharray={`${circumference}`}
                                 strokeDashoffset={circumference - completionArcLength}
-                                style={{ transition: 'stroke-dashoffset 800ms cubic-bezier(0.34, 1.56, 0.64, 1)' }}
+                                style={{ transition: 'stroke-dashoffset 800ms cubic-bezier(0.16, 1, 0.3, 1)' }}
                             />
                         )}
                         {timeProgress > 0 && timeProgress < 1 && (
@@ -233,8 +248,8 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                         </div>
                         <div className="h-1 bg-muted rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-primary/40 rounded-full"
-                                style={{ width: `${timePercentage}%`, transition: 'width 600ms ease-out' }}
+                                className="h-full bg-primary/40 rounded-full origin-left"
+                                style={{ transform: `scaleX(${timePercentage / 100})`, transition: 'transform 600ms cubic-bezier(0.16, 1, 0.3, 1)' }}
                             />
                         </div>
                     </div>

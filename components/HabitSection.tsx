@@ -25,6 +25,15 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
     const [showTemplates, setShowTemplates] = useState(false)
     const [loading, setLoading] = useState(true)
 
+    // Listen for keyboard shortcuts
+    useEffect(() => {
+        const handleHabitKeyboardAdd = () => {
+            setIsAdding(true)
+        }
+        window.addEventListener('habitKeyboardAdd', handleHabitKeyboardAdd)
+        return () => window.removeEventListener('habitKeyboardAdd', handleHabitKeyboardAdd)
+    }, [])
+
     // Fetch latest habits on mount to ensure sync with DB
     useEffect(() => {
         const fetchHabits = async () => {
@@ -100,6 +109,45 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
         }
     }
 
+    const handleBulkComplete = async () => {
+        const incompleteHabits = habits.filter(h => !h.completed)
+        if (incompleteHabits.length === 0) return
+
+        // Optimistic update
+        setHabits(prev => prev.map(h => ({ ...h, completed: true })))
+
+        // Confetti for all completions
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.7 }
+        })
+
+        // Complete each habit
+        const results = await Promise.allSettled(
+            incompleteHabits.map(habit =>
+                fetch('/api/habits', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: habit.id, completed: true }),
+                }).then(res => res.json())
+            )
+        )
+
+        // Check for failures
+        const failures = results.filter(r => r.status === 'rejected' || !r.value?.success)
+        if (failures.length > 0) {
+            // Revert failed habits
+            setHabits(prev => prev.map(h => {
+                const wasIncomplete = incompleteHabits.some(ih => ih.id === h.id)
+                if (wasIncomplete && failures.some((f, i) => incompleteHabits[i]?.id === h.id)) {
+                    return { ...h, completed: false }
+                }
+                return h
+            }))
+        }
+    }
+
     const handleDelete = async (id: string) => {
         if (!confirm('Are you sure you want to delete this habit?')) return
 
@@ -123,7 +171,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
 
     return (
         <div>
-            {/* Header row: Add + Templates buttons */}
+            {/* Header row: Add + Templates + Complete All buttons */}
             <div className="flex justify-between items-center mb-3">
                 <div className="flex items-center gap-2">
                     <button
@@ -144,6 +192,15 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                     >
                         Templates
                     </button>
+                    {habits.some(h => !h.completed) && (
+                        <button
+                            onClick={handleBulkComplete}
+                            className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg border border-border/40 hover:border-border transition-colors touch-item"
+                            style={{ minHeight: 32 }}
+                        >
+                            Complete All
+                        </button>
+                    )}
                 </div>
                 {habits.length > 0 && (
                     <span className="text-[10px] text-muted-foreground tabular-mono">

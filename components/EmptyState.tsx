@@ -24,7 +24,7 @@ export default function EmptyState({
 
     return (
         <div className={`flex flex-col items-center justify-center py-10 px-4 text-center ${className}`}>
-            <div className={`${isReactNode ? 'mb-3 text-muted-foreground/30' : 'text-5xl mb-4 animate-bounce'}`}>
+            <div className={`${isReactNode ? 'mb-3 text-muted-foreground/30' : 'text-5xl mb-4 animate-pulse'}`}>
                 {icon}
             </div>
             <h3 className="text-sm font-serif italic text-foreground/80 mb-1">

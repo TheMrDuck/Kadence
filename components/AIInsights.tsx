@@ -260,12 +260,12 @@ export default function AIInsights() {
             <div className="glass-card rounded-xl border border-border p-6">
                 <div className="flex items-center justify-center py-12">
                     <div className="text-center">
-                        <div className="text-4xl mb-4 animate-bounce">🤖</div>
+                        <div className="text-4xl mb-4 animate-pulse">🤖</div>
                         <p className="text-muted-foreground animate-pulse">{loadingMessage}</p>
                         <div className="mt-4 flex justify-center gap-1">
-                            <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                            <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '100ms' }} />
-                            <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '200ms' }} />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '200ms' }} />
                         </div>
                     </div>
                 </div>

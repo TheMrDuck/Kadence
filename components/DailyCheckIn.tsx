@@ -19,14 +19,14 @@ export default function DailyCheckIn() {
     const [showReward, setShowReward] = useState(false)
     const [todayMood, setTodayMood] = useState<number | null>(null)
     const [selectedDate, setSelectedDate] = useState<string | null>(null)
+    const [loading, setLoading] = useState(true)
 
     const fetchedRef = useRef(false)
 
     useEffect(() => {
         if (!fetchedRef.current) {
             fetchedRef.current = true
-            loadCheckIns()
-            loadTodayMood()
+            Promise.all([loadCheckIns(), loadTodayMood()]).finally(() => setLoading(false))
         }
     }, [])
 
@@ -152,6 +152,19 @@ export default function DailyCheckIn() {
         }
     })
 
+    if (loading) {
+        return (
+            <div className="section-card p-4 animate-pulse">
+                <div className="h-4 bg-muted rounded w-1/3 mb-3"></div>
+                <div className="grid grid-cols-7 gap-1.5">
+                    {Array.from({ length: 7 }, (_, i) => (
+                        <div key={i} className="aspect-square rounded-lg bg-muted/20"></div>
+                    ))}
+                </div>
+            </div>
+        )
+    }
+
     return (
         <>
             <div>
@@ -179,7 +192,7 @@ export default function DailyCheckIn() {
                                 }`}
                             aria-label={`${day.dayName} ${day.dayNum} — tap to see mood trajectory`}
                         >
-                            <span className="text-[8px] leading-none opacity-60">{day.dayName.charAt(0)}</span>
+                            <span className="text-nano leading-none opacity-60">{day.dayName.charAt(0)}</span>
                             <span className="font-medium leading-none mt-0.5 tabular-mono">{day.dayNum}</span>
                         </button>
                     ))}
@@ -221,7 +234,7 @@ export default function DailyCheckIn() {
                             className="bg-card border border-primary/30 journal-card-sketch journal-paper-shadow relative paper-grain max-h-[90vh] overflow-y-auto my-auto scrollbar-ink p-8 max-w-sm w-full text-center shadow-2xl"
                             onClick={e => e.stopPropagation()}
                         >
-                            <div className="text-6xl mb-4 animate-bounce flex items-center justify-center">
+                            <div className="text-6xl mb-4 flex items-center justify-center">
                                 <Sparkles className="text-primary fire-glow" size={48} />
                             </div>
                             <h2 className="font-serif text-xl text-foreground mb-2 italic">Daily Check-in!</h2>

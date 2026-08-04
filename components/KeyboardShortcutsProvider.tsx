@@ -1,23 +1,35 @@
 'use client'
 
-import { ReactNode } from 'react'
-import { useKeyboardShortcuts, KeyboardShortcutsHelp } from '@/hooks/useKeyboardShortcuts'
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 
 interface KeyboardShortcutsProviderProps {
-    children: ReactNode
+    children: React.ReactNode
 }
 
 export default function KeyboardShortcutsProvider({ children }: KeyboardShortcutsProviderProps) {
-    const { showHelp, setShowHelp, shortcuts } = useKeyboardShortcuts()
+    useKeyboardShortcuts({
+        onMoodSelect: (mood) => {
+            window.dispatchEvent(new CustomEvent('moodKeyboardSelect', { detail: { mood } }))
+        },
+        onAddTodo: () => {
+            const todoInput = document.querySelector<HTMLInputElement>('input[aria-label="New task title"]')
+            if (todoInput) {
+                todoInput.focus()
+            }
+        },
+        onAddHabit: () => {
+            window.dispatchEvent(new CustomEvent('habitKeyboardAdd'))
+        },
+    })
 
     return (
         <>
             {children}
-            <KeyboardShortcutsHelp
-                isOpen={showHelp}
-                onClose={() => setShowHelp(false)}
-                shortcuts={shortcuts}
-            />
+            <div className="fixed bottom-4 left-4 z-50">
+                <div className="text-[10px] text-muted-foreground/40 bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+                    <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">1</kbd>-<kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">5</kbd> mood · <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">N</kbd> todo · <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">H</kbd> habit
+                </div>
+            </div>
         </>
     )
 }

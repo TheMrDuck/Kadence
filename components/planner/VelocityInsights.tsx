@@ -110,7 +110,20 @@ export default function VelocityInsights() {
             {/* Weekly Summary */}
             {weeklySummary && (
                 <div className="section-card p-4">
-                    <h3 className="text-sm font-medium text-foreground mb-3">This Week</h3>
+                    <div className="flex items-center gap-2 mb-3">
+                        <h3 className="text-sm font-medium text-foreground">This Week</h3>
+                        <div className="relative group">
+                            <button className="text-muted-foreground hover:text-foreground transition-colors" aria-label="What is this?">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </button>
+                            <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 p-2 bg-popover text-popover-foreground text-xs rounded-lg shadow-lg border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none">
+                                <p className="font-medium mb-1">Weekly Summary</p>
+                                <p className="text-muted-foreground">Your productivity stats for the current week. Completed blocks, skipped blocks, and time spent vs planned.</p>
+                            </div>
+                        </div>
+                    </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         <div className="text-center">
                             <div className="text-lg font-bold text-foreground">{weeklySummary.completedBlocks}</div>

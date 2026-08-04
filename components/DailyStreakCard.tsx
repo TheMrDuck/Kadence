@@ -114,9 +114,9 @@ function LivingJournalFlame({
                 )}
                 {hasHarmony && (
                     <>
-                        <circle cx="24" cy="46" r="2" fill="#fbbf24" className="animate-bounce" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
-                        <circle cx="76" cy="50" r="1.5" fill="#c38e70" className="animate-bounce" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
-                        <circle cx="50" cy="20" r="1" fill="#fef08a" className="animate-bounce" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
+                        <circle cx="24" cy="46" r="2" fill="#fbbf24" className="animate-pulse" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
+                        <circle cx="76" cy="50" r="1.5" fill="#c38e70" className="animate-pulse" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
+                        <circle cx="50" cy="20" r="1" fill="#fef08a" className="animate-pulse" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
                     </>
                 )}
             </svg>
@@ -208,7 +208,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                         <span className={`font-serif text-xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-foreground/70'}`}>
                             {currentStreak}
                         </span>
-                        <p className="text-[8px] text-foreground/60 font-medium uppercase tracking-wider leading-none">
+                        <p className="text-nano text-foreground/60 font-medium uppercase tracking-wider leading-none">
                             {currentStreak === 1 ? 'day' : 'days'}
                         </p>
                     </div>
@@ -218,8 +218,8 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-baseline justify-between mb-1">
-                        <span className="text-[10px] text-muted-foreground">Today</span>
-                        <span className="text-[10px] tabular-mono text-foreground/80">
+                        <span className="text-micro text-muted-foreground">Today</span>
+                        <span className="text-micro tabular-mono text-foreground/80">
                             {todayProgress?.tasksCompleted || 0}/{todayProgress?.totalTasks || 0}
                         </span>
                     </div>
@@ -232,11 +232,11 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                         />
                     </div>
                     <div className="flex items-center justify-between mt-1">
-                        <p className="text-[9px] text-foreground/60">
+                        <p className="text-nano text-foreground/60">
                             {isComplete ? 'Complete' : todayProgress?.totalTasks ? `${displayPercentage}%` : 'No entries'}
                         </p>
                         {longestStreak > 0 && (
-                            <p className="text-[9px] text-foreground/50 tabular-mono">Best: {longestStreak}d</p>
+                            <p className="text-nano text-foreground/50 tabular-mono">Best: {longestStreak}d</p>
                         )}
                     </div>
                 </div>
@@ -269,11 +269,11 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                         }
                         return (
                             <div key={day.date} className="flex flex-col items-center gap-0.5">
-                                <span className="text-[7px] text-foreground/50 font-medium uppercase leading-none">
+                                <span className="text-nano text-foreground/50 font-medium uppercase leading-none">
                                     {day.dayName.charAt(0)}
                                 </span>
                                 <div
-                                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold transition-all ${circleBg} ${
+                                    className={`w-6 h-6 rounded-full flex items-center justify-center text-nano font-bold transition-all ${circleBg} ${
                                         day.isToday ? 'ring-1.5 ring-primary/30 ring-offset-1 ring-offset-background' : ''
                                     }`}
                                     title={hasActivity ? `${day.tasksCompleted}/${day.totalTasks} (${Math.round(rate * 100)}%)` : 'No tasks'}

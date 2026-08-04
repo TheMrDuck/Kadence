@@ -177,6 +177,44 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
         }
     }
 
+    const handleBulkComplete = async () => {
+        const activeTodos = todos.filter(t => !t.isCompleted)
+        if (activeTodos.length === 0) return
+
+        // Optimistic update
+        setTodos(prev => prev.map(t => ({ ...t, isCompleted: true })))
+
+        // Complete each todo
+        const results = await Promise.allSettled(
+            activeTodos.map(todo =>
+                fetch('/api/todos', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ todoId: todo.id, isCompleted: true }),
+                }).then(res => res.json())
+            )
+        )
+
+        // Check for failures
+        const failures = results.filter(r => r.status === 'rejected' || !r.value?.success)
+        if (failures.length > 0) {
+            // Revert failed todos
+            setTodos(prev => prev.map(t => {
+                const wasActive = activeTodos.some(at => at.id === t.id)
+                if (wasActive && failures.some((f, i) => activeTodos[i]?.id === t.id)) {
+                    return { ...t, isCompleted: false }
+                }
+                return t
+            }))
+        } else {
+            // Refresh data
+            mutate(`/api/todos?filter=${filter}`)
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new Event('streakRefresh'))
+            }
+        }
+    }
+
     if (loading && todos.length === 0) {
         return (
             <div className="bg-card rounded-xl p-6 shadow-md border border-border animate-pulse">
@@ -308,35 +346,45 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 </form>
 
                 {/* Filter Buttons */}
-                <div className="px-6 py-3 flex items-center gap-2 border-b border-border/30">
-                    <Filter size={12} className="text-muted-foreground/40" />
-                    <button
-                        onClick={() => setFilter('all')}
-                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'all'
-                            ? 'bg-primary/10 text-primary border border-primary/20'
-                            : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
-                            }`}
-                    >
-                        All
-                    </button>
-                    <button
-                        onClick={() => setFilter('active')}
-                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'active'
-                            ? 'bg-primary/10 text-primary border border-primary/20'
-                            : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
-                            }`}
-                    >
-                        Active
-                    </button>
-                    <button
-                        onClick={() => setFilter('completed')}
-                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'completed'
-                            ? 'bg-primary/10 text-primary border border-primary/20'
-                            : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
-                            }`}
-                    >
-                        Done
-                    </button>
+                <div className="px-6 py-3 flex items-center justify-between border-b border-border/30">
+                    <div className="flex items-center gap-2">
+                        <Filter size={12} className="text-muted-foreground/40" />
+                        <button
+                            onClick={() => setFilter('all')}
+                            className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'all'
+                                ? 'bg-primary/10 text-primary border border-primary/20'
+                                : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
+                                }`}
+                        >
+                            All
+                        </button>
+                        <button
+                            onClick={() => setFilter('active')}
+                            className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'active'
+                                ? 'bg-primary/10 text-primary border border-primary/20'
+                                : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
+                                }`}
+                        >
+                            Active
+                        </button>
+                        <button
+                            onClick={() => setFilter('completed')}
+                            className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'completed'
+                                ? 'bg-primary/10 text-primary border border-primary/20'
+                                : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
+                                }`}
+                        >
+                            Done
+                        </button>
+                    </div>
+                    {todos.some(t => !t.isCompleted) && (
+                        <button
+                            onClick={handleBulkComplete}
+                            className="text-xs text-muted-foreground/60 hover:text-foreground px-3 py-1 rounded-md hover:bg-muted/50 transition-all"
+                        >
+                            Complete All
+                        </button>
+                    )}
                 </div>
 
                 {/* Todo List */}
