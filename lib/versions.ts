@@ -8,9 +8,18 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.7.1'
+export const CURRENT_VERSION = '1.7.2'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.7.2',
+        date: '2026-08-06',
+        title: 'Satellite Goals Layout Fix',
+        changes: [
+            { type: 'fixed', description: 'Satellite goals grid reduced from 3 columns to 2 on large screens — cards are now wide enough for content' },
+            { type: 'fixed', description: 'Goal action buttons (Edit, Complete, Archive, Share) now wrap instead of overflowing on narrow cards' },
+        ],
+    },
     {
         version: '1.7.1',
         date: '2026-08-06',
