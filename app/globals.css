@@ -2187,7 +2187,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   background: var(--toast-bg) !important;
   color: var(--toast-fg) !important;
   border: 1px solid hsl(var(--note-wheat-fg) / 0.12) !important;
-  border-left: 3px solid var(--toast-accent) !important;
   border-radius: 3px 3px var(--r-md) var(--r-md) !important;
   box-shadow:
     0 4px 16px rgba(31, 21, 8, 0.18),
@@ -2231,9 +2230,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
   --toast-bg: hsl(var(--note-sage));
   --toast-fg: hsl(var(--note-sage-fg));
-  --toast-accent: hsl(var(--verdigris));
   --toast-tape: rgba(200, 230, 210, 0.55);
-  border-left-color: hsl(var(--verdigris)) !important;
 }
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
@@ -2243,9 +2240,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
   --toast-bg: hsl(var(--note-blush));
   --toast-fg: hsl(var(--note-blush-fg));
-  --toast-accent: hsl(var(--destructive));
   --toast-tape: rgba(240, 210, 210, 0.55);
-  border-left-color: hsl(var(--destructive)) !important;
 }
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
@@ -2255,9 +2250,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
   --toast-bg: hsl(var(--note-sky));
   --toast-fg: hsl(var(--note-sky-fg));
-  --toast-accent: hsl(var(--sienna));
   --toast-tape: rgba(200, 220, 240, 0.55);
-  border-left-color: hsl(var(--sienna)) !important;
 }
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
@@ -2267,9 +2260,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
   --toast-bg: hsl(var(--note-lavender));
   --toast-fg: hsl(var(--note-lavender-fg));
-  --toast-accent: hsl(var(--ochre));
   --toast-tape: rgba(220, 200, 240, 0.55);
-  border-left-color: hsl(var(--ochre)) !important;
 }
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
