@@ -8,9 +8,18 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.7.2'
+export const CURRENT_VERSION = '1.7.3'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.7.3',
+        date: '2026-08-06',
+        title: 'Weekly Planner Sticky Notes & Task Names',
+        changes: [
+            { type: 'fixed', description: 'Task names in weekly plan no longer truncate — removed truncate class so full names are visible' },
+            { type: 'changed', description: 'Weekly stats cards (Completion Rate, Tasks Done, Time Spent, Planned) restyled as sticky notes with washi tape' },
+        ],
+    },
     {
         version: '1.7.2',
         date: '2026-08-06',

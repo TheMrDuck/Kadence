@@ -124,7 +124,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
                         <span className="text-xs" aria-hidden="true">⋮⋮</span>
                     </button>
                     <div className="flex-1 min-w-0">
-                        <p className={`font-medium truncate text-xs ${block.isCompleted ? 'line-through' : ''}`}>
+                        <p className={`font-medium text-xs leading-tight ${block.isCompleted ? 'line-through' : ''}`}>
                             {block.goal?.name || 'Task'}
                         </p>
                         <div className="flex items-center gap-1 mt-0.5">
@@ -668,25 +668,25 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {/* Weekly Stats */}
             {plan && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className="bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl p-4 border border-primary/20">
+                    <div className="note-card note-sage">
                         <div className="text-2xl mb-1">⚡</div>
-                        <p className="text-2xl font-bold text-primary">{completionRate}%</p>
-                        <p className="text-xs text-muted-foreground">Completion Rate</p>
+                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-sage-fg))' }}>{completionRate}%</p>
+                        <p className="text-xs" style={{ color: 'hsl(var(--note-sage-fg) / 0.7)' }}>Completion Rate</p>
                     </div>
-                    <div className="bg-gradient-to-br from-verdigris/20 to-verdigris/5 rounded-xl p-4 border border-verdigris/20">
+                    <div className="note-card note-wheat">
                         <div className="text-2xl mb-1">✅</div>
-                        <p className="text-2xl font-bold text-verdigris">{plan.days?.filter(b => b.isCompleted).length || 0}</p>
-                        <p className="text-xs text-muted-foreground">Tasks Done</p>
+                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{plan.days?.filter(b => b.isCompleted).length || 0}</p>
+                        <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Tasks Done</p>
                     </div>
-                    <div className="bg-gradient-to-br from-ochre/20 to-ochre/5 rounded-xl p-4 border border-ochre/20">
+                    <div className="note-card note-blush">
                         <div className="text-2xl mb-1">⏱️</div>
-                        <p className="text-2xl font-bold text-ochre">{Math.round(completedMinutes / 60)}h</p>
-                        <p className="text-xs text-muted-foreground">Time Spent</p>
+                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-blush-fg))' }}>{Math.round(completedMinutes / 60)}h</p>
+                        <p className="text-xs" style={{ color: 'hsl(var(--note-blush-fg) / 0.7)' }}>Time Spent</p>
                     </div>
-                    <div className="bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl p-4 border border-primary/20">
+                    <div className="note-card note-lavender">
                         <div className="text-2xl mb-1">🎯</div>
-                        <p className="text-2xl font-bold text-primary">{plan.plannedHours.toFixed(0)}h</p>
-                        <p className="text-xs text-muted-foreground">Planned</p>
+                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-lavender-fg))' }}>{plan.plannedHours.toFixed(0)}h</p>
+                        <p className="text-xs" style={{ color: 'hsl(var(--note-lavender-fg) / 0.7)' }}>Planned</p>
                     </div>
                 </div>
             )}
