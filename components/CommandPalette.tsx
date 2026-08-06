@@ -31,10 +31,10 @@ export default function CommandPalette() {
     const listRef = useRef<HTMLDivElement>(null)
     const router = useRouter()
 
-    // Open/close on Ctrl+K / Cmd+K
+    // Open/close on Alt+K
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            if (e.altKey && e.key === 'k') {
                 e.preventDefault()
                 setIsOpen(prev => !prev)
             }

@@ -24,11 +24,11 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
 
     const shortcuts: KeyboardShortcut[] = useMemo(() => {
         const base: KeyboardShortcut[] = [
-            { key: 'k', description: 'Search / Command palette', action: () => { window.dispatchEvent(new CustomEvent('openCommandPalette')) }, ctrl: true },
+            { key: 'k', description: 'Search / Command palette', action: () => { window.dispatchEvent(new CustomEvent('openCommandPalette')) }, alt: true },
             { key: '?', description: 'Show keyboard shortcuts', action: () => setShowHelp(prev => !prev), shift: true },
             { key: 'g', description: 'Go to Goals', action: () => router.push('/goals'), alt: true },
             { key: 'w', description: 'Go to Week', action: () => router.push('/week'), alt: true },
-            { key: 'h', description: 'Go to Home', action: () => router.push('/'), alt: true },
+            { key: 'e', description: 'Go to Home', action: () => router.push('/'), alt: true },
             { key: 's', description: 'Go to Stats', action: () => router.push('/stats'), alt: true },
             { key: 'f', description: 'Go to Focus', action: () => router.push('/focus'), alt: true },
             { key: '1', description: 'Select mood (1-5)', action: () => {} },
@@ -147,7 +147,7 @@ export function KeyboardShortcutsHelp({
 
                 <div className="mt-6 pt-4 border-t border-border">
                     <p className="text-muted-foreground text-sm text-center">
-                        <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">Ctrl</kbd> + <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">K</kbd> to search
+                        <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">Alt</kbd> + <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">K</kbd> to search
                     </p>
                 </div>
             </div>
