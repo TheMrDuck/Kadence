@@ -122,7 +122,12 @@ export default function SideNav() {
                     className="sidebar-nav-item w-full text-left mb-2 cursor-pointer"
                     style={{ color: 'hsl(var(--primary))' }}
                     onClick={() => {
-                        window.dispatchEvent(new CustomEvent('openQuickAdd'))
+                        const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768
+                        if (isDesktop) {
+                            window.dispatchEvent(new CustomEvent('openCommandPalette'))
+                        } else {
+                            window.dispatchEvent(new CustomEvent('openQuickAdd'))
+                        }
                     }}
                     aria-label="Quick add"
                 >

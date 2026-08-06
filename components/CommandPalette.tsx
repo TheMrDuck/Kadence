@@ -65,13 +65,48 @@ export default function CommandPalette() {
 
     // Search function
     const performSearch = useCallback(async (searchQuery: string) => {
-        if (!searchQuery.trim()) {
-            setResults([])
-            return
-        }
-
         const q = searchQuery.toLowerCase()
         const matches: SearchResult[] = []
+
+        // Default actions when query is empty
+        if (!q.trim()) {
+            matches.push(
+                {
+                    id: 'action-todo',
+                    title: 'Add Task',
+                    subtitle: 'Create a new task',
+                    icon: <CheckSquare size={16} />,
+                    action: () => { setIsOpen(false); window.dispatchEvent(new CustomEvent('habitKeyboardAdd', { detail: { type: 'todo' } })) },
+                    category: 'Quick Actions',
+                },
+                {
+                    id: 'action-goal',
+                    title: 'Add Goal',
+                    subtitle: 'Create a new goal',
+                    icon: <Target size={16} />,
+                    action: () => { setIsOpen(false); router.push('/goals') },
+                    category: 'Quick Actions',
+                },
+                {
+                    id: 'action-focus',
+                    title: 'Start Focus Session',
+                    subtitle: 'Open the focus timer',
+                    icon: <Clock size={16} />,
+                    action: () => { setIsOpen(false); router.push('/focus') },
+                    category: 'Quick Actions',
+                },
+                {
+                    id: 'action-habit',
+                    title: 'Add Habit',
+                    subtitle: 'Track a new habit',
+                    icon: <Flame size={16} />,
+                    action: () => { setIsOpen(false); window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) },
+                    category: 'Quick Actions',
+                }
+            )
+            setResults(matches)
+            return
+        }
 
         // Search navigation
         NAV_ITEMS.forEach(item => {
