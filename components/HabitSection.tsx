@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Check, Trash2 } from 'lucide-react'
 import confetti from 'canvas-confetti'
+import { toast } from 'sonner'
 import EmptyState from './EmptyState'
 import { ListItemSkeleton } from './Skeleton'
 import HabitTemplatesLibrary from './HabitTemplatesLibrary'
@@ -24,6 +26,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
     const [newHabitTitle, setNewHabitTitle] = useState('')
     const [showTemplates, setShowTemplates] = useState(false)
     const [loading, setLoading] = useState(true)
+    const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
     // Listen for keyboard shortcuts
     useEffect(() => {
@@ -76,10 +79,11 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                 setHabits(prev => prev.map(h =>
                     h.id === id ? { ...h, completed: !completed } : h
                 ))
-                alert('Failed to update habit')
+                toast.error('Failed to update habit')
             }
         } catch (error) {
             console.error('Error toggling habit:', error)
+            toast.error('Failed to update habit')
             setHabits(prev => prev.map(h =>
                 h.id === id ? { ...h, completed: !completed } : h
             ))
@@ -101,11 +105,11 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                 setNewHabitTitle('')
                 setIsAdding(false)
             } else {
-                alert('Failed to create habit')
+                toast.error('Failed to create habit')
             }
         } catch (error) {
             console.error('Error creating habit:', error)
-            alert('Failed to create habit')
+            toast.error('Failed to create habit')
         }
     }
 
@@ -145,12 +149,20 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                 }
                 return h
             }))
+            toast.error(`${failures.length} of ${incompleteHabits.length} habits failed to complete`)
         }
     }
 
-    const handleDelete = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this habit?')) return
+    const handleDeleteRequest = (id: string) => {
+        setPendingDeleteId(id)
+    }
 
+    const handleDeleteCancel = () => {
+        setPendingDeleteId(null)
+    }
+
+    const handleDeleteConfirm = async (id: string) => {
+        setPendingDeleteId(null)
         setHabits(prev => prev.filter(h => h.id !== id))
 
         try {
@@ -159,11 +171,15 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
             })
             const result = await response.json()
             if (!result.success) {
-                alert('Failed to delete habit')
+                toast.error('Failed to delete habit')
             }
         } catch (error) {
-            console.error('Error deleting habit:', error)
-            alert('Failed to delete habit')
+            toast.error('Failed to delete habit')
+            setHabits(prev => {
+                const original = initialHabits.find(h => h.id === id)
+                if (original) return [...prev, original].sort((a, b) => a.title.localeCompare(b.title))
+                return prev
+            })
         }
     }
 
@@ -176,27 +192,24 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => setIsAdding(!isAdding)}
-                        className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors touch-item
+                        className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors touch-item min-h-8
                             ${isAdding
                                 ? 'bg-primary text-primary-foreground border-primary'
                                 : 'text-muted-foreground hover:text-foreground border-border/40 hover:border-border'
                             }`}
-                        style={{ minHeight: 32 }}
                     >
                         {isAdding ? 'Cancel' : '+ Add'}
                     </button>
                     <button
                         onClick={() => setShowTemplates(!showTemplates)}
-                        className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg border border-border/40 hover:border-border transition-colors touch-item"
-                        style={{ minHeight: 32 }}
+                        className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg border border-border/40 hover:border-border transition-colors touch-item min-h-8"
                     >
                         Templates
                     </button>
                     {habits.some(h => !h.completed) && (
                         <button
                             onClick={handleBulkComplete}
-                            className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg border border-border/40 hover:border-border transition-colors touch-item"
-                            style={{ minHeight: 32 }}
+                            className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg border border-border/40 hover:border-border transition-colors touch-item min-h-8"
                         >
                             Complete All
                         </button>
@@ -217,6 +230,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                         value={newHabitTitle}
                         onChange={(e) => setNewHabitTitle(e.target.value)}
                         placeholder="Habit name..."
+                        aria-label="New habit name"
                         className="mobile-compact-input flex-1 bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary"
                         autoFocus
                     />
@@ -259,9 +273,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                                 aria-label={habit.completed ? 'Mark incomplete' : 'Mark complete'}
                             >
                                 {habit.completed && (
-                                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className="text-primary-foreground">
-                                        <path d="M2 5L4.5 7.5L8 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
+                                    <Check size={10} className="text-primary-foreground" />
                                 )}
                             </button>
 
@@ -274,17 +286,31 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                                 {habit.title}
                             </span>
 
-                            {/* Delete — visible on hover/touch only on desktop; always accessible */}
-                            <button
-                                onClick={(e) => { e.stopPropagation(); handleDelete(habit.id) }}
-                                className="flex-shrink-0 text-muted-foreground/20 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 md:opacity-0 md:group-hover:opacity-100"
-                                style={{ minWidth: 24, minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                                aria-label={`Delete ${habit.title}`}
-                            >
-                                <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-                                    <path d="M2 4H12M5 4V3C5 2.4 5.4 2 6 2H8C8.6 2 9 2.4 9 3V4M11 4V11C11 11.6 10.6 12 10 12H4C3.4 12 3 11.6 3 11V4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                                </svg>
-                            </button>
+                            {/* Delete — inline confirmation */}
+                            {pendingDeleteId === habit.id ? (
+                                <span className="flex items-center gap-1 flex-shrink-0">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); handleDeleteConfirm(habit.id) }}
+                                        className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
+                                    >
+                                        Yes
+                                    </button>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); handleDeleteCancel() }}
+                                        className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                                    >
+                                        No
+                                    </button>
+                                </span>
+                            ) : (
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); handleDeleteRequest(habit.id) }}
+                                    className="flex-shrink-0 text-muted-foreground/20 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 md:opacity-0 md:group-hover:opacity-100 min-w-6 min-h-6 flex items-center justify-center"
+                                    aria-label={`Delete ${habit.title}`}
+                                >
+                                    <Trash2 size={12} />
+                                </button>
+                            )}
                         </div>
                     ))}
                 </div>

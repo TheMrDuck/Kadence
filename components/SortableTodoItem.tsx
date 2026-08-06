@@ -28,9 +28,9 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
     }
 
     const priorityColors = {
-        high: 'text-red-500',
-        medium: 'text-amber-500',
-        low: 'text-emerald-500',
+        high: 'text-destructive',
+        medium: 'text-ochre',
+        low: 'text-verdigris',
     }
 
     return (
@@ -103,9 +103,9 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                 {todo.dueDate && !todo.isCompleted && (
                     <p className={`text-xs mt-1 tabular-mono ${
                         new Date(todo.dueDate) < new Date()
-                            ? 'text-red-500'
+                            ? 'text-destructive'
                             : new Date(todo.dueDate) <= new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
-                                ? 'text-amber-500'
+                                ? 'text-ochre'
                                 : 'text-muted-foreground/60'
                     }`}>
                         {new Date(todo.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -118,7 +118,7 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
             <button
                 onClick={() => onDelete(todo.id)}
                 onPointerDown={(e) => e.stopPropagation()}
-                className="text-muted-foreground/20 hover:text-red-500 transition-colors p-1 flex-shrink-0 opacity-0 group-hover:opacity-100"
+                className="text-muted-foreground/20 hover:text-destructive transition-colors p-1 flex-shrink-0 opacity-0 group-hover:opacity-100"
                 title="Delete task"
             >
                 <Trash2 size={14} />

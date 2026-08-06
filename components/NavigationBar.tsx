@@ -60,7 +60,7 @@ export default function NavigationBar() {
                             href={item.href}
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={cn(
-                                "font-serif text-xl transition-colors py-3 border-b border-border/40",
+                                "font-display text-xl transition-colors py-3 border-b border-border/40",
                                 pathname === item.href ? "text-primary" : "text-foreground/80"
                             )}
                         >

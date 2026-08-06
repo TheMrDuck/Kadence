@@ -70,7 +70,7 @@ export default function VelocityInsights() {
 
     if (loading) {
         return (
-            <div className="section-card p-4 animate-pulse">
+            <div className="journal-card p-4 animate-pulse">
                 <div className="h-4 bg-muted rounded w-1/3 mb-3"></div>
                 <div className="space-y-2">
                     <div className="h-3 bg-muted rounded w-full"></div>
@@ -93,8 +93,8 @@ export default function VelocityInsights() {
 
     const getTrendIcon = (trend: string) => {
         switch (trend) {
-            case 'faster': return <TrendingDown size={14} className="text-emerald-500" />
-            case 'slower': return <TrendingUp size={14} className="text-amber-500" />
+            case 'faster': return <TrendingDown size={14} className="text-verdigris" />
+            case 'slower': return <TrendingUp size={14} className="text-ochre" />
             default: return <Minus size={14} className="text-muted-foreground" />
         }
     }
@@ -109,7 +109,7 @@ export default function VelocityInsights() {
         <div className="space-y-4">
             {/* Weekly Summary */}
             {weeklySummary && (
-                <div className="section-card p-4">
+                <div>
                     <div className="flex items-center gap-2 mb-3">
                         <h3 className="text-sm font-medium text-foreground">This Week</h3>
                         <div className="relative group">
@@ -145,7 +145,7 @@ export default function VelocityInsights() {
 
                     {/* Goal Breakdown */}
                     {weeklySummary.goalBreakdown.length > 0 && (
-                        <div className="mt-4 space-y-2">
+                        <div className="mt-3 space-y-1.5">
                             {weeklySummary.goalBreakdown.map(goal => (
                                 <div key={goal.goalId} className="flex items-center justify-between text-xs">
                                     <span className="text-foreground truncate flex-1">{goal.goalName}</span>
@@ -161,7 +161,7 @@ export default function VelocityInsights() {
             )}
 
             {/* Goal Streaks + Velocity Combined */}
-            <div className="section-card p-4">
+            <div>
                 <div className="flex items-center justify-between mb-3">
                     <h3 className="text-sm font-medium text-foreground">Goals</h3>
                     <div className="flex gap-1 bg-secondary/50 rounded-md p-0.5">
@@ -186,7 +186,7 @@ export default function VelocityInsights() {
                     {goalInsights.map(goal => {
                         const v = velocity.find(vel => vel.goalId === goal.id)
                         return (
-                            <div key={goal.id} className="p-2.5 rounded-lg bg-muted/30 border border-border/50">
+                            <div key={goal.id} className="py-2 border-b border-foreground/5 last:border-0">
                                 <div className="flex items-center justify-between mb-1">
                                     <div className="flex items-center gap-2 min-w-0">
                                         {v ? getTrendIcon(v.trend) : <Flame size={14} className="text-muted-foreground" />}
@@ -194,7 +194,7 @@ export default function VelocityInsights() {
                                     </div>
                                     <div className="flex items-center gap-2 flex-shrink-0">
                                         {goal.currentStreak > 0 && (
-                                            <span className="flex items-center gap-0.5 text-xs text-amber-500">
+                                            <span className="flex items-center gap-0.5 text-xs text-ochre">
                                                 <Flame size={10} />
                                                 {goal.currentStreak}
                                             </span>
@@ -215,8 +215,8 @@ export default function VelocityInsights() {
                                         <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1">
                                             <div
                                                 className={`h-full rounded-full transition-all ${
-                                                    v.velocityRatio < 0.8 ? 'bg-emerald-400' :
-                                                    v.velocityRatio > 1.2 ? 'bg-amber-400' : 'bg-amber-300'
+                                                    v.velocityRatio < 0.8 ? 'bg-verdigris' :
+                                                    v.velocityRatio > 1.2 ? 'bg-ochre' : 'bg-ochre/60'
                                                 }`}
                                                 style={{ width: `${Math.min(100, v.velocityRatio * 100)}%` }}
                                             />
@@ -241,8 +241,8 @@ export default function VelocityInsights() {
                                             <div className="mt-1">
                                                 <span className={`text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${
                                                     v.suggestedAdjustment < 0
-                                                        ? 'bg-emerald-500/10 text-emerald-500'
-                                                        : 'bg-amber-500/10 text-amber-500'
+                                                        ? 'bg-verdigris/10 text-verdigris'
+                                                        : 'bg-ochre/10 text-ochre'
                                                 }`}>
                                                     <Target size={8} />
                                                     {v.suggestedAdjustment > 0 ? '+' : ''}{v.suggestedAdjustment}% time

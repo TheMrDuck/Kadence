@@ -146,7 +146,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
             <div className="flex items-center gap-2 mb-3">
                 <span className="text-xl">⏰</span>
                 <h3 className="font-semibold text-foreground">Missed Blocks</h3>
-                <span className="bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs px-2 py-0.5 rounded-full">
+                <span className="bg-ochre/20 text-ochre text-xs px-2 py-0.5 rounded-full">
                     {missedBlocks.length} to reschedule
                 </span>
             </div>

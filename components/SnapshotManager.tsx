@@ -15,6 +15,7 @@ export default function SnapshotManager() {
     const [loading, setLoading] = useState(false)
     const [saving, setSaving] = useState(false)
     const [label, setLabel] = useState('')
+    const [pendingAction, setPendingAction] = useState<{ id: string; type: 'restore' | 'delete' } | null>(null)
 
     const fetchSnapshots = async () => {
         setLoading(true)
@@ -60,8 +61,7 @@ export default function SnapshotManager() {
     }
 
     const handleRestore = async (snapshotId: string) => {
-        if (!confirm('This will replace your current goals and progress with the snapshot. Continue?')) return
-        
+        setPendingAction(null)
         setSaving(true)
         try {
             const res = await fetch('/api/snapshots', {
@@ -85,8 +85,7 @@ export default function SnapshotManager() {
     }
 
     const handleDelete = async (snapshotId: string) => {
-        if (!confirm('Delete this snapshot?')) return
-        
+        setPendingAction(null)
         try {
             const res = await fetch(`/api/snapshots?id=${snapshotId}`, { method: 'DELETE' })
             const data = await res.json()
@@ -152,20 +151,40 @@ export default function SnapshotManager() {
                                     {new Date(snapshot.createdAt).toLocaleString()}
                                 </p>
                             </div>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => handleRestore(snapshot.id)}
-                                    disabled={saving}
-                                    className="px-3 py-1 text-sm bg-secondary text-foreground rounded hover:bg-secondary/80 transition disabled:opacity-50"
-                                >
-                                    Restore
-                                </button>
-                                <button
-                                    onClick={() => handleDelete(snapshot.id)}
-                                    className="px-3 py-1 text-sm text-destructive hover:bg-destructive/10 rounded transition"
-                                >
-                                    Delete
-                                </button>
+                            <div className="flex gap-2 items-center">
+                                {pendingAction?.id === snapshot.id ? (
+                                    <span className="flex items-center gap-1">
+                                        <button
+                                            onClick={() => pendingAction.type === 'restore' ? handleRestore(snapshot.id) : handleDelete(snapshot.id)}
+                                            disabled={saving}
+                                            className="px-2 py-1 text-[10px] text-destructive font-medium rounded hover:bg-destructive/10 transition disabled:opacity-50"
+                                        >
+                                            Confirm
+                                        </button>
+                                        <button
+                                            onClick={() => setPendingAction(null)}
+                                            className="px-2 py-1 text-[10px] text-muted-foreground font-medium rounded hover:bg-muted transition"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </span>
+                                ) : (
+                                    <>
+                                        <button
+                                            onClick={() => setPendingAction({ id: snapshot.id, type: 'restore' })}
+                                            disabled={saving}
+                                            className="px-3 py-1 text-sm bg-secondary text-foreground rounded hover:bg-secondary/80 transition disabled:opacity-50"
+                                        >
+                                            Restore
+                                        </button>
+                                        <button
+                                            onClick={() => setPendingAction({ id: snapshot.id, type: 'delete' })}
+                                            className="px-3 py-1 text-sm text-destructive hover:bg-destructive/10 rounded transition"
+                                        >
+                                            Delete
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         </div>
                     ))}

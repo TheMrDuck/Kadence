@@ -173,20 +173,20 @@ export default function AnalyticsDashboard() {
                     <span className="stat-tile-label">Avg Time</span>
                     <span className="stat-tile-value">{analytics.averageTimeToSubmit.toFixed(1)}h</span>
                 </div>
-                <div className="section-card p-4">
+                <div className="journal-card p-4">
                     <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mb-1">Trend</p>
                     <div className="flex items-center gap-1.5">
-                        {analytics.recentPerformance.trend === 'improving' && <ArrowUpRight size={16} className="text-emerald-500" />}
-                        {analytics.recentPerformance.trend === 'declining' && <ArrowDownRight size={16} className="text-red-500" />}
+                        {analytics.recentPerformance.trend === 'improving' && <ArrowUpRight size={16} className="text-verdigris" />}
+                        {analytics.recentPerformance.trend === 'declining' && <ArrowDownRight size={16} className="text-destructive" />}
                         {analytics.recentPerformance.trend === 'stable' && <Minus size={16} className="text-muted-foreground" />}
-                        <span className="font-serif text-lg text-foreground capitalize tabular-mono">{analytics.recentPerformance.trend}</span>
+                        <span className="font-display text-lg text-foreground capitalize tabular-mono">{analytics.recentPerformance.trend}</span>
                     </div>
                 </div>
             </div>
 
             {/* Score Breakdown */}
-            <div className="section-card p-5">
-                <h2 className="font-serif text-base text-foreground/90 italic mb-1">Score Breakdown</h2>
+            <div className="journal-card p-5">
+                <h2 className="font-display text-base text-foreground/90 italic mb-1">Score Breakdown</h2>
                 <div className="rule-line mb-4" />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {[
@@ -207,14 +207,14 @@ export default function AnalyticsDashboard() {
                 </div>
                 <div className="mt-4 pt-3 border-t border-border/30 flex items-center justify-between">
                     <span className="text-xs text-muted-foreground/60">Overall Average</span>
-                    <span className="font-serif text-lg text-primary tabular-mono">{avgScore.toFixed(1)}</span>
+                    <span className="font-display text-lg text-primary tabular-mono">{avgScore.toFixed(1)}</span>
                 </div>
             </div>
 
             {/* AI Insights */}
             {insights.length > 0 && (
-                <div className="section-card p-5">
-                    <h2 className="font-serif text-base text-foreground/90 italic mb-1 flex items-center gap-2">
+                <div className="journal-card p-5">
+                    <h2 className="font-display text-base text-foreground/90 italic mb-1 flex items-center gap-2">
                         <Sparkles size={14} className="text-primary" />
                         AI Insights
                     </h2>
@@ -234,8 +234,8 @@ export default function AnalyticsDashboard() {
             )}
 
             {/* Recent Performance Chart */}
-            <div className="section-card p-5">
-                <h2 className="font-serif text-base text-foreground/90 italic mb-1">Recent Performance</h2>
+            <div className="journal-card p-5">
+                <h2 className="font-display text-base text-foreground/90 italic mb-1">Recent Performance</h2>
                 <div className="rule-line mb-4" />
                 <div className="flex items-end justify-between h-24 gap-1.5">
                     {[...Array(10)].map((_, i) => (

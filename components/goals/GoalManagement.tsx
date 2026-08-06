@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Goal, GoalWithSubGoals } from '@/types'
 import GoalCard from './GoalCard'
 import GoalForm from './GoalForm'
@@ -32,8 +33,6 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
     }
 
     const handleComplete = async (goalId: string) => {
-        if (!confirm('Mark this goal as completed?')) return
-
         try {
             const response = await fetch('/api/goals', {
                 method: 'PATCH',
@@ -42,16 +41,17 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
             })
 
             if (response.ok) {
+                toast.success('Goal completed')
                 fetchGoals()
+            } else {
+                toast.error('Failed to complete goal')
             }
         } catch (error) {
-            console.error('Error completing goal:', error)
+            toast.error('Failed to complete goal')
         }
     }
 
     const handleArchive = async (goalId: string) => {
-        if (!confirm('Archive this goal?')) return
-
         try {
             const response = await fetch('/api/goals', {
                 method: 'PATCH',
@@ -60,10 +60,13 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
             })
 
             if (response.ok) {
+                toast.success('Goal archived')
                 fetchGoals()
+            } else {
+                toast.error('Failed to archive goal')
             }
         } catch (error) {
-            console.error('Error archiving goal:', error)
+            toast.error('Failed to archive goal')
         }
     }
 
@@ -182,10 +185,10 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                     {/* Core Goals Section */}
                     {coreGoals.length > 0 && (
                         <div>
-                            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                                🎯 Core Goals
-                                <span className="text-sm font-normal text-muted-foreground">
-                                    (High priority, focused effort)
+                            <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2 uppercase tracking-wider">
+                                Core Goals
+                                <span className="text-xs font-normal text-muted-foreground normal-case tracking-normal">
+                                    High priority, focused effort
                                 </span>
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -206,10 +209,10 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                     {/* Satellite Goals Section */}
                     {satelliteGoals.length > 0 && (
                         <div>
-                            <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                                🛰️ Satellite Goals
-                                <span className="text-sm font-normal text-muted-foreground">
-                                    (Supporting your main journey)
+                            <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2 uppercase tracking-wider">
+                                Satellite Goals
+                                <span className="text-xs font-normal text-muted-foreground normal-case tracking-normal">
+                                    Supporting your main journey
                                 </span>
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { toast } from 'sonner'
+import EmptyState from './EmptyState'
 
 interface Goal {
     id: string
@@ -546,7 +547,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                     value={selectedGoalId || ''}
                     onChange={(e) => setSelectedGoalId(e.target.value || null)}
                     disabled={isActive}
-                    className="w-full p-3 rounded-xl bg-secondary border border-white/10 text-foreground
+                    className="w-full p-3 rounded-xl bg-secondary border border-border text-foreground
                         disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <option value="">General Focus</option>
@@ -580,7 +581,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                         strokeDasharray={2 * Math.PI * 120}
                         strokeDashoffset={2 * Math.PI * 120 * (1 - progress / 100)}
                         strokeLinecap="round"
-                        className={`transition-all duration-1000 ${isBreak ? 'text-emerald-500' : 'text-primary'}`}
+                        className={`transition-all duration-1000 ${isBreak ? 'text-verdigris' : 'text-primary'}`}
                     />
                 </svg>
                 <div className="absolute text-center">
@@ -594,11 +595,11 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             </div>
 
             {/* Controls */}
-            <div className="flex gap-3 items-center">
+            <div className="flex flex-wrap gap-3 items-center">
                 <button
                     onClick={toggleTimer}
                     className={`px-8 py-3 rounded-full text-lg font-bold transition-all ${isActive
-                        ? 'bg-red-500 hover:bg-red-600 text-white'
+                        ? 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
                         : 'bg-primary hover:bg-primary/90 text-primary-foreground'
                         }`}
                 >
@@ -607,7 +608,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                 {isActive && (
                     <button
                         onClick={stopAndSave}
-                        className="px-6 py-3 rounded-full bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 font-medium transition-all border border-amber-500/30"
+                        className="px-6 py-3 rounded-full bg-ochre/20 text-ochre hover:bg-ochre/30 font-medium transition-all border border-ochre/30"
                     >
                         ⏹ Stop & Save
                     </button>
@@ -650,7 +651,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             )}
 
             {/* Ambient Sound Selector */}
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
                 <span className="text-sm text-muted-foreground">Ambient:</span>
                 {AMBIENT_SOUNDS.map(sound => (
                     <button
@@ -670,8 +671,8 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
             {/* Break Activity Suggestion (when on break) */}
             {isBreak && (
-                <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center max-w-xs">
-                    <p className="text-emerald-600 dark:text-emerald-400 font-medium">
+                <div className="bg-verdigris/10 border border-verdigris/30 rounded-xl p-4 text-center max-w-xs">
+                    <p className="text-verdigris dark:text-verdigris font-medium">
                         {getRandomBreakActivity().icon} {getRandomBreakActivity().activity}
                     </p>
                 </div>
@@ -713,7 +714,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             )}
 
             {/* Session History */}
-            {sessions.length > 0 && (
+            {sessions.length > 0 ? (
                 <div className="w-full max-w-md">
                     <h3 className="text-sm font-medium text-muted-foreground mb-2">Recent Sessions</h3>
                     <div className="space-y-2 max-h-40 overflow-y-auto">
@@ -731,6 +732,14 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                             </div>
                         ))}
                     </div>
+                </div>
+            ) : (
+                <div className="w-full max-w-md">
+                    <EmptyState
+                        icon={<span className="text-lg">⏱</span>}
+                        title="No sessions yet"
+                        description="Start a focus session to begin tracking your productivity."
+                    />
                 </div>
             )}
         </div>

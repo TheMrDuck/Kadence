@@ -83,7 +83,7 @@ function ResetPasswordContent() {
             <div className="min-h-dvh bg-background flex items-center justify-center p-4">
                 <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-lg p-6 md:p-8">
                     <div className="text-center">
-                        <div className="inline-flex items-center justify-center w-14 h-14 bg-green-500/20 rounded-full mb-3">
+                        <div className="inline-flex items-center justify-center w-14 h-14 bg-verdigris/20 rounded-full mb-3">
                             <CheckCircle className="w-7 h-7 text-green-500" />
                         </div>
                         <h1 className="text-xl font-bold mb-2">Password Reset!</h1>

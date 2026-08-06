@@ -224,17 +224,17 @@ export default function AnalyticsDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="sticky-note sticky-note--mint p-4 text-center">
                     <div className="text-3xl mb-1">⏱️</div>
-                    <p className="text-2xl font-bold text-emerald-500">{totalFocusHours}h</p>
+                    <p className="text-2xl font-bold text-verdigris">{totalFocusHours}h</p>
                     <p className="text-xs text-muted-foreground">Focus Time</p>
                 </div>
                 <div className="sticky-note sticky-note--blue p-4 text-center">
                     <div className="text-3xl mb-1">🎯</div>
-                    <p className="text-2xl font-bold text-blue-500">{goals.length}</p>
+                    <p className="text-2xl font-bold text-primary">{goals.length}</p>
                     <p className="text-xs text-muted-foreground">Active Goals</p>
                 </div>
                 <div className="sticky-note sticky-note--pink p-4 text-center">
                     <div className="text-3xl mb-1">🔥</div>
-                    <p className="text-2xl font-bold text-amber-500">
+                    <p className="text-2xl font-bold text-ochre">
                         {bestStreak}
                     </p>
                     <p className="text-xs text-muted-foreground">Best Streak</p>
@@ -242,14 +242,14 @@ export default function AnalyticsDashboard() {
             </div>
 
             {/* Activity History - Full Width */}
-            <div className="notebook-section section-card rounded-xl p-6">
+            <div className="notebook-section journal-card rounded-xl p-6">
                 <h2 className="text-lg font-semibold mb-4">📅 Activity History</h2>
                 <ContributionGraph data={activityHistory} />
             </div>
 
             {/* Week Comparison */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="notebook-section section-card p-6 rounded-xl">
+                <div className="notebook-section journal-card p-6 rounded-xl">
                     <h2 className="text-lg font-semibold mb-4">📊 This Week vs Last Week</h2>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
@@ -270,7 +270,7 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Best Productivity Days */}
-                <div className="notebook-section section-card p-6 rounded-xl">
+                <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-lg font-semibold">📈 Productivity by Day</h2>
                         <RangeFilter value={dayRange} onChange={setDayRange} />
@@ -301,7 +301,7 @@ export default function AnalyticsDashboard() {
 
             {/* Goal Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="notebook-section section-card p-6 rounded-xl">
+                <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-lg font-semibold">🎯 Goal Sessions</h2>
                         <button
@@ -340,7 +340,7 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Focus Time by Goal */}
-                <div className="notebook-section section-card p-6 rounded-xl">
+                <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-lg font-semibold">⏱️ Focus Time by Goal</h2>
                         <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
@@ -384,7 +384,7 @@ export default function AnalyticsDashboard() {
 
             {/* Recent Focus Sessions */}
             {recentSessions.length > 0 && (
-                <div className="notebook-section section-card p-6 rounded-xl">
+                <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-lg font-semibold">📝 Recent Focus Sessions</h2>
                         <RangeFilter value={recentRange} onChange={setRecentRange} />

@@ -107,6 +107,7 @@ function ProfileContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [pendingLogout, setPendingLogout] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -172,10 +173,7 @@ function ProfileContent() {
   }, []);
 
   const handleLogout = async () => {
-    if (!confirm('Are you sure you want to logout?')) {
-      return;
-    }
-
+    setPendingLogout(false);
     setIsLoggingOut(true);
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
@@ -306,9 +304,9 @@ function ProfileContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Wins</p>
-                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-500 mt-1">{stats.wins}</p>
+                <p className="text-3xl font-bold text-verdigris mt-1">{stats.wins}</p>
               </div>
-              <Trophy className="w-8 h-8 text-emerald-600 dark:text-emerald-500 opacity-20" />
+              <Trophy className="w-8 h-8 text-verdigris opacity-20" />
             </div>
           </div>
 
@@ -326,7 +324,7 @@ function ProfileContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Average Score</p>
-                <p className="text-3xl font-bold text-amber-600 dark:text-amber-500 mt-1">
+                <p className="text-3xl font-bold text-ochre mt-1">
                   {avgScore.toFixed(1)}/10
                 </p>
               </div>
@@ -350,20 +348,20 @@ function ProfileContent() {
             )}
 
             {stats.wins >= 3 && (
-              <div className="bg-emerald-600/10 border border-emerald-600/30 rounded-xl p-6">
+              <div className="bg-verdigris/10 border border-verdigris/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">🏆</div>
-                <h3 className="font-bold text-emerald-600 dark:text-emerald-500">Champion</h3>
-                <p className="text-sm text-emerald-600/80 dark:text-emerald-500/80 mt-1">
+                <h3 className="font-bold text-verdigris">Champion</h3>
+                <p className="text-sm text-verdigris/80 mt-1">
                   Won {stats.wins} collaborations
                 </p>
               </div>
             )}
 
             {avgScore >= 7 && (
-              <div className="bg-amber-600/10 border border-amber-600/30 rounded-xl p-6">
+              <div className="bg-ochre/10 border border-ochre/30 rounded-xl p-6">
                 <div className="text-3xl mb-2">⭐</div>
-                <h3 className="font-bold text-amber-600 dark:text-amber-500">High Scorer</h3>
-                <p className="text-sm text-amber-600/80 dark:text-amber-500/80 mt-1">
+                <h3 className="font-bold text-ochre">High Scorer</h3>
+                <p className="text-sm text-ochre/80 mt-1">
                   Average score: {avgScore.toFixed(1)}/10
                 </p>
               </div>
@@ -373,14 +371,32 @@ function ProfileContent() {
 
         {/* Actions */}
         <div className="flex gap-4 flex-col md:flex-row">
-          <button
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            <LogOut className="w-5 h-5" />
-            {isLoggingOut ? 'Logging out...' : 'Logout'}
-          </button>
+          {pendingLogout ? (
+            <span className="flex-1 flex items-center gap-2">
+              <button
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                Confirm logout
+              </button>
+              <button
+                onClick={() => setPendingLogout(false)}
+                className="px-6 py-3 bg-secondary hover:bg-secondary/80 text-foreground rounded-xl font-semibold transition-colors flex items-center justify-center"
+              >
+                Cancel
+              </button>
+            </span>
+          ) : (
+            <button
+              onClick={() => setPendingLogout(true)}
+              disabled={isLoggingOut}
+              className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              <LogOut className="w-5 h-5" />
+              {isLoggingOut ? 'Logging out...' : 'Logout'}
+            </button>
+          )}
           <Link
             href="/settings"
             className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-colors text-center flex items-center justify-center gap-2"

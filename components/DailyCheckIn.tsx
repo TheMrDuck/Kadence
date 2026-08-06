@@ -154,7 +154,7 @@ export default function DailyCheckIn() {
 
     if (loading) {
         return (
-            <div className="section-card p-4 animate-pulse">
+            <div className="journal-card p-4 animate-pulse">
                 <div className="h-4 bg-muted rounded w-1/3 mb-3"></div>
                 <div className="grid grid-cols-7 gap-1.5">
                     {Array.from({ length: 7 }, (_, i) => (
@@ -169,8 +169,8 @@ export default function DailyCheckIn() {
         <>
             <div>
                 <div className="flex items-center gap-2 mb-4">
-                    <Flame size={16} className={streak > 0 ? 'text-amber-500 fire-glow' : 'text-muted-foreground/40'} />
-                    <span className={`font-serif text-2xl tabular-mono ${streak > 0 ? 'fire-glow text-primary' : 'text-muted-foreground/60'}`}>
+                    <Flame size={16} className={streak > 0 ? 'text-ochre fire-glow' : 'text-muted-foreground/40'} />
+                    <span className={`font-display text-2xl tabular-mono ${streak > 0 ? 'fire-glow text-primary' : 'text-muted-foreground/60'}`}>
                         {streak}
                     </span>
                     <span className="text-xs text-muted-foreground/60">
@@ -237,12 +237,12 @@ export default function DailyCheckIn() {
                             <div className="text-6xl mb-4 flex items-center justify-center">
                                 <Sparkles className="text-primary fire-glow" size={48} />
                             </div>
-                            <h2 className="font-serif text-xl text-foreground mb-2 italic">Daily Check-in!</h2>
+                            <h2 className="font-display text-xl text-foreground mb-2 italic">Daily Check-in!</h2>
                             <p className="text-muted-foreground/70 text-sm mb-4">
                                 You&apos;ve checked in for today. Keep the streak alive!
                             </p>
                             <div className="flex items-center justify-center gap-2 text-2xl font-bold text-primary mb-6 fire-glow">
-                                <Flame size={24} className="text-amber-500" />
+                                <Flame size={24} className="text-ochre" />
                                 <span className="tabular-mono">{streak} Day{streak !== 1 ? 's' : ''}</span>
                             </div>
                             <button

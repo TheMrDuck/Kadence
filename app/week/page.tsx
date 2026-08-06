@@ -7,9 +7,6 @@ import SmartRescheduler from '@/components/planner/SmartRescheduler'
 import WeekNavigation from '@/components/planner/WeekNavigation'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
-import Link from 'next/link'
-import { ArrowLeft, CalendarDays } from 'lucide-react'
-import ParchmentWrapper from '@/components/ParchmentWrapper'
 
 function getWeekStart(date: Date): Date {
     const day = date.getDay()
@@ -81,55 +78,44 @@ export default async function WeekPage({
     const plan = await getWeekPlan(currentWeekStart)
 
     return (
-        <ParchmentWrapper>
-            <div className="max-w-6xl mx-auto space-y-3 md:space-y-6">
-                {/* Mobile-compact page header */}
-                <div className="page-header-mobile">
-                    <div className="page-header-left">
-                        <div className="page-header-icon">
-                            <CalendarDays className="w-4 h-4" />
-                        </div>
-                        <div>
-                            <h1 className="page-title-mobile">Weekly Plan</h1>
-                            <p className="page-subtitle-mobile">Week {weekNumber} · {year}</p>
-                        </div>
-                    </div>
-                    <Link
-                        href="/"
-                        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                        style={{ minHeight: 44, minWidth: 44, display: 'flex', alignItems: 'center' }}
-                        aria-label="Back to Dashboard"
-                    >
-                        <ArrowLeft size={16} />
-                        <span className="hidden md:inline">Dashboard</span>
-                    </Link>
-                </div>
-
-                {/* Week Navigation */}
-                <div className="flex justify-center">
-                    <WeekNavigation
-                        currentWeekStart={currentWeekStart}
-                        weekNumber={weekNumber}
-                        year={year}
-                    />
-                </div>
-
-                {/* Smart Rescheduler */}
-                {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
-
-                {/* Weekly Planner */}
-                <WeeklyPlanner
-                    initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
-                    weekStart={currentWeekStart.toISOString().split('T')[0]}
-                />
-
-                {/* Weekly Review */}
-                {plan && (
-                    <div className="section-card p-3 md:p-5">
-                        <WeeklyReview weeklyPlanId={plan.id} />
-                    </div>
-                )}
+        <div className="space-y-6 md:space-y-8">
+            {/* ── Journal Page Header ── */}
+            <div className="journal-page-header">
+                <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Weekly Spread</p>
+                <h1 className="journal-page-date">Week {weekNumber} · {year}</h1>
+                <p className="journal-page-entry-line">
+                    Map out your week, review accomplishments, and structure your days.
+                </p>
             </div>
-        </ParchmentWrapper>
+
+            {/* Week Navigation */}
+            <div className="flex justify-center">
+                <WeekNavigation
+                    currentWeekStart={currentWeekStart}
+                    weekNumber={weekNumber}
+                    year={year}
+                />
+            </div>
+
+            {/* Smart Rescheduler */}
+            {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
+
+            {/* Weekly Planner */}
+            <WeeklyPlanner
+                initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
+                weekStart={currentWeekStart.toISOString().split('T')[0]}
+            />
+
+            {/* Weekly Review */}
+            {plan && (
+                <div className="journal-card p-4 md:p-6 paper-grain">
+                    <div className="chapter-header mb-4">
+                        <span className="chapter-number">§ Review</span>
+                        <span className="chapter-title">Weekly Reflection</span>
+                    </div>
+                    <WeeklyReview weeklyPlanId={plan.id} />
+                </div>
+            )}
+        </div>
     )
 }

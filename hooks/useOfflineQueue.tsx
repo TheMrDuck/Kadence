@@ -106,7 +106,7 @@ export function OfflineIndicator() {
 
     if (!isOnline) {
         return (
-            <div className="fixed top-0 left-0 right-0 bg-amber-500/90 text-amber-950 py-2 px-4 text-center text-sm font-medium z-50" role="alert">
+            <div className="fixed top-0 left-0 right-0 bg-ochre/90 text-foreground py-2 px-4 text-center text-sm font-medium z-50" role="alert">
                 📡 You&apos;re offline. Changes will sync when connected.
             </div>
         )
@@ -114,7 +114,7 @@ export function OfflineIndicator() {
 
     if (showReconnected) {
         return (
-            <div className="fixed top-0 left-0 right-0 bg-emerald-500/90 text-emerald-950 py-2 px-4 text-center text-sm font-medium z-50 animate-slide-up" role="alert">
+            <div className="fixed top-0 left-0 right-0 bg-verdigris/90 text-foreground py-2 px-4 text-center text-sm font-medium z-50 animate-slide-up" role="alert">
                 ✓ Back online! Syncing changes...
             </div>
         )

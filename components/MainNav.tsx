@@ -21,7 +21,7 @@ export default function MainNav() {
                         <Link
                             key={item.href}
                             href={item.href}
-                            className={`relative pb-1 font-serif text-lg transition-colors
+                            className={`relative pb-1 font-display text-lg transition-colors
                                 ${isActive
                                     ? 'text-foreground'
                                     : 'text-muted-foreground hover:text-foreground/70'

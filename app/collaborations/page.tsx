@@ -59,7 +59,7 @@ export default function CollaborationsPage() {
   const getStatusBadge = (status: string, submissionCount: number) => {
     if (status === 'completed') {
       return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-500/10 text-green-700 dark:text-green-400 text-xs font-semibold rounded-full border border-green-500/30">
+        <span className="inline-flex items-center gap-1 px-3 py-1 bg-verdigris/10 text-verdigris dark:text-verdigris text-xs font-semibold rounded-full border border-verdigris/30">
           <Trophy className="w-3 h-3" />
           Completed
         </span>
@@ -76,7 +76,7 @@ export default function CollaborationsPage() {
     }
 
     return (
-      <span className="inline-flex items-center gap-1 px-3 py-1 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-semibold rounded-full border border-amber-500/30">
+      <span className="inline-flex items-center gap-1 px-3 py-1 bg-ochre/10 text-ochre dark:text-ochre text-xs font-semibold rounded-full border border-ochre/30">
         <Loader className="w-3 h-3 animate-spin" />
         Awaiting Submissions
       </span>

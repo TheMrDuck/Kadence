@@ -149,7 +149,7 @@ export default function WildflowerBloom() {
             </svg>
             
             {/* Small Handwritten-Style Title */}
-            <span className="text-[10px] font-serif italic text-muted-foreground/50 mt-1 select-none pointer-events-none">
+            <span className="text-[10px] font-display italic text-muted-foreground/50 mt-1 select-none pointer-events-none">
                 {isFullyBloomed ? 'fully bloomed' : `growing (${Math.round(progress * 100)}%)`}
             </span>
         </div>

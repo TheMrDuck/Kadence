@@ -27,7 +27,7 @@ export default function EmptyState({
             <div className={`${isReactNode ? 'mb-3 text-muted-foreground/30' : 'text-5xl mb-4 animate-pulse'}`}>
                 {icon}
             </div>
-            <h3 className="text-sm font-serif italic text-foreground/80 mb-1">
+            <h3 className="text-sm font-display italic text-foreground/80 mb-1">
                 {title}
             </h3>
             {description && (

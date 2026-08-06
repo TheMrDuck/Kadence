@@ -106,12 +106,12 @@ interface ExamCardProps {
 export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
     const getTypeColor = (type: string) => {
         const colors: Record<string, string> = {
-            final: 'text-red-400',
+            final: 'text-destructive',
             midterm: 'text-yellow-400',
-            quiz: 'text-blue-400',
+            quiz: 'text-primary',
             project: 'text-green-400',
         }
-        return colors[type] || 'text-gray-400'
+        return colors[type] || 'text-muted-foreground'
     }
 
     const getTypeBadge = (type: string) => {
@@ -128,7 +128,7 @@ export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
     const isUrgent = exam.daysRemaining <= 3 && !exam.isCompleted
 
     return (
-        <div className={`p-4 rounded-lg border ${isUrgent ? 'border-red-500/50 bg-red-500/10' : 'border-border bg-secondary'} ${exam.isCompleted ? 'opacity-60' : ''}`}>
+        <div className={`p-4 rounded-lg border ${isUrgent ? 'border-destructive/50 bg-destructive/10' : 'border-border bg-secondary'} ${exam.isCompleted ? 'opacity-60' : ''}`}>
             <div className="flex justify-between items-start mb-2">
                 <div className="flex items-center gap-2">
                     <span>{getTypeBadge(exam.examType)}</span>
@@ -152,7 +152,7 @@ export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
             </p>
 
             {!exam.isCompleted && (
-                <div className={`text-lg font-bold mb-3 ${isUrgent ? 'text-red-400' : 'text-primary'}`}>
+                <div className={`text-lg font-bold mb-3 ${isUrgent ? 'text-destructive' : 'text-primary'}`}>
                     {exam.daysRemaining === 0 ? 'Today!' :
                         exam.daysRemaining === 1 ? 'Tomorrow!' :
                             `${exam.daysRemaining} days left`}
@@ -171,7 +171,7 @@ export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
                 </button>
                 <button
                     onClick={() => onDelete(exam.id)}
-                    className="px-3 py-1.5 rounded text-sm bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                    className="px-3 py-1.5 rounded text-sm bg-destructive/20 text-destructive hover:bg-destructive/30"
                 >
                     🗑
                 </button>

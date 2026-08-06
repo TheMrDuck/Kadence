@@ -57,6 +57,7 @@ function TimeSelect({ value, onChange, label }: { value: string; onChange: (v: s
 export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) {
     const [localItems, setLocalItems] = useState<ScheduleItem[]>(items)
     const [loaded, setLoaded] = useState(false)
+    const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
     // Fetch fresh data on mount so we never show stale props
     useEffect(() => {
@@ -168,7 +169,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
     }
 
     const handleDelete = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this?')) return
+        setPendingDeleteId(null)
         setLoading(true)
         try {
             const response = await fetch(`/api/schedule?scheduleId=${id}`, {
@@ -211,7 +212,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in p-4 overflow-y-auto py-6">
             <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh] overflow-hidden my-auto">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
-                    <h2 className="font-serif text-xl text-foreground">Manage Schedule</h2>
+                    <h2 className="font-display text-xl text-foreground">Manage Schedule</h2>
                     <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xl btn-press" aria-label="Close schedule editor">✕</button>
                 </div>
 
@@ -322,18 +323,25 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         onClick={() => handleEdit(item)}
-                                        className="touch-target-sm text-blue-400 hover:bg-blue-400/10 rounded btn-press"
+                                        className="touch-target-sm text-primary hover:bg-primary/10 rounded btn-press"
                                         aria-label={`Edit ${item.title}`}
                                     >
                                         <Pencil size={14} />
                                     </button>
-                                    <button
-                                        onClick={() => handleDelete(item.id)}
-                                        className="touch-target-sm text-red-400 hover:bg-red-400/10 rounded btn-press"
-                                        aria-label={`Delete ${item.title}`}
-                                    >
-                                        <Trash2 size={14} />
-                                    </button>
+                                    {pendingDeleteId === item.id ? (
+                                        <span className="flex items-center gap-1">
+                                            <button onClick={() => handleDelete(item.id)} className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
+                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
+                                        </span>
+                                    ) : (
+                                        <button
+                                            onClick={() => setPendingDeleteId(item.id)}
+                                            className="touch-target-sm text-destructive hover:bg-destructive/10 rounded btn-press"
+                                            aria-label={`Delete ${item.title}`}
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         ))}

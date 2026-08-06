@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import useSWR from 'swr'
+import { toast } from 'sonner'
 import { TodoItem } from '@/types'
 import {
     DndContext,
@@ -19,7 +20,7 @@ import {
 import { SortableTodoItem } from './SortableTodoItem'
 import ClientOnly from './ClientOnly'
 import EmptyState from './EmptyState'
-import { ListTodo, Plus, AlignLeft, Calendar, Repeat, ChevronDown, Filter } from 'lucide-react'
+import { ListTodo, Plus, AlignLeft, Calendar, Repeat, ChevronDown, Filter, ChevronRight } from 'lucide-react'
 
 const fetcher = (url: string) => fetch(url).then(res => res.json())
 
@@ -37,6 +38,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [newTodoRecurrenceType, setNewTodoRecurrenceType] = useState<'daily' | 'weekly'>('daily')
     const [newTodoRecurrenceDays, setNewTodoRecurrenceDays] = useState<string[]>([])
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
+    const [showAdvanced, setShowAdvanced] = useState(false)
 
     const { data: swrData, error, isLoading, mutate } = useSWR(
         () => `/api/todos?filter=${filter}`,
@@ -88,7 +90,10 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ updates })
-                }).catch(err => console.error("Failed to save order", err))
+                }).catch(() => {
+                    toast.error('Failed to save order')
+                    mutate(`/api/todos?filter=${filter}`)
+                })
 
                 return newItems
             })
@@ -132,7 +137,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 }
             }
         } catch (error) {
-            console.error('Error adding todo:', error)
+            toast.error('Failed to add task')
         }
     }
 
@@ -156,7 +161,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 }
             }
         } catch (error) {
-            console.error('Error toggling todo:', error)
+            toast.error('Failed to update task')
         }
     }
 
@@ -173,7 +178,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 }
             }
         } catch (error) {
-            console.error('Error deleting todo:', error)
+            toast.error('Failed to delete task')
         }
     }
 
@@ -206,6 +211,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 }
                 return t
             }))
+            toast.error(`${failures.length} of ${activeTodos.length} tasks failed to complete`)
         } else {
             // Refresh data
             mutate(`/api/todos?filter=${filter}`)
@@ -262,10 +268,10 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
     return (
         <ClientOnly>
-            <div className="bg-card rounded-xl border border-border/50 shadow-sm overflow-hidden">
+            <div>
                 {/* Header */}
-                <div className="px-6 pt-5 pb-4 border-b border-border/30">
-                    <h2 className="text-xl font-serif italic text-foreground flex items-center gap-2">
+                <div className="pb-3 border-b border-border/30">
+                    <h2 className="text-xl font-display italic text-foreground flex items-center gap-2">
                         <ListTodo size={18} className="text-muted-foreground/60" />
                         Tasks
                     </h2>
@@ -275,78 +281,93 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 </div>
 
                 {/* Add Todo Form */}
-                <form onSubmit={handleAddTodo} className="px-6 py-4 border-b border-border/30 bg-muted/20">
+                <form onSubmit={handleAddTodo} className="py-3 border-b border-border/30 bg-muted/20 -mx-5 px-5">
                     <div className="space-y-3">
-                        <div className="relative">
+                        {/* Title + Submit — always visible */}
+                        <div className="flex gap-2 items-center">
                             <input
                                 type="text"
                                 aria-label="New task title"
                                 value={newTodoTitle}
                                 onChange={(e) => setNewTodoTitle(e.target.value)}
                                 placeholder="Add a new task..."
-                                className="input-standard pl-4 pr-4 py-2.5 text-sm font-medium"
+                                className="input-standard pl-4 pr-4 py-2.5 text-sm font-medium flex-1"
                             />
-                        </div>
-                        <div className="flex flex-wrap gap-2 items-center">
-                            <div className="relative flex-1 min-w-[140px]">
-                                <AlignLeft size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
-                                <input
-                                    type="text"
-                                    aria-label="Task description"
-                                    value={newTodoDescription}
-                                    onChange={(e) => setNewTodoDescription(e.target.value)}
-                                    placeholder="Description"
-                                    className="w-full pl-8 pr-3 py-2 input-standard text-xs"
-                                />
-                            </div>
-                            <div className="relative">
-                                <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/40 pointer-events-none" />
-                                <select
-                                    aria-label="Task priority"
-                                    value={newTodoPriority}
-                                    onChange={(e) => setNewTodoPriority(e.target.value)}
-                                    className="appearance-none input-standard pr-7 text-xs"
-                                >
-                                    <option value="low">Low</option>
-                                    <option value="medium">Medium</option>
-                                    <option value="high">High</option>
-                                </select>
-                            </div>
-                            <div className="relative">
-                                <Calendar size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
-                                <input
-                                    type="date"
-                                    aria-label="Due date"
-                                    value={newTodoDueDate}
-                                    onChange={(e) => setNewTodoDueDate(e.target.value)}
-                                    className="pl-8 pr-3 py-2 input-standard text-xs"
-                                />
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setNewTodoRecurring(!newTodoRecurring)}
-                                className={`p-2 rounded-lg transition-all ${
-                                    newTodoRecurring
-                                        ? 'bg-primary/10 text-primary border border-primary/20'
-                                        : 'bg-background/50 text-muted-foreground/40 border border-border/50 hover:text-muted-foreground'
-                                }`}
-                                title="Recurring task"
-                            >
-                                <Repeat size={14} />
-                            </button>
                             <button
                                 type="submit"
-                                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg transition-all duration-200 hover:bg-primary/90 text-xs font-medium flex items-center gap-1.5"
+                                className="px-4 py-2.5 bg-primary text-primary-foreground rounded-lg transition-all duration-200 hover:bg-primary/90 text-xs font-medium flex items-center gap-1.5 flex-shrink-0"
                             >
                                 <Plus size={14} />
                                 Add
                             </button>
                         </div>
+
+                        {/* More options toggle */}
+                        <button
+                            type="button"
+                            onClick={() => setShowAdvanced(!showAdvanced)}
+                            className="flex items-center gap-1 text-[11px] text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+                        >
+                            <ChevronRight size={12} className={`transition-transform ${showAdvanced ? 'rotate-90' : ''}`} />
+                            More options
+                        </button>
+
+                        {/* Advanced fields — progressive disclosure */}
+                        {showAdvanced && (
+                            <div className="flex flex-wrap gap-2 items-center animate-fade-in">
+                                <div className="relative flex-1 min-w-[140px]">
+                                    <AlignLeft size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
+                                    <input
+                                        type="text"
+                                        aria-label="Task description"
+                                        value={newTodoDescription}
+                                        onChange={(e) => setNewTodoDescription(e.target.value)}
+                                        placeholder="Description"
+                                        className="w-full pl-8 pr-3 py-2 input-standard text-xs"
+                                    />
+                                </div>
+                                <div className="relative">
+                                    <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/40 pointer-events-none" />
+                                    <select
+                                        aria-label="Task priority"
+                                        value={newTodoPriority}
+                                        onChange={(e) => setNewTodoPriority(e.target.value)}
+                                        className="appearance-none input-standard pr-7 text-xs"
+                                    >
+                                        <option value="low">Low</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                    </select>
+                                </div>
+                                <div className="relative">
+                                    <Calendar size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
+                                    <input
+                                        type="date"
+                                        aria-label="Due date"
+                                        value={newTodoDueDate}
+                                        onChange={(e) => setNewTodoDueDate(e.target.value)}
+                                        className="pl-8 pr-3 py-2 input-standard text-xs"
+                                    />
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setNewTodoRecurring(!newTodoRecurring)}
+                                    className={`p-2 rounded-lg transition-all ${
+                                        newTodoRecurring
+                                            ? 'bg-primary/10 text-primary border border-primary/20'
+                                            : 'bg-background/50 text-muted-foreground/40 border border-border/50 hover:text-muted-foreground'
+                                    }`}
+                                    title="Recurring task"
+                                >
+                                    <Repeat size={14} />
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </form>
 
                 {/* Filter Buttons */}
-                <div className="px-6 py-3 flex items-center justify-between border-b border-border/30">
+                <div className="py-2.5 flex items-center justify-between border-b border-border/30">
                     <div className="flex items-center gap-2">
                         <Filter size={12} className="text-muted-foreground/40" />
                         <button
@@ -388,7 +409,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 </div>
 
                 {/* Todo List */}
-                <div className="px-6 py-2">
+                <div className="py-2">
                     {displayTodos.length === 0 ? (
                         <div className="py-10">
                             {filter === 'all' ? (
@@ -417,10 +438,12 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         </div>
                     ) : (
                         <DndContext
+                            id="todo-list-dnd"
                             sensors={sensors}
                             collisionDetection={closestCenter}
                             onDragEnd={handleDragEnd}
                         >
+
                             <SortableContext
                                 items={displayTodos.map(t => t.id)}
                                 strategy={verticalListSortingStrategy}

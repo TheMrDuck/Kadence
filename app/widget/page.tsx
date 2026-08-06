@@ -60,7 +60,7 @@ export default async function WidgetPage() {
                         <ul className="space-y-1.5">
                             {activeTodos.map(todo => (
                                 <li key={todo.id} className="text-xs flex items-center gap-2">
-                                    <span className={`w-1.5 h-1.5 rounded-full ${todo.priority === 'high' ? 'bg-red-500' : todo.priority === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}`} />
+                                    <span className={`w-1.5 h-1.5 rounded-full ${todo.priority === 'high' ? 'bg-destructive' : todo.priority === 'medium' ? 'bg-ochre' : 'bg-verdigris'}`} />
                                     {todo.title}
                                 </li>
                             ))}

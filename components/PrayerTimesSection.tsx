@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { RefreshCw, Moon, Sun, CloudSun, Sunset, MoonStar } from 'lucide-react'
 
 interface PrayerTimes {
@@ -14,37 +14,68 @@ interface PrayerTimes {
 
 interface PrayerTimesSectionProps {
     initialData: PrayerTimes | null
+    isLoading?: boolean
 }
 
 const prayerIcons = {
-    fajr: Moon,
-    dhuhr: Sun,
-    asr: CloudSun,
+    fajr:    Moon,
+    dhuhr:   Sun,
+    asr:     CloudSun,
     maghrib: Sunset,
-    isha: MoonStar,
+    isha:    MoonStar,
 }
 
-export default function PrayerTimesSection({ initialData }: PrayerTimesSectionProps) {
-    const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(initialData)
-    const [refreshing, setRefreshing] = useState(false)
+function getCurrentPrayer(prayerTimes: PrayerTimes | null): string | null {
+    if (!prayerTimes) return null
+    const now = new Date()
+    const currentMinutes = now.getHours() * 60 + now.getMinutes()
 
-    useEffect(() => {
-        if (!prayerTimes) {
-            fetchPrayerTimes()
+    const toMinutes = (timeStr: string): number => {
+        const [h, m] = timeStr.split(':').map(Number)
+        return h * 60 + m
+    }
+
+    const prayers = [
+        { name: 'fajr',    time: toMinutes(prayerTimes.fajr) },
+        { name: 'dhuhr',   time: toMinutes(prayerTimes.dhuhr) },
+        { name: 'asr',     time: toMinutes(prayerTimes.asr) },
+        { name: 'maghrib', time: toMinutes(prayerTimes.maghrib) },
+        { name: 'isha',    time: toMinutes(prayerTimes.isha) },
+    ]
+
+    let current: string | null = null
+    for (const p of prayers) {
+        if (currentMinutes >= p.time) {
+            current = p.name
         }
-    }, [prayerTimes])
+    }
+    return current
+}
 
-    const fetchPrayerTimes = async () => {
+export default function PrayerTimesSection({ initialData, isLoading = false }: PrayerTimesSectionProps) {
+    const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(initialData)
+    const [refreshing,  setRefreshing]  = useState(false)
+    const [mounted, setMounted] = useState(false)
+
+    useEffect(() => { setMounted(true) }, [])
+
+    const fetchPrayerTimes = useCallback(async () => {
         try {
             const response = await fetch('/api/prayer-times', { method: 'POST' })
             const data = await response.json()
             if (data.success) {
                 setPrayerTimes(data.data)
             }
-        } catch (error) {
-            console.error('Error fetching prayer times:', error)
+        } catch {
+            // Ignore
         }
-    }
+    }, [])
+
+    useEffect(() => {
+        if (!prayerTimes && !isLoading) {
+            fetchPrayerTimes()
+        }
+    }, [prayerTimes, isLoading, fetchPrayerTimes])
 
     const handleRefresh = async () => {
         setRefreshing(true)
@@ -52,52 +83,73 @@ export default function PrayerTimesSection({ initialData }: PrayerTimesSectionPr
         setRefreshing(false)
     }
 
+    const currentPrayer = mounted ? getCurrentPrayer(prayerTimes) : null
+
     const prayers = [
-        { name: 'Fajr', time: prayerTimes?.fajr || '--:--', icon: prayerIcons.fajr },
-        { name: 'Dhuhr', time: prayerTimes?.dhuhr || '--:--', icon: prayerIcons.dhuhr },
-        { name: 'Asr', time: prayerTimes?.asr || '--:--', icon: prayerIcons.asr },
-        { name: 'Maghrib', time: prayerTimes?.maghrib || '--:--', icon: prayerIcons.maghrib },
-        { name: 'Isha', time: prayerTimes?.isha || '--:--', icon: prayerIcons.isha },
+        { key: 'fajr',    name: 'Fajr',    time: prayerTimes?.fajr    || '--:--', icon: prayerIcons.fajr },
+        { key: 'dhuhr',   name: 'Dhuhr',   time: prayerTimes?.dhuhr   || '--:--', icon: prayerIcons.dhuhr },
+        { key: 'asr',     name: 'Asr',     time: prayerTimes?.asr     || '--:--', icon: prayerIcons.asr },
+        { key: 'maghrib', name: 'Maghrib', time: prayerTimes?.maghrib  || '--:--', icon: prayerIcons.maghrib },
+        { key: 'isha',    name: 'Isha',    time: prayerTimes?.isha     || '--:--', icon: prayerIcons.isha },
     ]
 
     return (
-        <div>
-            <div className="flex justify-between items-center mb-3">
-                <span className="text-[10px] text-foreground/80 tabular-mono uppercase tracking-wider">
-                    Prayer Times
-                </span>
-                <button
-                    onClick={handleRefresh}
-                    disabled={refreshing}
-                    className="text-muted-foreground/60 hover:text-foreground transition-colors touch-target-sm disabled:opacity-50"
-                    aria-label="Refresh prayer times"
-                >
-                    <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
-                </button>
-            </div>
-
-            <div className="space-y-0">
+        <div className="space-y-0">
+            {/* Prayer rows */}
+            <div role="list" aria-label="Today's prayer times">
                 {prayers.map((prayer) => {
+                    const isCurrent = currentPrayer === prayer.key
                     const Icon = prayer.icon
                     return (
                         <div
-                            key={prayer.name}
-                            className="flex items-center justify-between py-2 border-b border-border/20 last:border-0 group"
+                            key={prayer.key}
+                            className="prayer-row"
+                            data-current={isCurrent}
+                            role="listitem"
                         >
-                            <div className="flex items-center gap-2.5">
-                                <Icon size={12} className="text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
-                                <span className="text-xs text-foreground/80">{prayer.name}</span>
+                            <div className="flex items-center gap-2">
+                                <Icon
+                                    size={13}
+                                    aria-hidden="true"
+                                    style={{ opacity: isCurrent ? 1 : 0.5 }}
+                                />
+                                <span className="prayer-name">{prayer.name}</span>
+                                {isCurrent && (
+                                    <span
+                                        className="w-1.5 h-1.5 rounded-full bg-primary inline-block"
+                                        aria-label="Current prayer"
+                                    />
+                                )}
                             </div>
-                            <span className="text-xs tabular-mono text-foreground/75">{prayer.time}</span>
+                            <span className="prayer-time">{prayer.time}</span>
                         </div>
                     )
                 })}
             </div>
 
-            {prayerTimes?.lastUpdated && (
-                <p className="text-[10px] text-muted-foreground/60 mt-2 tabular-mono">
-                    {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </p>
+            {/* Footnote with refresh */}
+            {mounted && prayerTimes?.lastUpdated && (
+                <div className="flex items-center justify-between mt-1">
+                    <p className="type-caption text-[10px]">
+                        Updated {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                        })}
+                    </p>
+                    <button
+                        onClick={handleRefresh}
+                        disabled={refreshing}
+                        className="p-0.5 rounded text-muted-foreground/40 hover:text-foreground/70 transition-colors disabled:opacity-50"
+                        aria-label="Refresh prayer times"
+                        title="Refresh prayer times"
+                    >
+                        <RefreshCw
+                            size={10}
+                            className={refreshing ? 'animate-spin' : ''}
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
             )}
         </div>
     )

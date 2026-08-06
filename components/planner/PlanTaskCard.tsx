@@ -89,7 +89,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
             {/* Time Estimate - Prominent Display */}
             {task.estimatedMinutes && (
               <div className="mb-3 flex items-center gap-2">
-                <div className="inline-flex items-center gap-2 bg-orange-500/20 text-orange-400 px-3 py-1.5 rounded-lg border border-orange-500/40 font-semibold text-sm">
+                <div className="inline-flex items-center gap-2 bg-ochre/20 text-ochre px-3 py-1.5 rounded-lg border border-ochre/40 font-semibold text-sm">
                   <Clock className="w-4 h-4" />
                   <span>{task.estimatedMinutes} min</span>
                 </div>

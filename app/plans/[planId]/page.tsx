@@ -46,6 +46,7 @@ export default function PlanDetailPage() {
   const [plan, setPlan] = useState<ExternalPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(false);
 
   useEffect(() => {
     const fetchPlan = async () => {
@@ -71,10 +72,7 @@ export default function PlanDetailPage() {
   }, [planId]);
 
   const handleDelete = async () => {
-    if (!confirm('Are you sure you want to delete this plan? This action cannot be undone.')) {
-      return;
-    }
-
+    setPendingDelete(false);
     setDeleting(true);
     try {
       const response = await fetch(`/api/external-plans/${planId}`, {
@@ -170,23 +168,41 @@ export default function PlanDetailPage() {
               <Download className="w-4 h-4" />
               Export
             </button>
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="flex items-center gap-2 px-4 py-2 bg-destructive hover:bg-destructive/90 disabled:bg-muted disabled:text-muted-foreground text-destructive-foreground rounded-lg font-medium transition-colors"
-            >
-              {deleting ? (
-                <>
-                  <Loader className="w-4 h-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                <>
-                  <Trash2 className="w-4 h-4" />
-                  Delete
-                </>
-              )}
-            </button>
+            {pendingDelete ? (
+              <span className="flex items-center gap-2">
+                <button
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="px-3 py-2 text-sm text-destructive font-medium rounded-lg hover:bg-destructive/10 transition disabled:opacity-50"
+                >
+                  Confirm delete
+                </button>
+                <button
+                  onClick={() => setPendingDelete(false)}
+                  className="px-3 py-2 text-sm text-muted-foreground font-medium rounded-lg hover:bg-muted transition"
+                >
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                onClick={() => setPendingDelete(true)}
+                disabled={deleting}
+                className="flex items-center gap-2 px-4 py-2 bg-destructive hover:bg-destructive/90 disabled:bg-muted disabled:text-muted-foreground text-destructive-foreground rounded-lg font-medium transition-colors"
+              >
+                {deleting ? (
+                  <>
+                    <Loader className="w-4 h-4 animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    Delete
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>

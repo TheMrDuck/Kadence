@@ -215,9 +215,9 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             className="fixed bottom-20 left-4 z-50 md:bottom-4 md:left-auto md:right-20 flex items-center gap-2 px-3 py-2 bg-card border border-border/50 rounded-full shadow-lg hover:shadow-xl transition-all min-h-[44px]"
             aria-label="Expand focus timer"
         >
-                <Timer size={14} className={isBreak ? 'text-emerald-500' : 'text-primary'} />
+                <Timer size={14} className={isBreak ? 'text-verdigris' : 'text-primary'} />
                 <span className="text-xs tabular-mono font-medium">{formatTime(timeLeft)}</span>
-                {isBreak && <span className="text-[10px] text-emerald-500/70">break</span>}
+                {isBreak && <span className="text-[10px] text-verdigris/70">break</span>}
             </button>
         )
     }
@@ -227,7 +227,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             {/* Header */}
             <div className="flex items-center justify-between px-3 py-2 border-b border-border/30 bg-muted/30">
                 <div className="flex items-center gap-2">
-                    <Target size={12} className={isBreak ? 'text-emerald-500' : 'text-primary'} />
+                    <Target size={12} className={isBreak ? 'text-verdigris' : 'text-primary'} />
                     <span className="text-xs font-medium truncate max-w-[120px]">
                         {isBreak ? 'Break' : goalName || 'Focus Session'}
                     </span>
@@ -246,13 +246,13 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
 
             {/* Timer Display */}
             <div className="px-4 py-3 text-center">
-                <div className="text-3xl font-serif tabular-mono text-foreground">
+                <div className="text-3xl font-display tabular-mono text-foreground">
                     {formatTime(timeLeft)}
                 </div>
                 {/* Progress bar */}
                 <div className="mt-2 h-1 bg-muted/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Timer progress">
                     <div
-                        className={`h-full rounded-full transition-all duration-1000 ${isBreak ? 'bg-emerald-500' : 'ink-fill'}`}
+                        className={`h-full rounded-full transition-all duration-1000 ${isBreak ? 'bg-verdigris' : 'ink-fill'}`}
                         style={{ width: `${progress}%` }}
                     />
                 </div>
@@ -289,7 +289,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 </button>
                 <button
                     onClick={handleStop}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                     aria-label="Stop and save session"
                 >
                     <Square size={12} />

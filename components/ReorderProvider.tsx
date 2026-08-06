@@ -160,10 +160,12 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
 
             {isUnlocked ? (
                 <DndContext
+                    id="dashboard-reorder-dnd"
                     sensors={sensors}
                     collisionDetection={closestCenter}
                     onDragEnd={handleDragEnd}
                 >
+
                     <SortableContext items={order} strategy={verticalListSortingStrategy}>
                         {children}
                     </SortableContext>

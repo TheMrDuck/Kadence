@@ -123,7 +123,7 @@ Track my progress: ${generateShareUrl()}`
                                 onClick={copyToClipboard}
                                 className={`w-full py-3 px-4 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 sketchy btn-press ${
                                     copied
-                                        ? 'bg-green-500 text-white'
+                                        ? 'bg-verdigris text-verdigris-foreground'
                                         : 'bg-primary text-primary-foreground hover:bg-primary/90'
                                 }`}
                             >

@@ -51,7 +51,7 @@ export default function RescheduleSuggestions() {
 
     if (loading) {
         return (
-            <div className="section-card p-4 animate-pulse">
+            <div className="journal-card p-4 animate-pulse">
                 <div className="h-4 bg-muted rounded w-1/3 mb-3"></div>
                 <div className="space-y-2">
                     <div className="h-3 bg-muted rounded w-full"></div>
@@ -67,11 +67,11 @@ export default function RescheduleSuggestions() {
 
     const getTypeIcon = (type: string) => {
         switch (type) {
-            case 'reduce_time': return <TrendingDown size={16} className="text-emerald-500" />
-            case 'increase_time': return <TrendingUp size={16} className="text-amber-500" />
-            case 'break_down': return <AlertTriangle size={16} className="text-red-500" />
-            case 'move_to_lighter_day': return <Shuffle size={16} className="text-blue-500" />
-            case 'add_recovery': return <Coffee size={16} className="text-purple-500" />
+            case 'reduce_time': return <TrendingDown size={16} className="text-verdigris" />
+            case 'increase_time': return <TrendingUp size={16} className="text-ochre" />
+            case 'break_down': return <AlertTriangle size={16} className="text-destructive" />
+            case 'move_to_lighter_day': return <Shuffle size={16} className="text-primary" />
+            case 'add_recovery': return <Coffee size={16} className="text-muted-foreground" />
             default: return <Clock size={16} className="text-muted-foreground" />
         }
     }
@@ -88,7 +88,7 @@ export default function RescheduleSuggestions() {
     }
 
     return (
-        <div className="section-card p-4">
+        <div className="journal-card p-4">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <h3 className="text-sm font-medium text-foreground">Smart Suggestions</h3>
@@ -113,9 +113,9 @@ export default function RescheduleSuggestions() {
                         key={`${suggestion.goalId}-${suggestion.type}-${index}`}
                         className={`p-3 rounded-lg border transition-all ${
                             suggestion.priority === 'high'
-                                ? 'bg-red-500/5 border-red-500/20'
+                                ? 'bg-destructive/5 border-destructive/20'
                                 : suggestion.priority === 'medium'
-                                    ? 'bg-amber-500/5 border-amber-500/20'
+                                    ? 'bg-ochre/5 border-ochre/20'
                                     : 'bg-muted/30 border-border/50'
                         }`}
                     >
@@ -128,9 +128,9 @@ export default function RescheduleSuggestions() {
                                     <span className="text-sm font-medium text-foreground">{suggestion.goalName}</span>
                                     <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
                                         suggestion.priority === 'high'
-                                            ? 'bg-red-500/10 text-red-500'
+                                            ? 'bg-destructive/10 text-destructive'
                                             : suggestion.priority === 'medium'
-                                                ? 'bg-amber-500/10 text-amber-500'
+                                                ? 'bg-ochre/10 text-ochre'
                                                 : 'bg-muted text-muted-foreground'
                                     }`}>
                                         {getTypeLabel(suggestion.type)}

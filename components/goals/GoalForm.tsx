@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Goal, GoalType, CognitiveLoad, ProgressType } from '@/types'
 import Portal from '../Portal'
 
@@ -86,11 +87,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
             } else {
                 const err = await response.json().catch(() => ({ error: 'Unknown error' }))
                 console.error('Goal save failed:', response.status, err)
-                alert(`Failed to save goal: ${err.error || err.details?.[0]?.message || response.status}`)
+                toast.error(`Failed to save goal: ${err.error || err.details?.[0]?.message || response.status}`)
             }
         } catch (error) {
             console.error('Error saving goal:', error)
-            alert(`Network error: ${error instanceof Error ? error.message : 'Failed to connect to server'}`)
+            toast.error(`Network error: ${error instanceof Error ? error.message : 'Failed to connect to server'}`)
         } finally {
             setIsSubmitting(false)
         }
@@ -154,7 +155,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     onClick={() => setType('CORE')}
                                     className={`p-4 rounded-xl border-2 text-left transition-all
                                         ${type === 'CORE'
-                                            ? 'border-blue-500 bg-blue-500/10'
+                                            ? 'border-primary bg-primary/10'
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
@@ -196,10 +197,10 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                         className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition-all
                                             ${cognitiveLoad === load
                                                 ? load === 'LIGHT'
-                                                    ? 'border-green-500 bg-green-500/20 text-green-400'
+                                                    ? 'border-verdigris bg-verdigris/20 text-verdigris'
                                                     : load === 'MEDIUM'
-                                                        ? 'border-yellow-500 bg-yellow-500/20 text-yellow-400'
-                                                        : 'border-orange-500 bg-orange-500/20 text-orange-400'
+                                                        ? 'border-ochre bg-ochre/20 text-ochre'
+                                                        : 'border-ochre bg-ochre/20 text-ochre'
                                                 : 'border-border text-muted-foreground hover:border-border/80'
                                             }`}
                                     >
@@ -312,7 +313,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     onClick={() => setIsDynamic(true)}
                                     className={`p-3 rounded-xl border-2 text-left transition-all
                                         ${isDynamic
-                                            ? 'border-blue-500 bg-blue-500/10'
+                                            ? 'border-primary bg-primary/10'
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
@@ -327,7 +328,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     onClick={() => setIsDynamic(false)}
                                     className={`p-3 rounded-xl border-2 text-left transition-all
                                         ${!isDynamic
-                                            ? 'border-amber-500 bg-amber-500/10'
+                                            ? 'border-ochre bg-ochre/10'
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
@@ -362,7 +363,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 ))}
                             </div>
                             {!isDynamic && preferredDays.length === 0 && (
-                                <p className="text-xs text-amber-500 mt-1">
+                                <p className="text-xs text-ochre mt-1">
                                     Select at least one day for static scheduling
                                 </p>
                             )}

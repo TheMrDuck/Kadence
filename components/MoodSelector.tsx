@@ -10,11 +10,11 @@ interface MoodSelectorProps {
 }
 
 const MOODS = [
-    { value: 1, emoji: '😫', label: 'Terrible', color: 'bg-red-500/20 hover:bg-red-500/40' },
-    { value: 2, emoji: '😔', label: 'Bad', color: 'bg-orange-500/20 hover:bg-orange-500/40' },
-    { value: 3, emoji: '😐', label: 'Okay', color: 'bg-yellow-500/20 hover:bg-yellow-500/40' },
+    { value: 1, emoji: '😫', label: 'Terrible', color: 'bg-destructive/20 hover:bg-destructive/40' },
+    { value: 2, emoji: '😔', label: 'Bad', color: 'bg-ochre/20 hover:bg-ochre/40' },
+    { value: 3, emoji: '😐', label: 'Okay', color: 'bg-ochre/20 hover:bg-ochre/40' },
     { value: 4, emoji: '😊', label: 'Good', color: 'bg-lime-500/20 hover:bg-lime-500/40' },
-    { value: 5, emoji: '🤩', label: 'Great', color: 'bg-green-500/20 hover:bg-green-500/40' },
+    { value: 5, emoji: '🤩', label: 'Great', color: 'bg-verdigris/20 hover:bg-verdigris/40' },
 ]
 
 export default function MoodSelector({ onMoodSelected, initialMood, compact = false }: MoodSelectorProps) {

@@ -2,10 +2,7 @@
 
 import { useSearchParams } from 'next/navigation'
 import FocusTimer from '@/components/FocusTimer'
-import Link from 'next/link'
 import { Suspense } from 'react'
-import { Zap, ArrowLeft } from 'lucide-react'
-import ParchmentWrapper from '@/components/ParchmentWrapper'
 
 function FocusContent() {
     const searchParams = useSearchParams()
@@ -13,31 +10,18 @@ function FocusContent() {
     const blockId = searchParams.get('blockId')
 
     return (
-        <div className="max-w-2xl mx-auto">
-            {/* Mobile-compact page header */}
-            <div className="page-header-mobile">
-                <div className="page-header-left">
-                    <div className="page-header-icon">
-                        <Zap className="w-4 h-4" />
-                    </div>
-                    <div>
-                        <h1 className="page-title-mobile">Deep Work</h1>
-                        <p className="page-subtitle-mobile">Focus timer</p>
-                    </div>
-                </div>
-                <Link
-                    href="/"
-                    className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    style={{ minHeight: 44, minWidth: 44, display: 'flex', alignItems: 'center' }}
-                    aria-label="Back to Dashboard"
-                >
-                    <ArrowLeft size={16} />
-                    <span className="hidden md:inline text-sm">Dashboard</span>
-                </Link>
+        <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
+            {/* ── Journal Page Header ── */}
+            <div className="journal-page-header text-center">
+                <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Sanctuary</p>
+                <h1 className="journal-page-date">Deep Focus Desk</h1>
+                <p className="journal-page-entry-line">
+                    Eliminate distractions and immerse yourself in single-task work.
+                </p>
             </div>
 
-            {/* Timer */}
-            <div className="section-card p-3 md:p-6 overflow-hidden">
+            {/* Timer card */}
+            <div className="journal-card p-6 md:p-10 paper-grain shadow-hover">
                 <FocusTimer initialGoalId={goalId} initialBlockId={blockId} />
             </div>
         </div>
@@ -46,14 +30,12 @@ function FocusContent() {
 
 export default function FocusPage() {
     return (
-        <ParchmentWrapper>
-            <Suspense fallback={
-                <div className="flex flex-col items-center justify-center min-h-[60vh]">
-                    <div className="animate-pulse text-sm text-muted-foreground">Loading...</div>
-                </div>
-            }>
-                <FocusContent />
-            </Suspense>
-        </ParchmentWrapper>
+        <Suspense fallback={
+            <div className="flex flex-col items-center justify-center min-h-[60vh]">
+                <div className="animate-pulse type-body text-muted-foreground">Opening desk...</div>
+            </div>
+        }>
+            <FocusContent />
+        </Suspense>
     )
 }

@@ -1,0 +1,280 @@
+'use client'
+
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import { Search, ArrowRight, Target, CheckSquare, Flame, Calendar, BarChart3, Clock, Settings, Home } from 'lucide-react'
+
+interface SearchResult {
+    id: string
+    title: string
+    subtitle?: string
+    icon: React.ReactNode
+    action: () => void
+    category: string
+}
+
+const NAV_ITEMS = [
+    { label: 'Home', href: '/', icon: <Home size={16} /> },
+    { label: 'Week', href: '/week', icon: <Calendar size={16} /> },
+    { label: 'Goals', href: '/goals', icon: <Target size={16} /> },
+    { label: 'Focus', href: '/focus', icon: <Clock size={16} /> },
+    { label: 'Stats', href: '/stats', icon: <BarChart3 size={16} /> },
+    { label: 'Settings', href: '/settings', icon: <Settings size={16} /> },
+]
+
+export default function CommandPalette() {
+    const [isOpen, setIsOpen] = useState(false)
+    const [query, setQuery] = useState('')
+    const [results, setResults] = useState<SearchResult[]>([])
+    const [selectedIndex, setSelectedIndex] = useState(0)
+    const inputRef = useRef<HTMLInputElement>(null)
+    const listRef = useRef<HTMLDivElement>(null)
+    const router = useRouter()
+
+    // Open/close on Ctrl+K / Cmd+K
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault()
+                setIsOpen(prev => !prev)
+            }
+            if (e.key === 'Escape' && isOpen) {
+                setIsOpen(false)
+            }
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [isOpen])
+
+    // Listen for openCommandPalette event from SideNav
+    useEffect(() => {
+        const handleOpen = () => setIsOpen(true)
+        window.addEventListener('openCommandPalette', handleOpen)
+        return () => window.removeEventListener('openCommandPalette', handleOpen)
+    }, [])
+
+    // Focus input when opened
+    useEffect(() => {
+        if (isOpen) {
+            setQuery('')
+            setResults([])
+            setSelectedIndex(0)
+            setTimeout(() => inputRef.current?.focus(), 50)
+        }
+    }, [isOpen])
+
+    // Search function
+    const performSearch = useCallback(async (searchQuery: string) => {
+        if (!searchQuery.trim()) {
+            setResults([])
+            return
+        }
+
+        const q = searchQuery.toLowerCase()
+        const matches: SearchResult[] = []
+
+        // Search navigation
+        NAV_ITEMS.forEach(item => {
+            if (item.label.toLowerCase().includes(q)) {
+                matches.push({
+                    id: `nav-${item.href}`,
+                    title: item.label,
+                    icon: item.icon,
+                    action: () => { router.push(item.href); setIsOpen(false) },
+                    category: 'Navigation',
+                })
+            }
+        })
+
+        // Search goals
+        try {
+            const goalsRes = await fetch('/api/goals')
+            if (goalsRes.ok) {
+                const goals = await goalsRes.json()
+                const goalList = goals.goals || goals || []
+                goalList.forEach((goal: { id: string; name: string; type?: string }) => {
+                    if (goal.name?.toLowerCase().includes(q)) {
+                        matches.push({
+                            id: `goal-${goal.id}`,
+                            title: goal.name,
+                            subtitle: goal.type,
+                            icon: <Target size={16} />,
+                            action: () => { router.push('/goals'); setIsOpen(false) },
+                            category: 'Goals',
+                        })
+                    }
+                })
+            }
+        } catch {}
+
+        // Search todos
+        try {
+            const todosRes = await fetch('/api/todos')
+            if (todosRes.ok) {
+                const todos = await todosRes.json()
+                const todoList = todos.todos || todos || []
+                todoList.forEach((todo: { id: string; title: string; completed?: boolean }) => {
+                    if (todo.title?.toLowerCase().includes(q)) {
+                        matches.push({
+                            id: `todo-${todo.id}`,
+                            title: todo.title,
+                            subtitle: todo.completed ? 'Completed' : 'Active',
+                            icon: <CheckSquare size={16} />,
+                            action: () => { router.push('/'); setIsOpen(false) },
+                            category: 'Tasks',
+                        })
+                    }
+                })
+            }
+        } catch {}
+
+        // Search habits
+        try {
+            const habitsRes = await fetch('/api/habits')
+            if (habitsRes.ok) {
+                const habits = await habitsRes.json()
+                const habitList = habits.habits || habits || []
+                habitList.forEach((habit: { id: string; title: string }) => {
+                    if (habit.title?.toLowerCase().includes(q)) {
+                        matches.push({
+                            id: `habit-${habit.id}`,
+                            title: habit.title,
+                            icon: <Flame size={16} />,
+                            action: () => { router.push('/'); setIsOpen(false) },
+                            category: 'Habits',
+                        })
+                    }
+                })
+            }
+        } catch {}
+
+        setResults(matches.slice(0, 8))
+        setSelectedIndex(0)
+    }, [router])
+
+    // Debounced search
+    useEffect(() => {
+        const timer = setTimeout(() => performSearch(query), 200)
+        return () => clearTimeout(timer)
+    }, [query, performSearch])
+
+    // Keyboard navigation in results
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'ArrowDown') {
+            e.preventDefault()
+            setSelectedIndex(prev => Math.min(prev + 1, results.length - 1))
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault()
+            setSelectedIndex(prev => Math.max(prev - 1, 0))
+        } else if (e.key === 'Enter' && results[selectedIndex]) {
+            e.preventDefault()
+            results[selectedIndex].action()
+        }
+    }
+
+    // Scroll selected item into view
+    useEffect(() => {
+        if (listRef.current) {
+            const selected = listRef.current.children[selectedIndex] as HTMLElement
+            if (selected) {
+                selected.scrollIntoView({ block: 'nearest' })
+            }
+        }
+    }, [selectedIndex])
+
+    if (!isOpen) return null
+
+    return (
+        <div
+            className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-black/50 backdrop-blur-sm animate-fade-in"
+            onClick={() => setIsOpen(false)}
+        >
+            <div
+                className="bg-card border border-border rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-scale-in"
+                onClick={e => e.stopPropagation()}
+            >
+                {/* Search Input */}
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
+                    <Search size={18} className="text-muted-foreground flex-shrink-0" />
+                    <input
+                        ref={inputRef}
+                        type="text"
+                        value={query}
+                        onChange={e => setQuery(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="Search goals, tasks, habits..."
+                        className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    />
+                    <kbd className="px-1.5 py-0.5 rounded border border-border/50 text-[10px] font-mono text-muted-foreground">
+                        esc
+                    </kbd>
+                </div>
+
+                {/* Results */}
+                {results.length > 0 && (
+                    <div ref={listRef} className="max-h-64 overflow-y-auto py-2">
+                        {results.map((result, index) => (
+                            <button
+                                key={result.id}
+                                onClick={result.action}
+                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                                    index === selectedIndex
+                                        ? 'bg-primary/10 text-primary'
+                                        : 'text-foreground hover:bg-secondary/50'
+                                }`}
+                            >
+                                <span className="flex-shrink-0 text-muted-foreground">
+                                    {result.icon}
+                                </span>
+                                <div className="flex-1 min-w-0">
+                                    <div className="text-sm font-medium truncate">{result.title}</div>
+                                    {result.subtitle && (
+                                        <div className="text-xs text-muted-foreground truncate">{result.subtitle}</div>
+                                    )}
+                                </div>
+                                <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wide">
+                                    {result.category}
+                                </span>
+                                <ArrowRight size={14} className="flex-shrink-0 opacity-40" />
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                {/* Empty state */}
+                {query && results.length === 0 && (
+                    <div className="py-8 text-center text-sm text-muted-foreground">
+                        No results for &ldquo;{query}&rdquo;
+                    </div>
+                )}
+
+                {/* Quick actions when empty */}
+                {!query && (
+                    <div className="py-3 px-4">
+                        <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wide mb-2">Quick Actions</div>
+                        <div className="space-y-1">
+                            {NAV_ITEMS.slice(0, 5).map(item => (
+                                <button
+                                    key={item.href}
+                                    onClick={() => { router.push(item.href); setIsOpen(false) }}
+                                    className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-foreground hover:bg-secondary/50 transition-colors"
+                                >
+                                    <span className="text-muted-foreground">{item.icon}</span>
+                                    <span>{item.label}</span>
+                                    <ArrowRight size={14} className="ml-auto opacity-30" />
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* Footer */}
+                <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[10px] text-muted-foreground/50">
+                    <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">↑↓</kbd> navigate</span>
+                    <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">↵</kbd> select</span>
+                    <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">esc</kbd> close</span>
+                </div>
+            </div>
+        </div>
+    )
+}

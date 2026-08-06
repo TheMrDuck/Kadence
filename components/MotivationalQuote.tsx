@@ -44,7 +44,7 @@ export default function MotivationalQuote() {
 
     return (
         <blockquote className="py-1">
-            <p className="font-serif text-sm text-foreground/80 italic leading-relaxed">
+            <p className="font-display text-sm text-foreground/80 italic leading-relaxed">
                 &ldquo;{quote.text}&rdquo;
             </p>
             <footer className="text-xs text-muted-foreground mt-1.5">

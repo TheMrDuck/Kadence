@@ -48,19 +48,19 @@ function LivingJournalFlame({
     }
 
     const learningColorMap = {
-        0: '#a8a29e',
-        1: '#c38e70',
-        2: '#b05b4b',
-        3: '#993f35',
-        4: '#802f27',
+        0: 'hsl(var(--paper-40))',
+        1: 'hsl(var(--sienna-light))',
+        2: 'hsl(var(--sienna))',
+        3: 'hsl(var(--sienna-hover))',
+        4: 'hsl(var(--sienna-hover))',
     }
 
     const checkInColorMap = {
         0: 'transparent',
-        1: '#fbbf24',
-        2: '#f59e0b',
-        3: '#d97706',
-        4: '#b45309',
+        1: 'hsl(44 85% 60%)',
+        2: 'hsl(44 75% 55%)',
+        3: 'hsl(44 65% 48%)',
+        4: 'hsl(44 60% 42%)',
     }
 
     const outerColor = learningColorMap[learningLevel as keyof typeof learningColorMap] || learningColorMap[0]
@@ -76,7 +76,7 @@ function LivingJournalFlame({
             )}
             {!hasHarmony && isLearningActive && (
                 <div
-                    className="absolute rounded-full blur-xl opacity-75 bg-[#c38e70]/15"
+                    className="absolute rounded-full blur-xl opacity-75 bg-primary/15"
                     style={{ width: '36px', height: '36px', top: '-2px', left: '-2px' }}
                 />
             )}
@@ -107,16 +107,16 @@ function LivingJournalFlame({
                 {hasHarmony && (
                     <path
                         d="M50,46 C52,53 56,59 56,66 C56,71 53,73 50,73 C47,73 44,71 44,66 C44,59 48,53 50,46 Z"
-                        fill="#fef08a"
+                        fill="hsl(48 95% 76%)"
                         className="origin-bottom transition-all duration-300"
                         style={{ transformOrigin: '50px 73px' }}
                     />
                 )}
                 {hasHarmony && (
                     <>
-                        <circle cx="24" cy="46" r="2" fill="#fbbf24" className="animate-pulse" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
-                        <circle cx="76" cy="50" r="1.5" fill="#c38e70" className="animate-pulse" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
-                        <circle cx="50" cy="20" r="1" fill="#fef08a" className="animate-pulse" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
+                        <circle cx="24" cy="46" r="2" fill="hsl(44 85% 60%)" className="animate-pulse" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
+                        <circle cx="76" cy="50" r="1.5" fill="hsl(var(--sienna-light))" className="animate-pulse" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
+                        <circle cx="50" cy="20" r="1" fill="hsl(48 95% 76%)" className="animate-pulse" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
                     </>
                 )}
             </svg>
@@ -205,7 +205,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                 <div className="flex-shrink-0 flex flex-col items-center">
                     <LivingJournalFlame learningStreak={currentStreak} checkInStreak={checkInStreak} />
                     <div className="text-center mt-0.5">
-                        <span className={`font-serif text-xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-foreground/70'}`}>
+                        <span className={`font-display text-xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-foreground/70'}`}>
                             {currentStreak}
                         </span>
                         <p className="text-nano text-foreground/60 font-medium uppercase tracking-wider leading-none">
@@ -273,7 +273,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                                     {day.dayName.charAt(0)}
                                 </span>
                                 <div
-                                    className={`w-6 h-6 rounded-full flex items-center justify-center text-nano font-bold transition-all ${circleBg} ${
+                                    className={`relative w-6 h-6 rounded-full flex items-center justify-center text-nano font-bold transition-all ${circleBg} ${
                                         day.isToday ? 'ring-1.5 ring-primary/30 ring-offset-1 ring-offset-background' : ''
                                     }`}
                                     title={hasActivity ? `${day.tasksCompleted}/${day.totalTasks} (${Math.round(rate * 100)}%)` : 'No tasks'}

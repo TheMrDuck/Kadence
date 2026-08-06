@@ -110,12 +110,12 @@ export default function CollaborationDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="min-h-screen bg-gradient-to-br from-background to-muted/30 p-6">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
-              <Loader className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-              <p className="text-gray-600">Loading collaboration...</p>
+              <Loader className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading collaboration...</p>
             </div>
           </div>
         </div>
@@ -125,18 +125,18 @@ export default function CollaborationDetailPage() {
 
   if (error || !collaboration) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="min-h-screen bg-gradient-to-br from-background to-muted/30 p-6">
         <div className="max-w-6xl mx-auto">
           <Link
             href="/collaborations"
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6"
+            className="flex items-center gap-2 text-primary hover:text-primary/80 mb-6"
           >
             <ArrowLeft className="w-5 h-5" />
             Back to Collaborations
           </Link>
 
           <div className="bg-red-50 border border-red-200 rounded-lg p-6 flex items-start gap-3">
-            <AlertCircle className="w-6 h-6 text-red-600 mt-0.5" />
+            <AlertCircle className="w-6 h-6 text-destructive mt-0.5" />
             <div>
               <h3 className="text-lg font-bold text-red-900">Error</h3>
               <p className="text-red-800 mt-1">{error || 'Collaboration not found'}</p>
@@ -156,13 +156,13 @@ export default function CollaborationDetailPage() {
   const hasRatedPartner = partnerSubmission?.reviewScores;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted/30 p-6">
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Header */}
         <div>
           <Link
             href="/collaborations"
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6"
+            className="flex items-center gap-2 text-primary hover:text-primary/80 mb-6"
           >
             <ArrowLeft className="w-5 h-5" />
             Back to Collaborations
@@ -170,9 +170,9 @@ export default function CollaborationDetailPage() {
 
           <div className="flex items-start justify-between mb-6">
             <div>
-              <h1 className="text-4xl font-bold text-gray-900">{collaboration.planTaskTitle}</h1>
+              <h1 className="text-4xl font-bold text-foreground">{collaboration.planTaskTitle}</h1>
               {collaboration.planTaskDescription && (
-                <p className="text-gray-600 mt-2">{collaboration.planTaskDescription}</p>
+                <p className="text-muted-foreground mt-2">{collaboration.planTaskDescription}</p>
               )}
             </div>
             <div className="text-right">
@@ -189,7 +189,7 @@ export default function CollaborationDetailPage() {
           </div>
 
           {/* Participants */}
-          <div className="flex items-center gap-4 text-sm text-gray-600">
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span>
@@ -204,17 +204,17 @@ export default function CollaborationDetailPage() {
         </div>
 
         {/* Progress Indicator */}
-        <div className="bg-white border border-gray-200 rounded-lg p-4">
+        <div className="bg-card border border-border rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className={`w-3 h-3 rounded-full ${collaboration.submissions.length >= 1 ? 'bg-green-500' : 'bg-gray-300'}`} />
+              <div className={`w-3 h-3 rounded-full ${collaboration.submissions.length >= 1 ? 'bg-verdigris' : 'bg-muted'}`} />
               <span className="text-sm font-medium">Submissions</span>
             </div>
-            <span className="text-sm font-semibold text-gray-600">
+            <span className="text-sm font-semibold text-muted-foreground">
               {collaboration.submissions.length} / 2
             </span>
             <div className="flex items-center gap-2">
-              <div className={`w-3 h-3 rounded-full ${collaboration.submissions.length === 2 && !collaboration.decision ? 'bg-blue-500' : collaboration.decision ? 'bg-green-500' : 'bg-gray-300'}`} />
+              <div className={`w-3 h-3 rounded-full ${collaboration.submissions.length === 2 && !collaboration.decision ? 'bg-primary' : collaboration.decision ? 'bg-verdigris' : 'bg-muted'}`} />
               <span className="text-sm font-medium">Reviewed & Decided</span>
             </div>
           </div>
@@ -313,17 +313,17 @@ export default function CollaborationDetailPage() {
               </p>
 
               {collaboration.decision.hybridFlag && (
-                <div className="bg-white rounded-lg p-4 mb-6 inline-block">
-                  <p className="text-sm text-gray-700">
+                <div className="bg-card rounded-lg p-4 mb-6 inline-block">
+                  <p className="text-sm text-muted-foreground">
                     ✓ Best parts of both solutions were merged
                   </p>
                 </div>
               )}
 
               {collaboration.decision.notes && (
-                <div className="bg-white rounded-lg p-6 max-w-2xl mx-auto text-left">
-                  <h4 className="font-bold text-gray-900 mb-3">Decision Notes</h4>
-                  <p className="text-gray-700 whitespace-pre-wrap">{collaboration.decision.notes}</p>
+                <div className="bg-card rounded-lg p-6 max-w-2xl mx-auto text-left">
+                  <h4 className="font-bold text-foreground mb-3">Decision Notes</h4>
+                  <p className="text-muted-foreground whitespace-pre-wrap">{collaboration.decision.notes}</p>
                 </div>
               )}
             </div>

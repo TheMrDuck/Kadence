@@ -8,17 +8,14 @@ import ScheduleSection from '@/components/ScheduleSection'
 import PrayerTimesSection from '@/components/PrayerTimesSection'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
 import TodoListSection from '@/components/TodoListSection'
-import MainNav from '@/components/MainNav'
 import TodaysFocus from '@/components/planner/TodaysFocus'
 import VelocityInsights from '@/components/planner/VelocityInsights'
 import RescheduleSuggestions from '@/components/planner/RescheduleSuggestions'
 import { ReorderProvider } from '@/components/ReorderProvider'
 import SectionWrapper from '@/components/SectionWrapper'
 import HiddenSectionFilter from '@/components/HiddenSectionFilter'
-import DashboardGrid from '@/components/DashboardGrid'
 import { DailyStreakCard } from '@/components/DailyStreakCard'
-import DayArc from '@/components/DayArc'
-import ParchmentWrapper from '@/components/ParchmentWrapper'
+import JournalPageHeader from '@/components/JournalPageHeader'
 
 export const dynamic = 'force-dynamic'
 
@@ -88,31 +85,33 @@ export default async function Home() {
         getTodaysBlocks(userId),
     ])
 
-    const totalBlocks = todaysBlocks.length
-    const totalMinutes = todaysBlocks.reduce((sum: number, b: any) => sum + (b.estimatedMinutes || 60), 0)
+    const totalBlocks    = todaysBlocks.length
+    const totalMinutes   = todaysBlocks.reduce((sum: number, b: any) => sum + (b.estimatedMinutes || 60), 0)
+
+    // Determine current greeting by time of day
+    const hour = new Date().getHours()
+    const greeting =
+        hour < 5  ? 'Good night' :
+        hour < 12 ? 'Good morning' :
+        hour < 17 ? 'Good afternoon' :
+                    'Good evening'
 
     return (
         <ReorderProvider>
-            <ParchmentWrapper>
-                {/* Mobile: tighter vertical rhythm; Desktop: generous spacing */}
-                <div className="max-w-6xl mx-auto space-y-3 md:space-y-8">
+            {/* ── Journal Page Header ── */}
+            <JournalPageHeader
+                greeting={greeting}
+                totalBlocks={totalBlocks}
+                totalMinutes={totalMinutes}
+            />
 
-                    {/* Day Arc — Hero */}
-                    <div className="pt-0.5 md:pt-2">
-                        <DayArc
-                            completedBlocks={0}
-                            totalBlocks={totalBlocks}
-                            completedMinutes={0}
-                            totalMinutes={totalMinutes}
-                        />
-                    </div>
+            {/* ── Two-column editorial layout ── */}
+            <div className="editorial-grid">
 
-                    {/* Navigation — desktop only (mobile uses bottom nav) */}
-                    <div data-onboarding="nav" className="hidden md:block">
-                        <MainNav />
-                    </div>
+                {/* ── Primary column — main journal content ── */}
+                <div className="journal-section">
 
-                    {/* Today's Focus */}
+                    {/* Today's Focus — the open page */}
                     <HiddenSectionFilter id="todays-focus" title="Today's Focus">
                         <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
                             <div data-onboarding="today-focus">
@@ -121,33 +120,73 @@ export default async function Home() {
                         </SectionWrapper>
                     </HiddenSectionFilter>
 
-                    {/* Daily Streak */}
+                    {/* Smart Reschedule */}
+                    <RescheduleSuggestions />
+
+                    {/* Schedule */}
+                    <HiddenSectionFilter id="schedule" title="Schedule">
+                        <SectionWrapper title="Schedule" id="schedule" variant="default">
+                            <ScheduleSection
+                                items={scheduleItems}
+                            />
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
+
+                    {/* To-dos */}
+                    <HiddenSectionFilter id="todo" title="To-do">
+                        <SectionWrapper title="To-do" id="todo" variant="default">
+                            <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
+
+                    {/* Habits */}
+                    <HiddenSectionFilter id="habits" title="Habits">
+                        <SectionWrapper title="Habits" id="habits" variant="default">
+                            <HabitSection initialHabits={habits} />
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
+
+                </div>
+
+                {/* ── Secondary column — notes & widgets (desktop) ── */}
+                <div className="journal-section">
+
+                    {/* Daily Streak — wheat note */}
                     <HiddenSectionFilter id="daily-streak" title="Daily Streak">
                         <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
                             <DailyStreakCard />
                         </SectionWrapper>
                     </HiddenSectionFilter>
 
-                    {/* Goals & Velocity */}
+                    {/* Goals & Velocity — sage note */}
                     <HiddenSectionFilter id="velocity-insights" title="Goals & Velocity">
                         <SectionWrapper title="Goals & Velocity" id="velocity-insights" variant="sticky-mint">
                             <VelocityInsights />
                         </SectionWrapper>
                     </HiddenSectionFilter>
 
-                    {/* Smart Reschedule */}
-                    <RescheduleSuggestions />
+                    {/* Prayer Times — sky note, always visible, dismissible */}
+                    <HiddenSectionFilter id="prayer" title="Prayer Times">
+                        <SectionWrapper title="Prayer Times" id="prayer" variant="sticky-blue">
+                            <PrayerTimesSection
+                                initialData={prayerTimes}
+                                isLoading={false}
+                            />
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
 
-                    {/* Main Grid */}
-                    <DashboardGrid
-                        todos={todos}
-                        scheduleItems={scheduleItems}
-                        habits={habits}
-                        prayerTimes={prayerTimes}
-                        examsData={examsData}
-                    />
+                    {/* Exam Countdown — appears contextually based on data */}
+                    {examsData && examsData.deadlines && examsData.deadlines.length > 0 && (
+                        <HiddenSectionFilter id="exams" title="Upcoming Exams">
+                            <SectionWrapper title="Upcoming Exams" id="exams" variant="sticky-pink">
+                                <ExamCountdownSection initialData={examsData} />
+                            </SectionWrapper>
+                        </HiddenSectionFilter>
+                    )}
+
                 </div>
-            </ParchmentWrapper>
+
+            </div>
         </ReorderProvider>
     )
 }

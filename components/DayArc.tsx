@@ -104,7 +104,7 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
 
     if (loading) {
         return (
-            <div className="section-card p-4 animate-pulse">
+            <div className="journal-card p-4 animate-pulse">
                 <div className="h-4 bg-muted rounded w-1/3 mb-3"></div>
                 <div className="space-y-2">
                     <div className="h-3 bg-muted rounded w-full"></div>
@@ -160,7 +160,7 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
 
             {/* ── DESKTOP: Full arc layout (unchanged) ── */}
             <div className="hidden md:block mb-4">
-                <h1 className="font-serif text-3xl md:text-4xl text-foreground">
+                <h1 className="font-display text-3xl md:text-4xl text-foreground">
                     {currentDate}
                 </h1>
                 <p className="font-mono text-sm text-muted-foreground mt-1 tabular-mono">
@@ -218,7 +218,7 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                 <div className="flex-1 flex flex-col justify-end pb-1 gap-3">
                     <div>
                         <div className="flex items-baseline gap-2">
-                            <span className="font-serif text-5xl md:text-6xl text-foreground tabular-mono">
+                            <span className="font-display text-5xl md:text-6xl text-foreground tabular-mono">
                                 {completionPercentage}
                             </span>
                             <span className="text-muted-foreground text-lg">%</span>

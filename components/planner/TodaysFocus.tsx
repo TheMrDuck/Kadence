@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
+import { Check, Circle, Clock, SkipForward, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
 import EmptyState from '../EmptyState'
 import confetti from 'canvas-confetti'
 import { toast } from 'sonner'
@@ -58,6 +59,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     const [customMinutes, setCustomMinutes] = useState<string>('')
     const [showCustomTime, setShowCustomTime] = useState(false)
     const [skippingBlock, setSkippingBlock] = useState<string | null>(null)
+    const [customSkipReason, setCustomSkipReason] = useState('')
 
     useEffect(() => {
         const idsWithSubGoals = blocks
@@ -71,7 +73,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     const completedCount = blocks.filter(b => b.isCompleted).length
     const totalMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)
     const completedMinutes = blocks.filter(b => b.isCompleted).reduce((sum, b) => sum + b.plannedMinutes, 0)
-    const progress = totalMinutes > 0 ? Math.round((completedMinutes / totalMinutes) * 100) : 0
+    const progress = blocks.length > 0 ? Math.round((completedCount / blocks.length) * 100) : 0
 
     const fetchBlocks = useCallback(async () => {
         try {
@@ -122,7 +124,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             if (!response.ok) {
                 setBlocks(prev => prev.map(b => b.id === blockId ? { ...b, isCompleted: false } : b))
-                toast.error('Failed to mark block as complete')
+                toast.error('Failed to mark chapter as complete')
                 return
             }
 
@@ -133,11 +135,11 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             const updatedBlocks = blocks.map(b => b.id === blockId ? { ...b, isCompleted: true } : b)
             if (updatedBlocks.every(b => b.isCompleted) && blocks.length > 0) {
                 confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
-                toast.success('All blocks completed! Amazing day!', { duration: 5000 })
+                toast.success('All chapters completed! Amazing day!', { duration: 5000 })
             }
         } catch (error) {
             setBlocks(prev => prev.map(b => b.id === blockId ? { ...b, isCompleted: false } : b))
-            toast.error('Failed to complete block')
+            toast.error('Failed to complete chapter')
         } finally {
             setCompleting(null)
             setIsSyncing(false)
@@ -237,7 +239,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             })
             if (!response.ok) {
                 await fetchBlocks()
-                toast.error('Failed to skip block')
+                toast.error('Failed to skip chapter')
             } else {
                 toast.success('Block skipped')
             }
@@ -260,8 +262,10 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     const confirmComplete = () => {
         if (!completingBlock) return
         const block = blocks.find(b => b.id === completingBlock)
-        const minutes = showCustomTime ? parseInt(customMinutes) : (block?.plannedMinutes || 25)
-        if (minutes > 0 && minutes <= 480) handleComplete(completingBlock, minutes)
+        const raw = showCustomTime ? customMinutes : (block?.plannedMinutes || 25).toString()
+        const minutes = parseInt(raw)
+        if (isNaN(minutes) || minutes <= 0 || minutes > 480) return
+        handleComplete(completingBlock, minutes)
     }
 
     const confirmCompleteWithMinutes = (minutes: number) => {
@@ -276,7 +280,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 <div className="mb-3">
                     <div className="flex items-center justify-between mb-1.5">
                         <span className="text-xs text-muted-foreground tabular-mono">
-                            {completedCount}/{blocks.length} blocks
+                            {completedCount}/{blocks.length} chapters
                         </span>
                         <span className="text-xs text-muted-foreground tabular-mono">
                             {progress}%
@@ -322,9 +326,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                             title="Undo completion"
                                         >
                                             {completing === block.id ? (
-                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/></circle></svg>
+                                                <Loader2 size={14} className="animate-spin" />
                                             ) : (
-                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                                <Check size={14} />
                                             )}
                                         </button>
                                     ) : (
@@ -335,9 +339,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                             title="Mark as complete"
                                         >
                                             {completing === block.id ? (
-                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"/></circle></svg>
+                                                <Loader2 size={14} className="animate-spin" />
                                             ) : (
-                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.5"/></svg>
+                                                <Circle size={14} />
                                             )}
                                         </button>
                                     )}
@@ -352,7 +356,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                             : block.isSkipped ? 'text-muted-foreground/50 italic'
                                             : 'text-foreground'
                                         }`}>
-                                            {block.isSkipped && <span className="mr-1 text-amber-400/60 text-xs">Skipped:</span>}
+                                            {block.isSkipped && <span className="mr-1 text-ochre/60 text-xs">Skipped:</span>}
                                             {block.goal?.name || 'Task'}
                                         </p>
                                         <div className="flex items-center gap-2 mt-0.5">
@@ -361,10 +365,10 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                 <span className="text-[10px] font-medium text-primary">primary</span>
                                             )}
                                             {block.goal?.cognitiveLoad === 'HEAVY' && (
-                                                <span className="text-[10px] font-medium text-amber-500">heavy</span>
+                                                <span className="text-[10px] font-medium text-ochre">heavy</span>
                                             )}
                                             {hasSubGoals && (
-                                                <span className={`text-[10px] tabular-mono ${subDoneToday === subGoals.length ? 'text-emerald-500' : 'text-muted-foreground'}`}>
+                                                <span className={`text-[10px] tabular-mono ${subDoneToday === subGoals.length ? 'text-verdigris' : 'text-muted-foreground'}`}>
                                                     {subDoneToday}/{subGoals.length}
                                                 </span>
                                             )}
@@ -379,16 +383,16 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                 className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-primary transition-colors"
                                                 title="Start focus session"
                                             >
-                                                <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2"/><path d="M7 4V7L9 8.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>
+                                                <Clock size={13} />
                                             </Link>
                                         )}
-                                        {!block.isCompleted && !hasSubGoals && (
+                                        {!block.isCompleted && (
                                             <button
                                                 onClick={() => setSkippingBlock(block.id)}
-                                                className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/30 hover:text-amber-500 transition-colors"
-                                                title="Skip block"
+                                                className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/30 hover:text-ochre transition-colors"
+                                                title="Skip chapter"
                                             >
-                                                <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 7L3 11V3Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/><line x1="11" y1="3" x2="11" y2="11" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>
+                                                <SkipForward size={12} />
                                             </button>
                                         )}
                                         {hasSubGoals && (
@@ -396,9 +400,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                 onClick={() => toggleExpand(block.id)}
                                                 className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/40"
                                             >
-                                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                                                    <path d={isExpanded ? "M3 4.5L6 7.5L9 4.5" : "M4.5 3L7.5 6L4.5 9"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                </svg>
+                                                {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                                             </button>
                                         )}
                                     </div>
@@ -423,12 +425,12 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                         isDoneToday ? 'bg-primary border-primary text-primary-foreground' : 'border-muted-foreground/30'
                                                     }`}>
                                                         {completingSubGoal === sg.id ? '' : isDoneToday ? (
-                                                            <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                                            <Check size={8} />
                                                         ) : ''}
                                                     </span>
                                                     <span className={`flex-1 text-left ${isDoneToday ? 'line-through' : ''}`}>{sg.name}</span>
                                                     {sg.currentStreak > 0 && (
-                                                        <span className="text-amber-500 text-[10px] tabular-mono">{sg.currentStreak}</span>
+                                                        <span className="text-ochre text-[10px] tabular-mono">{sg.currentStreak}</span>
                                                     )}
                                                 </button>
                                             )
@@ -451,7 +453,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             {/* All Done Message */}
             {blocks.length > 0 && completedCount === blocks.length && (
                 <div className="mt-4 text-center py-3 bg-primary/5 rounded-xl border border-primary/20">
-                    <p className="font-serif text-foreground text-sm">All done for today.</p>
+                    <p className="font-display text-foreground text-sm">All done for today.</p>
                     <p className="text-muted-foreground text-xs mt-0.5">Rest and recharge.</p>
                 </div>
             )}
@@ -493,18 +495,24 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                             </button>
                         </div>
                         {showCustomTime && (
-                            <div className="flex items-center gap-2 mb-4">
-                                <input
-                                    type="number"
-                                    min="1"
-                                    max="480"
-                                    value={customMinutes}
-                                    onChange={(e) => setCustomMinutes(e.target.value)}
-                                    className="flex-1 h-10 px-3 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                    placeholder="Minutes"
-                                    autoFocus
-                                />
-                                <span className="text-xs text-muted-foreground">min</span>
+                            <div className="mb-4">
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        max="480"
+                                        value={customMinutes}
+                                        onChange={(e) => setCustomMinutes(e.target.value)}
+                                        className="flex-1 h-10 px-3 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                        placeholder="Minutes"
+                                        aria-label="Time spent in minutes"
+                                        autoFocus
+                                    />
+                                    <span className="text-xs text-muted-foreground">min</span>
+                                </div>
+                                {customMinutes && (isNaN(parseInt(customMinutes)) || parseInt(customMinutes) <= 0 || parseInt(customMinutes) > 480) && (
+                                    <p className="text-xs text-destructive mt-1">Enter a number between 1 and 480</p>
+                                )}
                             </div>
                         )}
                         <div className="flex justify-end gap-2">
@@ -516,7 +524,8 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                             </button>
                             <button
                                 onClick={confirmComplete}
-                                className="mobile-compact-btn bg-primary text-primary-foreground hover:bg-primary/90"
+                                disabled={showCustomTime && (!customMinutes || isNaN(parseInt(customMinutes)) || parseInt(customMinutes) <= 0 || parseInt(customMinutes) > 480)}
+                                className="mobile-compact-btn bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Done
                             </button>
@@ -539,22 +548,58 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                 <p className="text-xs text-muted-foreground mb-4">{block.goal?.name || 'Task'}</p>
                             ) : null
                         })()}
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2 mb-3">
                             {[
                                 { value: 'too_hard', label: 'Too hard' },
-                                { value: 'boring', label: 'Boring' },
                                 { value: 'tired', label: 'Tired' },
-                                { value: 'lost_motivation', label: 'No motivation' },
+                                { value: 'busy', label: 'Got busy' },
+                                { value: 'guests', label: 'Unexpected guests' },
+                                { value: 'unwell', label: 'Feeling unwell' },
+                                { value: 'other', label: 'Other' },
                             ].map(reason => (
                                 <button
                                     key={reason.value}
-                                    onClick={() => handleSkip(skippingBlock, reason.value)}
-                                    className="h-11 rounded-xl text-sm font-medium bg-muted hover:bg-amber-500/20 hover:text-amber-400 transition-colors"
+                                    onClick={() => {
+                                        if (reason.value === 'other') {
+                                            setCustomSkipReason('')
+                                        } else {
+                                            handleSkip(skippingBlock, reason.value)
+                                        }
+                                    }}
+                                    className="h-11 rounded-xl text-sm font-medium bg-muted hover:bg-ochre/20 hover:text-ochre transition-colors"
                                 >
                                     {reason.label}
                                 </button>
                             ))}
                         </div>
+                        {customSkipReason !== null && (
+                            <div className="mb-3">
+                                <input
+                                    type="text"
+                                    value={customSkipReason}
+                                    onChange={(e) => setCustomSkipReason(e.target.value)}
+                                    placeholder="What's the reason?"
+                                    aria-label="Custom skip reason"
+                                    className="w-full h-10 px-3 rounded-xl bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                    autoFocus
+                                />
+                                <div className="flex justify-end gap-2 mt-3">
+                                    <button
+                                        onClick={() => { setSkippingBlock(null); setCustomSkipReason('') }}
+                                        className="mobile-compact-btn text-muted-foreground hover:text-foreground"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={() => handleSkip(skippingBlock, `other: ${customSkipReason || 'Unspecified'}`)}
+                                        disabled={!customSkipReason.trim()}
+                                        className="mobile-compact-btn bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        Skip
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

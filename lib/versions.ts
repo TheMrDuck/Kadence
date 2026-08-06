@@ -8,9 +8,28 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.6.0'
+export const CURRENT_VERSION = '1.7.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.7.0',
+        date: '2026-08-06',
+        title: 'Design System & Launch Polish',
+        changes: [
+            { type: 'added', description: 'Command palette (Ctrl+K) — search goals, tasks, habits, and navigate across the app' },
+            { type: 'added', description: 'SideNav "New Entry" button wired to QuickAddFloatingBar' },
+            { type: 'added', description: 'Toast sticky-note theme — paper shadows, left accent borders, serif titles matching the journal aesthetic' },
+            { type: 'changed', description: 'Full design system migration — 100% semantic tokens (text-primary, bg-card, border-border) across all components' },
+            { type: 'changed', description: 'Typography standardized — all font-serif → font-display, font-sans → font-ui, zero hardcoded font families' },
+            { type: 'changed', description: 'Dark mode fixed — all 5 collaboration pages and WeeklyPlanner now use bg-card/border-border instead of hardcoded bg-white' },
+            { type: 'changed', description: 'Skip reasons expanded — 4 → 6 (Too hard, Tired, Got busy, Unexpected guests, Feeling unwell, Other with custom text)' },
+            { type: 'changed', description: 'Time prompt validation — input errors shown inline, disabled button on invalid time' },
+            { type: 'changed', description: 'WeeklyPlanner day colors and cognitive load barometer migrated to semantic CSS custom properties' },
+            { type: 'fixed', description: 'Skip button now works on blocks with subtasks (removed hasSubGoals guard)' },
+            { type: 'fixed', description: 'All colored buttons use text-*-foreground instead of text-white for proper contrast' },
+            { type: 'fixed', description: 'Accessibility — toggle switches get role="switch" + aria-checked, form inputs get aria-label' },
+        ],
+    },
     {
         version: '1.6.0',
         date: '2026-08-04',

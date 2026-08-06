@@ -4,6 +4,7 @@ import { Goal, GoalType, CognitiveLoad, GoalStatus, SubGoal } from '@/types'
 import GoalShare from '../GoalShare'
 import SubTasksSection from './SubTasksSection'
 import { useState } from 'react'
+import { Target, Satellite, Clock, Calendar, Pencil, CheckCircle2, Archive, RotateCcw } from 'lucide-react'
 
 interface GoalCardProps {
     goal: Goal & { subGoals?: SubGoal[] }
@@ -15,171 +16,204 @@ interface GoalCardProps {
     onSubTasksChange?: () => void
 }
 
-const TYPE_STYLES: Record<GoalType, { bg: string; badge: string; icon: string }> = {
+const TYPE_CONFIG: Record<GoalType, {
+    cardBg: string
+    accentBorder: string
+    accentText: string
+    badgeBg: string
+    badgeText: string
+    icon: typeof Target
+}> = {
     CORE: {
-        bg: 'hover:border-blue-500/50',
-        badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30',
-        icon: '🎯',
+        cardBg: 'bg-[hsl(210,35%,14%)]',
+        accentBorder: 'border-l-[hsl(210,70%,55%)]',
+        accentText: 'text-[hsl(210,70%,65%)]',
+        badgeBg: 'bg-[hsl(210,60%,20%)]',
+        badgeText: 'text-[hsl(210,70%,75%)]',
+        icon: Target,
     },
     SATELLITE: {
-        bg: 'hover:border-purple-500/50',
-        badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30',
-        icon: '🛰️',
+        cardBg: 'bg-[hsl(270,30%,14%)]',
+        accentBorder: 'border-l-[hsl(270,60%,60%)]',
+        accentText: 'text-[hsl(270,60%,70%)]',
+        badgeBg: 'bg-[hsl(270,50%,20%)]',
+        badgeText: 'text-[hsl(270,60%,75%)]',
+        icon: Satellite,
     },
 }
 
-const LOAD_STYLES: Record<CognitiveLoad, { badge: string; label: string }> = {
-    LIGHT: { badge: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30', label: 'Light' },
-    MEDIUM: { badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30', label: 'Medium' },
-    HEAVY: { badge: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30', label: 'Heavy' },
+const LOAD_CONFIG: Record<CognitiveLoad, { dot: string; label: string }> = {
+    LIGHT: { dot: 'bg-verdigris', label: 'Light' },
+    MEDIUM: { dot: 'bg-ochre', label: 'Medium' },
+    HEAVY: { dot: 'bg-ochre', label: 'Heavy' },
 }
 
-const STATUS_STYLES: Record<GoalStatus, { opacity: string; label: string }> = {
+const STATUS_CONFIG: Record<GoalStatus, { opacity: string; label: string }> = {
     ACTIVE: { opacity: '', label: 'Active' },
-    PAUSED: { opacity: 'opacity-60', label: 'Paused' },
-    COMPLETED: { opacity: 'opacity-50', label: 'Completed' },
-    ARCHIVED: { opacity: 'opacity-40', label: 'Archived' },
+    PAUSED: { opacity: 'opacity-50', label: 'Paused' },
+    COMPLETED: { opacity: 'opacity-40', label: 'Completed' },
+    ARCHIVED: { opacity: 'opacity-30', label: 'Archived' },
 }
 
 export default function GoalCard({ goal, onComplete, onArchive, onReactivate, onEdit, showActions = true, onSubTasksChange }: GoalCardProps) {
-    const typeStyle = TYPE_STYLES[goal.type]
-    const loadStyle = LOAD_STYLES[goal.cognitiveLoad]
-    const statusStyle = STATUS_STYLES[goal.status]
+    const typeConfig = TYPE_CONFIG[goal.type]
+    const loadConfig = LOAD_CONFIG[goal.cognitiveLoad]
+    const statusConfig = STATUS_CONFIG[goal.status]
+    const TypeIcon = typeConfig.icon
     const [refreshKey, setRefreshKey] = useState(0)
-
-    // Calculate progress percentage
-    const progress = goal.targetValue
-        ? Math.min((goal.progressValue / goal.targetValue) * 100, 100)
-        : goal.progressValue
 
     const handleSubTasksChange = () => {
         setRefreshKey(prev => prev + 1)
         onSubTasksChange?.()
     }
 
+    const formatTime = (minutes: number) => {
+        const h = Math.floor(minutes / 60)
+        const m = minutes % 60
+        if (h === 0) return `${m}m`
+        if (m === 0) return `${h}h`
+        return `${h}h ${m}m`
+    }
+
     return (
         <div
-            className={`bg-card journal-card-sketch journal-paper-shadow paper-grain relative overflow-hidden p-5 
-                ${typeStyle.bg} ${statusStyle.opacity} hover:bg-card/95 transition-all duration-300 group`}
+            className={`
+                ${typeConfig.cardBg} border-l-2 ${typeConfig.accentBorder}
+                rounded-xl p-5 relative group
+                transition-all duration-200 ease-out
+                hover:shadow-lg hover:shadow-black/20 hover:-translate-y-0.5
+                ${statusConfig.opacity}
+            `}
         >
             {/* Header */}
-            <div className="flex justify-between items-start mb-3">
-                <div className="flex items-center gap-2">
-                    <span className="text-2xl">{typeStyle.icon}</span>
-                    <div>
-                        <h3 className="font-semibold text-foreground text-lg">{goal.name}</h3>
+            <div className="flex items-start justify-between gap-3 mb-3">
+                <div className="flex items-start gap-3 min-w-0">
+                    <div className={`mt-0.5 p-1.5 rounded-lg ${typeConfig.badgeBg}`}>
+                        <TypeIcon size={16} className={typeConfig.accentText} />
+                    </div>
+                    <div className="min-w-0">
+                        <h3 className="font-semibold text-foreground text-[15px] leading-snug truncate">{goal.name}</h3>
                         {goal.category && (
-                            <p className="text-muted-foreground text-sm">{goal.category}</p>
+                            <p className="text-muted-foreground text-xs mt-0.5">{goal.category}</p>
                         )}
                     </div>
                 </div>
 
-                {/* Session Count Badge */}
                 {goal.totalSessionsCompleted > 0 && (
-                    <div className="bg-background px-3 py-1 rounded-lg border border-border text-center">
-                        <p className="text-primary font-bold text-lg">{goal.totalSessionsCompleted}</p>
-                        <p className="text-muted-foreground text-xs">sessions</p>
+                    <div className="text-right shrink-0">
+                        <p className={`font-bold text-xl leading-none tabular-nums ${typeConfig.accentText}`}>
+                            {goal.totalSessionsCompleted}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wider">
+                            sessions
+                        </p>
                     </div>
                 )}
             </div>
 
-            {/* Description */}
             {goal.description && (
-                <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{goal.description}</p>
+                <p className="text-muted-foreground text-xs leading-relaxed mb-3 line-clamp-2">
+                    {goal.description}
+                </p>
             )}
 
             {/* Badges */}
-            <div className="flex flex-wrap gap-2 mb-4">
-                <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${typeStyle.badge}`}>
+            <div className="flex flex-wrap gap-1.5 mb-4">
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full ${typeConfig.badgeBg} ${typeConfig.badgeText}`}>
                     {goal.type}
                 </span>
-                <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${loadStyle.badge}`}>
-                    {loadStyle.label}
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-foreground/5 text-muted-foreground">
+                    <span className={`w-1.5 h-1.5 rounded-full ${loadConfig.dot}`} />
+                    {loadConfig.label}
                 </span>
                 {goal.status !== 'ACTIVE' && (
-                    <span className="px-2 py-0.5 text-xs font-medium rounded-full border bg-muted text-muted-foreground">
-                        {statusStyle.label}
+                    <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-foreground/5 text-muted-foreground">
+                        {statusConfig.label}
                     </span>
                 )}
                 {goal.deadline && (
-                    <span className="px-2 py-0.5 text-xs font-medium rounded-full border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30">
-                        📅 {new Date(goal.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-ochre/10 text-ochre">
+                        <Calendar size={9} />
+                        {new Date(goal.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                     </span>
                 )}
             </div>
 
-            {/* Time Invested */}
-            <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                <span className="flex items-center gap-1">
-                    <span>⏱️</span>
-                    {goal.totalMinutes ? `${Math.round(goal.totalMinutes / 60)}h ${goal.totalMinutes % 60}m` : '0h 0m'} invested
+            {/* Stats Row */}
+            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                    <Clock size={12} className="opacity-50" />
+                    {goal.totalMinutes ? formatTime(goal.totalMinutes) : '0m'} invested
                 </span>
-                {goal.totalSessionsCompleted > 0 && (
-                    <span className="flex items-center gap-1">
-                        <span>🎯</span>
-                        {goal.totalSessionsCompleted} sessions
-                    </span>
-                )}
                 {goal.preferredDays?.length > 0 && (
-                    <span className="flex items-center gap-1">
-                        <span>📅</span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <Calendar size={12} className="opacity-50" />
                         {goal.preferredDays.slice(0, 3).map(d => d.slice(0, 3)).join(', ')}
                         {goal.preferredDays.length > 3 && '...'}
                     </span>
                 )}
             </div>
 
-            {/* Subtasks Section - Always show if subGoals exists so user can add new ones */}
+            {/* Subtasks */}
             {goal.subGoals && (
-                <SubTasksSection
-                    key={refreshKey}
-                    goalId={goal.id}
-                    subGoals={goal.subGoals}
-                    onSubTasksChange={handleSubTasksChange}
-                />
+                <div className="mt-4 pt-3 border-t border-foreground/5">
+                    <SubTasksSection
+                        key={refreshKey}
+                        goalId={goal.id}
+                        subGoals={goal.subGoals}
+                        onSubTasksChange={handleSubTasksChange}
+                    />
+                </div>
             )}
 
-            {/* Action Buttons */}
+            {/* Actions */}
             {showActions && goal.status === 'ACTIVE' && (
-                <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity mt-4 pt-4 border-t border-dashed border-border/40">
+                <div className="flex gap-2 mt-4 pt-3 border-t border-foreground/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                     {onEdit && (
                         <button
                             onClick={() => onEdit(goal)}
-                            className="flex-1 py-2 px-3 rounded-lg bg-secondary hover:bg-secondary/80 
-                                text-foreground text-sm font-medium transition-all duration-200 sketchy btn-press"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
+                                bg-foreground/5 hover:bg-foreground/10 text-foreground/70 hover:text-foreground
+                                text-xs font-medium transition-all duration-150 active:scale-[0.97]"
                         >
-                            ✏️ Edit
+                            <Pencil size={12} />
+                            Edit
                         </button>
                     )}
                     {onComplete && (
                         <button
                             onClick={() => onComplete(goal.id)}
-                            className="flex-1 py-2 px-3 rounded-lg bg-green-500/20 hover:bg-green-500/30 
-                                text-green-600 dark:text-green-400 text-sm font-medium transition-all duration-200 sketchy btn-press"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
+                                bg-verdigris/10 hover:bg-verdigris/20 text-verdigris
+                                text-xs font-medium transition-all duration-150 active:scale-[0.97]"
                         >
-                            ✓ Complete
+                            <CheckCircle2 size={12} />
+                            Complete
                         </button>
                     )}
                     {onArchive && (
                         <button
                             onClick={() => onArchive(goal.id)}
-                            className="py-2 px-3 rounded-lg bg-muted hover:bg-muted/80 
-                                text-muted-foreground text-sm transition-all duration-200 sketchy btn-press"
+                            className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
+                                bg-foreground/5 hover:bg-foreground/10 text-muted-foreground
+                                text-xs font-medium transition-all duration-150 active:scale-[0.97]"
                         >
-                            📦
+                            <Archive size={12} />
                         </button>
                     )}
                     <GoalShare goal={goal} />
                 </div>
             )}
             {showActions && goal.status !== 'ACTIVE' && onReactivate && (
-                <div className="flex gap-2 mt-4 pt-4 border-t border-dashed border-border/40">
+                <div className="flex gap-2 mt-4 pt-3 border-t border-foreground/5">
                     <button
                         onClick={() => onReactivate(goal.id)}
-                        className="flex-1 py-2 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 
-                            text-amber-600 dark:text-amber-400 text-sm font-medium transition-all duration-200 sketchy btn-press"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
+                            bg-ochre/10 hover:bg-ochre/20 text-ochre
+                            text-xs font-medium transition-all duration-150 active:scale-[0.97]"
                     >
-                        🔄 Reactivate
+                        <RotateCcw size={12} />
+                        Reactivate
                     </button>
                 </div>
             )}

@@ -62,23 +62,23 @@ export default function DecisionForm({
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6">
-      <h3 className="text-lg font-bold text-gray-900 mb-2">Choose the Winner</h3>
-      <p className="text-sm text-gray-600 mb-6">
+    <div className="bg-card border border-border rounded-lg p-6">
+      <h3 className="text-lg font-bold text-foreground mb-2">Choose the Winner</h3>
+      <p className="text-sm text-muted-foreground mb-6">
         Based on readability, robustness, and simplicity, select the best implementation
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Winner Selection */}
         <div className="space-y-4">
-          <p className="text-sm font-medium text-gray-900">Who had the better solution?</p>
+          <p className="text-sm font-medium text-foreground">Who had the better solution?</p>
 
           {/* User 1 Option */}
           <label
             className={`flex items-start gap-4 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
               winner === 'user1'
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-gray-200 hover:border-gray-300'
+                ? 'border-primary bg-primary/10'
+                : 'border-border hover:border-border/60'
             } ${submitting ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <input
@@ -92,10 +92,10 @@ export default function DecisionForm({
             />
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <Trophy className={`w-5 h-5 ${winner === 'user1' ? 'text-blue-600' : 'text-gray-400'}`} />
-                <h4 className="font-semibold text-gray-900">{user1Name}</h4>
+                <Trophy className={`w-5 h-5 ${winner === 'user1' ? 'text-primary' : 'text-muted-foreground'}`} />
+                <h4 className="font-semibold text-foreground">{user1Name}</h4>
               </div>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 This solution was more readable, robust, and simple
               </p>
             </div>
@@ -105,8 +105,8 @@ export default function DecisionForm({
           <label
             className={`flex items-start gap-4 p-4 rounded-lg border-2 cursor-pointer transition-colors ${
               winner === 'user2'
-                ? 'border-purple-500 bg-purple-50'
-                : 'border-gray-200 hover:border-gray-300'
+                ? 'border-primary bg-primary/10'
+                : 'border-border hover:border-border/60'
             } ${submitting ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <input
@@ -120,10 +120,10 @@ export default function DecisionForm({
             />
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <Trophy className={`w-5 h-5 ${winner === 'user2' ? 'text-purple-600' : 'text-gray-400'}`} />
-                <h4 className="font-semibold text-gray-900">{user2Name}</h4>
+                <Trophy className={`w-5 h-5 ${winner === 'user2' ? 'text-primary' : 'text-muted-foreground'}`} />
+                <h4 className="font-semibold text-foreground">{user2Name}</h4>
               </div>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 This solution was more readable, robust, and simple
               </p>
             </div>
@@ -131,7 +131,7 @@ export default function DecisionForm({
         </div>
 
         {/* Hybrid Flag */}
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+        <div className="bg-ochre/10 border border-ochre/30 rounded-lg p-4">
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -141,8 +141,8 @@ export default function DecisionForm({
               className="w-5 h-5 mt-0.5 cursor-pointer"
             />
             <div>
-              <h5 className="font-semibold text-amber-900">Hybrid Solution</h5>
-              <p className="text-sm text-amber-800 mt-1">
+              <h5 className="font-semibold text-ochre">Hybrid Solution</h5>
+              <p className="text-sm text-ochre mt-1">
                 Check this if you merged the best parts of both solutions into the final implementation
               </p>
             </div>
@@ -151,10 +151,10 @@ export default function DecisionForm({
 
         {/* Decision Notes */}
         <div>
-          <label htmlFor="notes" className="block text-sm font-medium text-gray-900 mb-2">
+          <label htmlFor="notes" className="block text-sm font-medium text-foreground mb-2">
             Decision Notes (Optional)
           </label>
-          <p className="text-xs text-gray-600 mb-3">
+          <p className="text-xs text-muted-foreground mb-3">
             Explain your decision - what made the winner stand out?
           </p>
           <textarea
@@ -163,7 +163,7 @@ export default function DecisionForm({
             onChange={(e) => setNotes(e.target.value)}
             disabled={submitting}
             placeholder="E.g., 'Better error handling and more concise code' or 'The hybrid approach combined readability from Solution 1 with robustness from Solution 2'"
-            className="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-600 resize-none"
+            className="w-full h-32 px-4 py-3 border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
           />
         </div>
 
@@ -180,11 +180,11 @@ export default function DecisionForm({
         )}
 
         {/* Submit Button */}
-        <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
+        <div className="flex gap-3 justify-end pt-4 border-t border-border">
           <button
             type="submit"
             disabled={submitting || !winner}
-            className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white rounded-lg font-semibold transition-colors"
+            className="flex items-center gap-2 px-6 py-3 bg-verdigris hover:bg-verdigris/80 disabled:bg-muted text-verdigris-foreground rounded-lg font-semibold transition-colors"
           >
             {submitting ? (
               <>

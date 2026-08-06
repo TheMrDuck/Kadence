@@ -24,12 +24,16 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
 
     const shortcuts: KeyboardShortcut[] = useMemo(() => {
         const base: KeyboardShortcut[] = [
+            { key: 'k', description: 'Search / Command palette', action: () => { window.dispatchEvent(new CustomEvent('openCommandPalette')) }, ctrl: true },
             { key: '?', description: 'Show keyboard shortcuts', action: () => setShowHelp(prev => !prev), shift: true },
             { key: 'g', description: 'Go to Goals', action: () => router.push('/goals'), alt: true },
             { key: 'w', description: 'Go to Week', action: () => router.push('/week'), alt: true },
             { key: 'h', description: 'Go to Home', action: () => router.push('/'), alt: true },
             { key: 's', description: 'Go to Stats', action: () => router.push('/stats'), alt: true },
             { key: 'f', description: 'Go to Focus', action: () => router.push('/focus'), alt: true },
+            { key: '1', description: 'Select mood (1-5)', action: () => {} },
+            { key: 'n', description: 'New task', action: () => { const el = document.querySelector<HTMLInputElement>('input[aria-label="New task title"]'); el?.focus() } },
+            { key: 'h', description: 'New habit', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) } },
             { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
         ]
         if (onComplete) {
@@ -126,13 +130,16 @@ export function KeyboardShortcutsHelp({
                                 {shortcut.description}
                             </span>
                             <kbd className="px-3 py-1.5 bg-secondary rounded-lg text-sm font-mono text-foreground border border-border shadow-sm">
+                                {shortcut.ctrl && (
+                                    <span className="text-muted-foreground mr-1">Ctrl</span>
+                                )}
                                 {shortcut.alt && (
                                     <span className="text-muted-foreground mr-1">Alt</span>
                                 )}
                                 {shortcut.shift && (
                                     <span className="text-muted-foreground mr-1">Shift</span>
                                 )}
-                                {shortcut.key === '?' ? '?' : shortcut.key.toUpperCase()}
+                                {shortcut.key === '?' ? '?' : shortcut.key === '1' ? '1-5' : shortcut.key.toUpperCase()}
                             </kbd>
                         </div>
                     ))}
@@ -140,7 +147,7 @@ export function KeyboardShortcutsHelp({
 
                 <div className="mt-6 pt-4 border-t border-border">
                     <p className="text-muted-foreground text-sm text-center">
-                        Press <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">Alt</kbd> + key to navigate from anywhere
+                        <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">Ctrl</kbd> + <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">K</kbd> to search
                     </p>
                 </div>
             </div>

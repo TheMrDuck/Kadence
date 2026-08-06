@@ -5,10 +5,10 @@ import { ArrowLeft, Sparkles, Bug, RefreshCw, Trash2 } from 'lucide-react'
 import { changelog, CURRENT_VERSION } from '@/lib/versions'
 
 const typeConfig = {
-    added: { icon: Sparkles, color: 'text-emerald-500', bg: 'bg-emerald-500/10', label: 'New' },
-    fixed: { icon: Bug, color: 'text-amber-500', bg: 'bg-amber-500/10', label: 'Fixed' },
-    changed: { icon: RefreshCw, color: 'text-blue-500', bg: 'bg-blue-500/10', label: 'Changed' },
-    removed: { icon: Trash2, color: 'text-red-500', bg: 'bg-red-500/10', label: 'Removed' },
+    added: { icon: Sparkles, color: 'text-verdigris', bg: 'bg-verdigris/10', label: 'New' },
+    fixed: { icon: Bug, color: 'text-ochre', bg: 'bg-ochre/10', label: 'Fixed' },
+    changed: { icon: RefreshCw, color: 'text-primary', bg: 'bg-primary/10', label: 'Changed' },
+    removed: { icon: Trash2, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Removed' },
 }
 
 export default function ChangelogPage() {

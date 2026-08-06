@@ -181,7 +181,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                         <p className="text-muted-foreground text-sm">Completion</p>
                                     </div>
                                     <div className="bg-secondary/30 rounded-xl p-4 text-center">
-                                        <p className="text-3xl font-bold text-emerald-500">{stats.completedBlocks}</p>
+                                        <p className="text-3xl font-bold text-verdigris">{stats.completedBlocks}</p>
                                         <p className="text-muted-foreground text-sm">Blocks Done</p>
                                     </div>
                                     <div className="bg-secondary/30 rounded-xl p-4 text-center">
@@ -191,7 +191,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                         <p className="text-muted-foreground text-sm">Time Invested</p>
                                     </div>
                                     <div className="bg-secondary/30 rounded-xl p-4 text-center">
-                                        <p className="text-3xl font-bold text-amber-500">
+                                        <p className="text-3xl font-bold text-ochre">
                                             {stats.totalBlocks - stats.completedBlocks}
                                         </p>
                                         <p className="text-muted-foreground text-sm">Blocks Missed</p>
@@ -232,7 +232,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                         <div className="space-y-1">
                                             {stats.missedBlocks.map((block, idx) => (
                                                 <div key={idx} className="text-sm text-muted-foreground flex gap-2">
-                                                    <span className="text-amber-500">○</span>
+                                                    <span className="text-ochre">○</span>
                                                     <span>{block.goalName}</span>
                                                     <span className="text-xs">({block.dayOfWeek}, {block.plannedMinutes}m)</span>
                                                 </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Trash2, CheckCircle2, Circle } from 'lucide-react'
 import { toast } from 'sonner'
+import EmptyState from '../EmptyState'
 
 export interface SubGoal {
     id: string
@@ -27,6 +28,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
     const [newSubTaskDesc, setNewSubTaskDesc] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [completingId, setCompletingId] = useState<string | null>(null)
+    const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
     const completedCount = subGoals.filter(sg => sg.isCompleted).length
 
@@ -95,8 +97,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
 
     // Delete subtask
     const handleDeleteSubTask = async (subTaskId: string) => {
-        if (!confirm('Are you sure you want to delete this subtask?')) return
-
+        setPendingDeleteId(null)
         try {
             const response = await fetch(`/api/subgoals?id=${subTaskId}`, {
                 method: 'DELETE',
@@ -185,21 +186,40 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                         )}
                                     </div>
 
-                                    {/* Delete Button */}
-                                    <button
-                                        onClick={() => handleDeleteSubTask(subTask.id)}
-                                        className="opacity-0 group-hover/item:opacity-100 transition-opacity p-1 text-destructive hover:bg-destructive/10 rounded transition-colors"
-                                        title="Delete subtask"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
+                                    {/* Delete Button — inline confirmation */}
+                                    {pendingDeleteId === subTask.id ? (
+                                        <span className="flex items-center gap-1">
+                                            <button
+                                                onClick={() => handleDeleteSubTask(subTask.id)}
+                                                className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
+                                            >
+                                                Yes
+                                            </button>
+                                            <button
+                                                onClick={() => setPendingDeleteId(null)}
+                                                className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                                            >
+                                                No
+                                            </button>
+                                        </span>
+                                    ) : (
+                                        <button
+                                            onClick={() => setPendingDeleteId(subTask.id)}
+                                            className="opacity-0 group-hover/item:opacity-100 transition-opacity p-1 text-destructive hover:bg-destructive/10 rounded transition-colors"
+                                            title="Delete subtask"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    )}
                                 </div>
                             ))}
                         </div>
                     ) : (
-                        <p className="text-sm text-muted-foreground text-center py-2">
-                            No subtasks yet. Add one to get started!
-                        </p>
+                        <EmptyState
+                            icon={<Circle size={20} />}
+                            title="No subtasks yet"
+                            description="Break your goal into smaller steps to track progress."
+                        />
                     )}
 
                     {/* Add Subtask Form */}
@@ -208,6 +228,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                             <input
                                 type="text"
                                 placeholder="Subtask name..."
+                                aria-label="Subtask name"
                                 value={newSubTaskName}
                                 onChange={e => setNewSubTaskName(e.target.value)}
                                 className="w-full journal-input text-sm"
@@ -215,6 +236,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                             />
                             <textarea
                                 placeholder="Description (optional)..."
+                                aria-label="Subtask description"
                                 value={newSubTaskDesc}
                                 onChange={e => setNewSubTaskDesc(e.target.value)}
                                 className="w-full journal-input text-sm resize-none h-16"

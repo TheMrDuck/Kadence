@@ -16,10 +16,10 @@ interface InsightCardProps {
 
 function InsightCard({ insight }: InsightCardProps) {
     const borderColors: Record<string, string> = {
-        pattern: 'border-blue-500/30',
-        warning: 'border-amber-500/30',
-        achievement: 'border-emerald-500/30',
-        trend: 'border-purple-500/30',
+        pattern: 'border-primary/30',
+        warning: 'border-ochre/30',
+        achievement: 'border-verdigris/30',
+        trend: 'border-muted-foreground/30',
     }
 
     const bgColors: Record<string, string> = {
@@ -60,11 +60,11 @@ interface PredictionCardProps {
 
 function PredictionCard({ prediction, onAction }: PredictionCardProps) {
     const colors: Record<string, { bg: string; text: string; border: string }> = {
-        success: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/30' },
-        failure: { bg: 'bg-red-500/10', text: 'text-red-400', border: 'border-red-500/30' },
-        'streak-loss': { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/30' },
-        burnout: { bg: 'bg-orange-500/10', text: 'text-orange-400', border: 'border-orange-500/30' },
-        completion: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/30' },
+        success: { bg: 'bg-verdigris/10', text: 'text-verdigris', border: 'border-verdigris/30' },
+        failure: { bg: 'bg-destructive/10', text: 'text-destructive', border: 'border-destructive/30' },
+        'streak-loss': { bg: 'bg-ochre/10', text: 'text-ochre', border: 'border-ochre/30' },
+        burnout: { bg: 'bg-ochre/10', text: 'text-ochre', border: 'border-ochre/30' },
+        completion: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
     }
 
     const icons: Record<string, string> = {
@@ -148,15 +148,15 @@ interface HealthScoreCardProps {
 
 function HealthScoreCard({ score }: HealthScoreCardProps) {
     const getScoreColor = (s: number) => {
-        if (s >= 80) return 'text-emerald-400'
-        if (s >= 50) return 'text-amber-400'
-        return 'text-red-400'
+        if (s >= 80) return 'text-verdigris'
+        if (s >= 50) return 'text-ochre'
+        return 'text-destructive'
     }
 
     const getScoreBg = (s: number) => {
-        if (s >= 80) return 'bg-emerald-500'
-        if (s >= 50) return 'bg-amber-500'
-        return 'bg-red-500'
+        if (s >= 80) return 'bg-verdigris'
+        if (s >= 50) return 'bg-ochre'
+        return 'bg-destructive'
     }
 
     return (
@@ -180,7 +180,7 @@ function HealthScoreCard({ score }: HealthScoreCardProps) {
                 {score.factors.slice(0, 3).map((factor, i) => (
                     <div key={i} className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">{factor.name}</span>
-                        <span className={factor.impact > 0 ? 'text-emerald-400' : 'text-red-400'}>
+                        <span className={factor.impact > 0 ? 'text-verdigris' : 'text-destructive'}>
                             {factor.impact > 0 ? '+' : ''}{factor.impact}
                         </span>
                     </div>

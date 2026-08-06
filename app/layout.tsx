@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans, JetBrains_Mono } from 'next/font/google'
+import { Cormorant_Garamond, Lora, Plus_Jakarta_Sans, Fira_Code } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
-import ThemeToggle from '@/components/ThemeToggle'
-import NavigationBar from '@/components/NavigationBar'
-import BottomNav from '@/components/BottomNav'
+import SideNav from '@/components/SideNav'
+import BottomDock from '@/components/BottomDock'
 import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
 import OnboardingFlow from '@/components/OnboardingFlow'
 import PageTransition from '@/components/PageTransition'
@@ -13,19 +12,43 @@ import { Toaster } from 'sonner'
 import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
 import { OfflineIndicator } from '@/hooks/useOfflineQueue'
 import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
+import CommandPalette from '@/components/CommandPalette'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 
-const dmSans = DM_Sans({
+/* ── V2 Font Stack — Field Notes Visual Language ── */
+const cormorant = Cormorant_Garamond({
     subsets: ['latin'],
-    variable: '--font-sans',
+    weight: ['300', '400', '500', '600'],
+    style: ['normal', 'italic'],
+    variable: '--font-display',
     display: 'swap',
+    preload: true,
 })
 
-const jetbrainsMono = JetBrains_Mono({
+const lora = Lora({
     subsets: ['latin'],
+    weight: ['400', '500', '600'],
+    style: ['normal', 'italic'],
+    variable: '--font-body',
+    display: 'swap',
+    preload: false,
+})
+
+const plusJakarta = Plus_Jakarta_Sans({
+    subsets: ['latin'],
+    weight: ['300', '400', '500', '600', '700'],
+    variable: '--font-sans',
+    display: 'swap',
+    preload: true,
+})
+
+const firaCode = Fira_Code({
+    subsets: ['latin'],
+    weight: ['400', '500'],
     variable: '--font-mono',
     display: 'swap',
+    preload: false,
 })
 
 export const viewport: Viewport = {
@@ -33,12 +56,15 @@ export const viewport: Viewport = {
     initialScale: 1,
     maximumScale: 5,
     userScalable: true,
-    themeColor: '#b5551f',
+    themeColor: [
+        { media: '(prefers-color-scheme: light)', color: '#f0ece3' },
+        { media: '(prefers-color-scheme: dark)',  color: '#151210' },
+    ],
 }
 
 export const metadata: Metadata = {
-    title: 'Kadence — Personal Productivity OS',
-    description: 'Your personal rhythm for productivity, focus, and growth.',
+    title: 'Kadence — The Living Journal',
+    description: 'A personal journal that evolves with you. Plan, focus, and grow — one page at a time.',
     manifest: '/manifest.json',
     icons: {
         icon: '/icon-192.png',
@@ -49,6 +75,11 @@ export const metadata: Metadata = {
         statusBarStyle: 'default',
         title: 'Kadence',
     },
+    openGraph: {
+        title: 'Kadence — The Living Journal',
+        description: 'A personal journal that evolves with you.',
+        type: 'website',
+    },
 }
 
 export default function RootLayout({
@@ -58,68 +89,25 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-background text-foreground transition-colors duration-300`}>
+            <body
+                className={`${cormorant.variable} ${lora.variable} ${plusJakarta.variable} ${firaCode.variable} min-h-screen bg-background text-foreground`}
+                style={{ fontFamily: 'var(--font-sans)' }}
+            >
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                    {/* Accessibility */}
                     <SkipLink />
                     <AccessibilityAnnouncer />
                     <OfflineIndicator />
-                    <div className="flex flex-col min-h-dvh">
 
-                        {/* ── Mobile Header — 52px compact ── */}
-                        <header className="header-mobile md:hidden" role="banner">
-                            <a
-                                className="header-mobile-logo font-serif"
-                                href="/"
-                                aria-label="Kadence Home"
-                            >
-                                <svg
-                                    className="w-5 h-5 text-primary flex-shrink-0"
-                                    viewBox="0 0 32 32"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M 16,8 Q 11,7 6,9 L 6,24 Q 11,22 16,24" />
-                                    <path d="M 16,8 Q 21,7 26,9 L 26,24 Q 21,22 16,24" />
-                                    <path d="M 16,8 L 16,24" strokeWidth="3" />
-                                    <path d="M 16,24 L 16,28 L 19,26 Z" fill="currentColor" />
-                                </svg>
-                                <span>Kadence</span>
-                            </a>
+                    {/* ── Desktop Sidebar Spine ── */}
+                    <SideNav />
 
-                            <div className="header-mobile-actions">
-                                <ThemeToggle />
-                            </div>
-                        </header>
-
-                        {/* ── Desktop Header ── */}
-                        <header className="hidden md:flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" role="banner">
-                            <div className="container flex h-14 items-center justify-between">
-                                <div className="flex items-center gap-4 md:gap-6">
-                                    <a className="font-serif text-lg flex items-center space-x-2" href="/" aria-label="Kadence Home">
-                                        <svg className="w-6 h-6 text-primary flex-shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                            <path d="M 16,8 Q 11,7 6,9 L 6,24 Q 11,22 16,24" />
-                                            <path d="M 16,8 Q 21,7 26,9 L 26,24 Q 21,22 16,24" />
-                                            <path d="M 16,8 L 16,24" strokeWidth="3" />
-                                            <path d="M 16,24 L 16,28 L 19,26 Z" fill="currentColor" />
-                                        </svg>
-                                        <span>Kadence</span>
-                                    </a>
-                                    <NavigationBar />
-                                </div>
-                                <div className="flex items-center gap-4">
-                                    <ThemeToggle />
-                                </div>
-                            </div>
-                        </header>
-
+                    {/* ── Main layout container ── */}
+                    <div className="main-content">
                         <KeyboardShortcutsProvider>
                             <main
                                 id="main-content"
-                                className="flex-1 page-mobile md:container md:py-6 md:px-4"
+                                className="page-inner"
                                 role="main"
                                 tabIndex={-1}
                             >
@@ -128,20 +116,36 @@ export default function RootLayout({
                                 </PageTransition>
                             </main>
                         </KeyboardShortcutsProvider>
-
-                        <BottomNav />
                     </div>
 
-                    {/* Global overlays — outside flex column so they layer above everything */}
+                    {/* ── Mobile Floating Dock ── */}
+                    <BottomDock />
+
+                    {/* Global overlays */}
                     <QuickAddFloatingBar />
+                    <CommandPalette />
                     <FocusTimerWrapper />
                     <OnboardingFlow />
                     <ThemeInitializer />
                     <ServiceWorkerRegistration />
-                    <Toaster position="top-center" />
+                    <Toaster
+                        position="top-center"
+                        richColors={false}
+                        closeButton
+                        toastOptions={{
+                            duration: 4000,
+                            style: {
+                                padding: '12px 16px',
+                            },
+                        }}
+                    />
 
-                    {/* SVG Filter Definitions (used by sketch effects) */}
-                    <svg className="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0 }}>
+                    {/* SVG Filter Definitions (sketch/wiggle effects) */}
+                    <svg
+                        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
+                        aria-hidden="true"
+                        style={{ position: 'absolute', width: 0, height: 0 }}
+                    >
                         <defs>
                             <filter id="sketch-filter" x="-10%" y="-10%" width="120%" height="120%">
                                 <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" result="noise" />

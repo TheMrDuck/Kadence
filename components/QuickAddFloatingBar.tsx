@@ -47,6 +47,17 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
         return () => document.removeEventListener('keydown', handleKeyDown)
     }, [])
 
+    // Listen for openQuickAdd event from SideNav
+    useEffect(() => {
+        const handleOpenQuickAdd = () => {
+            setIsOpen(true)
+            setShowGoalForm(false)
+            setShowTodoForm(false)
+        }
+        window.addEventListener('openQuickAdd', handleOpenQuickAdd)
+        return () => window.removeEventListener('openQuickAdd', handleOpenQuickAdd)
+    }, [])
+
     const closeAll = () => {
         setIsOpen(false)
         setShowGoalForm(false)
@@ -109,11 +120,11 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
     }
 
     const goalTypes = [
-        { value: 'HABIT',    label: 'Habit',    icon: Home,          color: 'bg-emerald-500' },
-        { value: 'COURSE',   label: goal,       icon: BookOpen,      color: 'bg-blue-500' },
-        { value: 'EXAM',     label: exam,       icon: GraduationCap, color: 'bg-red-500' },
+        { value: 'HABIT',    label: 'Habit',    icon: Home,          color: 'bg-verdigris' },
+        { value: 'COURSE',   label: goal,       icon: BookOpen,      color: 'bg-primary' },
+        { value: 'EXAM',     label: exam,       icon: GraduationCap, color: 'bg-destructive' },
         { value: 'LANGUAGE', label: 'Language', icon: Languages,     color: 'bg-purple-500' },
-        { value: 'PROJECT',  label: 'Project',  icon: Briefcase,     color: 'bg-amber-500' },
+        { value: 'PROJECT',  label: 'Project',  icon: Briefcase,     color: 'bg-ochre' },
     ]
 
     // Speed dial items (displayed from bottom to top above FAB)
@@ -122,7 +133,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             id: 'todo',
             label: 'Add Task',
             icon: CheckSquare,
-            color: 'text-blue-500',
+            color: 'text-primary',
             action: () => { hapticSelection(); setShowGoalForm(false); setShowTodoForm(v => !v) },
             delay: '0ms',
         },
@@ -138,7 +149,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             id: 'timer',
             label: 'Start Focus',
             icon: Timer,
-            color: 'text-orange-500',
+            color: 'text-ochre',
             action: () => { hapticMedium(); handleStartTimer() },
             delay: '80ms',
         },

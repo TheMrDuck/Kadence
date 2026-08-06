@@ -73,20 +73,20 @@ export default function SubmissionForm({
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6">
-      <h3 className="text-lg font-bold text-gray-900 mb-4">Submit Your Solution</h3>
+    <div className="bg-card border border-border rounded-lg p-6">
+      <h3 className="text-lg font-bold text-foreground mb-4">Submit Your Solution</h3>
 
-      <p className="text-sm text-gray-600 mb-6">
+      <p className="text-sm text-muted-foreground mb-6">
         Task: <span className="font-semibold">{taskTitle}</span>
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Artifacts Input */}
         <div>
-          <label htmlFor="artifacts" className="block text-sm font-medium text-gray-900 mb-2">
+          <label htmlFor="artifacts" className="block text-sm font-medium text-foreground mb-2">
             Implementation / Artifacts *
           </label>
-          <p className="text-xs text-gray-600 mb-3">
+          <p className="text-xs text-muted-foreground mb-3">
             Paste your code, GitHub link, or describe your implementation
           </p>
           <textarea
@@ -95,19 +95,19 @@ export default function SubmissionForm({
             onChange={(e) => setArtifacts(e.target.value)}
             disabled={submitting}
             placeholder="https://github.com/user/repo or paste code here..."
-            className="w-full h-40 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-600 font-mono text-sm"
+            className="w-full h-40 px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground font-mono text-sm"
           />
-          <div className="text-xs text-gray-600 mt-2">
+          <div className="text-xs text-muted-foreground mt-2">
             Tip: If it&apos;s code, you can paste it directly or link to a GitHub repo
           </div>
         </div>
 
         {/* Notes Input */}
         <div>
-          <label htmlFor="notes" className="block text-sm font-medium text-gray-900 mb-2">
+          <label htmlFor="notes" className="block text-sm font-medium text-foreground mb-2">
             Notes & Explanation
           </label>
-          <p className="text-xs text-gray-600 mb-3">
+          <p className="text-xs text-muted-foreground mb-3">
             Explain your approach, design decisions, or trade-offs
           </p>
           <textarea
@@ -116,17 +116,17 @@ export default function SubmissionForm({
             onChange={(e) => setNotes(e.target.value)}
             disabled={submitting}
             placeholder="Describe your implementation approach, any challenges you faced, and key decisions you made..."
-            className="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-600 resize-none"
+            className="w-full h-32 px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
           />
         </div>
 
         {/* Info Box */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex gap-3 text-sm text-blue-900">
+          <div className="flex gap-3 text-sm text-foreground">
             <div className="mt-0.5">ℹ️</div>
             <div>
               <p className="font-medium mb-1">Submission Tips:</p>
-              <ul className="space-y-1 text-blue-800 list-disc list-inside">
+              <ul className="space-y-1 text-muted-foreground list-disc list-inside">
                 <li>Keep your code clean and readable</li>
                 <li>Include error handling and edge cases</li>
                 <li>Explain your design choices in notes</li>
@@ -141,7 +141,7 @@ export default function SubmissionForm({
           <button
             type="submit"
             disabled={submitting || !artifacts.trim()}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-lg font-semibold transition-colors"
+            className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/80 disabled:bg-muted text-primary-foreground rounded-lg font-semibold transition-colors"
           >
             {submitting ? (
               <>

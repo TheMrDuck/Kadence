@@ -33,6 +33,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     const [editDate, setEditDate] = useState('')
     const [editTime, setEditTime] = useState('')
     const [editType, setEditType] = useState<'mid' | 'final'>('mid')
+    const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
     const { exam, exams: examsLabel } = useRoleLabels()
 
@@ -80,7 +81,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     }
 
     const handleDeleteDeadline = async (deadlineId: string) => {
-        if (!confirm(`Delete this ${exam.toLowerCase()}?`)) return
+        setPendingDeleteId(null)
         try {
             const response = await fetch(`/api/exams?deadlineId=${deadlineId}`, { method: 'DELETE' })
             const data = await response.json()
@@ -213,7 +214,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                     <div className="flex items-start gap-2">
                                         <button onClick={() => handleToggleComplete(deadline.id, deadline.isCompleted)} className="flex-shrink-0 mt-0.5 touch-target-sm" aria-label={`Mark ${deadline.name} as ${deadline.isCompleted ? 'incomplete' : 'complete'}`}>
                                             {deadline.isCompleted
-                                                ? <Check size={14} className="text-emerald-500" />
+                                                ? <Check size={14} className="text-verdigris" />
                                                 : <Circle size={14} className="text-muted-foreground/30 hover:text-primary transition-colors" />
                                             }
                                         </button>
@@ -221,7 +222,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                             <span className={`text-xs break-words whitespace-pre-wrap ${deadline.isCompleted ? 'line-through text-muted-foreground/50' : 'text-foreground/80'}`}>
                                                 {deadline.name}
                                             </span>
-                                            <span className={`text-[10px] tabular-mono flex-shrink-0 ${deadline.deadlineType === 'final' ? 'text-red-500/70' : 'text-amber-500/70'}`}>
+                                            <span className={`text-[10px] tabular-mono flex-shrink-0 ${deadline.deadlineType === 'final' ? 'text-destructive/70' : 'text-ochre/70'}`}>
                                                 {deadline.deadlineType === 'final' ? 'final' : 'mid'}
                                             </span>
                                         </div>
@@ -233,13 +234,20 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                         )}
                                     </p>
                                 </div>
-                                <div className="flex gap-1 flex-shrink-0">
+                                <div className="flex gap-1 flex-shrink-0 items-center">
                                     <button onClick={() => startEditDeadline(deadline)} className="text-muted-foreground/20 hover:text-foreground transition-colors touch-target-sm" aria-label={`Edit ${deadline.name}`}>
                                         <Pencil size={14} />
                                     </button>
-                                    <button onClick={() => handleDeleteDeadline(deadline.id)} className="text-muted-foreground/20 hover:text-red-500 transition-colors touch-target-sm" aria-label={`Delete ${deadline.name}`}>
-                                        <Trash2 size={14} />
-                                    </button>
+                                    {pendingDeleteId === deadline.id ? (
+                                        <span className="flex items-center gap-1">
+                                            <button onClick={() => handleDeleteDeadline(deadline.id)} className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
+                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
+                                        </span>
+                                    ) : (
+                                        <button onClick={() => setPendingDeleteId(deadline.id)} className="text-muted-foreground/20 hover:text-destructive transition-colors touch-target-sm" aria-label={`Delete ${deadline.name}`}>
+                                            <Trash2 size={14} />
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -251,7 +259,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                     <div className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-2xl animate-scale-up">
                         <div className="flex justify-between items-center mb-4">
-                            <h3 className="font-serif text-base text-foreground">Edit {exam}</h3>
+                            <h3 className="font-display text-base text-foreground">Edit {exam}</h3>
                             <button onClick={() => setEditingDeadline(null)} className="text-muted-foreground hover:text-foreground touch-target-sm" aria-label={`Close edit ${exam.toLowerCase()}`}><X size={16} /></button>
                         </div>
                         <form onSubmit={handleEditDeadline} className="space-y-3">

@@ -128,9 +128,9 @@ export default function PlanningWizard({ onGenerate, onCancel, isGenerating }: P
 
                     {/* MVW Warning */}
                     {timeAvailable === 'light' && energy === 'exhausted' && (
-                        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-center">
-                            <span className="text-amber-500 text-2xl block mb-2">🛡️</span>
-                            <p className="text-amber-400 font-medium">Minimum Viable Week Mode</p>
+                        <div className="bg-ochre/10 border border-ochre/30 rounded-xl p-4 text-center">
+                            <span className="text-ochre text-2xl block mb-2">🛡️</span>
+                            <p className="text-ochre font-medium">Minimum Viable Week Mode</p>
                             <p className="text-sm text-muted-foreground mt-1">
                                 We will focus only on your Core goals. Take care of yourself.
                             </p>

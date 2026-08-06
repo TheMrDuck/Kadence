@@ -92,7 +92,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
     return (
         <div className="text-center py-8 px-4">
             <div className="text-4xl mb-3">⚠️</div>
-            <p className="text-red-400 mb-4">{message}</p>
+            <p className="text-destructive mb-4">{message}</p>
             {onRetry && (
                 <button
                     onClick={onRetry}
