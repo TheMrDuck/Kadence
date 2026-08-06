@@ -32,8 +32,8 @@ export function useKeyboardShortcuts(shortcuts: KeyboardShortcuts) {
             return
         }
 
-        // Todo shortcuts
-        if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Todo shortcuts (Alt+N)
+        if (e.key === 'n' && e.altKey && !e.ctrlKey && !e.metaKey) {
             if (shortcuts.onAddTodo) {
                 e.preventDefault()
                 shortcuts.onAddTodo()
@@ -41,8 +41,8 @@ export function useKeyboardShortcuts(shortcuts: KeyboardShortcuts) {
             return
         }
 
-        // Habit shortcuts
-        if (e.key === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Habit shortcuts (Alt+H)
+        if (e.key === 'h' && e.altKey && !e.ctrlKey && !e.metaKey) {
             if (shortcuts.onAddHabit) {
                 e.preventDefault()
                 shortcuts.onAddHabit()

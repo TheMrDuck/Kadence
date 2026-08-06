@@ -32,8 +32,8 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             { key: 's', description: 'Go to Stats', action: () => router.push('/stats'), alt: true },
             { key: 'f', description: 'Go to Focus', action: () => router.push('/focus'), alt: true },
             { key: '1', description: 'Select mood (1-5)', action: () => {} },
-            { key: 'n', description: 'New task', action: () => { const el = document.querySelector<HTMLInputElement>('input[aria-label="New task title"]'); el?.focus() } },
-            { key: 'h', description: 'New habit', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) } },
+            { key: 'n', description: 'New task', action: () => { const el = document.querySelector<HTMLInputElement>('input[aria-label="New task title"]'); el?.focus() }, alt: true },
+            { key: 'h', description: 'New habit', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) }, alt: true },
             { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
         ]
         if (onComplete) {
