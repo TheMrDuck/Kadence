@@ -168,7 +168,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
 
             {/* Actions */}
             {showActions && goal.status === 'ACTIVE' && (
-                <div className="flex gap-2 mt-4 pt-3 border-t border-foreground/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-foreground/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                     {onEdit && (
                         <button
                             onClick={() => onEdit(goal)}

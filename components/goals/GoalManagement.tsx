@@ -215,7 +215,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                                     Supporting your main journey
                                 </span>
                             </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {satelliteGoals.map(goal => (
                                     <GoalCard
                                         key={goal.id}
