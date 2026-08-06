@@ -124,7 +124,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
                         <span className="text-xs" aria-hidden="true">⋮⋮</span>
                     </button>
                     <div className="flex-1 min-w-0">
-                        <p className={`font-medium text-xs leading-tight ${block.isCompleted ? 'line-through' : ''}`}>
+                        <p className={`font-medium text-xs leading-tight line-clamp-2 ${block.isCompleted ? 'line-through' : ''}`} title={block.goal?.name || 'Task'}>
                             {block.goal?.name || 'Task'}
                         </p>
                         <div className="flex items-center gap-1 mt-0.5">
@@ -713,7 +713,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 <div key={goal.id} className="flex items-center gap-3">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
-                                            <p className="text-sm font-medium text-foreground truncate">{goal.name}</p>
+                                            <p className="text-sm font-medium text-foreground line-clamp-1" title={goal.name}>{goal.name}</p>
                                             {isBehind && (
                                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-ochre/20 text-ochre font-medium">
                                                     Behind
