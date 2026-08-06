@@ -8,9 +8,17 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.7.3'
+export const CURRENT_VERSION = '1.7.4'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.7.4',
+        date: '2026-08-06',
+        title: 'Break Timer Persistence Fix',
+        changes: [
+            { type: 'fixed', description: 'Break timer no longer gets stuck when it finishes while user is on another page — auto-clears stale break state on return' },
+        ],
+    },
     {
         version: '1.7.3',
         date: '2026-08-06',

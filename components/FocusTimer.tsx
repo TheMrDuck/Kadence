@@ -74,7 +74,26 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     })
     const [isBreak, setIsBreak] = useState(() => {
         if (typeof window === 'undefined') return false
-        return localStorage.getItem('focusTimerIsBreak') === 'true'
+        const storedIsBreak = localStorage.getItem('focusTimerIsBreak') === 'true'
+        if (!storedIsBreak) return false
+        // If break was active but has already elapsed, auto-clear it
+        const storedStart = localStorage.getItem('focusTimerStartTime')
+        const storedDuration = localStorage.getItem('focusTimerDuration')
+        if (storedStart && storedDuration) {
+            const elapsed = Math.floor((Date.now() - parseInt(storedStart)) / 1000)
+            const total = parseInt(storedDuration) * 60
+            if (elapsed >= total) {
+                // Break finished while on another page — clean up
+                localStorage.removeItem('focusTimerIsBreak')
+                localStorage.removeItem('focusTimerStartTime')
+                localStorage.removeItem('focusTimerDuration')
+                localStorage.removeItem('focusTimerGoalId')
+                localStorage.removeItem('focusTimerGoalName')
+                localStorage.removeItem('focusTimerBlockId')
+                return false
+            }
+        }
+        return true
     })
     const timerRef = useRef<NodeJS.Timeout | null>(null)
 
