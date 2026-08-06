@@ -104,78 +104,59 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             onMouseEnter={() => {}}
             onMouseLeave={() => {}}
             onKeyDown={handleKeyDown}
-            className={`relative p-2 rounded-lg text-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
                 ${isDragging ? 'opacity-50 scale-105 shadow-lg ring-2 ring-primary z-50' : ''}
                 ${block.isCompleted
-                    ? 'bg-verdigris/20 text-verdigris opacity-80'
+                    ? 'bg-verdigris/15 text-verdigris border border-verdigris/20'
                     : block.blockType === 'PRIMARY'
                         ? 'bg-primary/10 border border-primary/30 hover:bg-primary/20'
                         : 'bg-background/80 border border-border hover:bg-background hover:border-primary/30'
                 }`}
             {...attributes}
         >
-            <div className="flex items-start justify-between gap-1">
-                <div className="flex items-start gap-1 flex-1 min-w-0">
+            <button
+                className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors focus:outline-none rounded"
+                {...listeners}
+                aria-label={`Drag to reorder ${block.goal?.name || 'Task'}`}
+            >
+                <span className="text-[10px]" aria-hidden="true">⋮⋮</span>
+            </button>
+            <span className={`font-medium whitespace-nowrap ${block.isCompleted ? 'line-through' : ''}`}>
+                {block.goal?.name || 'Task'}
+            </span>
+            <span className="text-muted-foreground/60 whitespace-nowrap">{block.plannedMinutes}m</span>
+            {block.blockType === 'PRIMARY' && (
+                <span className="text-[10px]" aria-label="Primary task">⭐</span>
+            )}
+            {!block.isCompleted && !block.isSkipped && (
+                <>
                     <button
-                        className="mt-0.5 p-0.5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded"
-                        {...listeners}
-                        aria-label={`Drag to reorder ${block.goal?.name || 'Task'}`}
+                        onClick={() => onComplete(block.id)}
+                        disabled={markingComplete === block.id}
+                        aria-label={`Mark ${block.goal?.name || 'Task'} as complete`}
+                        className="p-0.5 rounded hover:bg-verdigris/20 text-muted-foreground hover:text-verdigris transition-colors"
                     >
-                        <span className="text-xs" aria-hidden="true">⋮⋮</span>
+                        {markingComplete === block.id ? (
+                            <span className="animate-spin text-[10px]" aria-label="Completing">⏳</span>
+                        ) : (
+                            <span className="text-xs" aria-hidden="true">○</span>
+                        )}
                     </button>
-                    <div className="flex-1 min-w-0">
-                        <p className={`font-medium text-xs leading-tight line-clamp-2 ${block.isCompleted ? 'line-through' : ''}`} title={block.goal?.name || 'Task'}>
-                            {block.goal?.name || 'Task'}
-                        </p>
-                        <div className="flex items-center gap-1 mt-0.5">
-                            <span className="text-muted-foreground text-[10px]">
-                                {block.plannedMinutes}m
-                            </span>
-                            {block.blockType === 'PRIMARY' && (
-                                <span className="text-[10px] text-primary font-medium" aria-label="Primary task">⭐</span>
-                            )}
-                        </div>
-                    </div>
-                </div>
-                <div className="flex items-center gap-1">
-                    <span className="text-xs" aria-hidden="true">
-                        {BLOCK_TYPE_STYLES[block.blockType || 'SECONDARY']?.icon || '📌'}
-                    </span>
-                    {!block.isCompleted && !block.isSkipped && (
-                        <>
-                            <button
-                                onClick={() => onComplete(block.id)}
-                                disabled={markingComplete === block.id}
-                                aria-label={`Mark ${block.goal?.name || 'Task'} as complete`}
-                                className={`p-1 rounded transition-all shrink-0 focus:outline-none focus:ring-2 focus:ring-primary
-                                    ${hoveredBlock === block.id 
-                                        ? 'bg-primary/20 text-verdigris' 
-                                        : 'text-muted-foreground'
-                                    }`}
-                            >
-                                {markingComplete === block.id ? (
-                                    <span className="animate-spin" aria-label="Completing">⏳</span>
-                                ) : (
-                                    <span className="text-lg" aria-hidden="true">○</span>
-                                )}
-                            </button>
-                            <button
-                                onClick={() => onSkip(block.id)}
-                                aria-label={`Skip ${block.goal?.name || 'Task'}`}
-                                className="p-1 rounded transition-all shrink-0 text-muted-foreground hover:text-ochre focus:outline-none focus:ring-2 focus:ring-ochre"
-                            >
-                                <span className="text-xs" aria-hidden="true">⏭</span>
-                            </button>
-                        </>
-                    )}
-                    {block.isCompleted && (
-                        <span className="text-verdigris text-lg" aria-label="Completed">✓</span>
-                    )}
-                    {block.isSkipped && (
-                        <span className="text-ochre text-xs" aria-label={`Skipped: ${block.skipReason}`}>⏭</span>
-                    )}
-                </div>
-            </div>
+                    <button
+                        onClick={() => onSkip(block.id)}
+                        aria-label={`Skip ${block.goal?.name || 'Task'}`}
+                        className="p-0.5 rounded text-muted-foreground hover:text-ochre transition-colors"
+                    >
+                        <span className="text-[10px]" aria-hidden="true">⏭</span>
+                    </button>
+                </>
+            )}
+            {block.isCompleted && (
+                <span className="text-verdigris text-xs" aria-label="Completed">✓</span>
+            )}
+            {block.isSkipped && (
+                <span className="text-ochre text-[10px]" aria-label={`Skipped: ${block.skipReason}`}>⏭</span>
+            )}
         </div>
     )
 }
@@ -786,7 +767,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     onDragEnd={handleDragEnd}
                 >
 
-                    <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
+                    <div className="space-y-2">
                         {DAYS_OF_WEEK.map(day => {
                             const blocks = blocksByDay[day]
                             const isToday = day === todayName
@@ -838,142 +819,93 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             return (
                                 <div
                                     key={day}
-                                    className={`journal-card-sketch-sm p-3 border-2 transition-all bg-gradient-to-br ${isToday
-                                            ? 'bg-primary/10 border-primary/50 ring-2 ring-primary/20'
+                                    className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${isToday
+                                            ? 'bg-primary/5 border-primary/40 ring-1 ring-primary/20'
                                             : isDropTarget
-                                                ? 'bg-primary/5 border-primary/40 ring-2 ring-primary/10 scale-[1.02]'
-                                                : `bg-secondary/30 ${DAY_STYLES[day]} ${DAY_COLORS[day]}`
+                                                ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/10'
+                                                : `bg-secondary/20 border-border/50 hover:border-border`
                                         }`}
                                 >
-                                    {/* Day Header */}
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="flex items-center gap-2">
-                                            <span className={`font-bold text-sm 
-                                                ${isToday ? 'text-primary' : 'text-foreground'}`}
-                                            >
-                                                {day.slice(0, 3)}
+                                    {/* Day Header — left side */}
+                                    <div className="w-16 shrink-0 text-center">
+                                        <span className={`font-bold text-sm ${isToday ? 'text-primary' : 'text-foreground'}`}>
+                                            {day.slice(0, 3)}
+                                        </span>
+                                        {isToday && (
+                                            <span className="block text-[10px] bg-primary text-primary-foreground px-1 py-0.5 rounded mt-0.5">
+                                                Today
                                             </span>
-                                            {isToday && (
-                                                <span className="text-xs bg-primary text-primary-foreground px-1.5 py-0.5 rounded animate-pulse">
-                                                    Today
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xs text-muted-foreground">
-                                                {Math.round(dayMinutes / 60)}h
-                                            </span>
-                                            {blocks.length > 0 && (
-                                                <div className="relative group/baro">
-                                                    {/* The vertical wabi-sabi HSL fluid-fill cognitive load barometer */}
-                                                    <div className="w-2.5 h-7 rounded-full bg-[var(--barometer-bg)] border border-[var(--barometer-border)] relative overflow-hidden cursor-help shadow-[inset_0_1px_2px_rgba(0,0,0,0.1)]">
-                                                        <div 
-                                                            className={`absolute bottom-0 left-0 right-0 rounded-b-full transition-all duration-700 ${barometerColor}`}
-                                                            style={{ height: `${loadPercentage}%` }}
-                                                        />
-                                                    </div>
-
-                                                    {/* Hover details overlay (parchment handwritten-style) */}
-                                                    <div className="absolute right-0 top-8 z-50 hidden group-hover/baro:block w-52 p-3 bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] border border-[var(--tooltip-border)] rounded-lg shadow-xl font-display text-xs leading-relaxed transform translate-x-12 sm:translate-x-0 border-l-4 border-l-[var(--tooltip-accent)]">
-                                                        <div className="border-b border-[var(--tooltip-divider)] pb-1.5 mb-1.5 font-bold flex items-center justify-between text-sm">
-                                                            <span>Cognitive Load</span>
-                                                            <span className={`px-2 py-0.5 rounded-full text-xs text-white ${barometerColor}`}>
-                                                                {loadLabel}
-                                                            </span>
-                                                        </div>
-                                                        <div className="space-y-2 text-left">
-                                                            <div className="flex justify-between text-sm">
-                                                                <span>Current Load:</span>
-                                                                <span className="font-mono font-bold">{cognitiveLoadSum} pts</span>
-                                                            </div>
-                                                            <div className="flex justify-between text-sm">
-                                                                <span>Day Capacity:</span>
-                                                                <span className="font-mono">{maxCognitiveLoad} pts</span>
-                                                            </div>
-                                                            {isFailingDay && (
-                                                                <div className="text-xs text-ochre italic border-t border-ochre/20 pt-1 mt-1 font-ui">
-                                                                    ⚠️ Reduced by 35% based on low historical completion ({Math.round((dayRate || 0) * 100)}%).
-                                                                </div>
-                                                            )}
-                                                            {hasBufferBlock && (
-                                                                <div className="text-xs text-verdigris italic border-t border-ochre/20 pt-1 font-ui">
-                                                                    🌿 30-m Buffer block injected to prevent fatigue.
-                                                                </div>
-                                                            )}
-                                                            <div className="border-t border-[var(--tooltip-divider)] pt-1.5 mt-1 text-xs text-muted-foreground italic text-center font-display leading-snug">
-                                                                &ldquo;Rest is not a void; it is the soil from which focus grows.&rdquo;
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                        )}
+                                        <span className="block text-[10px] text-muted-foreground mt-1">
+                                            {Math.round(dayMinutes / 60)}h
+                                        </span>
+                                        {blocks.length > 0 && (
+                                            <div className="relative group/baro mt-1.5 inline-block">
+                                                <div className="w-2 h-5 rounded-full bg-[var(--barometer-bg)] border border-[var(--barometer-border)] relative overflow-hidden cursor-help mx-auto shadow-[inset_0_1px_2px_rgba(0,0,0,0.1)]">
+                                                    <div
+                                                        className={`absolute bottom-0 left-0 right-0 rounded-b-full transition-all duration-700 ${barometerColor}`}
+                                                        style={{ height: `${loadPercentage}%` }}
+                                                    />
                                                 </div>
-                                            )}
-                                        </div>
+                                                <div className="absolute left-full top-0 z-50 hidden group-hover/baro:block w-48 p-2.5 bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] border border-[var(--tooltip-border)] rounded-lg shadow-xl font-display text-xs leading-relaxed ml-2 border-l-3 border-l-[var(--tooltip-accent)]">
+                                                    <div className="font-bold mb-1">Cognitive Load</div>
+                                                    <div className="flex justify-between"><span>Load:</span><span className="font-mono">{cognitiveLoadSum} pts</span></div>
+                                                    <div className="flex justify-between"><span>Capacity:</span><span className="font-mono">{maxCognitiveLoad} pts</span></div>
+                                                    <div className={`mt-1 font-medium ${textLoadColor}`}>{loadLabel}</div>
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
 
-                                    {/* Day Progress Bar */}
-                                    {blocks.length > 0 && (
-                                        <div className="mb-2">
-                                            <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                                                <div 
-                                                    className={`h-full rounded-full transition-all duration-500 ${
-                                                        dayCompleted === blocks.length 
-                                                            ? 'bg-verdigris' 
-                                                            : dayCompleted > 0 
-                                                                ? 'bg-primary' 
-                                                                : 'bg-muted-foreground/30'
-                                                    }`}
-                                                    style={{ width: `${(dayCompleted / blocks.length) * 100}%` }}
-                                                />
+                                    {/* Day Blocks — right side, horizontal flow */}
+                                    <div className="flex-1 min-w-0">
+                                        {/* Progress bar */}
+                                        {blocks.length > 0 && (
+                                            <div className="mb-2">
+                                                <div className="h-1 bg-muted rounded-full overflow-hidden">
+                                                    <div
+                                                        className={`h-full rounded-full transition-all duration-500 ${
+                                                            dayCompleted === blocks.length
+                                                                ? 'bg-verdigris'
+                                                                : dayCompleted > 0
+                                                                    ? 'bg-primary'
+                                                                    : 'bg-muted-foreground/30'
+                                                        }`}
+                                                        style={{ width: `${(dayCompleted / blocks.length) * 100}%` }}
+                                                    />
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
+                                        )}
 
-                                    {/* Day Blocks */}
-                                    <div className="space-y-2 min-h-[60px]">
-                                        {/* Fixed schedule blocks (non-draggable) */}
+                                        {/* Fixed schedule blocks */}
                                         {scheduleByDay[day]?.length > 0 && (
-                                            <div className="space-y-1.5">
+                                            <div className="flex flex-wrap gap-1.5 mb-1.5">
                                                 {scheduleByDay[day].map(item => (
                                                     <div
                                                         key={`fixed-${item.id}`}
-                                                        className="p-2 rounded-lg text-sm bg-muted/50 border border-dashed border-muted-foreground/30 opacity-70"
+                                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs bg-muted/50 border border-dashed border-muted-foreground/30 opacity-70"
                                                         title={`${item.startTime} - ${item.endTime} (Fixed)`}
                                                     >
-                                                        <div className="flex items-start justify-between gap-1">
-                                                            <div className="flex items-start gap-1 flex-1 min-w-0">
-                                                                <span className="text-xs text-muted-foreground mt-0.5" aria-hidden="true">🔒</span>
-                                                                <div className="flex-1 min-w-0">
-                                                                    <p className="font-medium truncate text-xs text-muted-foreground">
-                                                                        {item.title}
-                                                                    </p>
-                                                                    <div className="flex items-center gap-1 mt-0.5">
-                                                                        <span className="text-muted-foreground text-[10px]">
-                                                                            {item.startTime} - {item.endTime}
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
+                                                        <span className="text-muted-foreground" aria-hidden="true">🔒</span>
+                                                        <span className="font-medium text-muted-foreground">{item.title}</span>
+                                                        <span className="text-muted-foreground/60">{item.startTime}</span>
                                                     </div>
                                                 ))}
                                             </div>
                                         )}
 
-                                        {/* Regular planner blocks (draggable) */}
+                                        {/* Regular blocks — horizontal flow */}
                                         <SortableContext
                                             items={blocks.map(b => b.id)}
                                             strategy={verticalListSortingStrategy}
                                         >
-                                            <div className="space-y-2">
+                                            <div className="flex flex-wrap gap-1.5 min-h-[32px]">
                                                 {blocks.length === 0 && scheduleByDay[day]?.length === 0 ? (
-                                                    <div className="text-center py-4 text-verdigris text-xs">
-                                                        <span className="text-lg">🌿</span>
-                                                        <p className="mt-1">Rest day</p>
+                                                    <div className="text-verdigris text-xs py-1">
+                                                        <span>🌿</span> Rest day
                                                     </div>
                                                 ) : blocks.length === 0 ? (
-                                                    <div className="text-center py-2 text-xs text-muted-foreground">
-                                                        <p>No tasks scheduled</p>
-                                                    </div>
+                                                    <div className="text-xs text-muted-foreground py-1">No tasks</div>
                                                 ) : (
                                                     blocks.map(block => (
                                                         <div
@@ -993,23 +925,23 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                 )}
                                             </div>
                                         </SortableContext>
-                                    </div>
 
-                                    {/* Day Completion Status */}
-                                    {blocks.length > 0 && (
-                                        <div className="mt-2 pt-2 border-t border-border/50 text-center">
-                                            <span className={`text-xs font-medium ${
-                                                dayCompleted === blocks.length 
-                                                    ? 'text-verdigris' 
-                                                    : 'text-muted-foreground'
-                                            }`}>
-                                                {dayCompleted === blocks.length 
-                                                    ? '🎉 All done!' 
-                                                    : `${dayCompleted}/${blocks.length} completed`
-                                                }
-                                            </span>
-                                        </div>
-                                    )}
+                                        {/* Completion status */}
+                                        {blocks.length > 0 && (
+                                            <div className="mt-1.5">
+                                                <span className={`text-[10px] font-medium ${
+                                                    dayCompleted === blocks.length
+                                                        ? 'text-verdigris'
+                                                        : 'text-muted-foreground'
+                                                }`}>
+                                                    {dayCompleted === blocks.length
+                                                        ? '🎉 All done!'
+                                                        : `${dayCompleted}/${blocks.length} completed`
+                                                    }
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             )
                         })}

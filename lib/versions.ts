@@ -8,9 +8,20 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.7.4'
+export const CURRENT_VERSION = '1.8.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.8.0',
+        date: '2026-08-06',
+        title: 'Weekly Planner Redesign & Sticky Note Toasts',
+        changes: [
+            { type: 'changed', description: 'Weekly planner redesigned from 7-column grid to horizontal row layout — each day is a full-width row with day header on left and tasks flowing horizontally' },
+            { type: 'changed', description: 'Task blocks redesigned as compact inline pills with full names visible, drag handle, time, and action buttons' },
+            { type: 'changed', description: 'Toast notifications restyled as sticky notes — wheat/sage/blush/sky/lavender backgrounds, washi tape on top, paper shadow, slight rotation' },
+            { type: 'changed', description: 'Cognitive load barometer moved to day header with horizontal tooltip' },
+        ],
+    },
     {
         version: '1.7.4',
         date: '2026-08-06',

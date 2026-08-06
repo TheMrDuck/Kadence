@@ -2173,52 +2173,107 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 
 /* ── Sticky Note Toasts ──
    Sonner toasts styled as torn-from-a-journal sticky notes.
-   Each toast type gets a stationery note color + left accent. */
+   Uses note-card colors, washi tape, paper shadow, slight rotation. */
 
 [data-sonner-toaster] {
-  --toast-bg: hsl(var(--card));
-  --toast-fg: hsl(var(--foreground));
-  --toast-border: hsl(var(--border) / 0.6);
+  --toast-bg: hsl(var(--note-wheat));
+  --toast-fg: hsl(var(--note-wheat-fg));
   --toast-accent: hsl(var(--sienna));
+  --toast-tape: rgba(240, 230, 210, 0.55);
 }
 
 [data-sonner-toaster] [data-sonner-toast] {
   font-family: var(--font-ui) !important;
   background: var(--toast-bg) !important;
   color: var(--toast-fg) !important;
-  border: 1px solid var(--toast-border) !important;
+  border: 1px solid hsl(var(--note-wheat-fg) / 0.12) !important;
   border-left: 3px solid var(--toast-accent) !important;
-  border-radius: var(--r-md) !important;
+  border-radius: 3px 3px var(--r-md) var(--r-md) !important;
   box-shadow:
-    1px 3px 8px rgba(31, 21, 8, 0.08),
-    0 1px 2px rgba(31, 21, 8, 0.06) !important;
-  transform-origin: top right;
+    0 4px 16px rgba(31, 21, 8, 0.18),
+    0 1px 3px rgba(31, 21, 8, 0.1) !important;
+  transform-origin: top center;
   animation: toast-journal-in 350ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  position: relative !important;
+  overflow: visible !important;
+  margin-top: 10px !important;
+}
+
+/* Washi tape on top of toast */
+[data-sonner-toaster] [data-sonner-toast]::before {
+  content: '' !important;
+  position: absolute !important;
+  top: -8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) rotate(-1.5deg) !important;
+  width: 70px !important;
+  height: 12px !important;
+  background: var(--toast-tape) !important;
+  backdrop-filter: blur(3px) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 1px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15) !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+}
+
+.dark [data-sonner-toaster] [data-sonner-toast]::before {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 @keyframes toast-journal-in {
-  0%   { opacity: 0; transform: translateY(-8px) rotate(-1deg) scale(0.96); }
-  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  0%   { opacity: 0; transform: translateY(-12px) rotate(-2deg) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) rotate(-0.5deg) scale(1); }
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
+  --toast-bg: hsl(var(--note-sage));
+  --toast-fg: hsl(var(--note-sage-fg));
   --toast-accent: hsl(var(--verdigris));
+  --toast-tape: rgba(200, 230, 210, 0.55);
   border-left-color: hsl(var(--verdigris)) !important;
 }
 
+.dark [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
+  --toast-tape: rgba(255, 255, 255, 0.1);
+}
+
 [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
+  --toast-bg: hsl(var(--note-blush));
+  --toast-fg: hsl(var(--note-blush-fg));
   --toast-accent: hsl(var(--destructive));
+  --toast-tape: rgba(240, 210, 210, 0.55);
   border-left-color: hsl(var(--destructive)) !important;
 }
 
+.dark [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
+  --toast-tape: rgba(255, 255, 255, 0.1);
+}
+
 [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
+  --toast-bg: hsl(var(--note-sky));
+  --toast-fg: hsl(var(--note-sky-fg));
   --toast-accent: hsl(var(--sienna));
+  --toast-tape: rgba(200, 220, 240, 0.55);
   border-left-color: hsl(var(--sienna)) !important;
 }
 
+.dark [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
+  --toast-tape: rgba(255, 255, 255, 0.1);
+}
+
 [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
+  --toast-bg: hsl(var(--note-lavender));
+  --toast-fg: hsl(var(--note-lavender-fg));
   --toast-accent: hsl(var(--ochre));
+  --toast-tape: rgba(220, 200, 240, 0.55);
   border-left-color: hsl(var(--ochre)) !important;
+}
+
+.dark [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
+  --toast-tape: rgba(255, 255, 255, 0.1);
 }
 
 [data-sonner-toaster] [data-sonner-toast] [data-title] {
@@ -2231,20 +2286,15 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 [data-sonner-toaster] [data-sonner-toast] [data-description] {
   font-family: var(--font-ui) !important;
   font-size: 0.75rem !important;
-  color: hsl(var(--muted-foreground)) !important;
+  color: hsl(var(--toast-fg) / 0.7) !important;
 }
 
 [data-sonner-toaster] [data-sonner-toast] button[data-close] {
-  color: hsl(var(--muted-foreground)) !important;
+  color: hsl(var(--toast-fg) / 0.5) !important;
   transition: color 150ms ease !important;
 }
 [data-sonner-toaster] [data-sonner-toast] button[data-close]:hover {
-  color: hsl(var(--foreground)) !important;
-}
-
-[data-sonner-toaster] [data-sonner-toast]::after {
-  background: var(--toast-accent) !important;
-  opacity: 0.4 !important;
+  color: hsl(var(--toast-fg)) !important;
 }
 
 @media (max-width: 640px) {
@@ -2252,7 +2302,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     --toast-bottom: 80px !important;
   }
   [data-sonner-toaster] [data-sonner-toast] {
-    border-radius: var(--r-lg) !important;
     border-left-width: 4px !important;
   }
 }
