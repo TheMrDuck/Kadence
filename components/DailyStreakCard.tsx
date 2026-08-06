@@ -70,7 +70,7 @@ function LivingJournalFlame({
         <div className="relative flex items-center justify-center">
             {hasHarmony && (
                 <div
-                    className="absolute rounded-full blur-xl animate-pulse bg-gradient-to-br from-amber-400/20 to-orange-500/20"
+                    className="absolute rounded-full blur-xl animate-pulse bg-gradient-to-br from-ochre/20 to-primary/20"
                     style={{ width: '44px', height: '44px', top: '-4px', left: '-4px' }}
                 />
             )}

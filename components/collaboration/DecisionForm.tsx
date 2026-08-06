@@ -169,9 +169,9 @@ export default function DecisionForm({
 
         {/* Summary */}
         {winner && (
-          <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-4">
-            <h5 className="font-semibold text-green-900 mb-2">Decision Summary</h5>
-            <ul className="text-sm text-green-800 space-y-1 list-disc list-inside">
+          <div className="bg-gradient-to-r from-verdigris/5 to-verdigris/10 border border-verdigris/20 rounded-lg p-4">
+            <h5 className="font-semibold text-foreground mb-2">Decision Summary</h5>
+            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
               <li>Winner: <span className="font-semibold">{winner === 'user1' ? user1Name : user2Name}</span></li>
               {hybrid && <li>Best parts of both solutions will be merged</li>}
               {notes && <li>Notes recorded for future reference</li>}

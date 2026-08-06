@@ -25,19 +25,19 @@ const TYPE_CONFIG: Record<GoalType, {
     icon: typeof Target
 }> = {
     CORE: {
-        cardBg: 'bg-[hsl(210,35%,14%)]',
-        accentBorder: 'border-l-[hsl(210,70%,55%)]',
-        accentText: 'text-[hsl(210,70%,65%)]',
-        badgeBg: 'bg-[hsl(210,60%,20%)]',
-        badgeText: 'text-[hsl(210,70%,75%)]',
+        cardBg: 'bg-card',
+        accentBorder: 'border-l-primary',
+        accentText: 'text-primary',
+        badgeBg: 'bg-primary/10',
+        badgeText: 'text-primary',
         icon: Target,
     },
     SATELLITE: {
-        cardBg: 'bg-[hsl(270,30%,14%)]',
-        accentBorder: 'border-l-[hsl(270,60%,60%)]',
-        accentText: 'text-[hsl(270,60%,70%)]',
-        badgeBg: 'bg-[hsl(270,50%,20%)]',
-        badgeText: 'text-[hsl(270,60%,75%)]',
+        cardBg: 'bg-card',
+        accentBorder: 'border-l-verdigris',
+        accentText: 'text-verdigris',
+        badgeBg: 'bg-verdigris/10',
+        badgeText: 'text-verdigris',
         icon: Satellite,
     },
 }
@@ -78,7 +78,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
     return (
         <div
             className={`
-                ${typeConfig.cardBg} border-l-2 ${typeConfig.accentBorder}
+                journal-card border-l-2 ${typeConfig.accentBorder}
                 rounded-xl p-5 relative group
                 transition-all duration-200 ease-out
                 hover:shadow-lg hover:shadow-black/20 hover:-translate-y-0.5

@@ -23,10 +23,10 @@ function InsightCard({ insight }: InsightCardProps) {
     }
 
     const bgColors: Record<string, string> = {
-        pattern: 'from-blue-500/5',
-        warning: 'from-amber-500/5',
-        achievement: 'from-emerald-500/5',
-        trend: 'from-purple-500/5',
+        pattern: 'from-primary/5',
+        warning: 'from-ochre/5',
+        achievement: 'from-verdigris/5',
+        trend: 'from-muted/5',
     }
 
     return (
@@ -388,7 +388,7 @@ export default function AIInsights() {
 
             {/* Data Info */}
             {analysis && (
-                <div className="mt-4 pt-4 border-t border-indigo-500/20">
+                <div className="mt-4 pt-4 border-t border-border">
                     <p className="text-[10px] text-muted-foreground text-center">
                         Based on {analysis.insights.length} insights, {analysis.predictions.length} predictions, {analysis.healthScores.length} goal health scores
                     </p>

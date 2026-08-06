@@ -2212,8 +2212,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
-  --toast-accent: hsl(205 65% 55%);
-  border-left-color: hsl(205 65% 55%) !important;
+  --toast-accent: hsl(var(--sienna));
+  border-left-color: hsl(var(--sienna)) !important;
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {

@@ -8,9 +8,21 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.7.0'
+export const CURRENT_VERSION = '1.7.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.7.1',
+        date: '2026-08-06',
+        title: 'Hardcoded Color Cleanup',
+        changes: [
+            { type: 'fixed', description: 'GoalCard migrated from hardcoded blue/purple HSL to semantic tokens (bg-card, border-l-primary, border-l-verdigris)' },
+            { type: 'fixed', description: 'GoalForm SATELLITE type selection uses verdigris instead of hardcoded purple' },
+            { type: 'fixed', description: 'Toast info accent uses sienna instead of hardcoded blue' },
+            { type: 'fixed', description: 'DecisionForm, SubmissionForm, SmartRescheduler, AIInsights, QuickAddFloatingBar, DailyStreakCard all migrated to semantic color tokens' },
+            { type: 'changed', description: 'Zero hardcoded Tailwind color utilities remain in any component' },
+        ],
+    },
     {
         version: '1.7.0',
         date: '2026-08-06',

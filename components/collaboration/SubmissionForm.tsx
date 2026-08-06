@@ -121,7 +121,7 @@ export default function SubmissionForm({
         </div>
 
         {/* Info Box */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
           <div className="flex gap-3 text-sm text-foreground">
             <div className="mt-0.5">ℹ️</div>
             <div>

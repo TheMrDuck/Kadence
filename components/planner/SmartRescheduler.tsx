@@ -142,7 +142,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
     }
 
     return (
-        <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-xl p-4 border border-amber-500/30">
+        <div className="bg-gradient-to-r from-ochre/5 to-ochre/10 rounded-xl p-4 border border-ochre/30">
             <div className="flex items-center gap-2 mb-3">
                 <span className="text-xl">⏰</span>
                 <h3 className="font-semibold text-foreground">Missed Blocks</h3>

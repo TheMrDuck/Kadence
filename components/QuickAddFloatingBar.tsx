@@ -123,7 +123,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
         { value: 'HABIT',    label: 'Habit',    icon: Home,          color: 'bg-verdigris' },
         { value: 'COURSE',   label: goal,       icon: BookOpen,      color: 'bg-primary' },
         { value: 'EXAM',     label: exam,       icon: GraduationCap, color: 'bg-destructive' },
-        { value: 'LANGUAGE', label: 'Language', icon: Languages,     color: 'bg-purple-500' },
+        { value: 'LANGUAGE', label: 'Language', icon: Languages,     color: 'bg-verdigris' },
         { value: 'PROJECT',  label: 'Project',  icon: Briefcase,     color: 'bg-ochre' },
     ]
 

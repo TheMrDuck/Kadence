@@ -170,7 +170,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     onClick={() => setType('SATELLITE')}
                                     className={`p-4 rounded-xl border-2 text-left transition-all
                                         ${type === 'SATELLITE'
-                                            ? 'border-purple-500 bg-purple-500/10'
+                                            ? 'border-verdigris bg-verdigris/10'
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
