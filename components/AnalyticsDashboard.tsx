@@ -202,7 +202,7 @@ export default function AnalyticsDashboard() {
     }, {} as Record<string, number>)
 
     const focusTimeChartData = Object.entries(focusTimeByGoal).map(([name, time]) => ({
-        name: name.length > 12 ? name.substring(0, 12) + '...' : name,
+        name,
         time,
         fullName: name,
     }))
@@ -259,7 +259,7 @@ export default function AnalyticsDashboard() {
                                     <XAxis dataKey="name" fontSize={12} stroke="#888888" />
                                     <YAxis fontSize={12} stroke="#888888" />
                                     <Tooltip
-                                        contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
+                                        contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                     />
                                     <Bar dataKey="thisWeek" fill="#c45a1f" name="This Week" radius={[4, 4, 0, 0]} />
                                     <Bar dataKey="lastWeek" fill="#94a3b8" name="Last Week" radius={[4, 4, 0, 0]} />
@@ -283,7 +283,7 @@ export default function AnalyticsDashboard() {
                                     <XAxis dataKey="day" fontSize={12} stroke="#888888" />
                                     <YAxis fontSize={12} stroke="#888888" />
                                     <Tooltip
-                                        contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
+                                        contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                     />
                                     <Line
                                         type="monotone"
@@ -324,7 +324,7 @@ export default function AnalyticsDashboard() {
                                         <XAxis type="number" fontSize={12} stroke="#888888" />
                                         <YAxis dataKey="name" type="category" fontSize={10} stroke="#888888" width={80} />
                                         <Tooltip
-                                            contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
+                                            contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                             formatter={(value, name, props) => [value, `${props.payload.fullName} Sessions`]}
                                         />
                                         <Bar dataKey="sessions" fill="#f59e0b" radius={[0, 4, 4, 0]} />
@@ -345,8 +345,8 @@ export default function AnalyticsDashboard() {
                         <h2 className="text-lg font-semibold">⏱️ Focus Time by Goal</h2>
                         <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
                     </div>
-                    <div className="flex flex-col sm:flex-row items-center gap-4">
-                        <div className="h-[200px] w-[200px] flex-shrink-0">
+                    <div className="flex flex-col sm:flex-row items-center gap-6">
+                        <div className="h-[200px] w-[200px] flex-shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
                             <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                                 {focusTimeChartData.length > 0 ? (
                                     <ResponsiveContainer width="100%" height="100%">
@@ -365,14 +365,14 @@ export default function AnalyticsDashboard() {
                                                 ))}
                                             </Pie>
                                             <Tooltip
-                                                contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
-                                                formatter={(value) => [`${value ?? 0} min`, 'Focus Time']}
+                                                contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
+                                                formatter={(value, _name, props) => [`${value ?? 0} min`, props.payload.fullName || props.payload.name]}
                                             />
                                             <Label
                                                 value={`${totalFocusMinutes} min`}
                                                 position="center"
                                                 className="text-sm font-medium"
-                                                fill="var(--foreground)"
+                                                fill="currentColor"
                                             />
                                         </PieChart>
                                     </ResponsiveContainer>
@@ -385,14 +385,14 @@ export default function AnalyticsDashboard() {
                             </ClientOnly>
                         </div>
                         {focusTimeChartData.length > 0 && (
-                            <div className="flex-1 grid grid-cols-2 gap-x-4 gap-y-1.5 min-w-0">
+                            <div className="flex-1 space-y-1.5 min-w-0">
                                 {focusTimeChartData.map((entry, index) => (
-                                    <div key={entry.name} className="flex items-center gap-2 min-w-0">
+                                    <div key={entry.name} className="flex items-center gap-2">
                                         <span
                                             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                                             style={{ backgroundColor: COLORS[index % COLORS.length] }}
                                         />
-                                        <span className="text-xs text-muted-foreground truncate" title={entry.fullName}>
+                                        <span className="text-xs text-muted-foreground">
                                             {entry.fullName}
                                         </span>
                                         <span className="text-xs font-medium text-foreground ml-auto">
