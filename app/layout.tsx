@@ -23,7 +23,7 @@ const cormorant = Cormorant_Garamond({
     style: ['normal', 'italic'],
     variable: '--font-display',
     display: 'swap',
-    preload: true,
+    preload: false,
 })
 
 const lora = Lora({
@@ -40,7 +40,7 @@ const plusJakarta = Plus_Jakarta_Sans({
     weight: ['300', '400', '500', '600', '700'],
     variable: '--font-sans',
     display: 'swap',
-    preload: true,
+    preload: false,
 })
 
 const firaCode = Fira_Code({

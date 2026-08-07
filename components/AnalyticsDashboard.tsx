@@ -143,7 +143,7 @@ export default function AnalyticsDashboard() {
             if (activityData.activityHistory) {
                 setActivityHistory(activityData.activityHistory)
             }
-            if (weeklyData.success && weeklyData.weeklyData) {
+            if (weeklyData.success && weeklyData.weeklyData && Array.isArray(weeklyData.weeklyData.daily)) {
                 setWeekComparison(weeklyData.weeklyData.daily)
             } else {
                 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -153,11 +153,11 @@ export default function AnalyticsDashboard() {
                     lastWeek: 0,
                 })))
             }
-            if (goalsData.success && goalsData.data) {
+            if (goalsData.success && Array.isArray(goalsData.data)) {
                 setGoals(goalsData.data)
             }
-            if (sessionsData.success && sessionsData.data) {
-                const goalsList = goalsData.success ? goalsData.data : []
+            if (sessionsData.success && Array.isArray(sessionsData.data)) {
+                const goalsList = Array.isArray(goalsData.data) ? goalsData.data : []
                 const goalsMap = new Map(goalsList.map((g: { id: string; name: string }) => [g.id, g.name]))
                 const mapped = sessionsData.data.map((s: { id: string; tag: string | null; durationMinutes: number; createdAt: string; completed: boolean }) => ({
                     id: s.id,
@@ -168,7 +168,7 @@ export default function AnalyticsDashboard() {
                 setFocusSessions(mapped)
                 setAllSessions(mapped)
             }
-            if (blocksData.success && blocksData.data) {
+            if (blocksData.success && Array.isArray(blocksData.data)) {
                 setAllBlocks(blocksData.data.filter((b: { isCompleted: boolean; completedAt: string | null }) => b.isCompleted).map((b: { completedAt: string | null; date: string }) => ({
                     completedAt: b.completedAt ? new Date(b.completedAt) : null,
                     date: new Date(b.date),

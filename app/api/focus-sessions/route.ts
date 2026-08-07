@@ -12,12 +12,12 @@ interface FocusSessionData {
 
 // GET - Retrieve focus sessions
 export async function GET(request: NextRequest) {
-    const userId = await requireAuth(request)
-    const { searchParams } = new URL(request.url)
-    const limit = parseInt(searchParams.get('limit') || '20')
-    const goalId = searchParams.get('goalId')
-
     try {
+        const userId = await requireAuth(request)
+        const { searchParams } = new URL(request.url)
+        const limit = parseInt(searchParams.get('limit') || '20')
+        const goalId = searchParams.get('goalId')
+
         const where: Record<string, unknown> = { userId }
         if (goalId) {
             where.tag = goalId
