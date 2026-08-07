@@ -31,13 +31,21 @@ export default function CommandPalette() {
     const listRef = useRef<HTMLDivElement>(null)
     const router = useRouter()
 
-    // Open/close on Alt+K
+    // Open/close on Alt+K (pure Alt+K without shift/capslock, plus Cmd/Ctrl+K)
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.altKey && e.key === 'k') {
+            const isK = e.key.toLowerCase() === 'k' || e.code === 'KeyK'
+            
+            // Standard Alt+K (works cleanly without Shift or CapsLock)
+            if (e.altKey && isK && !e.shiftKey) {
+                e.preventDefault()
+                setIsOpen(prev => !prev)
+            } else if ((e.ctrlKey || e.metaKey) && isK) {
+                // Also standard Ctrl/Cmd+K
                 e.preventDefault()
                 setIsOpen(prev => !prev)
             }
+
             if (e.key === 'Escape' && isOpen) {
                 setIsOpen(false)
             }

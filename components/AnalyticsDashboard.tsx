@@ -355,23 +355,69 @@ export default function AnalyticsDashboard() {
                                                 data={focusTimeChartData}
                                                 cx="50%"
                                                 cy="50%"
-                                                innerRadius={60}
-                                                outerRadius={100}
-                                                paddingAngle={5}
+                                                innerRadius={65}
+                                                outerRadius={95}
+                                                paddingAngle={4}
                                                 dataKey="time"
+                                                label={false}
+                                                isAnimationActive={true}
                                             >
                                                 {focusTimeChartData.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                                    <Cell
+                                                        key={`cell-${index}`}
+                                                        fill={COLORS[index % COLORS.length]}
+                                                        stroke="hsl(var(--card))"
+                                                        strokeWidth={2}
+                                                    />
                                                 ))}
+                                                <Label
+                                                    content={({ viewBox }) => {
+                                                        if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                                                            const cx = viewBox.cx ?? 125
+                                                            const cy = viewBox.cy ?? 125
+                                                            return (
+                                                                <text
+                                                                    x={cx}
+                                                                    y={cy}
+                                                                    textAnchor="middle"
+                                                                    dominantBaseline="middle"
+                                                                >
+                                                                    <tspan
+                                                                        x={cx}
+                                                                        dy="-0.3em"
+                                                                        fontSize="18"
+                                                                        fontWeight="700"
+                                                                        fill="hsl(var(--foreground))"
+                                                                    >
+                                                                        {totalFocusMinutes} min
+                                                                    </tspan>
+                                                                    <tspan
+                                                                        x={cx}
+                                                                        dy="1.5em"
+                                                                        fontSize="11"
+                                                                        fontWeight="500"
+                                                                        fill="hsl(var(--muted-foreground))"
+                                                                    >
+                                                                        Total Focus
+                                                                    </tspan>
+                                                                </text>
+                                                            )
+                                                        }
+                                                        return null
+                                                    }}
+                                                />
                                             </Pie>
                                             <Tooltip
-                                                contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
+                                                contentStyle={{
+                                                    backgroundColor: 'hsl(var(--card))',
+                                                    borderRadius: '8px',
+                                                    border: '1px solid hsl(var(--border))',
+                                                    color: 'hsl(var(--foreground))',
+                                                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                                                }}
+                                                itemStyle={{ color: 'hsl(var(--foreground))' }}
+                                                labelStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600 }}
                                                 formatter={(value, _name, props) => [`${value ?? 0} min`, props.payload.fullName || props.payload.name]}
-                                            />
-                                            <Label
-                                                value={`${totalFocusMinutes} min`}
-                                                position="center"
-                                                style={{ fill: 'hsl(42, 28%, 88%)', fontSize: '14px', fontWeight: 500 }}
                                             />
                                         </PieChart>
                                     </ResponsiveContainer>

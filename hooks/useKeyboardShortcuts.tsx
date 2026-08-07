@@ -53,16 +53,49 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             return
         }
 
+        // Don't trigger letter shortcuts when typing in inputs/textareas
+        const isInputActive =
+            document.activeElement instanceof HTMLInputElement ||
+            document.activeElement instanceof HTMLTextAreaElement ||
+            document.activeElement instanceof HTMLSelectElement ||
+            (document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)
+
+        // Allow Shift + ? or Alt+K even if focused, unless typing normal characters
+        if (isInputActive && !event.altKey && !event.ctrlKey && !event.metaKey && event.key !== '?') {
+            return
+        }
+
+        // Dedicated check for Shift + ? / ?
+        if (event.key === '?' || (event.key === '/' && event.shiftKey)) {
+            event.preventDefault()
+            setShowHelp(prev => !prev)
+            return
+        }
+
+        // Direct Alt + K (without Shift) opens Search
+        const isK = (event.key || '').toLowerCase() === 'k' || event.code === 'KeyK'
+        if (event.altKey && !event.shiftKey && isK) {
+            event.preventDefault()
+            window.dispatchEvent(new CustomEvent('openCommandPalette'))
+            return
+        }
+
         const shortcut = shortcuts.find(s => {
-            // For ? key, check the actual character
             if (s.key === '?') {
-                return event.key === '?'
+                return event.key === '?' || (event.key === '/' && event.shiftKey)
             }
-            const keyMatch = (s.key || '').toLowerCase() === (event.key || '').toLowerCase()
-            const ctrlMatch = s.ctrl ? event.ctrlKey || event.metaKey : !event.ctrlKey && !event.metaKey
-            const shiftMatch = s.shift ? event.shiftKey : !event.shiftKey
-            const altMatch = s.alt ? event.altKey : !event.altKey
-            return keyMatch && ctrlMatch && shiftMatch && altMatch
+
+            if (s.key === 'k') {
+                return (event.altKey && !event.shiftKey && isK) || ((event.ctrlKey || event.metaKey) && isK)
+            }
+
+            const keyMatch = (s.key || '').toLowerCase() === (event.key || '').toLowerCase() ||
+                (s.key === '1' && event.key >= '1' && event.key <= '5')
+            
+            const ctrlMatch = s.ctrl ? (event.ctrlKey || event.metaKey) : true
+            const altMatch = s.alt ? event.altKey : !event.altKey && !event.ctrlKey && !event.metaKey
+
+            return keyMatch && ctrlMatch && (s.alt ? event.altKey : true)
         })
 
         if (shortcut) {
