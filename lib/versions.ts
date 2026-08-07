@@ -8,9 +8,18 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.9.1'
+export const CURRENT_VERSION = '1.9.2'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.9.2',
+        date: '2026-08-07',
+        title: 'Completion Modal Fix & Duplicate Session Prevention',
+        changes: [
+            { type: 'fixed', description: 'Done button in completion modal restyled — verdigris green with clean rounded corners instead of muddy primary color' },
+            { type: 'fixed', description: 'Marking a block as complete no longer creates duplicate focus sessions — now checks for existing sessions by goal+date, not just block ID' },
+        ],
+    },
     {
         version: '1.9.1',
         date: '2026-08-07',

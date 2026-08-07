@@ -1018,13 +1018,13 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                         <div className="flex justify-end gap-2">
                             <button
                                 onClick={() => setCompletingBlock(null)}
-                                className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                                className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={confirmComplete}
-                                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                                className="px-4 py-2 rounded-xl text-sm font-medium bg-verdigris text-white hover:bg-verdigris/90 transition-colors"
                             >
                                 Done
                             </button>

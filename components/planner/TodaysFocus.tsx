@@ -518,14 +518,14 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                         <div className="flex justify-end gap-2">
                             <button
                                 onClick={() => setCompletingBlock(null)}
-                                className="mobile-compact-btn text-muted-foreground hover:text-foreground"
+                                className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={confirmComplete}
                                 disabled={showCustomTime && (!customMinutes || isNaN(parseInt(customMinutes)) || parseInt(customMinutes) <= 0 || parseInt(customMinutes) > 480)}
-                                className="mobile-compact-btn bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-4 py-2 rounded-xl text-sm font-medium bg-verdigris text-white hover:bg-verdigris/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 Done
                             </button>

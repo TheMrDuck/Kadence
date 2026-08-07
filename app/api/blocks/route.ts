@@ -130,10 +130,21 @@ export async function PATCH(request: NextRequest) {
         })
 
         // Create a FocusSession record so analytics reflect block completions
-        // Only if no session already exists for this block (prevents duplicate on uncheck→recheck)
+        // Only if no session already exists for this block or goal today (prevents duplicates)
         if (isCompleted && !isSkipped) {
+            const todayStart = new Date()
+            todayStart.setHours(0, 0, 0, 0)
             const existingSession = await prisma.focusSession.findFirst({
-                where: { dailyBlockId: blockId }
+                where: {
+                    OR: [
+                        { dailyBlockId: blockId },
+                        ...(block.goalId ? [{
+                            tag: block.goalId,
+                            userId,
+                            startTime: { gte: todayStart },
+                        }] : []),
+                    ],
+                },
             })
             if (!existingSession) {
                 const sessionMinutes = Math.max(1, actualMinutes ?? block.plannedMinutes ?? 60)
