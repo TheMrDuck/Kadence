@@ -345,8 +345,8 @@ export default function AnalyticsDashboard() {
                         <h2 className="text-lg font-semibold">⏱️ Focus Time by Goal</h2>
                         <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
                     </div>
-                    <div className="flex flex-col sm:flex-row items-center gap-6">
-                        <div className="h-[200px] w-[200px] flex-shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
+                    <div className="flex justify-center">
+                        <div className="h-[250px] w-[250px]">
                             <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                                 {focusTimeChartData.length > 0 ? (
                                     <ResponsiveContainer width="100%" height="100%">
@@ -355,8 +355,8 @@ export default function AnalyticsDashboard() {
                                                 data={focusTimeChartData}
                                                 cx="50%"
                                                 cy="50%"
-                                                innerRadius={50}
-                                                outerRadius={80}
+                                                innerRadius={60}
+                                                outerRadius={100}
                                                 paddingAngle={5}
                                                 dataKey="time"
                                             >
@@ -371,8 +371,7 @@ export default function AnalyticsDashboard() {
                                             <Label
                                                 value={`${totalFocusMinutes} min`}
                                                 position="center"
-                                                className="text-sm font-medium"
-                                                fill="currentColor"
+                                                style={{ fill: 'hsl(42, 28%, 88%)', fontSize: '14px', fontWeight: 500 }}
                                             />
                                         </PieChart>
                                     </ResponsiveContainer>
@@ -384,24 +383,6 @@ export default function AnalyticsDashboard() {
                                 )}
                             </ClientOnly>
                         </div>
-                        {focusTimeChartData.length > 0 && (
-                            <div className="flex-1 space-y-1.5 min-w-0">
-                                {focusTimeChartData.map((entry, index) => (
-                                    <div key={entry.name} className="flex items-center gap-2">
-                                        <span
-                                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                                            style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                                        />
-                                        <span className="text-xs text-muted-foreground">
-                                            {entry.fullName}
-                                        </span>
-                                        <span className="text-xs font-medium text-foreground ml-auto">
-                                            {entry.time}m
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
                     </div>
                 </div>
             </div>
