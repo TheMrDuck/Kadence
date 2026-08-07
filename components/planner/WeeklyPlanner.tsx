@@ -456,13 +456,35 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         }
     }
 
-    const openTimePrompt = (blockId: string) => {
+    const openTimePrompt = async (blockId: string) => {
         const block = plan?.days?.find(b => b.id === blockId)
-        if (block) {
-            setCompletingBlock(blockId)
-            setCustomMinutes(block.plannedMinutes.toString())
-            setShowCustomTime(false)
+        if (!block) return
+
+        // Check if focus sessions already exist for this goal today
+        if (block.goalId) {
+            try {
+                const todayStart = new Date()
+                todayStart.setHours(0, 0, 0, 0)
+                const res = await fetch(`/api/focus-sessions?limit=50`)
+                const data = await res.json()
+                if (data.success) {
+                    const todaySessions = (data.data || []).filter(
+                        (s: any) => s.tag === block.goalId && new Date(s.startTime) >= todayStart
+                    )
+                    if (todaySessions.length > 0) {
+                        const totalMinutes = todaySessions.reduce((sum: number, s: any) => sum + (s.durationMinutes || 0), 0)
+                        handleCompleteBlock(blockId, totalMinutes)
+                        return
+                    }
+                }
+            } catch {
+                // Fall through to modal
+            }
         }
+
+        setCompletingBlock(blockId)
+        setCustomMinutes(block.plannedMinutes.toString())
+        setShowCustomTime(false)
     }
 
     const confirmComplete = () => {
