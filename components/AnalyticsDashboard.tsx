@@ -1,6 +1,6 @@
 'use client'
 
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, LineChart, Line } from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, LineChart, Line, Label } from 'recharts'
 import ClientOnly from './ClientOnly'
 import { useState, useEffect } from 'react'
 import ContributionGraph from './ContributionGraph'
@@ -345,39 +345,63 @@ export default function AnalyticsDashboard() {
                         <h2 className="text-lg font-semibold">⏱️ Focus Time by Goal</h2>
                         <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
                     </div>
-                    <div className="h-[250px] w-full">
-                        <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
-                            {focusTimeChartData.length > 0 ? (
-                                <ResponsiveContainer width="99%" height="100%" minWidth={0}>
-                                    <PieChart>
-                                        <Pie
-                                            data={focusTimeChartData}
-                                            cx="50%"
-                                            cy="50%"
-                                            innerRadius={50}
-                                            outerRadius={80}
-                                            paddingAngle={5}
-                                            dataKey="time"
-                                            label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
-                                            labelLine={false}
-                                        >
-                                            {focusTimeChartData.map((entry, index) => (
-                                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                                            ))}
-                                        </Pie>
-                                        <Tooltip
-                                            contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
-                                            formatter={(value) => [`${value ?? 0} min`, 'Focus Time']}
+                    <div className="flex flex-col sm:flex-row items-center gap-4">
+                        <div className="h-[200px] w-[200px] flex-shrink-0">
+                            <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
+                                {focusTimeChartData.length > 0 ? (
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <PieChart>
+                                            <Pie
+                                                data={focusTimeChartData}
+                                                cx="50%"
+                                                cy="50%"
+                                                innerRadius={50}
+                                                outerRadius={80}
+                                                paddingAngle={5}
+                                                dataKey="time"
+                                            >
+                                                {focusTimeChartData.map((entry, index) => (
+                                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                                ))}
+                                            </Pie>
+                                            <Tooltip
+                                                contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)' }}
+                                                formatter={(value) => [`${value ?? 0} min`, 'Focus Time']}
+                                            />
+                                            <Label
+                                                value={`${totalFocusMinutes} min`}
+                                                position="center"
+                                                className="text-sm font-medium"
+                                                fill="var(--foreground)"
+                                            />
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                ) : (
+                                    <div className="h-full flex flex-col items-center justify-center text-muted-foreground">
+                                        <p>No focus sessions yet</p>
+                                        <p className="text-sm">Complete a focus session to see stats</p>
+                                    </div>
+                                )}
+                            </ClientOnly>
+                        </div>
+                        {focusTimeChartData.length > 0 && (
+                            <div className="flex-1 grid grid-cols-2 gap-x-4 gap-y-1.5 min-w-0">
+                                {focusTimeChartData.map((entry, index) => (
+                                    <div key={entry.name} className="flex items-center gap-2 min-w-0">
+                                        <span
+                                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                            style={{ backgroundColor: COLORS[index % COLORS.length] }}
                                         />
-                                    </PieChart>
-                                </ResponsiveContainer>
-                            ) : (
-                                <div className="h-full flex flex-col items-center justify-center text-muted-foreground">
-                                    <p>No focus sessions yet</p>
-                                    <p className="text-sm">Complete a focus session to see stats</p>
-                                </div>
-                            )}
-                        </ClientOnly>
+                                        <span className="text-xs text-muted-foreground truncate" title={entry.fullName}>
+                                            {entry.fullName}
+                                        </span>
+                                        <span className="text-xs font-medium text-foreground ml-auto">
+                                            {entry.time}m
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
