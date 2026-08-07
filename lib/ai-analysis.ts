@@ -620,7 +620,7 @@ function calculateGoalHealthScores(goals: Goal[], sessions: FocusSession[], chec
 
     goals.filter(g => g.status === 'ACTIVE').forEach(goal => {
         const factors: HealthScore['factors'] = []
-        let totalScore = 100
+        let totalScore = 60
 
         // Activity level — based on session count
         if (goal.totalSessionsCompleted >= 20) {

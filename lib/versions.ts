@@ -8,9 +8,17 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.9.0'
+export const CURRENT_VERSION = '1.9.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.9.1',
+        date: '2026-08-07',
+        title: 'Health Score Baseline Fix',
+        changes: [
+            { type: 'fixed', description: 'AI Health scores now start at 60 baseline instead of 100 — goals show meaningful variation based on activity, recency, and progress' },
+        ],
+    },
     {
         version: '1.9.0',
         date: '2026-08-07',
