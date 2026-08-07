@@ -81,7 +81,7 @@ export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const data = await request.json()
-        const { blockId, isCompleted, actualMinutes, isSkipped, skipReason } = data
+        const { blockId, isCompleted, actualMinutes, isSkipped, skipReason, plannedMinutes } = data
 
         if (!blockId) {
             return NextResponse.json(
@@ -119,6 +119,7 @@ export async function PATCH(request: NextRequest) {
         const updatedBlock = await prisma.dailyBlock.update({
             where: { id: blockId },
             data: {
+                ...(plannedMinutes != null ? { plannedMinutes } : {}),
                 isCompleted: isSkipped ? false : (isCompleted ?? true),
                 isSkipped: isSkipped ?? false,
                 skipReason: isSkipped ? (skipReason || null) : null,

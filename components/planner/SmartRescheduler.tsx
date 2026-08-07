@@ -124,8 +124,8 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     blockId: block.id,
-                    isCompleted: true,
-                    actualMinutes: 0,
+                    isSkipped: true,
+                    skipReason: 'Missed — dismissed from rescheduler',
                 }),
             })
             setMissedBlocks(prev => prev.filter(b => b.id !== block.id))

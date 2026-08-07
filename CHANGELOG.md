@@ -2,6 +2,17 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.9.0] - 2026-08-07
+
+### Fixed
+- AI Insights Health tab now uses actual goal data (sessions, updatedAt, progressValue) instead of stale fields — goals now show varied, accurate health scores
+- RescheduleSuggestions Apply button now actually modifies blocks — reduce/increase time via PATCH, move to lighter day via PUT
+- SmartRescheduler dismiss now marks blocks as skipped (isSkipped: true) instead of falsely marking them completed
+
+### Added
+- Static goal blocks can no longer be dragged to other days — shown with a lock icon and disabled drag handle
+- Smart suggestion to convert static goals to dynamic when consistently missed (3+ skips in 3 weeks)
+
 ## [1.4.0] - 2026-08-03
 
 ### Fixed

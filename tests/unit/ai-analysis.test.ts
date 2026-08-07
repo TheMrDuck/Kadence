@@ -39,16 +39,20 @@ describe('AI Analysis', () => {
         });
 
         it('should predict streak loss for neglected goals', () => {
+            const oldDate = new Date()
+            oldDate.setDate(oldDate.getDate() - 5)
+
             const goals: Goal[] = [
                 {
                     id: '1',
                     name: 'Test Goal',
                     type: 'HABIT',
-                    currentStreak: 5,
-                    longestStreak: 10,
-                    lastWorkedAt: null,
+                    totalSessionsCompleted: 15,
+                    totalMinutes: 300,
+                    progressValue: 50,
                     deadline: null,
                     status: 'ACTIVE',
+                    updatedAt: oldDate.toISOString(),
                 },
             ];
 
@@ -65,11 +69,12 @@ describe('AI Analysis', () => {
                     id: '1',
                     name: 'Healthy Goal',
                     type: 'HABIT',
-                    currentStreak: 14,
-                    longestStreak: 14,
-                    lastWorkedAt: new Date().toISOString(),
+                    totalSessionsCompleted: 25,
+                    totalMinutes: 500,
+                    progressValue: 60,
                     deadline: null,
                     status: 'ACTIVE',
+                    updatedAt: new Date().toISOString(),
                 },
             ];
 
@@ -82,18 +87,19 @@ describe('AI Analysis', () => {
 
         it('should detect goals at risk', () => {
             const oldDate = new Date();
-            oldDate.setDate(oldDate.getDate() - 10);
+            oldDate.setDate(oldDate.getDate() - 20);
 
             const goals: Goal[] = [
                 {
                     id: '1',
                     name: 'Stale Goal',
-                    type: 'COURSE',
-                    currentStreak: 5,
-                    longestStreak: 10,
-                    lastWorkedAt: oldDate.toISOString(),
+                    type: 'HABIT',
+                    totalSessionsCompleted: 8,
+                    totalMinutes: 200,
+                    progressValue: 20,
                     deadline: null,
                     status: 'ACTIVE',
+                    updatedAt: oldDate.toISOString(),
                 },
             ];
 

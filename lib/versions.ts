@@ -8,9 +8,21 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.8.0'
+export const CURRENT_VERSION = '1.9.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.9.0',
+        date: '2026-08-07',
+        title: 'Static Block Handling & AI Health Fix',
+        changes: [
+            { type: 'fixed', description: 'AI Insights Health tab now uses actual goal data (sessions, updatedAt, progressValue) instead of stale fields — goals now show varied, accurate health scores' },
+            { type: 'fixed', description: 'RescheduleSuggestions Apply button now actually modifies blocks — reduce/increase time via PATCH, move to lighter day via PUT' },
+            { type: 'fixed', description: 'SmartRescheduler dismiss now marks blocks as skipped (isSkipped: true) instead of falsely marking them completed' },
+            { type: 'added', description: 'Static goal blocks can no longer be dragged to other days — shown with a lock icon and disabled drag handle' },
+            { type: 'added', description: 'Smart suggestion to convert static goals to dynamic when consistently missed (3+ skips in 3 weeks)' },
+        ],
+    },
     {
         version: '1.8.0',
         date: '2026-08-06',

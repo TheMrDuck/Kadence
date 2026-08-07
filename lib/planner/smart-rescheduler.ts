@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { calculateVelocity } from './velocity'
 
 export interface RescheduleSuggestion {
-    type: 'reduce_time' | 'increase_time' | 'break_down' | 'move_to_lighter_day' | 'add_recovery'
+    type: 'reduce_time' | 'increase_time' | 'break_down' | 'move_to_lighter_day' | 'add_recovery' | 'convert_to_dynamic'
     goalId: string
     goalName: string
     reason: string
@@ -145,6 +145,37 @@ export async function generateRescheduleSuggestions(userId: string): Promise<Res
                     priority: 'medium',
                 })
             }
+        }
+    }
+
+    // Suggest converting static goals to dynamic if they're consistently missed
+    const threeWeeksAgo = new Date()
+    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21)
+
+    const staticGoals = await prisma.goal.findMany({
+        where: { userId, isDynamic: false, status: 'ACTIVE' },
+        select: { id: true, name: true },
+    })
+
+    for (const goal of staticGoals) {
+        const missedBlocks = await prisma.dailyBlock.count({
+            where: {
+                goalId: goal.id,
+                isCompleted: false,
+                isSkipped: true,
+                date: { gte: threeWeeksAgo },
+            },
+        })
+
+        if (missedBlocks >= 3) {
+            suggestions.push({
+                type: 'convert_to_dynamic',
+                goalId: goal.id,
+                goalName: goal.name,
+                reason: `Skipped ${missedBlocks}x in 3 weeks. This static goal may not fit your preferred days. Converting to dynamic lets the planner find the best slots.`,
+                currentMinutes: 0,
+                priority: 'medium',
+            })
         }
     }
 

@@ -8,11 +8,12 @@ export interface Goal {
     id: string
     name: string
     type: string
-    currentStreak: number
-    longestStreak: number
-    lastWorkedAt: string | null
+    totalSessionsCompleted: number
+    totalMinutes: number
+    progressValue: number
     deadline: string | null
     status: string
+    updatedAt: string
     priority?: string
 }
 
@@ -234,31 +235,30 @@ function analyzeSessionQuality(sessions: FocusSession[]): Insight[] {
 function analyzeStreakPatterns(goals: Goal[]): Insight[] {
     const insights: Insight[] = []
 
-    const activeGoals = goals.filter(g => g.status === 'ACTIVE' && g.currentStreak > 0)
+    const activeGoals = goals.filter(g => g.status === 'ACTIVE' && g.totalSessionsCompleted >= 5)
     if (activeGoals.length === 0) return insights
 
-    const streaks = activeGoals.map(g => ({ name: g.name, streak: g.currentStreak, longest: g.longestStreak }))
-    const best = streaks.sort((a, b) => b.streak - a.streak)[0]
+    const sorted = [...activeGoals].sort((a, b) => b.totalSessionsCompleted - a.totalSessionsCompleted)
+    const best = sorted[0]
 
     if (best) {
-        const recoveryRate = best.streak / best.longest
         insights.push({
-            type: best.streak === best.longest ? 'achievement' : 'pattern',
-            title: `Best streak: ${best.streak} days`,
-            description: recoveryRate > 0.8
-                ? `${best.name} is your most resilient habit. You've maintained ${Math.round(recoveryRate * 100)}% of your best streak!`
-                : `Keep pushing on ${best.name}! You're at ${Math.round(recoveryRate * 100)}% of your personal best.`,
-            icon: best.streak >= 30 ? '🏆' : best.streak >= 7 ? '🔥' : '⭐',
-            confidence: 0.95,
+            type: best.totalSessionsCompleted >= 30 ? 'achievement' : 'pattern',
+            title: `Most active: ${best.totalSessionsCompleted} sessions`,
+            description: best.totalSessionsCompleted >= 30
+                ? `${best.name} is your most dedicated pursuit. Over 30 sessions completed!`
+                : `${best.name} leads with ${best.totalSessionsCompleted} sessions. Keep building!`,
+            icon: best.totalSessionsCompleted >= 30 ? '🏆' : best.totalSessionsCompleted >= 15 ? '🔥' : '⭐',
+            confidence: 0.9,
         })
     }
 
-    const avgStreak = activeGoals.reduce((sum, g) => sum + g.currentStreak, 0) / activeGoals.length
-    if (avgStreak > 14) {
+    const avgSessions = activeGoals.reduce((sum, g) => sum + g.totalSessionsCompleted, 0) / activeGoals.length
+    if (avgSessions >= 10) {
         insights.push({
             type: 'achievement',
-            title: 'Multi-habit consistency',
-            description: `You're maintaining ${Math.round(avgStreak)} day averages across ${activeGoals.length} active goals. This is exceptional!`,
+            title: 'Multi-goal consistency',
+            description: `Averaging ${Math.round(avgSessions)} sessions across ${activeGoals.length} active goals. Great discipline!`,
             icon: '🌟',
             confidence: 0.9,
         })
@@ -349,14 +349,17 @@ function predictGoalSuccess(goals: Goal[], sessions: FocusSession[]): Prediction
             }
         }
 
-        if (goal.currentStreak >= 7 && goalSessions.length < 2) {
-            predictions.push({
-                type: 'streak-loss',
-                target: goal.name,
-                probability: 0.6,
-                timeframe: '2-3 days',
-                description: `"${goal.name}" has a ${goal.currentStreak}-day streak at risk. You haven't worked on it recently.`,
-            })
+        if (goal.totalSessionsCompleted >= 10 && goalSessions.length < 2) {
+            const daysSinceUpdate = (now.getTime() - new Date(goal.updatedAt).getTime()) / (1000 * 60 * 60 * 24)
+            if (daysSinceUpdate > 5) {
+                predictions.push({
+                    type: 'streak-loss',
+                    target: goal.name,
+                    probability: 0.6,
+                    timeframe: '2-3 days',
+                    description: `"${goal.name}" has ${goal.totalSessionsCompleted} sessions but no recent activity (${Math.round(daysSinceUpdate)} days stale).`,
+                })
+            }
         }
     })
 
@@ -367,28 +370,24 @@ function predictStreakLoss(goals: Goal[]): Prediction[] {
     const predictions: Prediction[] = []
     const now = new Date()
 
-    goals.filter(g => g.status === 'ACTIVE' && g.currentStreak >= 3).forEach(goal => {
-        if (!goal.lastWorkedAt) {
+    goals.filter(g => g.status === 'ACTIVE' && g.totalSessionsCompleted >= 3).forEach(goal => {
+        const daysSinceUpdate = (now.getTime() - new Date(goal.updatedAt).getTime()) / (1000 * 60 * 60 * 24)
+
+        if (daysSinceUpdate >= 3) {
             predictions.push({
                 type: 'streak-loss',
                 target: goal.name,
-                probability: 0.9,
-                timeframe: 'Today',
-                description: `"${goal.name}" hasn't been worked on. Streak will break if not completed today.`,
+                probability: 0.7,
+                timeframe: 'This week',
+                description: `"${goal.name}" hasn't been updated in ${Math.round(daysSinceUpdate)} days. Activity is declining.`,
             })
-            return
-        }
-
-        const lastWorked = new Date(goal.lastWorkedAt)
-        const daysSince = (now.getTime() - lastWorked.getTime()) / (1000 * 60 * 60 * 24)
-
-        if (daysSince >= 1 && daysSince < 2) {
+        } else if (daysSinceUpdate >= 1) {
             predictions.push({
                 type: 'streak-loss',
                 target: goal.name,
-                probability: 0.5,
+                probability: 0.4,
                 timeframe: 'Tomorrow',
-                description: `"${goal.name}" was last worked on yesterday. Complete it today to maintain the streak.`,
+                description: `"${goal.name}" was last updated ${Math.round(daysSinceUpdate)} day(s) ago. Keep the momentum going.`,
             })
         }
     })
@@ -591,12 +590,12 @@ function generateHabitSuggestions(goals: Goal[]): Suggestion[] {
         })
     }
 
-    const noStreak = activeGoals.filter(g => g.currentStreak === 0)
-    if (noStreak.length > 2) {
+    const noSessions = activeGoals.filter(g => g.totalSessionsCompleted === 0)
+    if (noSessions.length > 2) {
         suggestions.push({
             category: 'habit',
-            title: 'Start small to build streaks',
-            description: `${noStreak.length} goals have no current streak. Choose ONE to focus on for 3 days to build momentum.`,
+            title: 'Start small to build momentum',
+            description: `${noSessions.length} goals have no sessions yet. Choose ONE to focus on for 3 days to build momentum.`,
             priority: 1,
         })
     }
@@ -623,28 +622,57 @@ function calculateGoalHealthScores(goals: Goal[], sessions: FocusSession[], chec
         const factors: HealthScore['factors'] = []
         let totalScore = 100
 
-        if (goal.currentStreak >= 7) {
-            factors.push({ name: 'Active streak', impact: 20, description: `${goal.currentStreak}-day streak` })
-        } else if (goal.currentStreak > 0) {
-            factors.push({ name: 'Building streak', impact: 10, description: `${goal.currentStreak}-day streak` })
+        // Activity level — based on session count
+        if (goal.totalSessionsCompleted >= 20) {
+            factors.push({ name: 'Very active', impact: 15, description: `${goal.totalSessionsCompleted} sessions completed` })
+            totalScore += 15
+        } else if (goal.totalSessionsCompleted >= 8) {
+            factors.push({ name: 'Active', impact: 10, description: `${goal.totalSessionsCompleted} sessions completed` })
+            totalScore += 10
+        } else if (goal.totalSessionsCompleted >= 1) {
+            factors.push({ name: 'Getting started', impact: 0, description: `${goal.totalSessionsCompleted} sessions completed` })
         } else {
-            factors.push({ name: 'No streak', impact: -10, description: 'Start today to build momentum' })
+            factors.push({ name: 'No sessions yet', impact: -15, description: 'Complete your first focus session to start building momentum' })
+            totalScore -= 15
         }
 
-        const goalSessions = sessions.filter(s => s.goalName === goal.name)
-        if (goal.lastWorkedAt) {
-            const daysSince = (now.getTime() - new Date(goal.lastWorkedAt).getTime()) / (1000 * 60 * 60 * 24)
-            if (daysSince > 7) {
-                factors.push({ name: 'Stale', impact: -30, description: `Last worked ${Math.round(daysSince)} days ago` })
-                totalScore -= 30
-            } else if (daysSince > 3) {
-                factors.push({ name: 'Needs attention', impact: -15, description: `Last worked ${Math.round(daysSince)} days ago` })
-                totalScore -= 15
-            } else {
-                factors.push({ name: 'Recently active', impact: 15, description: 'Active within 3 days' })
-            }
+        // Recency — based on updatedAt
+        const daysSinceUpdate = (now.getTime() - new Date(goal.updatedAt).getTime()) / (1000 * 60 * 60 * 24)
+        if (daysSinceUpdate <= 2) {
+            factors.push({ name: 'Recently active', impact: 10, description: 'Worked on within 2 days' })
+            totalScore += 10
+        } else if (daysSinceUpdate <= 5) {
+            factors.push({ name: 'Needs attention', impact: -10, description: `Last updated ${Math.round(daysSinceUpdate)} days ago` })
+            totalScore -= 10
+        } else if (daysSinceUpdate <= 14) {
+            factors.push({ name: 'Stale', impact: -25, description: `Last updated ${Math.round(daysSinceUpdate)} days ago` })
+            totalScore -= 25
+        } else {
+            factors.push({ name: 'Dormant', impact: -40, description: `No activity for ${Math.round(daysSinceUpdate)} days` })
+            totalScore -= 40
         }
 
+        // Time investment — based on totalMinutes
+        if (goal.totalMinutes >= 600) {
+            factors.push({ name: 'Deep investment', impact: 10, description: `${Math.round(goal.totalMinutes / 60)}h+ spent` })
+            totalScore += 10
+        } else if (goal.totalMinutes >= 120) {
+            factors.push({ name: 'Building up', impact: 5, description: `${Math.round(goal.totalMinutes / 60)}h spent` })
+            totalScore += 5
+        }
+
+        // Progress — based on progressValue
+        if (goal.progressValue >= 75) {
+            factors.push({ name: 'Near completion', impact: 15, description: `${Math.round(goal.progressValue)}% progress` })
+            totalScore += 15
+        } else if (goal.progressValue >= 25) {
+            factors.push({ name: 'Making progress', impact: 5, description: `${Math.round(goal.progressValue)}% progress` })
+            totalScore += 5
+        } else if (goal.progressValue > 0) {
+            factors.push({ name: 'Early stages', impact: 0, description: `${Math.round(goal.progressValue)}% progress` })
+        }
+
+        // Deadline
         if (goal.deadline) {
             const daysUntil = (new Date(goal.deadline).getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
             if (daysUntil < 0) {
@@ -661,6 +689,7 @@ function calculateGoalHealthScores(goals: Goal[], sessions: FocusSession[], chec
 
         if (goal.type === 'COURSE') {
             factors.push({ name: 'Course material', impact: 10, description: 'Structured learning path' })
+            totalScore += 10
         }
 
         totalScore = Math.max(0, Math.min(100, totalScore))

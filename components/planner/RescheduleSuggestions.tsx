@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Clock, ArrowRight, AlertTriangle, Coffee, Shuffle, TrendingDown, TrendingUp } from 'lucide-react'
+import { Clock, ArrowRight, AlertTriangle, Coffee, Shuffle, TrendingDown, TrendingUp, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface RescheduleSuggestion {
-    type: 'reduce_time' | 'increase_time' | 'break_down' | 'move_to_lighter_day' | 'add_recovery'
+    type: 'reduce_time' | 'increase_time' | 'break_down' | 'move_to_lighter_day' | 'add_recovery' | 'convert_to_dynamic'
     goalId: string
     goalName: string
     reason: string
@@ -34,12 +34,101 @@ export default function RescheduleSuggestions() {
     const handleApply = async (suggestion: RescheduleSuggestion) => {
         setApplying(suggestion.goalId)
         try {
-            // For now, just show a toast - full implementation would modify the plan
-            toast.success(`Suggestion noted: ${suggestion.type.replace(/_/g, ' ')}`, {
-                description: suggestion.reason,
-            })
-            // Remove the applied suggestion
-            setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+            if (suggestion.type === 'break_down') {
+                toast.info('Break this goal into smaller subtasks in the Goals page', {
+                    description: suggestion.reason,
+                })
+                setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+                return
+            }
+
+            if (suggestion.type === 'add_recovery') {
+                toast.info('Add a buffer block when creating your next plan', {
+                    description: suggestion.reason,
+                })
+                setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+                return
+            }
+
+            if (suggestion.type === 'convert_to_dynamic') {
+                const res = await fetch(`/api/goals/${suggestion.goalId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isDynamic: true }),
+                })
+                const result = await res.json()
+                if (result.success) {
+                    toast.success(`"${suggestion.goalName}" is now dynamic — the planner will find the best days for it.`)
+                    setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+                } else {
+                    toast.error(result.error || 'Failed to update goal')
+                }
+                return
+            }
+
+            // Fetch current plan blocks to find the block to modify
+            const planRes = await fetch('/api/weekly-plan?current=true')
+            const planData = await planRes.json()
+            if (!planData.success || !planData.data) {
+                toast.error('Could not load current plan')
+                return
+            }
+
+            const blocks = planData.data.days?.flatMap((d: any) => d.blocks || []) || []
+            const targetBlock = blocks.find((b: any) => b.goalId === suggestion.goalId && !b.isCompleted && !b.isSkipped)
+
+            if (!targetBlock) {
+                toast.error('Block not found or already completed')
+                setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+                return
+            }
+
+            if (suggestion.type === 'reduce_time' || suggestion.type === 'increase_time') {
+                const newMinutes = suggestion.suggestedMinutes || Math.round(suggestion.currentMinutes * 0.75)
+                const res = await fetch('/api/blocks', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ blockId: targetBlock.id, plannedMinutes: newMinutes }),
+                })
+                const result = await res.json()
+                if (result.success) {
+                    toast.success(`${suggestion.type === 'reduce_time' ? 'Reduced' : 'Increased'} "${suggestion.goalName}" to ${newMinutes}m`)
+                    setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+                } else {
+                    toast.error(result.error || 'Failed to update block')
+                }
+            } else if (suggestion.type === 'move_to_lighter_day' && suggestion.targetDay) {
+                const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+                const targetIdx = DAYS.indexOf(suggestion.targetDay)
+                if (targetIdx === -1) {
+                    toast.error('Invalid target day')
+                    return
+                }
+                // Calculate the target date from the plan's week start
+                const weekStart = new Date(planData.data.weekStart)
+                const targetDate = new Date(weekStart)
+                targetDate.setUTCDate(targetDate.getUTCDate() + targetIdx)
+                const dateString = targetDate.toISOString().split('T')[0]
+
+                const res = await fetch('/api/blocks', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        blockId: targetBlock.id,
+                        dateString,
+                        dayOfWeek: suggestion.targetDay,
+                    }),
+                })
+                const result = await res.json()
+                if (result.success) {
+                    toast.success(`Moved "${suggestion.goalName}" to ${suggestion.targetDay}`)
+                    setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
+                } else {
+                    toast.error(result.error || 'Failed to move block')
+                }
+            }
+        } catch {
+            toast.error('Failed to apply suggestion')
         } finally {
             setApplying(null)
         }
@@ -72,6 +161,7 @@ export default function RescheduleSuggestions() {
             case 'break_down': return <AlertTriangle size={16} className="text-destructive" />
             case 'move_to_lighter_day': return <Shuffle size={16} className="text-primary" />
             case 'add_recovery': return <Coffee size={16} className="text-muted-foreground" />
+            case 'convert_to_dynamic': return <RefreshCw size={16} className="text-verdigris" />
             default: return <Clock size={16} className="text-muted-foreground" />
         }
     }
@@ -83,6 +173,7 @@ export default function RescheduleSuggestions() {
             case 'break_down': return 'Break Down'
             case 'move_to_lighter_day': return 'Reschedule'
             case 'add_recovery': return 'Add Recovery'
+            case 'convert_to_dynamic': return 'Make Dynamic'
             default: return type
         }
     }

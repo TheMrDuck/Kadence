@@ -70,6 +70,7 @@ interface SortableBlockProps {
 }
 
 function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSkip }: SortableBlockProps) {
+    const isStatic = block.goal?.isDynamic === false
     const {
         attributes,
         listeners,
@@ -77,7 +78,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
         transform,
         transition,
         isDragging,
-    } = useSortable({ id: block.id })
+    } = useSortable({ id: block.id, disabled: isStatic })
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -104,7 +105,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             onMouseEnter={() => {}}
             onMouseLeave={() => {}}
             onKeyDown={handleKeyDown}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-all ${isStatic ? 'cursor-default' : 'cursor-pointer'} focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
                 ${isDragging ? 'opacity-50 scale-105 shadow-lg ring-2 ring-primary z-50' : ''}
                 ${block.isCompleted
                     ? 'bg-verdigris/15 text-verdigris border border-verdigris/20'
@@ -114,6 +115,10 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
                 }`}
             {...attributes}
         >
+            {isStatic && (
+                <span className="text-muted-foreground/40 text-[10px]" title="Static — cannot be moved">🔒</span>
+            )}
+            {!isStatic && (
             <button
                 className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors focus:outline-none rounded"
                 {...listeners}
@@ -121,6 +126,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             >
                 <span className="text-[10px]" aria-hidden="true">⋮⋮</span>
             </button>
+            )}
             <span className={`font-medium whitespace-nowrap ${block.isCompleted ? 'line-through' : ''}`}>
                 {block.goal?.name || 'Task'}
             </span>
