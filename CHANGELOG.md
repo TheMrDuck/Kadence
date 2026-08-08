@@ -2,6 +2,17 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.10.0] - 2026-08-08
+
+### Added
+- Compact mood tracker on Today page — quick 1-5 star rating inline
+- Subtask completion nudge — "Almost there! Mark as complete" when most subtasks are checked
+- Day detail panel on Weekly page — click a day name to see mood + focus sessions for that day
+- VelocityInsights moved to Weekly page for per-goal breakdown context
+
+### Fixed
+- Mood keyboard shortcuts (1-5) now work — dispatch event to MoodSelector
+
 ## [1.9.0] - 2026-08-07
 
 ### Fixed

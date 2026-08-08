@@ -8,9 +8,21 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.9.2'
+export const CURRENT_VERSION = '1.10.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.10.0',
+        date: '2026-08-08',
+        title: 'UX Improvements — Mood, Nudges & Day Detail',
+        changes: [
+            { type: 'added', description: 'Compact mood tracker on Today page — quick 1-5 star rating inline' },
+            { type: 'added', description: 'Subtask completion nudge — "Almost there! Mark as complete" when most subtasks are checked' },
+            { type: 'added', description: 'Day detail panel on Weekly page — click a day name to see mood + focus sessions for that day' },
+            { type: 'added', description: 'VelocityInsights moved to Weekly page for per-goal breakdown context' },
+            { type: 'fixed', description: 'Mood keyboard shortcuts (1-5) now work — dispatch event to MoodSelector' },
+        ],
+    },
     {
         version: '1.9.2',
         date: '2026-08-07',
