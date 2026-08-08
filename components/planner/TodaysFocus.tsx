@@ -408,7 +408,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                 <Clock size={13} />
                                             </Link>
                                         )}
-                                        {!block.isCompleted && (
+                                        {!block.isCompleted && !block.isSkipped && (
                                             <button
                                                 onClick={() => setSkippingBlock(block.id)}
                                                 className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/30 hover:text-ochre transition-colors"
