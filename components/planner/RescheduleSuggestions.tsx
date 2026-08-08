@@ -51,10 +51,10 @@ export default function RescheduleSuggestions() {
             }
 
             if (suggestion.type === 'convert_to_dynamic') {
-                const res = await fetch(`/api/goals/${suggestion.goalId}`, {
+                const res = await fetch('/api/goals', {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ isDynamic: true }),
+                    body: JSON.stringify({ goalId: suggestion.goalId, isDynamic: true }),
                 })
                 const result = await res.json()
                 if (result.success) {
