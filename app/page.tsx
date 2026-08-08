@@ -11,6 +11,7 @@ import TodoListSection from '@/components/TodoListSection'
 import TodaysFocus from '@/components/planner/TodaysFocus'
 import VelocityInsights from '@/components/planner/VelocityInsights'
 import RescheduleSuggestions from '@/components/planner/RescheduleSuggestions'
+import MoodSelector from '@/components/MoodSelector'
 import { ReorderProvider } from '@/components/ReorderProvider'
 import SectionWrapper from '@/components/SectionWrapper'
 import HiddenSectionFilter from '@/components/HiddenSectionFilter'
@@ -123,6 +124,13 @@ export default async function Home() {
                     {/* Smart Reschedule */}
                     <RescheduleSuggestions />
 
+                    {/* How are you feeling? */}
+                    <HiddenSectionFilter id="mood-checkin" title="Mood">
+                        <SectionWrapper title="How are you feeling?" id="mood-checkin" variant="default">
+                            <MoodSelector compact />
+                        </SectionWrapper>
+                    </HiddenSectionFilter>
+
                     {/* Schedule */}
                     <HiddenSectionFilter id="schedule" title="Schedule">
                         <SectionWrapper title="Schedule" id="schedule" variant="default">
@@ -155,13 +163,6 @@ export default async function Home() {
                     <HiddenSectionFilter id="daily-streak" title="Daily Streak">
                         <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
                             <DailyStreakCard />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {/* Goals & Velocity — sage note */}
-                    <HiddenSectionFilter id="velocity-insights" title="Goals & Velocity">
-                        <SectionWrapper title="Goals & Velocity" id="velocity-insights" variant="sticky-mint">
-                            <VelocityInsights />
                         </SectionWrapper>
                     </HiddenSectionFilter>
 

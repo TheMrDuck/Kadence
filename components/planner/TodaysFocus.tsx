@@ -457,6 +457,14 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                 </button>
                                             )
                                         })}
+                                        {subDoneToday >= subGoals.length - 1 && subDoneToday < subGoals.length && !block.isCompleted && (
+                                            <button
+                                                onClick={() => openTimePrompt(block.id)}
+                                                className="w-full mt-1 py-1.5 rounded-lg text-xs font-medium bg-verdigris/10 text-verdigris hover:bg-verdigris/20 transition-colors"
+                                            >
+                                                Almost there! Mark as complete
+                                            </button>
+                                        )}
                                     </div>
                                 )}
                             </div>

@@ -6,7 +6,9 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { CSS } from '@dnd-kit/utilities'
 import { WeeklyPlanWithBlocks, DailyBlockWithGoal } from '@/types'
 import PlanningWizard from './PlanningWizard'
+import VelocityInsights from './VelocityInsights'
 import confetti from 'canvas-confetti'
+import { ChevronRight, ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface ScheduleItemDisplay {
@@ -192,6 +194,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     const [skippingBlock, setSkippingBlock] = useState<string | null>(null)
     const [customSkipReason, setCustomSkipReason] = useState<string | null>(null)
     
+    // Day detail panel state
+    const [selectedDayDetail, setSelectedDayDetail] = useState<string | null>(null)
+    const [dayMoods, setDayMoods] = useState<Record<string, any[]>>({})
+    const [dayFocusSessions, setDayFocusSessions] = useState<Record<string, any[]>>({})
+    
     const currentWeekStart = weekStart || new Date().toISOString().split('T')[0]
     
     // Check if the viewed week is in the past (cannot generate plans for past weeks)
@@ -375,6 +382,37 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             })
             .catch(() => {})
     }, [])
+
+    // Fetch mood + focus sessions for selected day detail
+    useEffect(() => {
+        if (!selectedDayDetail || !plan) return
+        
+        const date = new Date(selectedDayDetail)
+        const startOfDay = new Date(date)
+        startOfDay.setHours(0, 0, 0, 0)
+        const endOfDay = new Date(date)
+        endOfDay.setHours(23, 59, 59, 999)
+        
+        // Fetch mood for this day
+        fetch(`/api/moods?start=${startOfDay.toISOString()}&end=${endOfDay.toISOString()}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    setDayMoods(prev => ({ ...prev, [selectedDayDetail]: data.data }))
+                }
+            })
+            .catch(() => {})
+        
+        // Fetch focus sessions for this day
+        fetch(`/api/focus-sessions?start=${startOfDay.toISOString()}&end=${endOfDay.toISOString()}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    setDayFocusSessions(prev => ({ ...prev, [selectedDayDetail]: data.data }))
+                }
+            })
+            .catch(() => {})
+    }, [selectedDayDetail, plan])
 
     useEffect(() => {
         fetchPlan()
@@ -700,6 +738,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 </div>
             )}
 
+            {/* Velocity Insights — per-goal breakdown */}
+            {plan && (
+                <VelocityInsights />
+            )}
+
             {/* Semester Progress - Goals with Deadlines */}
             {goalsWithDeadlines.length > 0 && (
                 <div className="bg-secondary/30 rounded-xl border border-border/50 p-4">
@@ -856,9 +899,18 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 >
                                     {/* Day Header — left side */}
                                     <div className="w-16 shrink-0 text-center">
-                                        <span className={`font-bold text-sm ${isToday ? 'text-primary' : 'text-foreground'}`}>
+                                        <button
+                                            onClick={() => {
+                                                const dayIndex = DAYS_OF_WEEK.indexOf(day)
+                                                const d = new Date(currentWeekStart)
+                                                d.setDate(d.getDate() + dayIndex)
+                                                const dateStr = d.toISOString().split('T')[0]
+                                                setSelectedDayDetail(selectedDayDetail === dateStr ? null : dateStr)
+                                            }}
+                                            className={`font-bold text-sm ${isToday ? 'text-primary' : 'text-foreground'} hover:underline`}
+                                        >
                                             {day.slice(0, 3)}
-                                        </span>
+                                        </button>
                                         {isToday && (
                                             <span className="block text-[10px] bg-primary text-primary-foreground px-1 py-0.5 rounded mt-0.5">
                                                 Today
@@ -967,6 +1019,61 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                         : `${dayCompleted}/${blocks.length} completed`
                                                     }
                                                 </span>
+                                            </div>
+                                        )}
+
+                                        {/* Day Detail Panel — mood + focus sessions */}
+                                        {selectedDayDetail === (() => {
+                                            const dayIndex = DAYS_OF_WEEK.indexOf(day)
+                                            const d = new Date(currentWeekStart)
+                                            d.setDate(d.getDate() + dayIndex)
+                                            return d.toISOString().split('T')[0]
+                                        })() && (
+                                            <div className="mt-2 pt-2 border-t border-border/30 space-y-2">
+                                                {/* Mood for this day */}
+                                                {dayMoods[selectedDayDetail]?.length > 0 ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xs text-muted-foreground">Mood:</span>
+                                                        <span className="text-sm">
+                                                            {dayMoods[selectedDayDetail][0].mood === 5 ? '🤩' :
+                                                             dayMoods[selectedDayDetail][0].mood === 4 ? '😊' :
+                                                             dayMoods[selectedDayDetail][0].mood === 3 ? '😐' :
+                                                             dayMoods[selectedDayDetail][0].mood === 2 ? '😔' : '😫'}
+                                                        </span>
+                                                        <span className="text-[10px] text-muted-foreground">
+                                                            {dayMoods[selectedDayDetail][0].timeOfDay}
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-[10px] text-muted-foreground italic">No mood logged</div>
+                                                )}
+
+                                                {/* Focus sessions for this day */}
+                                                {dayFocusSessions[selectedDayDetail]?.length > 0 && (
+                                                    <div>
+                                                        <span className="text-[10px] text-muted-foreground block mb-1">
+                                                            Focus sessions ({dayFocusSessions[selectedDayDetail].length})
+                                                        </span>
+                                                        <div className="space-y-0.5">
+                                                            {dayFocusSessions[selectedDayDetail].map((session: any) => (
+                                                                <div key={session.id} className="flex items-center gap-1.5 text-[10px] text-foreground">
+                                                                    <span className="text-verdigris">⏱</span>
+                                                                    <span>{session.actualMinutes || session.plannedMinutes}min</span>
+                                                                    {session.goal?.name && (
+                                                                        <span className="text-muted-foreground">— {session.goal.name}</span>
+                                                                    )}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* Empty state */}
+                                                {!dayMoods[selectedDayDetail]?.length && !dayFocusSessions[selectedDayDetail]?.length && (
+                                                    <div className="text-[10px] text-muted-foreground italic text-center py-1">
+                                                        No activity logged
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>

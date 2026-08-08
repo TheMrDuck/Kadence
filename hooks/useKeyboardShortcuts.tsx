@@ -31,7 +31,6 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             { key: 'e', description: 'Go to Home', action: () => router.push('/'), alt: true },
             { key: 's', description: 'Go to Stats', action: () => router.push('/stats'), alt: true },
             { key: 'f', description: 'Go to Focus', action: () => router.push('/focus'), alt: true },
-            { key: '1', description: 'Select mood (1-5)', action: () => {} },
             { key: 'n', description: 'New task', action: () => { const el = document.querySelector<HTMLInputElement>('input[aria-label="New task title"]'); el?.focus() }, alt: true },
             { key: 'h', description: 'New habit', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) }, alt: true },
             { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
@@ -77,6 +76,13 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
         if (event.altKey && !event.shiftKey && isK) {
             event.preventDefault()
             window.dispatchEvent(new CustomEvent('openCommandPalette'))
+            return
+        }
+
+        // Mood keys 1-5 (only when not in input)
+        if (!isInputActive && event.key >= '1' && event.key <= '5' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+            const mood = parseInt(event.key)
+            window.dispatchEvent(new CustomEvent('moodKeyboardSelect', { detail: { mood } }))
             return
         }
 
