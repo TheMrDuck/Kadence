@@ -1103,14 +1103,14 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 <div className="flex justify-end gap-2 mt-2">
                                     <button
                                         onClick={() => { setSkippingBlock(null); setCustomSkipReason(null) }}
-                                        className="text-xs text-muted-foreground hover:text-foreground"
+                                        className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         onClick={() => { handleSkipBlock(skippingBlock, `other: ${customSkipReason || 'Unspecified'}`); setCustomSkipReason(null) }}
                                         disabled={!customSkipReason.trim()}
-                                        className="px-3 py-1 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-ochre text-white hover:bg-ochre/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                     >
                                         Skip
                                     </button>
