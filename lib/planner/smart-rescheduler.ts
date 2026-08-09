@@ -122,6 +122,7 @@ export async function generateRescheduleSuggestions(userId: string): Promise<Res
     }, {} as Record<string, typeof plan.days>)
 
     const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    const alreadySuggestedMove = new Set<string>()
     for (let i = 0; i < days.length - 2; i++) {
         const day1 = blocksByDay[days[i]] || []
         const day2 = blocksByDay[days[i + 1]] || []
@@ -134,7 +135,8 @@ export async function generateRescheduleSuggestions(userId: string): Promise<Res
         if (heavy1 > 0 && heavy2 > 0 && heavy3 > 0) {
             // Find a goal from day2 to suggest moving
             const moveable = day2.find((b) => b.goal?.cognitiveLoad === 'HEAVY')
-            if (moveable && moveable.goal) {
+            if (moveable && moveable.goal && !alreadySuggestedMove.has(moveable.goalId)) {
+                alreadySuggestedMove.add(moveable.goalId)
                 suggestions.push({
                     type: 'move_to_lighter_day',
                     goalId: moveable.goalId,
