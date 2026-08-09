@@ -20,20 +20,40 @@ const MOODS = [
 export default function MoodSelector({ onMoodSelected, initialMood, compact = false }: MoodSelectorProps) {
     const [selectedMood, setSelectedMood] = useState<number | null>(initialMood || null)
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [loggedMood, setLoggedMood] = useState<number | null>(null)
+
+    // Fetch today's mood on mount
+    useEffect(() => {
+        const today = new Date().toISOString().split('T')[0]
+        fetch(`/api/moods?days=1`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data?.entries) {
+                    const todayEntry = data.data.entries.find((e: any) =>
+                        new Date(e.date).toISOString().split('T')[0] === today
+                    )
+                    if (todayEntry) {
+                        setLoggedMood(todayEntry.mood)
+                        setSelectedMood(todayEntry.mood)
+                    }
+                }
+            })
+            .catch(() => {})
+    }, [])
 
     // Listen for keyboard shortcuts
     useEffect(() => {
         const handleMoodKeyboardSelect = (e: CustomEvent<{ mood: number }>) => {
-            if (!selectedMood && !isSubmitting) {
+            if (!loggedMood && !isSubmitting) {
                 handleMoodSelect(e.detail.mood)
             }
         }
         window.addEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
         return () => window.removeEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
-    }, [selectedMood, isSubmitting])
+    }, [loggedMood, isSubmitting])
 
     const handleMoodSelect = async (mood: number) => {
-        if (isSubmitting) return
+        if (isSubmitting || loggedMood) return
         
         setSelectedMood(mood)
         setIsSubmitting(true)
@@ -53,11 +73,13 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                 throw new Error('Failed to save mood')
             }
 
+            setLoggedMood(mood)
             toast.success(`Mood saved: ${MOODS[mood - 1].emoji} ${MOODS[mood - 1].label}`, {
                 action: {
                     label: 'Undo',
                     onClick: async () => {
                         setSelectedMood(null)
+                        setLoggedMood(null)
                         onMoodSelected?.(0)
                         try {
                             await fetch('/api/moods', {
@@ -81,6 +103,16 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
     }
 
     if (compact) {
+        // Show logged state
+        if (loggedMood) {
+            return (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <span className="text-lg">{MOODS[loggedMood - 1].emoji}</span>
+                    <span>Feeling {MOODS[loggedMood - 1].label.toLowerCase()}</span>
+                </div>
+            )
+        }
+
         return (
             <div className="flex gap-1">
                 {MOODS.map((mood) => (
@@ -97,6 +129,18 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                         {mood.emoji}
                     </button>
                 ))}
+            </div>
+        )
+    }
+
+    // Show logged state for full mode
+    if (loggedMood) {
+        return (
+            <div className="flex flex-col items-center gap-2 py-4">
+                <span className="text-4xl">{MOODS[loggedMood - 1].emoji}</span>
+                <p className="text-sm text-muted-foreground">
+                    Feeling {MOODS[loggedMood - 1].label.toLowerCase()} today
+                </p>
             </div>
         )
     }
