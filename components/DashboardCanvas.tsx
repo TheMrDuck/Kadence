@@ -100,133 +100,70 @@ export default function DashboardCanvas({
                 </button>
             )}
 
-            {isEditing ? (
-                /* ── FREE-FORM CANVAS ── */
-                <div
-                    ref={canvasRef}
-                    className="journal-canvas"
-                    style={{
-                        position: 'relative',
-                        minHeight: canvasHeight ? `${canvasHeight}px` : '80vh',
-                        width: '100%',
-                    }}
-                >
-                    <HiddenSectionFilter id="todays-focus" title="Today's Focus">
-                        <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
-                            <div data-onboarding="today-focus">
-                                <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
-                            </div>
+            {/* ── FREE-FORM CANVAS — always rendered, positions persist across edit/view modes ── */}
+            <div
+                ref={canvasRef}
+                className="journal-canvas"
+                style={{
+                    position: 'relative',
+                    minHeight: canvasHeight ? `${canvasHeight}px` : '80vh',
+                    width: '100%',
+                }}
+            >
+                <HiddenSectionFilter id="todays-focus" title="Today's Focus">
+                    <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
+                        <div data-onboarding="today-focus">
+                            <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
+                        </div>
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                <RescheduleSuggestions />
+
+                <HiddenSectionFilter id="mood-checkin" title="Mood">
+                    <SectionWrapper title="How are you feeling?" id="mood-checkin" variant="default">
+                        <MoodSelector compact />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                <HiddenSectionFilter id="schedule" title="Schedule">
+                    <SectionWrapper title="Schedule" id="schedule" variant="default">
+                        <ScheduleSection items={scheduleItems} />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                <HiddenSectionFilter id="todo" title="To-do">
+                    <SectionWrapper title="To-do" id="todo" variant="default">
+                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                <HiddenSectionFilter id="habits" title="Habits">
+                    <SectionWrapper title="Habits" id="habits" variant="default">
+                        <HabitSection initialHabits={habits} />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                <HiddenSectionFilter id="daily-streak" title="Daily Streak">
+                    <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
+                        <DailyStreakCard />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                <HiddenSectionFilter id="prayer" title="Prayer Times">
+                    <SectionWrapper title="Prayer Times" id="prayer" variant="sticky-blue">
+                        <PrayerTimesSection initialData={prayerTimes} isLoading={false} />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
+
+                {examsData && examsData.deadlines && examsData.deadlines.length > 0 && (
+                    <HiddenSectionFilter id="exams" title="Upcoming Exams">
+                        <SectionWrapper title="Upcoming Exams" id="exams" variant="sticky-pink">
+                            <ExamCountdownSection initialData={examsData} />
                         </SectionWrapper>
                     </HiddenSectionFilter>
-
-                    <RescheduleSuggestions />
-
-                    <HiddenSectionFilter id="mood-checkin" title="Mood">
-                        <SectionWrapper title="How are you feeling?" id="mood-checkin" variant="default">
-                            <MoodSelector compact />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    <HiddenSectionFilter id="schedule" title="Schedule">
-                        <SectionWrapper title="Schedule" id="schedule" variant="default">
-                            <ScheduleSection items={scheduleItems} />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    <HiddenSectionFilter id="todo" title="To-do">
-                        <SectionWrapper title="To-do" id="todo" variant="default">
-                            <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    <HiddenSectionFilter id="habits" title="Habits">
-                        <SectionWrapper title="Habits" id="habits" variant="default">
-                            <HabitSection initialHabits={habits} />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    <HiddenSectionFilter id="daily-streak" title="Daily Streak">
-                        <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
-                            <DailyStreakCard />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    <HiddenSectionFilter id="prayer" title="Prayer Times">
-                        <SectionWrapper title="Prayer Times" id="prayer" variant="sticky-blue">
-                            <PrayerTimesSection initialData={prayerTimes} isLoading={false} />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {examsData && examsData.deadlines && examsData.deadlines.length > 0 && (
-                        <HiddenSectionFilter id="exams" title="Upcoming Exams">
-                            <SectionWrapper title="Upcoming Exams" id="exams" variant="sticky-pink">
-                                <ExamCountdownSection initialData={examsData} />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-                    )}
-                </div>
-            ) : (
-                /* ── NORMAL TWO-COLUMN LAYOUT ── */
-                <div className="editorial-grid">
-                    <div className="journal-section">
-                        <HiddenSectionFilter id="todays-focus" title="Today's Focus">
-                            <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
-                                <div data-onboarding="today-focus">
-                                    <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
-                                </div>
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-
-                        <RescheduleSuggestions />
-
-                        <HiddenSectionFilter id="mood-checkin" title="Mood">
-                            <SectionWrapper title="How are you feeling?" id="mood-checkin" variant="default">
-                                <MoodSelector compact />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-
-                        <HiddenSectionFilter id="schedule" title="Schedule">
-                            <SectionWrapper title="Schedule" id="schedule" variant="default">
-                                <ScheduleSection items={scheduleItems} />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-
-                        <HiddenSectionFilter id="todo" title="To-do">
-                            <SectionWrapper title="To-do" id="todo" variant="default">
-                                <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-
-                        <HiddenSectionFilter id="habits" title="Habits">
-                            <SectionWrapper title="Habits" id="habits" variant="default">
-                                <HabitSection initialHabits={habits} />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-                    </div>
-
-                    <div className="journal-section">
-                        <HiddenSectionFilter id="daily-streak" title="Daily Streak">
-                            <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
-                                <DailyStreakCard />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-
-                        <HiddenSectionFilter id="prayer" title="Prayer Times">
-                            <SectionWrapper title="Prayer Times" id="prayer" variant="sticky-blue">
-                                <PrayerTimesSection initialData={prayerTimes} isLoading={false} />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-
-                        {examsData && examsData.deadlines && examsData.deadlines.length > 0 && (
-                            <HiddenSectionFilter id="exams" title="Upcoming Exams">
-                                <SectionWrapper title="Upcoming Exams" id="exams" variant="sticky-pink">
-                                    <ExamCountdownSection initialData={examsData} />
-                                </SectionWrapper>
-                            </HiddenSectionFilter>
-                        )}
-                    </div>
-                </div>
-            )}
+                )}
+            </div>
         </>
     )
 }

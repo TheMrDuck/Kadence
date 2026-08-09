@@ -8,9 +8,18 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.10.1'
+export const CURRENT_VERSION = '1.10.2'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.10.2',
+        date: '2026-08-09',
+        title: 'Free-Form Canvas — Layout Persistence & Full Width',
+        changes: [
+            { type: 'fixed', description: 'Clicking Done no longer reverts to old two-column grid — canvas always renders, positions persist across edit/view modes' },
+            { type: 'fixed', description: 'Canvas now fills all available workspace width next to sidebar — removed page-inner max-width constraint on home page' },
+        ],
+    },
     {
         version: '1.10.1',
         date: '2026-08-09',

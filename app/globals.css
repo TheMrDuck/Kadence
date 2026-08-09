@@ -1218,6 +1218,11 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   max-width: 680px;
 }
 
+/* Home page: remove page-inner max-width so canvas fills all space next to sidebar */
+.page-inner:has(.journal-canvas) {
+  max-width: none;
+}
+
 /* ── Page Header (Journal date/title) ── */
 .journal-page-header {
   padding-bottom: var(--sp-6);

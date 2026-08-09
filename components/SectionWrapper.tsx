@@ -147,18 +147,18 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         'notebook':      'journal-card ruled-page paper-grain',
     }
 
-    // In edit mode, use percentage-based absolute positioning
-    const editModeStyle: React.CSSProperties = isEditing ? {
+    // Always use percentage-based absolute positioning (positions are persisted)
+    const sectionStyle: React.CSSProperties = {
         position: 'absolute',
         left: `${pos.x}%`,
         top: `${pos.y}%`,
         width: 'min(46%, 420px)',
-        zIndex: dragZIndex,
-        cursor: isDragging ? 'grabbing' : 'grab',
-        touchAction: 'none',
-        userSelect: 'none',
+        zIndex: isDragging ? dragZIndex : 1,
+        cursor: isEditing ? (isDragging ? 'grabbing' : 'grab') : 'default',
+        touchAction: isEditing ? 'none' : 'auto',
+        userSelect: isEditing ? 'none' : 'auto',
         transition: isDragging ? 'none' : 'box-shadow 200ms ease, transform 200ms ease',
-    } : {}
+    }
 
     return (
         <ErrorBoundary
@@ -186,7 +186,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
             <div
                 ref={elementRef}
                 style={{
-                    ...editModeStyle,
+                    ...sectionStyle,
                 }}
                 onPointerDown={isEditing ? handlePointerDown : undefined}
                 className={`

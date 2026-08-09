@@ -2,6 +2,12 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.10.2] - 2026-08-09
+
+### Fixed
+- Clicking Done no longer reverts to old two-column grid — canvas always renders, positions persist across edit/view modes
+- Canvas now fills all available workspace width next to sidebar — removed page-inner max-width constraint on home page
+
 ## [1.10.1] - 2026-08-09
 
 ### Fixed
