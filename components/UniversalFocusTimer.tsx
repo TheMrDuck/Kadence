@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Play, Pause, Square, X, Timer, Target, RotateCcw } from 'lucide-react'
+import { Play, Pause, Square, X, Timer, Target, RotateCcw, GripVertical } from 'lucide-react'
 import { toast } from 'sonner'
 
 const TIMER_START_KEY = 'focusTimerStartTime'
@@ -11,9 +11,52 @@ const TIMER_GOAL_NAME_KEY = 'focusTimerGoalName'
 const TIMER_BLOCK_ID_KEY = 'focusTimerBlockId'
 const TIMER_IS_BREAK_KEY = 'focusTimerIsBreak'
 const TIMER_PAUSED_REMAINING_KEY = 'focusTimerPausedRemaining'
+const TIMER_POSITION_KEY = 'focusTimerPosition'
 
 interface UniversalFocusTimerProps {
     onClose?: () => void
+}
+
+interface TimerPosition {
+    x: number // percentage 0-100
+    y: number // percentage 0-100
+}
+
+function getDefaultPosition(): TimerPosition {
+    if (typeof window === 'undefined') return { x: 5, y: 75 }
+    const vw = window.innerWidth
+    if (vw < 768) {
+        return { x: 5, y: 78 }
+    }
+    return { x: 85, y: 75 }
+}
+
+function loadPosition(): TimerPosition {
+    try {
+        const stored = localStorage.getItem(TIMER_POSITION_KEY)
+        if (stored) {
+            const parsed = JSON.parse(stored) as TimerPosition
+            if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+                return parsed
+            }
+        }
+    } catch {}
+    return getDefaultPosition()
+}
+
+function savePosition(pos: TimerPosition) {
+    try {
+        localStorage.setItem(TIMER_POSITION_KEY, JSON.stringify(pos))
+    } catch {}
+}
+
+function clampToViewport(x: number, y: number): TimerPosition {
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    return {
+        x: Math.max(2, Math.min(90, x)),
+        y: Math.max(2, Math.min(88, y)),
+    }
 }
 
 export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProps) {
@@ -25,6 +68,84 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
     const [isMinimized, setIsMinimized] = useState(false)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
+    // Drag state
+    const [position, setPosition] = useState<TimerPosition>(getDefaultPosition)
+    const [isDragging, setIsDragging] = useState(false)
+    const dragStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null)
+    const hasMoved = useRef(false)
+    const elementRef = useRef<HTMLDivElement>(null)
+
+    // Load persisted position on mount
+    useEffect(() => {
+        setPosition(loadPosition())
+    }, [])
+
+    // Save position on change
+    const handleDragEnd = useCallback((pos: TimerPosition) => {
+        const clamped = clampToViewport(pos.x, pos.y)
+        setPosition(clamped)
+        savePosition(clamped)
+    }, [])
+
+    // Pointer-based drag handlers
+    const handlePointerDown = useCallback((e: React.PointerEvent) => {
+        const target = e.target as HTMLElement
+        if (target.closest('button, input, textarea, select, a, [role="button"]')) return
+
+        e.preventDefault()
+        e.stopPropagation()
+
+        dragStartRef.current = {
+            x: e.clientX,
+            y: e.clientY,
+            startX: position.x,
+            startY: position.y,
+        }
+        hasMoved.current = false
+
+        const vw = window.innerWidth
+        const vh = window.innerHeight
+
+        const onPointerMove = (ev: PointerEvent) => {
+            if (!dragStartRef.current) return
+
+            const dx = ev.clientX - dragStartRef.current.x
+            const dy = ev.clientY - dragStartRef.current.y
+
+            if (!hasMoved.current && Math.abs(dx) < 4 && Math.abs(dy) < 4) return
+            hasMoved.current = true
+
+            const dxPercent = (dx / vw) * 100
+            const dyPercent = (dy / vh) * 100
+
+            const newX = dragStartRef.current.startX + dxPercent
+            const newY = dragStartRef.current.startY + dyPercent
+
+            const clamped = clampToViewport(newX, newY)
+            setPosition(clamped)
+            setIsDragging(true)
+        }
+
+        const onPointerUp = () => {
+            document.removeEventListener('pointermove', onPointerMove)
+            document.removeEventListener('pointerup', onPointerUp)
+            document.body.style.userSelect = ''
+            document.body.style.cursor = ''
+
+            if (hasMoved.current) {
+                setIsDragging(false)
+                savePosition(clampToViewport(position.x, position.y))
+            }
+            dragStartRef.current = null
+            hasMoved.current = false
+        }
+
+        document.addEventListener('pointermove', onPointerMove)
+        document.addEventListener('pointerup', onPointerUp)
+        document.body.style.userSelect = 'none'
+        document.body.style.cursor = 'grabbing'
+    }, [position])
+
     const calculateRemaining = useCallback(() => {
         const storedStart = localStorage.getItem(TIMER_START_KEY)
         const storedDuration = localStorage.getItem(TIMER_DURATION_KEY)
@@ -32,7 +153,6 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         const storedBreak = localStorage.getItem(TIMER_IS_BREAK_KEY)
         const pausedRemaining = localStorage.getItem(TIMER_PAUSED_REMAINING_KEY)
 
-        // If timer is paused, use the saved remaining time
         if (pausedRemaining && storedDuration) {
             const remaining = parseInt(pausedRemaining)
             if (remaining > 0) {
@@ -102,12 +222,11 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         }
     }, [isRunning, timeLeft])
 
-    // Keep server warm during long focus sessions
     useEffect(() => {
         if (!isRunning) return
         const heartbeat = setInterval(() => {
             fetch('/api/health').catch(() => {})
-        }, 180000) // every 3 minutes
+        }, 180000)
         return () => clearInterval(heartbeat)
     }, [isRunning])
 
@@ -161,7 +280,6 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         const elapsedSeconds = totalSeconds - timeLeft
         const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60))
 
-        // Save session to DB
         if (!isBreak && elapsedSeconds >= 60) {
             try {
                 const response = await fetch('/api/focus-sessions', {
@@ -208,25 +326,64 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
 
     if (timeLeft === 0 && !isRunning) return null
 
+    // Revalidate position on viewport change
+    useEffect(() => {
+        const handleResize = () => {
+            setPosition(prev => clampToViewport(prev.x, prev.y))
+        }
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [])
+
     if (isMinimized) {
         return (
-        <button
-            onClick={() => setIsMinimized(false)}
-            className="fixed bottom-20 left-4 z-50 md:bottom-4 md:left-auto md:right-20 flex items-center gap-2 px-3 py-2 bg-card border border-border/50 rounded-full shadow-lg hover:shadow-xl transition-all min-h-[44px]"
-            aria-label="Expand focus timer"
-        >
+            <div
+                ref={elementRef}
+                style={{
+                    position: 'fixed',
+                    left: `${position.x}%`,
+                    top: `${position.y}%`,
+                    zIndex: isDragging ? 9999 : 50,
+                    touchAction: 'none',
+                    userSelect: 'none',
+                }}
+                onPointerDown={handlePointerDown}
+                className={`flex items-center gap-2 px-3 py-2 bg-card border border-border/50 rounded-full shadow-lg hover:shadow-xl transition-shadow min-h-[44px] ${isDragging ? 'scale-105 shadow-xl' : ''}`}
+            >
+                <GripVertical size={12} className="text-muted-foreground/40 flex-shrink-0" />
                 <Timer size={14} className={isBreak ? 'text-verdigris' : 'text-primary'} />
                 <span className="text-xs tabular-mono font-medium">{formatTime(timeLeft)}</span>
                 {isBreak && <span className="text-[10px] text-verdigris/70">break</span>}
-            </button>
+                <button
+                    onClick={(e) => { e.stopPropagation(); setIsMinimized(false) }}
+                    className="touch-target-sm text-muted-foreground/40 hover:text-foreground transition-colors ml-1"
+                    aria-label="Expand focus timer"
+                >
+                    <X size={12} />
+                </button>
+            </div>
         )
     }
 
     return (
-        <div className="fixed bottom-20 left-4 z-50 md:bottom-4 md:left-auto md:right-20 w-64 bg-card border border-border/50 rounded-xl shadow-xl overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center justify-between px-3 py-2 border-b border-border/30 bg-muted/30">
+        <div
+            ref={elementRef}
+            style={{
+                position: 'fixed',
+                left: `${position.x}%`,
+                top: `${position.y}%`,
+                zIndex: isDragging ? 9999 : 50,
+                touchAction: 'none',
+                userSelect: 'none',
+                width: '256px',
+            }}
+            onPointerDown={handlePointerDown}
+            className={`bg-card border border-border/50 rounded-xl shadow-xl overflow-hidden transition-shadow ${isDragging ? 'shadow-2xl ring-2 ring-primary/20 scale-[1.02]' : ''}`}
+        >
+            {/* Header — drag handle area */}
+            <div className="flex items-center justify-between px-3 py-2 border-b border-border/30 bg-muted/30 cursor-grab active:cursor-grabbing">
                 <div className="flex items-center gap-2">
+                    <GripVertical size={12} className="text-muted-foreground/40 flex-shrink-0" />
                     <Target size={12} className={isBreak ? 'text-verdigris' : 'text-primary'} />
                     <span className="text-xs font-medium truncate max-w-[120px]">
                         {isBreak ? 'Break' : goalName || 'Focus Session'}
@@ -234,7 +391,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 </div>
                 <div className="flex items-center gap-1">
                     <button
-                        onClick={() => setIsMinimized(true)}
+                        onClick={(e) => { e.stopPropagation(); setIsMinimized(true) }}
                         className="touch-target-sm text-muted-foreground/40 hover:text-foreground transition-colors"
                         title="Minimize"
                         aria-label="Minimize timer"
@@ -249,7 +406,6 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 <div className="text-3xl font-display tabular-mono text-foreground">
                     {formatTime(timeLeft)}
                 </div>
-                {/* Progress bar */}
                 <div className="mt-2 h-1 bg-muted/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Timer progress">
                     <div
                         className={`h-full rounded-full transition-all duration-1000 ${isBreak ? 'bg-verdigris' : 'ink-fill'}`}
@@ -262,7 +418,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             <div className="flex items-center justify-center gap-2 px-4 pb-3">
                 {isRunning ? (
                     <button
-                        onClick={handlePause}
+                        onClick={(e) => { e.stopPropagation(); handlePause() }}
                         className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium hover:bg-muted transition-colors"
                         aria-label="Pause timer"
                     >
@@ -271,7 +427,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     </button>
                 ) : (
                     <button
-                        onClick={handleResume}
+                        onClick={(e) => { e.stopPropagation(); handleResume() }}
                         className="flex items-center gap-1.5 px-3 py-2 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors"
                         aria-label="Resume timer"
                     >
@@ -280,7 +436,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     </button>
                 )}
                 <button
-                    onClick={handleReset}
+                    onClick={(e) => { e.stopPropagation(); handleReset() }}
                     className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                     aria-label="Reset timer"
                 >
@@ -288,7 +444,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     Reset
                 </button>
                 <button
-                    onClick={handleStop}
+                    onClick={(e) => { e.stopPropagation(); handleStop() }}
                     className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                     aria-label="Stop and save session"
                 >

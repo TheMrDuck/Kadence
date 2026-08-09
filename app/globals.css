@@ -2372,3 +2372,96 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   .dock-item { min-width: 44px; font-size: 0; }
 }
 
+/* ═══════════════════════════════════════════
+   FREE-FORM JOURNAL CANVAS — Edit Mode
+   ═══════════════════════════════════════════ */
+
+.journal-canvas {
+  position: relative;
+  width: 100%;
+  transition: min-height 300ms ease;
+}
+
+.journal-canvas > * {
+  position: absolute;
+}
+
+/* Section editing state */
+.section-editing {
+  transition: box-shadow 200ms ease, transform 150ms ease;
+  cursor: grab;
+}
+
+.section-editing:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.section-editing[data-dragging] {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.15);
+  transform: scale(1.02);
+  cursor: grabbing;
+  z-index: 100 !important;
+}
+
+/* Editing toolbar */
+.editing-toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: 0.5rem 1rem;
+  background: hsl(var(--card) / 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  animation: slideDown 200ms ease;
+}
+
+.editing-toolbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .editing-toolbar {
+    padding: 0.625rem 1.5rem;
+  }
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Canvas grid overlay hint (visible in edit mode) */
+.journal-canvas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.08) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: var(--r-md);
+}
+
+/* Mobile canvas adjustments */
+@media (max-width: 767px) {
+  .journal-canvas > * {
+    position: absolute !important;
+    width: calc(100% - 16px) !important;
+    left: 8px !important;
+  }
+}
+
+/* Disable animations in edit mode for smoother dragging */
+.journal-canvas .animate-fade-in-up {
+  animation: none !important;
+}
+

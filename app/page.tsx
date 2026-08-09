@@ -3,19 +3,8 @@ import { getPrayerTimes, getExamsWithCountdown, getTodos, getHabits, getAllSched
 import { maintainStreaks } from './actions'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
-import HabitSection from '@/components/HabitSection'
-import ScheduleSection from '@/components/ScheduleSection'
-import PrayerTimesSection from '@/components/PrayerTimesSection'
-import ExamCountdownSection from '@/components/ExamCountdownSection'
-import TodoListSection from '@/components/TodoListSection'
-import TodaysFocus from '@/components/planner/TodaysFocus'
-import VelocityInsights from '@/components/planner/VelocityInsights'
-import RescheduleSuggestions from '@/components/planner/RescheduleSuggestions'
-import MoodSelector from '@/components/MoodSelector'
 import { ReorderProvider } from '@/components/ReorderProvider'
-import SectionWrapper from '@/components/SectionWrapper'
-import HiddenSectionFilter from '@/components/HiddenSectionFilter'
-import { DailyStreakCard } from '@/components/DailyStreakCard'
+import DashboardCanvas from '@/components/DashboardCanvas'
 import JournalPageHeader from '@/components/JournalPageHeader'
 
 export const dynamic = 'force-dynamic'
@@ -89,7 +78,6 @@ export default async function Home() {
     const totalBlocks    = todaysBlocks.length
     const totalMinutes   = todaysBlocks.reduce((sum: number, b: any) => sum + (b.estimatedMinutes || 60), 0)
 
-    // Determine current greeting by time of day
     const hour = new Date().getHours()
     const greeting =
         hour < 5  ? 'Good night' :
@@ -99,95 +87,20 @@ export default async function Home() {
 
     return (
         <ReorderProvider>
-            {/* ── Journal Page Header ── */}
             <JournalPageHeader
                 greeting={greeting}
                 totalBlocks={totalBlocks}
                 totalMinutes={totalMinutes}
             />
 
-            {/* ── Two-column editorial layout ── */}
-            <div className="editorial-grid">
-
-                {/* ── Primary column — main journal content ── */}
-                <div className="journal-section">
-
-                    {/* Today's Focus — the open page */}
-                    <HiddenSectionFilter id="todays-focus" title="Today's Focus">
-                        <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
-                            <div data-onboarding="today-focus">
-                                <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
-                            </div>
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {/* Smart Reschedule */}
-                    <RescheduleSuggestions />
-
-                    {/* How are you feeling? */}
-                    <HiddenSectionFilter id="mood-checkin" title="Mood">
-                        <SectionWrapper title="How are you feeling?" id="mood-checkin" variant="default">
-                            <MoodSelector compact />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {/* Schedule */}
-                    <HiddenSectionFilter id="schedule" title="Schedule">
-                        <SectionWrapper title="Schedule" id="schedule" variant="default">
-                            <ScheduleSection
-                                items={scheduleItems}
-                            />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {/* To-dos */}
-                    <HiddenSectionFilter id="todo" title="To-do">
-                        <SectionWrapper title="To-do" id="todo" variant="default">
-                            <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {/* Habits */}
-                    <HiddenSectionFilter id="habits" title="Habits">
-                        <SectionWrapper title="Habits" id="habits" variant="default">
-                            <HabitSection initialHabits={habits} />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                </div>
-
-                {/* ── Secondary column — notes & widgets (desktop) ── */}
-                <div className="journal-section">
-
-                    {/* Daily Streak — wheat note */}
-                    <HiddenSectionFilter id="daily-streak" title="Daily Streak">
-                        <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
-                            <DailyStreakCard />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {/* Prayer Times — sky note, always visible, dismissible */}
-                    <HiddenSectionFilter id="prayer" title="Prayer Times">
-                        <SectionWrapper title="Prayer Times" id="prayer" variant="sticky-blue">
-                            <PrayerTimesSection
-                                initialData={prayerTimes}
-                                isLoading={false}
-                            />
-                        </SectionWrapper>
-                    </HiddenSectionFilter>
-
-                    {/* Exam Countdown — appears contextually based on data */}
-                    {examsData && examsData.deadlines && examsData.deadlines.length > 0 && (
-                        <HiddenSectionFilter id="exams" title="Upcoming Exams">
-                            <SectionWrapper title="Upcoming Exams" id="exams" variant="sticky-pink">
-                                <ExamCountdownSection initialData={examsData} />
-                            </SectionWrapper>
-                        </HiddenSectionFilter>
-                    )}
-
-                </div>
-
-            </div>
+            <DashboardCanvas
+                scheduleItems={scheduleItems}
+                prayerTimes={prayerTimes}
+                examsData={examsData}
+                todos={todos}
+                habits={habits}
+                todaysBlocks={todaysBlocks}
+            />
         </ReorderProvider>
     )
 }
