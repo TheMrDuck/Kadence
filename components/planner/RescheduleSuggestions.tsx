@@ -20,12 +20,55 @@ export default function RescheduleSuggestions() {
     const [loading, setLoading] = useState(true)
     const [applying, setApplying] = useState<string | null>(null)
 
+    // Load dismissed suggestion keys from localStorage
+    const getDismissedKeys = (): Set<string> => {
+        try {
+            const stored = localStorage.getItem('dismissed-suggestions')
+            if (!stored) return new Set()
+            const parsed = JSON.parse(stored)
+            // Clear dismissed suggestions if week changed
+            if (parsed.weekStart !== currentWeekStart()) {
+                localStorage.removeItem('dismissed-suggestions')
+                return new Set()
+            }
+            return new Set(parsed.keys || [])
+        } catch {
+            return new Set()
+        }
+    }
+
+    const currentWeekStart = () => {
+        const now = new Date()
+        const day = now.getDay()
+        const diff = now.getDate() - day + (day === 0 ? -6 : 1)
+        const monday = new Date(now)
+        monday.setDate(diff)
+        monday.setHours(0, 0, 0, 0)
+        return monday.toISOString().split('T')[0]
+    }
+
+    const saveDismissedKey = (key: string) => {
+        const dismissed = getDismissedKeys()
+        dismissed.add(key)
+        localStorage.setItem('dismissed-suggestions', JSON.stringify({
+            weekStart: currentWeekStart(),
+            keys: [...dismissed],
+        }))
+    }
+
+    const suggestionKey = (s: RescheduleSuggestion) =>
+        `${s.goalId}-${s.type}${s.targetDay ? `-${s.targetDay}` : ''}`
+
     useEffect(() => {
         fetch('/api/reschedule-suggestions')
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    setSuggestions(data.data)
+                    const dismissed = getDismissedKeys()
+                    const filtered = (data.data as RescheduleSuggestion[]).filter(
+                        (s: RescheduleSuggestion) => !dismissed.has(suggestionKey(s))
+                    )
+                    setSuggestions(filtered)
                 }
             })
             .finally(() => setLoading(false))
@@ -135,6 +178,7 @@ export default function RescheduleSuggestions() {
     }
 
     const handleDismiss = (suggestion: RescheduleSuggestion) => {
+        saveDismissedKey(suggestionKey(suggestion))
         setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
     }
 
@@ -201,7 +245,7 @@ export default function RescheduleSuggestions() {
             <div className="space-y-2">
                 {suggestions.map((suggestion, index) => (
                     <div
-                        key={`${suggestion.goalId}-${suggestion.type}-${index}`}
+                        key={suggestionKey(suggestion)}
                         className={`p-3 rounded-lg border transition-all ${
                             suggestion.priority === 'high'
                                 ? 'bg-destructive/5 border-destructive/20'
