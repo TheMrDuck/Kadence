@@ -42,7 +42,7 @@ export default function DashboardCanvas({
         if (sections.length === 0) return
 
         let maxBottomPercent = 0
-        const canvasHeightPx = canvasRef.current.clientHeight
+        const canvasHeightPx = canvasRef.current.clientHeight || window.innerHeight * 0.8
 
         sections.forEach((el) => {
             const htmlEl = el as HTMLElement
@@ -51,7 +51,6 @@ export default function DashboardCanvas({
 
             if (topStyle && topStyle.endsWith('%')) {
                 const topPercent = parseFloat(topStyle)
-                // Convert section bottom to percentage of canvas
                 const bottomPercent = topPercent + (heightPx / canvasHeightPx) * 100
                 if (bottomPercent > maxBottomPercent) {
                     maxBottomPercent = bottomPercent
@@ -59,15 +58,26 @@ export default function DashboardCanvas({
             }
         })
 
-        // Ensure minimum height and add buffer
-        const minCanvasHeight = Math.max(800, window.innerHeight * 0.7)
-        const calculatedHeight = (maxBottomPercent / 100) * canvasHeightPx || minCanvasHeight
-        const finalHeight = Math.max(minCanvasHeight, calculatedHeight + 100)
+        const minCanvasHeight = Math.max(600, window.innerHeight * 0.6)
+        const calculatedHeight = maxBottomPercent > 0
+            ? (maxBottomPercent / 100) * canvasHeightPx
+            : minCanvasHeight
+        const finalHeight = Math.max(minCanvasHeight, calculatedHeight + 80)
 
-        if (Math.abs(finalHeight - canvasHeight) > 50) {
-            setCanvasHeight(finalHeight)
-        }
-    }, [canvasHeight, setCanvasHeight])
+        setCanvasHeight(finalHeight)
+    }, [setCanvasHeight])
+
+    // Recalculate on mount (after sections render) and on window resize
+    useEffect(() => {
+        const timer = setTimeout(recalcCanvasHeight, 200)
+        return () => clearTimeout(timer)
+    }, [recalcCanvasHeight])
+
+    useEffect(() => {
+        const onResize = () => recalcCanvasHeight()
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+    }, [recalcCanvasHeight])
 
     // Recalculate when entering edit mode
     useEffect(() => {
@@ -106,7 +116,7 @@ export default function DashboardCanvas({
                 className="journal-canvas"
                 style={{
                     position: 'relative',
-                    minHeight: canvasHeight ? `${canvasHeight}px` : '80vh',
+                    minHeight: canvasHeight ? `${canvasHeight}px` : '60vh',
                     width: '100%',
                 }}
             >
@@ -118,7 +128,11 @@ export default function DashboardCanvas({
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
-                <RescheduleSuggestions />
+                <HiddenSectionFilter id="smart-suggestions" title="Smart Suggestions">
+                    <SectionWrapper title="Smart Suggestions" id="smart-suggestions" variant="default">
+                        <RescheduleSuggestions />
+                    </SectionWrapper>
+                </HiddenSectionFilter>
 
                 <HiddenSectionFilter id="mood-checkin" title="Mood">
                     <SectionWrapper title="How are you feeling?" id="mood-checkin" variant="default">

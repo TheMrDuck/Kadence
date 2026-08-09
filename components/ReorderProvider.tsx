@@ -11,7 +11,7 @@ const CANVAS_HEIGHT_KEY = 'dashboard_canvas_height'
 export const DEFAULT_ORDER = [
     'todays-focus', 'daily-streak', 'progress-insights',
     'todo', 'schedule', 'habits', 'prayer', 'exams',
-    'quote', 'checkin', 'mood', 'mood-checkin', 'reschedule'
+    'quote', 'checkin', 'mood', 'mood-checkin', 'smart-suggestions'
 ]
 
 export interface SectionPosition {
@@ -19,17 +19,17 @@ export interface SectionPosition {
     y: number // percentage 0-100
 }
 
-// Default positions — two-column journal layout (all values are PERCENTAGES)
+// Default positions — free-form journal canvas (all values are PERCENTAGES)
 const DEFAULT_POSITIONS: Record<string, SectionPosition> = {
-    'todays-focus':    { x: 2, y: 1 },
-    'mood-checkin':    { x: 2, y: 34 },
-    'reschedule':      { x: 2, y: 42 },
-    'schedule':        { x: 2, y: 50 },
-    'todo':            { x: 2, y: 64 },
-    'habits':          { x: 2, y: 80 },
-    'daily-streak':    { x: 52, y: 1 },
-    'prayer':          { x: 52, y: 20 },
-    'exams':           { x: 52, y: 36 },
+    'todays-focus':      { x: 2, y: 1 },
+    'mood-checkin':      { x: 2, y: 28 },
+    'schedule':          { x: 2, y: 40 },
+    'todo':              { x: 2, y: 56 },
+    'habits':            { x: 2, y: 72 },
+    'daily-streak':      { x: 52, y: 1 },
+    'prayer':            { x: 52, y: 18 },
+    'exams':             { x: 52, y: 34 },
+    'smart-suggestions': { x: 52, y: 52 },
 }
 
 interface ReorderContextType {

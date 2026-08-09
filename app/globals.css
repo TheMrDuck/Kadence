@@ -2472,5 +2472,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 /* Disable animations in edit mode for smoother dragging */
 .journal-canvas .animate-fade-in-up {
   animation: none !important;
+  opacity: 1 !important;
 }
 

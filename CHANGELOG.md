@@ -2,6 +2,26 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.10.4] - 2026-08-10
+
+### Fixed
+- Sections invisible after Done — animate-fade-in-up opacity:0 persisted when animation was disabled in canvas
+- Smart Suggestions is now a draggable journal section inside the canvas (wrapped in SectionWrapper)
+- Canvas height recalculates on mount and resize — eliminates empty space in normal mode
+
+### Changed
+- Default section positions rebalanced for two-column journal layout
+
+## [1.10.3] - 2026-08-10
+
+### Fixed
+- Smart Suggestions is now a proper draggable journal section inside the canvas (wrapped in SectionWrapper with persisted position)
+- Canvas height recalculates on mount and window resize — eliminates massive empty space in normal mode
+- Removed circular dependency in recalcCanvasHeight — always persists correct height
+
+### Changed
+- Default section positions rebalanced for better two-column journal spacing
+
 ## [1.10.2] - 2026-08-09
 
 ### Fixed

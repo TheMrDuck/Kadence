@@ -8,9 +8,31 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.10.2'
+export const CURRENT_VERSION = '1.10.4'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.10.4',
+        date: '2026-08-10',
+        title: 'Free-Form Canvas — Visibility Fix & Smart Suggestions',
+        changes: [
+            { type: 'fixed', description: 'Sections invisible after Done — animate-fade-in-up opacity:0 persisted when animation was disabled in canvas' },
+            { type: 'fixed', description: 'Smart Suggestions is now a draggable journal section inside the canvas (wrapped in SectionWrapper)' },
+            { type: 'fixed', description: 'Canvas height recalculates on mount and resize — eliminates empty space in normal mode' },
+            { type: 'changed', description: 'Default section positions rebalanced for two-column journal layout' },
+        ],
+    },
+    {
+        version: '1.10.3',
+        date: '2026-08-10',
+        title: 'Free-Form Canvas — Smart Suggestions Integration & Height Fix',
+        changes: [
+            { type: 'fixed', description: 'Smart Suggestions is now a proper draggable journal section inside the canvas (wrapped in SectionWrapper with persisted position)' },
+            { type: 'fixed', description: 'Canvas height recalculates on mount and window resize — eliminates massive empty space in normal mode' },
+            { type: 'fixed', description: 'Removed circular dependency in recalcCanvasHeight — always persists correct height' },
+            { type: 'changed', description: 'Default section positions rebalanced for better two-column journal spacing' },
+        ],
+    },
     {
         version: '1.10.2',
         date: '2026-08-09',
