@@ -387,28 +387,31 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     useEffect(() => {
         if (!selectedDayDetail || !plan) return
         
-        const date = new Date(selectedDayDetail)
-        const startOfDay = new Date(date)
-        startOfDay.setHours(0, 0, 0, 0)
-        const endOfDay = new Date(date)
-        endOfDay.setHours(23, 59, 59, 999)
+        const dateStr = selectedDayDetail // YYYY-MM-DD format
         
-        // Fetch mood for this day
-        fetch(`/api/moods?start=${startOfDay.toISOString()}&end=${endOfDay.toISOString()}`)
+        // Fetch moods (API returns last 30 days, filter client-side)
+        fetch(`/api/moods?days=7`)
             .then(res => res.json())
             .then(data => {
-                if (data.success && data.data) {
-                    setDayMoods(prev => ({ ...prev, [selectedDayDetail]: data.data }))
+                if (data.success && data.data?.entries) {
+                    const dayEntries = data.data.entries.filter((e: any) =>
+                        new Date(e.date).toISOString().split('T')[0] === dateStr
+                    )
+                    setDayMoods(prev => ({ ...prev, [dateStr]: dayEntries }))
                 }
             })
             .catch(() => {})
         
-        // Fetch focus sessions for this day
-        fetch(`/api/focus-sessions?start=${startOfDay.toISOString()}&end=${endOfDay.toISOString()}`)
+        // Fetch focus sessions (API returns last N sessions, filter client-side)
+        fetch(`/api/focus-sessions?limit=50`)
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.data) {
-                    setDayFocusSessions(prev => ({ ...prev, [selectedDayDetail]: data.data }))
+                    const daySessions = data.data.filter((s: any) => {
+                        const sessionDate = new Date(s.startTime || s.createdAt).toISOString().split('T')[0]
+                        return sessionDate === dateStr
+                    })
+                    setDayFocusSessions(prev => ({ ...prev, [dateStr]: daySessions }))
                 }
             })
             .catch(() => {})
@@ -1053,9 +1056,9 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                             {dayFocusSessions[selectedDayDetail].map((session: any) => (
                                                                 <div key={session.id} className="flex items-center gap-1.5 text-[10px] text-foreground">
                                                                     <span className="text-verdigris">⏱</span>
-                                                                    <span>{session.actualMinutes || session.plannedMinutes}min</span>
-                                                                    {session.goal?.name && (
-                                                                        <span className="text-muted-foreground">— {session.goal.name}</span>
+                                                                    <span>{session.durationMinutes}min</span>
+                                                                    {session.tag && (
+                                                                        <span className="text-muted-foreground">— {session.tag}</span>
                                                                     )}
                                                                 </div>
                                                             ))}
