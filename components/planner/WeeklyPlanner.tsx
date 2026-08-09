@@ -738,11 +738,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 </div>
             )}
 
-            {/* Velocity Insights — per-goal breakdown */}
-            {plan && (
-                <VelocityInsights />
-            )}
-
             {/* Semester Progress - Goals with Deadlines */}
             {goalsWithDeadlines.length > 0 && (
                 <div className="bg-secondary/30 rounded-xl border border-border/50 p-4">
@@ -1093,6 +1088,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                         ) : null}
                     </DragOverlay>
                 </DndContext>
+            )}
+
+            {/* Velocity Insights — per-goal breakdown (below days) */}
+            {plan && (
+                <VelocityInsights />
             )}
 
             {/* Time Prompt Modal */}
