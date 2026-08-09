@@ -8,9 +8,19 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.10.0'
+export const CURRENT_VERSION = '1.10.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.10.1',
+        date: '2026-08-09',
+        title: 'Free-Form Journal Canvas — Bug Fixes',
+        changes: [
+            { type: 'fixed', description: 'Journal canvas edit mode now activates — fixed useOrder() called inside onClick handler (violated Rules of Hooks)' },
+            { type: 'fixed', description: 'Timer drag persistence — position now correctly saved on pointerup instead of drag start' },
+            { type: 'fixed', description: 'MoodSelector allows multiple entries per day' },
+        ],
+    },
     {
         version: '1.10.0',
         date: '2026-08-08',

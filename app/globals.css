@@ -2382,7 +2382,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   transition: min-height 300ms ease;
 }
 
-.journal-canvas > * {
+/* Only target actual journal sections, not all children */
+.journal-canvas[data-journal-section],
+.journal-canvas [data-journal-section] {
   position: absolute;
 }
 
@@ -2451,12 +2453,14 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   border-radius: var(--r-md);
 }
 
-/* Mobile canvas adjustments */
-@media (max-width: 767px) {
-  .journal-canvas > * {
-    position: absolute !important;
-    width: calc(100% - 16px) !important;
-    left: 8px !important;
+/* Toolbar overlap: add top padding to canvas when editing */
+.journal-canvas {
+  padding-top: 56px;
+}
+
+@media (min-width: 768px) {
+  .journal-canvas {
+    padding-top: 60px;
   }
 }
 

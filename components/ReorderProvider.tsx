@@ -1,7 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react'
-import { Lock, Unlock, RotateCcw } from 'lucide-react'
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react'
 
 const ORDER_KEY = 'dashboard_section_order'
 const LOCK_KEY = 'dashboard_sections_unlocked'
@@ -20,51 +19,52 @@ export interface SectionPosition {
     y: number // percentage 0-100
 }
 
-// Default positions for a two-column journal layout
+// Default positions — two-column journal layout (all values are PERCENTAGES)
 const DEFAULT_POSITIONS: Record<string, SectionPosition> = {
-    'todays-focus':    { x: 0, y: 0 },
-    'mood-checkin':    { x: 0, y: 32 },
-    'reschedule':      { x: 0, y: 40 },
-    'schedule':        { x: 0, y: 48 },
-    'todo':            { x: 0, y: 62 },
-    'habits':          { x: 0, y: 78 },
-    'daily-streak':    { x: 65, y: 0 },
-    'prayer':          { x: 65, y: 18 },
-    'exams':           { x: 65, y: 32 },
+    'todays-focus':    { x: 2, y: 1 },
+    'mood-checkin':    { x: 2, y: 34 },
+    'reschedule':      { x: 2, y: 42 },
+    'schedule':        { x: 2, y: 50 },
+    'todo':            { x: 2, y: 64 },
+    'habits':          { x: 2, y: 80 },
+    'daily-streak':    { x: 52, y: 1 },
+    'prayer':          { x: 52, y: 20 },
+    'exams':           { x: 52, y: 36 },
 }
 
 interface ReorderContextType {
-    // Legacy sortable (kept for compatibility)
-    isUnlocked: boolean
-    toggleLock: () => void
-    order: string[]
-    hiddenSections: Set<string>
-    toggleSectionHidden: (id: string) => void
-    // Free-form layout
     isEditing: boolean
     positions: Record<string, SectionPosition>
     canvasHeight: number
     updatePosition: (id: string, pos: SectionPosition) => void
+    persistPositions: () => void
     setCanvasHeight: (h: number) => void
     resetLayout: () => void
     enterEditMode: () => void
     exitEditMode: () => void
+    order: string[]
+    hiddenSections: Set<string>
+    toggleSectionHidden: (id: string) => void
+    // Legacy
+    isUnlocked: boolean
+    toggleLock: () => void
 }
 
 const ReorderContext = createContext<ReorderContextType>({
-    isUnlocked: false,
-    toggleLock: () => {},
-    order: DEFAULT_ORDER,
-    hiddenSections: new Set(),
-    toggleSectionHidden: () => {},
     isEditing: false,
     positions: DEFAULT_POSITIONS,
     canvasHeight: 0,
     updatePosition: () => {},
+    persistPositions: () => {},
     setCanvasHeight: () => {},
     resetLayout: () => {},
     enterEditMode: () => {},
     exitEditMode: () => {},
+    order: DEFAULT_ORDER,
+    hiddenSections: new Set(),
+    toggleSectionHidden: () => {},
+    isUnlocked: false,
+    toggleLock: () => {},
 })
 
 export function useOrder() {
@@ -72,37 +72,53 @@ export function useOrder() {
 }
 
 export function useUnlocked() {
-    const { isUnlocked, isEditing } = useContext(ReorderContext)
-    return isUnlocked || isEditing
+    const { isEditing } = useContext(ReorderContext)
+    return isEditing
 }
 
+// Draft positions during drag (not persisted until pointerup)
+let draftPositions: Record<string, SectionPosition> | null = null
+
 export function ReorderProvider({ children }: { children: ReactNode }) {
-    const [isUnlocked, setIsUnlocked] = useState(false)
     const [isEditing, setIsEditing] = useState(false)
     const [mounted, setMounted] = useState(false)
-    const [order, setOrder] = useState<string[]>(DEFAULT_ORDER)
-    const [hiddenSections, setHiddenSections] = useState<Set<string>>(new Set())
     const [positions, setPositions] = useState<Record<string, SectionPosition>>(DEFAULT_POSITIONS)
     const [canvasHeight, setCanvasHeightState] = useState(0)
-    const canvasRef = useRef<HTMLDivElement | null>(null)
+    const [hiddenSections, setHiddenSections] = useState<Set<string>>(new Set())
+    const [order] = useState<string[]>(DEFAULT_ORDER)
 
     useEffect(() => {
         setMounted(true)
-        const storedLock = localStorage.getItem(LOCK_KEY)
-        const storedOrder = localStorage.getItem(ORDER_KEY)
-        const storedHidden = localStorage.getItem(HIDDEN_KEY)
         const storedPositions = localStorage.getItem(POSITIONS_KEY)
         const storedCanvasHeight = localStorage.getItem(CANVAS_HEIGHT_KEY)
+        const storedHidden = localStorage.getItem(HIDDEN_KEY)
 
-        if (storedLock === 'true') setIsUnlocked(true)
-
-        if (storedOrder) {
+        if (storedPositions) {
             try {
-                const parsed = JSON.parse(storedOrder) as string[]
-                setOrder(parsed)
+                const parsed = JSON.parse(storedPositions) as Record<string, SectionPosition>
+                // Validate and merge with defaults
+                const validated: Record<string, SectionPosition> = {}
+                for (const [key, val] of Object.entries({ ...DEFAULT_POSITIONS, ...parsed })) {
+                    if (val && typeof val.x === 'number' && typeof val.y === 'number') {
+                        validated[key] = {
+                            x: Math.max(0, Math.min(95, val.x)),
+                            y: Math.max(0, Math.min(95, val.y)),
+                        }
+                    } else {
+                        validated[key] = DEFAULT_POSITIONS[key] || { x: 0, y: 0 }
+                    }
+                }
+                setPositions(validated)
             } catch {
-                setOrder(DEFAULT_ORDER)
+                setPositions(DEFAULT_POSITIONS)
             }
+        }
+
+        if (storedCanvasHeight) {
+            try {
+                const h = parseInt(storedCanvasHeight)
+                if (h > 0) setCanvasHeightState(h)
+            } catch {}
         }
 
         if (storedHidden) {
@@ -114,7 +130,6 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             fetch('/api/settings')
                 .then(res => res.json())
                 .then(data => {
-                    const role = data.data?.role || 'STUDENT'
                     const defaults = new Set<string>(['prayer'])
                     setHiddenSections(defaults)
                     localStorage.setItem(HIDDEN_KEY, JSON.stringify([...defaults]))
@@ -125,28 +140,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
                     localStorage.setItem(HIDDEN_KEY, JSON.stringify([...defaults]))
                 })
         }
-
-        if (storedPositions) {
-            try {
-                const parsed = JSON.parse(storedPositions) as Record<string, SectionPosition>
-                // Merge with defaults so new sections get default positions
-                setPositions({ ...DEFAULT_POSITIONS, ...parsed })
-            } catch {
-                setPositions(DEFAULT_POSITIONS)
-            }
-        }
-
-        if (storedCanvasHeight) {
-            try {
-                setCanvasHeightState(parseInt(storedCanvasHeight))
-            } catch {}
-        }
     }, [])
-
-    const toggleLock = () => {
-        setIsUnlocked(!isUnlocked)
-        localStorage.setItem(LOCK_KEY, String(!isUnlocked))
-    }
 
     const enterEditMode = useCallback(() => {
         setIsEditing(true)
@@ -154,14 +148,23 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
 
     const exitEditMode = useCallback(() => {
         setIsEditing(false)
+        draftPositions = null
     }, [])
 
+    // Update position during drag — does NOT write localStorage
     const updatePosition = useCallback((id: string, pos: SectionPosition) => {
         setPositions(prev => {
             const next = { ...prev, [id]: pos }
-            localStorage.setItem(POSITIONS_KEY, JSON.stringify(next))
+            draftPositions = next
             return next
         })
+    }, [])
+
+    // Persist draft positions to localStorage (called on pointerup)
+    const persistPositions = useCallback(() => {
+        if (draftPositions) {
+            localStorage.setItem(POSITIONS_KEY, JSON.stringify(draftPositions))
+        }
     }, [])
 
     const setCanvasHeight = useCallback((h: number) => {
@@ -173,6 +176,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         setPositions(DEFAULT_POSITIONS)
         setCanvasHeightState(0)
         setHiddenSections(new Set())
+        draftPositions = null
         localStorage.removeItem(POSITIONS_KEY)
         localStorage.removeItem(CANVAS_HEIGHT_KEY)
         localStorage.removeItem(HIDDEN_KEY)
@@ -191,10 +195,12 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         })
     }, [])
 
-    const saveOrder = useCallback((newOrder: string[]) => {
-        setOrder(newOrder)
-        localStorage.setItem(ORDER_KEY, JSON.stringify(newOrder))
+    // Legacy compatibility
+    const toggleLock = useCallback(() => {
+        setIsEditing(prev => !prev)
     }, [])
+
+    const isUnlocked = isEditing
 
     if (!mounted) {
         return <>{children}</>
@@ -202,19 +208,20 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
 
     return (
         <ReorderContext.Provider value={{
-            isUnlocked,
-            toggleLock,
-            order,
-            hiddenSections,
-            toggleSectionHidden,
             isEditing,
             positions,
             canvasHeight,
             updatePosition,
+            persistPositions,
             setCanvasHeight,
             resetLayout,
             enterEditMode,
             exitEditMode,
+            order,
+            hiddenSections,
+            toggleSectionHidden,
+            isUnlocked,
+            toggleLock,
         }}>
             {children}
         </ReorderContext.Provider>

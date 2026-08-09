@@ -2,6 +2,13 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.10.1] - 2026-08-09
+
+### Fixed
+- Journal canvas edit mode now activates — fixed useOrder() called inside onClick handler (violated Rules of Hooks)
+- Timer drag persistence — position now correctly saved on pointerup instead of drag start
+- MoodSelector allows multiple entries per day
+
 ## [1.10.0] - 2026-08-08
 
 ### Added

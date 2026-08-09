@@ -32,37 +32,56 @@ export default function DashboardCanvas({
     habits,
     todaysBlocks,
 }: DashboardCanvasProps) {
-    const { isEditing, positions, canvasHeight, setCanvasHeight, enterEditMode, exitEditMode } = useOrder()
+    const { isEditing, positions, canvasHeight, setCanvasHeight, enterEditMode } = useOrder()
     const canvasRef = useRef<HTMLDivElement>(null)
 
-    // Calculate canvas height based on section positions
+    // Recalculate canvas height based on section positions (all %)
     const recalcCanvasHeight = useCallback(() => {
         if (!canvasRef.current) return
         const sections = canvasRef.current.querySelectorAll('[data-section-id]')
-        let maxY = 0
-        sections.forEach((el) => {
-            const rect = el.getBoundingClientRect()
-            const canvasRect = canvasRef.current!.getBoundingClientRect()
-            const bottom = ((rect.bottom - canvasRect.top) / canvasRect.height) * 100
-            if (bottom > maxY) maxY = bottom
-        })
-        const newHeight = Math.max(800, Math.round(maxY + 5) * 10)
-        setCanvasHeight(newHeight)
-    }, [setCanvasHeight])
+        if (sections.length === 0) return
 
+        let maxBottomPercent = 0
+        const canvasHeightPx = canvasRef.current.clientHeight
+
+        sections.forEach((el) => {
+            const htmlEl = el as HTMLElement
+            const topStyle = htmlEl.style.top
+            const heightPx = htmlEl.offsetHeight
+
+            if (topStyle && topStyle.endsWith('%')) {
+                const topPercent = parseFloat(topStyle)
+                // Convert section bottom to percentage of canvas
+                const bottomPercent = topPercent + (heightPx / canvasHeightPx) * 100
+                if (bottomPercent > maxBottomPercent) {
+                    maxBottomPercent = bottomPercent
+                }
+            }
+        })
+
+        // Ensure minimum height and add buffer
+        const minCanvasHeight = Math.max(800, window.innerHeight * 0.7)
+        const calculatedHeight = (maxBottomPercent / 100) * canvasHeightPx || minCanvasHeight
+        const finalHeight = Math.max(minCanvasHeight, calculatedHeight + 100)
+
+        if (Math.abs(finalHeight - canvasHeight) > 50) {
+            setCanvasHeight(finalHeight)
+        }
+    }, [canvasHeight, setCanvasHeight])
+
+    // Recalculate when entering edit mode
     useEffect(() => {
         if (isEditing) {
-            // Wait for layout to settle
-            const timer = setTimeout(recalcCanvasHeight, 100)
+            const timer = setTimeout(recalcCanvasHeight, 150)
             return () => clearTimeout(timer)
         }
     }, [isEditing, recalcCanvasHeight])
 
-    // Recheck on position changes
+    // Recalculate when positions change (debounced)
     useEffect(() => {
-        if (isEditing) {
-            recalcCanvasHeight()
-        }
+        if (!isEditing) return
+        const timer = setTimeout(recalcCanvasHeight, 50)
+        return () => clearTimeout(timer)
     }, [positions, isEditing, recalcCanvasHeight])
 
     return (
@@ -72,7 +91,7 @@ export default function DashboardCanvas({
             {/* Reorder button — visible when not editing */}
             {!isEditing && (
                 <button
-                    onClick={enterEditMode}
+                    onClick={() => enterEditMode()}
                     className="fixed top-20 right-4 z-50 flex items-center gap-1 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-lg border border-border min-h-[44px]"
                     aria-label="Enter reorder mode to arrange sections"
                 >

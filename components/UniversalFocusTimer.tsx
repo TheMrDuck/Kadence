@@ -23,12 +23,12 @@ interface TimerPosition {
 }
 
 function getDefaultPosition(): TimerPosition {
-    if (typeof window === 'undefined') return { x: 5, y: 75 }
+    if (typeof window === 'undefined') return { x: 70, y: 75 }
     const vw = window.innerWidth
     if (vw < 768) {
         return { x: 5, y: 78 }
     }
-    return { x: 85, y: 75 }
+    return { x: 72, y: 75 }
 }
 
 function loadPosition(): TimerPosition {
@@ -36,7 +36,8 @@ function loadPosition(): TimerPosition {
         const stored = localStorage.getItem(TIMER_POSITION_KEY)
         if (stored) {
             const parsed = JSON.parse(stored) as TimerPosition
-            if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+            if (typeof parsed.x === 'number' && typeof parsed.y === 'number'
+                && parsed.x >= 0 && parsed.x <= 100 && parsed.y >= 0 && parsed.y <= 100) {
                 return parsed
             }
         }
@@ -51,10 +52,8 @@ function savePosition(pos: TimerPosition) {
 }
 
 function clampToViewport(x: number, y: number): TimerPosition {
-    const vw = window.innerWidth
-    const vh = window.innerHeight
     return {
-        x: Math.max(2, Math.min(90, x)),
+        x: Math.max(2, Math.min(88, x)),
         y: Math.max(2, Math.min(88, y)),
     }
 }
@@ -71,23 +70,27 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
     // Drag state
     const [position, setPosition] = useState<TimerPosition>(getDefaultPosition)
     const [isDragging, setIsDragging] = useState(false)
-    const dragStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null)
+    const dragStartRef = useRef<{ x: number; y: number; startX: number; startY: number; pointerId: number } | null>(null)
     const hasMoved = useRef(false)
     const elementRef = useRef<HTMLDivElement>(null)
+    const positionRef = useRef(position)
+    positionRef.current = position
 
     // Load persisted position on mount
     useEffect(() => {
         setPosition(loadPosition())
     }, [])
 
-    // Save position on change
-    const handleDragEnd = useCallback((pos: TimerPosition) => {
-        const clamped = clampToViewport(pos.x, pos.y)
-        setPosition(clamped)
-        savePosition(clamped)
+    // Revalidate position on viewport resize
+    useEffect(() => {
+        const handleResize = () => {
+            setPosition(prev => clampToViewport(prev.x, prev.y))
+        }
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
     }, [])
 
-    // Pointer-based drag handlers
+    // Pointer-based drag with capture
     const handlePointerDown = useCallback((e: React.PointerEvent) => {
         const target = e.target as HTMLElement
         if (target.closest('button, input, textarea, select, a, [role="button"]')) return
@@ -95,16 +98,22 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         e.preventDefault()
         e.stopPropagation()
 
+        const el = elementRef.current
+        if (!el) return
+
+        el.setPointerCapture(e.pointerId)
+
+        const vw = window.innerWidth
+        const vh = window.innerHeight
+
         dragStartRef.current = {
             x: e.clientX,
             y: e.clientY,
             startX: position.x,
             startY: position.y,
+            pointerId: e.pointerId,
         }
         hasMoved.current = false
-
-        const vw = window.innerWidth
-        const vh = window.innerHeight
 
         const onPointerMove = (ev: PointerEvent) => {
             if (!dragStartRef.current) return
@@ -126,22 +135,41 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             setIsDragging(true)
         }
 
-        const onPointerUp = () => {
-            document.removeEventListener('pointermove', onPointerMove)
-            document.removeEventListener('pointerup', onPointerUp)
+        const onPointerUp = (ev: PointerEvent) => {
+            el.removeEventListener('pointermove', onPointerMove)
+            el.removeEventListener('pointerup', onPointerUp)
+            el.removeEventListener('pointercancel', onPointerCancel)
+
+            try { el.releasePointerCapture(ev.pointerId) } catch {}
+
             document.body.style.userSelect = ''
             document.body.style.cursor = ''
 
             if (hasMoved.current) {
                 setIsDragging(false)
-                savePosition(clampToViewport(position.x, position.y))
+                savePosition(clampToViewport(positionRef.current.x, positionRef.current.y))
             }
             dragStartRef.current = null
             hasMoved.current = false
         }
 
-        document.addEventListener('pointermove', onPointerMove)
-        document.addEventListener('pointerup', onPointerUp)
+        const onPointerCancel = (ev: PointerEvent) => {
+            el.removeEventListener('pointermove', onPointerMove)
+            el.removeEventListener('pointerup', onPointerUp)
+            el.removeEventListener('pointercancel', onPointerCancel)
+
+            try { el.releasePointerCapture(ev.pointerId) } catch {}
+
+            document.body.style.userSelect = ''
+            document.body.style.cursor = ''
+            setIsDragging(false)
+            dragStartRef.current = null
+            hasMoved.current = false
+        }
+
+        el.addEventListener('pointermove', onPointerMove)
+        el.addEventListener('pointerup', onPointerUp)
+        el.addEventListener('pointercancel', onPointerCancel)
         document.body.style.userSelect = 'none'
         document.body.style.cursor = 'grabbing'
     }, [position])
@@ -296,9 +324,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                 if (response.ok) {
                     toast.success(`${elapsedMinutes} min focus session saved!`)
                 }
-            } catch {
-                // Session not saved but timer still stops
-            }
+            } catch {}
         }
 
         handleReset()
@@ -319,21 +345,10 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
                     completed: true,
                 }),
             })
-        } catch {
-            // Session not saved but timer still stops
-        }
+        } catch {}
     }, [])
 
     if (timeLeft === 0 && !isRunning) return null
-
-    // Revalidate position on viewport change
-    useEffect(() => {
-        const handleResize = () => {
-            setPosition(prev => clampToViewport(prev.x, prev.y))
-        }
-        window.addEventListener('resize', handleResize)
-        return () => window.removeEventListener('resize', handleResize)
-    }, [])
 
     if (isMinimized) {
         return (
@@ -380,7 +395,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
             onPointerDown={handlePointerDown}
             className={`bg-card border border-border/50 rounded-xl shadow-xl overflow-hidden transition-shadow ${isDragging ? 'shadow-2xl ring-2 ring-primary/20 scale-[1.02]' : ''}`}
         >
-            {/* Header — drag handle area */}
+            {/* Header — drag handle */}
             <div className="flex items-center justify-between px-3 py-2 border-b border-border/30 bg-muted/30 cursor-grab active:cursor-grabbing">
                 <div className="flex items-center gap-2">
                     <GripVertical size={12} className="text-muted-foreground/40 flex-shrink-0" />

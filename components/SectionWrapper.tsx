@@ -13,11 +13,12 @@ interface SectionWrapperProps {
 }
 
 export default function SectionWrapper({ children, title, id, variant = 'default' }: SectionWrapperProps) {
-    const { isEditing, positions, updatePosition, hiddenSections, toggleSectionHidden } = useOrder()
+    const { isEditing, positions, updatePosition, persistPositions, hiddenSections, toggleSectionHidden } = useOrder()
     const sortId = id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'
     const [mounted, setMounted] = useState(false)
     const [isDragging, setIsDragging] = useState(false)
-    const dragStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null)
+    const [dragZIndex, setDragZIndex] = useState(10)
+    const dragStartRef = useRef<{ x: number; y: number; startX: number; startY: number; pointerId: number } | null>(null)
     const hasMoved = useRef(false)
     const elementRef = useRef<HTMLDivElement | null>(null)
     const canvasRef = useRef<HTMLElement | null>(null)
@@ -27,30 +28,34 @@ export default function SectionWrapper({ children, title, id, variant = 'default
     // Find canvas container for coordinate calculations
     useEffect(() => {
         if (isEditing) {
-            canvasRef.current = document.querySelector('.journal-canvas')
+            canvasRef.current = elementRef.current?.closest('.journal-canvas') || null
         }
     }, [isEditing])
 
-    const pos = positions[sortId] || { x: 0, y: 0 }
+    const pos = positions[sortId] || { x: 2, y: 2 }
 
     const clampPosition = useCallback((x: number, y: number): SectionPosition => {
         return {
             x: Math.max(0, Math.min(92, x)),
-            y: Math.max(0, Math.min(90, y)),
+            y: Math.max(0, Math.min(92, y)),
         }
     }, [])
 
     const handlePointerDown = useCallback((e: React.PointerEvent) => {
         if (!isEditing) return
-        // Don't drag from buttons, inputs, links
+        // Don't drag from buttons, inputs, links, or interactive elements
         const target = e.target as HTMLElement
-        if (target.closest('button, input, textarea, select, a, [role="button"]')) return
+        if (target.closest('button, input, textarea, select, a, [role="button"], [data-no-drag]')) return
 
         e.preventDefault()
         e.stopPropagation()
 
+        const el = elementRef.current
         const canvas = canvasRef.current
-        if (!canvas) return
+        if (!el || !canvas) return
+
+        // Capture pointer
+        el.setPointerCapture(e.pointerId)
 
         const canvasRect = canvas.getBoundingClientRect()
 
@@ -59,6 +64,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
             y: e.clientY,
             startX: pos.x,
             startY: pos.y,
+            pointerId: e.pointerId,
         }
         hasMoved.current = false
 
@@ -72,7 +78,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
             hasMoved.current = true
 
             const canvasWidth = canvasRect.width
-            const canvasHeight = canvasRect.height
+            const canvasHeight = canvasRect.height || window.innerHeight * 0.8
 
             const dxPercent = (dx / canvasWidth) * 100
             const dyPercent = (dy / canvasHeight) * 100
@@ -82,28 +88,53 @@ export default function SectionWrapper({ children, title, id, variant = 'default
 
             const clamped = clampPosition(newX, newY)
             updatePosition(sortId, clamped)
-            setIsDragging(true)
+
+            if (!isDragging) {
+                setIsDragging(true)
+                setDragZIndex(100)
+            }
         }
 
-        const onPointerUp = () => {
-            document.removeEventListener('pointermove', onPointerMove)
-            document.removeEventListener('pointerup', onPointerUp)
+        const onPointerUp = (ev: PointerEvent) => {
+            el.removeEventListener('pointermove', onPointerMove)
+            el.removeEventListener('pointerup', onPointerUp)
+            el.removeEventListener('pointercancel', onPointerCancel)
+
+            try { el.releasePointerCapture(ev.pointerId) } catch {}
+
             document.body.style.userSelect = ''
             document.body.style.cursor = ''
 
-            setIsDragging(false)
+            if (hasMoved.current) {
+                setIsDragging(false)
+                setDragZIndex(10)
+                persistPositions()
+            }
             dragStartRef.current = null
             hasMoved.current = false
         }
 
-        document.addEventListener('pointermove', onPointerMove)
-        document.addEventListener('pointerup', onPointerUp)
+        const onPointerCancel = (ev: PointerEvent) => {
+            el.removeEventListener('pointermove', onPointerMove)
+            el.removeEventListener('pointerup', onPointerUp)
+            el.removeEventListener('pointercancel', onPointerCancel)
+
+            try { el.releasePointerCapture(ev.pointerId) } catch {}
+
+            document.body.style.userSelect = ''
+            document.body.style.cursor = ''
+            setIsDragging(false)
+            setDragZIndex(10)
+            dragStartRef.current = null
+            hasMoved.current = false
+        }
+
+        el.addEventListener('pointermove', onPointerMove)
+        el.addEventListener('pointerup', onPointerUp)
+        el.addEventListener('pointercancel', onPointerCancel)
         document.body.style.userSelect = 'none'
         document.body.style.cursor = 'grabbing'
-    }, [isEditing, pos, sortId, updatePosition, clampPosition])
-
-    const sectionIndex = mounted ? 0 : 0
-    const animationDelay = mounted ? Math.min(sectionIndex * 50, 250) : 0
+    }, [isEditing, pos, sortId, updatePosition, persistPositions, clampPosition, isDragging])
 
     const variantClasses: Record<string, string> = {
         'default':       'journal-card paper-grain',
@@ -116,13 +147,13 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         'notebook':      'journal-card ruled-page paper-grain',
     }
 
-    // In edit mode, use absolute positioning within the canvas
+    // In edit mode, use percentage-based absolute positioning
     const editModeStyle: React.CSSProperties = isEditing ? {
         position: 'absolute',
         left: `${pos.x}%`,
-        top: `${pos.y}px`,
-        width: 'min(48%, 420px)',
-        zIndex: isDragging ? 100 : 10,
+        top: `${pos.y}%`,
+        width: 'min(46%, 420px)',
+        zIndex: dragZIndex,
         cursor: isDragging ? 'grabbing' : 'grab',
         touchAction: 'none',
         userSelect: 'none',
@@ -156,7 +187,6 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 ref={elementRef}
                 style={{
                     ...editModeStyle,
-                    animationDelay: `${animationDelay}ms`,
                 }}
                 onPointerDown={isEditing ? handlePointerDown : undefined}
                 className={`
@@ -166,25 +196,22 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                     ${isEditing ? 'section-editing' : 'animate-fade-in-up'}
                 `}
                 data-section-id={sortId}
+                data-journal-section={isEditing || undefined}
                 data-dragging={isDragging || undefined}
             >
                 {/* ── Section header ── */}
                 {title && (
-                    <div
-                        className="flex items-center justify-between pt-3 px-5"
-                    >
-                        <h2
-                            className="font-display text-[0.9375rem] font-normal italic text-foreground/85 tracking-tight leading-snug"
-                        >
+                    <div className="flex items-center justify-between pt-3 px-5">
+                        <h2 className="font-display text-[0.9375rem] font-normal italic text-foreground/85 tracking-tight leading-snug">
                             {title}
                         </h2>
 
-                        {/* Controls — edit mode or legacy unlock */}
                         {isEditing && (
                             <div className="flex items-center gap-0.5">
                                 <button
                                     onClick={() => toggleSectionHidden(sortId)}
                                     className="btn-icon-sm btn-ghost"
+                                    data-no-drag
                                     title={hiddenSections.has(sortId) ? 'Show section' : 'Hide section'}
                                     aria-label={hiddenSections.has(sortId) ? `Show ${title}` : `Hide ${title}`}
                                 >
@@ -195,6 +222,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                                 </button>
                                 <span
                                     className="btn-icon-sm btn-ghost cursor-grab inline-flex items-center justify-center w-8 h-8 rounded-sm"
+                                    data-no-drag
                                     title="Drag to reposition"
                                     role="button"
                                     aria-label={`Drag ${title} to reposition`}
@@ -207,15 +235,10 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                     </div>
                 )}
 
-                {/* Rule under title */}
                 {title && (
-                    <div
-                        className="rule-line mx-5 mt-2"
-                        role="separator"
-                    />
+                    <div className="rule-line mx-5 mt-2" role="separator" />
                 )}
 
-                {/* Content */}
                 <div className={title ? 'px-5 pt-3 pb-5' : 'p-5'}>
                     {children}
                 </div>

@@ -81,3 +81,11 @@ DESIGN.md
 
 # Test screenshots
 test-*.png
+qa_*.png
+qa2_*.png
+
+# Playwright
+.playwright-cli/
+
+# Python test scripts
+test_*.py
