@@ -61,7 +61,7 @@ export default function DailyCheckIn() {
             const response = await fetch('/api/moods?days=1')
             const data = await response.json()
             if (data.success && data.data.entries.length > 0) {
-                const todayEntry = data.data.entries.find(
+                const todayEntry = data.data.entries.findLast(
                     (e: { date: string }) => e.date.split('T')[0] === todayStr
                 )
                 if (todayEntry) {

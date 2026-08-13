@@ -32,39 +32,46 @@ export default function DashboardCanvas({
     habits,
     todaysBlocks,
 }: DashboardCanvasProps) {
-    const { isEditing, positions, canvasHeight, setCanvasHeight, enterEditMode } = useOrder()
+    const { isEditing, isDragging, positions, canvasHeight, setCanvasHeight, enterEditMode, animationsEnabled } = useOrder()
     const canvasRef = useRef<HTMLDivElement>(null)
+    const lastHeightRef = useRef<number>(0)
 
-    // Recalculate canvas height based on section positions (all %)
+    // Recalculate canvas height based on section positions.
+    // Uses getBoundingClientRect() to measure sections relative to the canvas element
+    // itself (viewport-relative), avoiding the feedback loop where canvasHeight → clientHeight
+    // → recalcHeight → canvasHeight creates drifting values across mount cycles.
     const recalcCanvasHeight = useCallback(() => {
         if (!canvasRef.current) return
         const sections = canvasRef.current.querySelectorAll('[data-section-id]')
         if (sections.length === 0) return
 
-        let maxBottomPercent = 0
-        const canvasHeightPx = canvasRef.current.clientHeight || window.innerHeight * 0.8
+        const canvasRect = canvasRef.current.getBoundingClientRect()
+
+        let maxBottomRelativeToContent = 0
 
         sections.forEach((el) => {
             const htmlEl = el as HTMLElement
-            const topStyle = htmlEl.style.top
-            const heightPx = htmlEl.offsetHeight
+            const sectionRect = htmlEl.getBoundingClientRect()
 
-            if (topStyle && topStyle.endsWith('%')) {
-                const topPercent = parseFloat(topStyle)
-                const bottomPercent = topPercent + (heightPx / canvasHeightPx) * 100
-                if (bottomPercent > maxBottomPercent) {
-                    maxBottomPercent = bottomPercent
-                }
+            // Section bottom relative to the canvas CONTENT area (below padding)
+            // canvasRect.top includes padding, sectionRect.top is the actual section position
+            const sectionBottomRelative = sectionRect.bottom - canvasRect.top
+
+            if (sectionBottomRelative > maxBottomRelativeToContent) {
+                maxBottomRelativeToContent = sectionBottomRelative
             }
         })
 
         const minCanvasHeight = Math.max(600, window.innerHeight * 0.6)
-        const calculatedHeight = maxBottomPercent > 0
-            ? (maxBottomPercent / 100) * canvasHeightPx
+        const finalHeight = maxBottomRelativeToContent > 0
+            ? Math.max(minCanvasHeight, maxBottomRelativeToContent + 80)
             : minCanvasHeight
-        const finalHeight = Math.max(minCanvasHeight, calculatedHeight + 80)
 
-        setCanvasHeight(finalHeight)
+        // Only update if height actually changed (prevents unnecessary re-renders)
+        if (finalHeight !== lastHeightRef.current) {
+            lastHeightRef.current = finalHeight
+            setCanvasHeight(finalHeight)
+        }
     }, [setCanvasHeight])
 
     // Recalculate on mount (after sections render) and on window resize
@@ -87,12 +94,19 @@ export default function DashboardCanvas({
         }
     }, [isEditing, recalcCanvasHeight])
 
-    // Recalculate when positions change (debounced)
+    // Recalculate when positions change (debounced) — skip during active drag
     useEffect(() => {
-        if (!isEditing) return
+        if (!isEditing || isDragging) return
         const timer = setTimeout(recalcCanvasHeight, 50)
         return () => clearTimeout(timer)
-    }, [positions, isEditing, recalcCanvasHeight])
+    }, [positions, isEditing, isDragging, recalcCanvasHeight])
+
+    // Recalculate canvas height after drag ends
+    useEffect(() => {
+        if (isDragging) return
+        const timer = setTimeout(recalcCanvasHeight, 100)
+        return () => clearTimeout(timer)
+    }, [isDragging, recalcCanvasHeight])
 
     return (
         <>
@@ -102,7 +116,7 @@ export default function DashboardCanvas({
             {!isEditing && (
                 <button
                     onClick={() => enterEditMode()}
-                    className="fixed top-20 right-4 z-50 flex items-center gap-1 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-lg border border-border min-h-[44px]"
+                    className="fixed bottom-6 right-4 z-50 flex items-center gap-1 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-lg border border-border min-h-[44px]"
                     aria-label="Enter reorder mode to arrange sections"
                 >
                     <span className="text-sm">✦</span>
@@ -111,9 +125,9 @@ export default function DashboardCanvas({
             )}
 
             {/* ── FREE-FORM CANVAS — always rendered, positions persist across edit/view modes ── */}
-            <div
+             <div
                 ref={canvasRef}
-                className="journal-canvas"
+                className={`journal-canvas ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
                 style={{
                     position: 'relative',
                     minHeight: canvasHeight ? `${canvasHeight}px` : '60vh',
@@ -159,20 +173,20 @@ export default function DashboardCanvas({
                 </HiddenSectionFilter>
 
                 <HiddenSectionFilter id="daily-streak" title="Daily Streak">
-                    <SectionWrapper title="Daily Streak" id="daily-streak" variant="sticky-yellow">
+                    <SectionWrapper title="Daily Streak" id="daily-streak">
                         <DailyStreakCard />
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
                 <HiddenSectionFilter id="prayer" title="Prayer Times">
-                    <SectionWrapper title="Prayer Times" id="prayer" variant="sticky-blue">
+                    <SectionWrapper title="Prayer Times" id="prayer">
                         <PrayerTimesSection initialData={prayerTimes} isLoading={false} />
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
                 {examsData && examsData.deadlines && examsData.deadlines.length > 0 && (
                     <HiddenSectionFilter id="exams" title="Upcoming Exams">
-                        <SectionWrapper title="Upcoming Exams" id="exams" variant="sticky-pink">
+                        <SectionWrapper title="Upcoming Exams" id="exams">
                             <ExamCountdownSection initialData={examsData} />
                         </SectionWrapper>
                     </HiddenSectionFilter>

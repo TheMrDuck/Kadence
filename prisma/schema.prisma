@@ -71,6 +71,9 @@ model User {
   friendshipsAsUser1  Friendship[] @relation("FriendshipsAsUser1")
   friendshipsAsUser2  Friendship[] @relation("FriendshipsAsUser2")
   sessions            UserSession[]
+
+  // Journal
+  journalPages        JournalPage[]
 }
 
 // Snapshot - Save/restore goals and progress state
@@ -876,4 +879,40 @@ model UserSession {
 
   @@index([userId, isActive])
   @@index([tokenId])
+}
+
+// ── Journal ──
+
+model JournalPage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  pageDate  DateTime? @db.Date   // null = freeform page
+  type      String   @default("freeform") // "daily" | "freeform"
+  elements  JournalElement[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, pageDate])
+  @@index([userId, type])
+}
+
+model JournalElement {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      JournalPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type      String   // discriminated union member
+  locked    Boolean  @default(false)
+  x         Float    // logical canvas coordinate
+  y         Float
+  width     Float
+  height    Float
+  rotation  Float    @default(0)
+  zIndex    Int      @default(0)
+  content   Json     // type-specific validated payload
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId, zIndex])
 }

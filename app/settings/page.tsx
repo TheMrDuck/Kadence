@@ -55,7 +55,23 @@ export default function SettingsPage() {
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [exporting, setExporting] = useState(false)
+
+    const [animationsEnabled, setAnimationsEnabledState] = useState(true)
     const [pendingLogout, setPendingLogout] = useState(false)
+
+    useEffect(() => {
+        const stored = localStorage.getItem('dashboard_animations_enabled')
+        if (stored !== null) {
+            setAnimationsEnabledState(stored !== 'false')
+        }
+    }, [])
+
+    const setAnimationsEnabled = (enabled: boolean) => {
+        setAnimationsEnabledState(enabled)
+        localStorage.setItem('dashboard_animations_enabled', enabled.toString())
+    }
+
+    // Also import useEffect at top
     const [pendingDeleteAccount, setPendingDeleteAccount] = useState(false)
 
     useEffect(() => {
@@ -347,6 +363,20 @@ export default function SettingsPage() {
                             <ThemeScheduler embedded />
                             <div className="rule-line" />
                             <ThemeCustomizer embedded />
+                            <div className="rule-line" />
+                            <div className="flex items-center justify-between py-2">
+                                <span className="type-label">Section Animations</span>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={animationsEnabled}
+                                    aria-label="Enable section animations"
+                                    onClick={() => setAnimationsEnabled(!animationsEnabled)}
+                                    className={`relative w-11 h-6 rounded-full transition-colors ${animationsEnabled ? 'bg-primary' : 'bg-muted'}`}
+                                >
+                                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${animationsEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                                </button>
+                            </div>
                         </div>
                     </div>
 

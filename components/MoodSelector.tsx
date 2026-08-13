@@ -100,52 +100,51 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
     }
 
     if (compact) {
-        // Show today's latest mood
-        if (todayEntries.length > 0) {
-            const latestMood = todayEntries[todayEntries.length - 1]
-            return (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <span className="text-lg">{MOODS[latestMood - 1].emoji}</span>
-                    <span>Feeling {MOODS[latestMood - 1].label.toLowerCase()}</span>
+        return (
+            <div className="flex flex-col gap-2">
+                {todayEntries.length > 0 && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground/70">
+                        {todayEntries.map((mood, i) => (
+                            <span key={i} className="flex items-center gap-1">
+                                <span className="text-lg">{MOODS[mood - 1].emoji}</span>
+                                <span className="sr-only">{MOODS[mood - 1].label}</span>
+                            </span>
+                        ))}
+                        <span className="text-xs">· today</span>
+                    </div>
+                )}
+                <div className="flex gap-1">
+                    {MOODS.map((mood) => (
+                        <button
+                            key={mood.value}
+                            onClick={() => handleMoodSelect(mood.value)}
+                            disabled={isSubmitting}
+                            className={`text-2xl p-2 rounded-lg transition-all ${mood.color}
+                                ${selectedMood === mood.value ? 'ring-2 ring-primary scale-110' : ''}
+                                disabled:opacity-50`}
+                            title={mood.label}
+                            aria-label={`Mood: ${mood.label}`}
+                        >
+                            {mood.emoji}
+                        </button>
+                    ))}
                 </div>
-            )
-        }
-
-        return (
-            <div className="flex gap-1">
-                {MOODS.map((mood) => (
-                    <button
-                        key={mood.value}
-                        onClick={() => handleMoodSelect(mood.value)}
-                        disabled={isSubmitting}
-                        className={`text-2xl p-2 rounded-lg transition-all ${mood.color}
-                            ${selectedMood === mood.value ? 'ring-2 ring-primary scale-110' : ''}
-                            disabled:opacity-50`}
-                        title={mood.label}
-                        aria-label={`Mood: ${mood.label}`}
-                    >
-                        {mood.emoji}
-                    </button>
-                ))}
-            </div>
-        )
-    }
-
-    // Show today's latest mood for full mode
-    if (todayEntries.length > 0) {
-        const latestMood = todayEntries[todayEntries.length - 1]
-        return (
-            <div className="flex flex-col items-center gap-2 py-4">
-                <span className="text-4xl">{MOODS[latestMood - 1].emoji}</span>
-                <p className="text-sm text-muted-foreground">
-                    Feeling {MOODS[latestMood - 1].label.toLowerCase()} today
-                </p>
             </div>
         )
     }
 
     return (
         <div className="flex flex-col gap-3 w-full">
+            {todayEntries.length > 0 && (
+                <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground/70 py-2">
+                    {todayEntries.map((mood, i) => (
+                        <span key={i} className="flex items-center gap-1.5">
+                            <span className="text-xl">{MOODS[mood - 1].emoji}</span>
+                            <span>{MOODS[mood - 1].label}</span>
+                        </span>
+                    ))}
+                </div>
+            )}
             <div className="grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-2.5 w-full">
                 {MOODS.map((mood) => (
                     <button

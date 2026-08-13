@@ -90,6 +90,10 @@
     --note-wheat-fg: 38 55% 18%;
     --note-lavender: 270 55% 89%;
     --note-lavender-fg: 270 50% 20%;
+    --note-cream: 45 60% 91%;
+    --note-cream-fg: 35 40% 20%;
+    --note-orange: 25 75% 87%;
+    --note-orange-fg: 20 60% 18%;
 
     /* ── Typography Scale ── */
     --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -205,6 +209,10 @@
     --note-wheat-fg: 45 90% 84%;
     --note-lavender: 268 38% 24%;
     --note-lavender-fg: 268 75% 88%;
+    --note-cream: 42 35% 22%;
+    --note-cream-fg: 45 80% 85%;
+    --note-orange: 22 40% 24%;
+    --note-orange-fg: 25 85% 84%;
 
     /* Shadows — warm-tinted in dark mode */
     --shadow-resting:
@@ -569,6 +577,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   .note-sky      { background-color: hsl(var(--note-sky));      color: hsl(var(--note-sky-fg));      border: 1px solid hsl(var(--note-sky-fg) / 0.1); }
   .note-wheat    { background-color: hsl(var(--note-wheat));    color: hsl(var(--note-wheat-fg));    border: 1px solid hsl(var(--note-wheat-fg) / 0.1); }
   .note-lavender { background-color: hsl(var(--note-lavender)); color: hsl(var(--note-lavender-fg)); border: 1px solid hsl(var(--note-lavender-fg) / 0.1); }
+  .note-cream    { background-color: hsl(var(--note-cream));    color: hsl(var(--note-cream-fg));    border: 1px solid hsl(var(--note-cream-fg) / 0.1); }
+  .note-orange   { background-color: hsl(var(--note-orange));   color: hsl(var(--note-orange-fg));   border: 1px solid hsl(var(--note-orange-fg) / 0.1); }
 
   /* ── Page Surface (full-bleed background) ── */
   .page-surface {
@@ -2177,16 +2187,41 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 /* ─────────────────────────────────────────────────────────
-   REDUCED MOTION
+   REDUCED MOTION (refined — functional transitions preserved)
    ───────────────────────────────────────────────────────── */
 
+/* When user explicitly wants reduced motion, disable decorative animations only */
 @media (prefers-reduced-motion: reduce) {
+  /* Kill decorative animations entirely */
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* Preserve functional transitions but make them instant */
+  .btn, .journal-card, .note-card, .organic-card,
+  .section-editing, .dock-item, .list-item,
+  .section-attachment-washi, .section-attachment-pin,
+  .hover-lift, .press,
+  input, textarea, select, button,
+  [role="button"] {
+    transition-duration: 40ms !important;
+  }
+}
+
+/* When user disables animations via Settings toggle */
+.dashboard-animations-disabled * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Re-enable functional transitions for key interactive elements even when animations disabled */
+.dashboard-animations-disabled .btn,
+.dashboard-animations-disabled .section-editing,
+.dashboard-animations-disabled .section-attachment-washi,
+.dashboard-animations-disabled .section-attachment-pin {
+  transition-duration: 40ms !important;
 }
 
 /* ─────────────────────────────────────────────────────────
@@ -2399,6 +2434,11 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   cursor: grab;
 }
 
+/* Override note-card padding when applied as section appearance */
+.section-appearance-note {
+  padding: 0 !important;
+}
+
 .section-editing:hover {
   box-shadow: var(--shadow-hover);
 }
@@ -2408,6 +2448,135 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   transform: scale(1.02);
   cursor: grabbing;
   z-index: 100 !important;
+}
+
+/* ── Section Attachment: Washi Tape ── */
+.section-attachment-washi {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 80px;
+  height: 14px;
+  border-radius: 1px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  z-index: 20;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.section-attachment-washi::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.25) 0px,
+    rgba(255,255,255,0.25) 5px,
+    rgba(255,255,255,0.08) 5px,
+    rgba(255,255,255,0.08) 10px
+  );
+}
+.dark .section-attachment-washi {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Washi color variants */
+.section-attachment-washi[data-color="primary"] { background: hsla(var(--primary-h, 210) 60% 50% / 0.35); border: 1px solid hsla(var(--primary-h, 210) 60% 50% / 0.2); }
+.section-attachment-washi[data-color="ochre"]   { background: hsla(35 75% 50% / 0.4); border: 1px solid hsla(35 75% 50% / 0.2); }
+.section-attachment-washi[data-color="rose"]    { background: hsla(350 65% 55% / 0.35); border: 1px solid hsla(350 65% 55% / 0.2); }
+.section-attachment-washi[data-color="sage"]    { background: hsla(145 40% 55% / 0.35); border: 1px solid hsla(145 40% 55% / 0.2); }
+.section-attachment-washi[data-color="sky"]     { background: hsla(205 55% 55% / 0.35); border: 1px solid hsla(205 55% 55% / 0.2); }
+.section-attachment-washi[data-color="lavender"]{ background: hsla(270 50% 55% / 0.35); border: 1px solid hsla(270 50% 55% / 0.2); }
+.section-attachment-washi[data-color="peach"]   { background: hsla(20 65% 55% / 0.35); border: 1px solid hsla(20 65% 55% / 0.2); }
+
+.dark .section-attachment-washi[data-color="primary"] { background: hsla(var(--primary-h, 210) 50% 60% / 0.3); }
+.dark .section-attachment-washi[data-color="ochre"]   { background: hsla(35 60% 55% / 0.3); }
+.dark .section-attachment-washi[data-color="rose"]    { background: hsla(350 55% 55% / 0.3); }
+.dark .section-attachment-washi[data-color="sage"]    { background: hsla(145 35% 50% / 0.3); }
+.dark .section-attachment-washi[data-color="sky"]     { background: hsla(205 45% 55% / 0.3); }
+.dark .section-attachment-washi[data-color="lavender"]{ background: hsla(270 40% 55% / 0.3); }
+.dark .section-attachment-washi[data-color="peach"]   { background: hsla(20 55% 55% / 0.3); }
+
+/* ── Section Attachment: Push Pin ── */
+.section-attachment-pin {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* Pin color variants */
+.section-attachment-pin[data-color="red"]    { background: radial-gradient(circle at 35% 30%, #ff5c5c 0%, #e63946 55%, #800020 100%); }
+.section-attachment-pin[data-color="blue"]   { background: radial-gradient(circle at 35% 30%, #5c9cff 0%, #3b82f6 55%, #1e3a80 100%); }
+.section-attachment-pin[data-color="yellow"] { background: radial-gradient(circle at 35% 30%, #fbbf24 0%, #eab308 55%, #713f12 100%); }
+.section-attachment-pin[data-color="green"]  { background: radial-gradient(circle at 35% 30%, #4ade80 0%, #22c55e 55%, #14532d 100%); }
+.section-attachment-pin[data-color="pink"]   { background: radial-gradient(circle at 35% 30%, #f472b6 0%, #ec4899 55%, #831843 100%); }
+.section-attachment-pin[data-color="black"]  { background: radial-gradient(circle at 35% 30%, #555 0%, #333 55%, #111 100%); }
+.section-attachment-pin[data-color="white"]  { background: radial-gradient(circle at 35% 30%, #fff 0%, #e5e5e5 55%, #a3a3a3 100%); }
+
+/* ─────────────────────────────────────────
+   ATTACHMENT ANIMATIONS
+   ───────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Washi tape: slide down with wobble, overshoot settle */
+  @keyframes tape-apply {
+    0% { transform: translateX(-50%) translateY(-20px) rotate(-3deg); opacity: 0; }
+    60% { transform: translateX(-50%) translateY(2px) rotate(-2deg); opacity: 1; }
+    85% { transform: translateX(-50%) translateY(-1px) rotate(-1.5deg); }
+    100% { transform: translateX(-50%) rotate(-1.5deg); }
+  }
+
+  /* Washi tape: peel up and fade */
+  @keyframes tape-remove {
+    0% { transform: translateX(-50%) rotate(-1.5deg); opacity: 1; }
+    100% { transform: translateX(-50%) translateY(-15px) rotate(-5deg); opacity: 0; }
+  }
+
+  /* Push pin: drop from above with bounce */
+  @keyframes pin-drop {
+    0% { transform: translateX(-50%) translateY(-30px); opacity: 0; }
+    60% { transform: translateX(-50%) translateY(0); opacity: 1; }
+    80% { transform: translateX(-50%) translateY(-8px); }
+    100% { transform: translateX(-50%) translateY(0); }
+  }
+
+  /* Push pin: lift up and fade */
+  @keyframes pin-lift {
+    0% { transform: translateX(-50%) translateY(0); opacity: 1; }
+    100% { transform: translateX(-50%) translateY(-25px); opacity: 0; }
+  }
+}
+
+/* Attachment element transitions */
+.section-attachment-washi {
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.section-attachment-pin {
+  transition: background 200ms ease;
+}
+
+/* Animation states (only apply when animations enabled) */
+.section-attachment-washi[data-animating="enter"] { animation: tape-apply 400ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.section-attachment-washi[data-animating="exit"]  { animation: tape-remove 300ms ease-in forwards; }
+.section-attachment-pin[data-animating="enter"]   { animation: pin-drop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.section-attachment-pin[data-animating="exit"]    { animation: pin-lift 250ms ease-out forwards; }
+
+/* Global disable — when user turns off animations */
+.dashboard-animations-disabled .section-attachment-washi[data-animating],
+.dashboard-animations-disabled .section-attachment-pin[data-animating] {
+  animation: none !important;
+  opacity: 1 !important;
 }
 
 /* Editing toolbar */
@@ -2473,5 +2642,15 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .journal-canvas .animate-fade-in-up {
   animation: none !important;
   opacity: 1 !important;
+}
+
+/* Alignment guides — subtle magnetic lines visible only while dragging */
+.alignment-guide {
+  opacity: 0;
+  animation: guideFadeIn 100ms ease forwards;
+}
+@keyframes guideFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 

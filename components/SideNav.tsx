@@ -15,6 +15,7 @@ import {
     Feather,
     Plus,
     Command,
+    PenTool,
 } from 'lucide-react'
 
 const navItems = [
@@ -22,6 +23,7 @@ const navItems = [
     { name: 'Week',      href: '/week',       icon: CalendarDays,description: 'Weekly spread' },
     { name: 'Focus',     href: '/focus',      icon: Timer,       description: 'Deep work' },
     { name: 'Goals',     href: '/goals',      icon: Target,      description: 'Chapters' },
+    { name: 'Journal',   href: '/journal',    icon: PenTool,     description: 'Freehand' },
     { name: 'Analytics', href: '/stats',      icon: BarChart2,   description: 'Review' },
     { name: 'Settings',  href: '/settings',   icon: Settings,    description: 'Preferences' },
 ]

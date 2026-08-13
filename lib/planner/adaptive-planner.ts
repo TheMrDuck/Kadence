@@ -819,6 +819,11 @@ export function generateAdaptivePlan(
     let previousDayLoad = 0
     let previousDayWasRecovery = false
 
+    // Count non-rest days and track recovery conversions to enforce minimum active days
+    const nonRestDays = DAYS_OF_WEEK.filter(d => !restDays.includes(d))
+    const MIN_ACTIVE_DAYS = 2
+    let recoveryConvertedCount = 0
+
     for (const dayOfWeek of DAYS_OF_WEEK) {
         const isRestDay = restDays.includes(dayOfWeek)
         const date = getDateForDay(weekStart, dayOfWeek)
@@ -858,9 +863,24 @@ export function generateAdaptivePlan(
         }
 
         // Determine if this should be a recovery day
-        const isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads, previousDayWasRecovery)
+        let isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads, previousDayWasRecovery)
+
+        // Enforce minimum active days: skip recovery if it would leave < MIN_ACTIVE_DAYS
+        if (isRecoveryDay && !isRestDay) {
+            const activeDaysSoFar = nonRestDays.filter(d => {
+                const idx = DAYS_OF_WEEK.indexOf(d)
+                const idxCurrent = DAYS_OF_WEEK.indexOf(dayOfWeek)
+                return idx < idxCurrent && !restDays.includes(d)
+            }).length - recoveryConvertedCount
+            const remainingNonRest = nonRestDays.filter(d => DAYS_OF_WEEK.indexOf(d) > DAYS_OF_WEEK.indexOf(dayOfWeek)).length
+
+            if (activeDaysSoFar + remainingNonRest <= MIN_ACTIVE_DAYS) {
+                isRecoveryDay = false // Skip recovery to preserve minimum active days
+            }
+        }
 
         if (isRestDay || isRecoveryDay) {
+            if (isRecoveryDay) recoveryConvertedCount++
             // Even on recovery/rest days, preserve pre-placed STATIC goals
             const preplacedStatic = staticBlocksByDay.get(dayOfWeek) || []
             const staticStudy = staticStudyByDay.get(dayOfWeek) || 0
@@ -907,6 +927,13 @@ export function generateAdaptivePlan(
             const timesScheduled = scheduledGoals.get(sg.goal.id) || 0
             const prefersDay = sg.goal.preferredDays?.includes(dayOfWeek) ?? true
             const maxTimes = getMaxScheduledTimes(sg.goal.type, dynamicGoals.length, intensity)
+
+            // If goal has no preferred days available (all are rest days), allow full scheduling on any day
+            const hasAnyPreferredAvailable = sg.goal.preferredDays?.some(d => !restDays.includes(d)) ?? false
+            if (!hasAnyPreferredAvailable && sg.goal.preferredDays && sg.goal.preferredDays.length > 0) {
+                return timesScheduled < maxTimes
+            }
+
             return timesScheduled < maxTimes && (prefersDay || timesScheduled < maxTimes - 1)
         })
 
@@ -1132,24 +1159,26 @@ function shouldBeRecoveryDay(
     allDayLoads: Record<string, number>,
     previousDayWasRecovery: boolean = false
 ): boolean {
-    // After heavy days, suggest recovery (rolling 3-day window)
+    // After heavy days, suggest recovery — but require sustained heavy load
     const dayIndex = DAYS_OF_WEEK.indexOf(dayOfWeek)
     
-    // Cooldown: can't have 2 recovery days in a row (unless rest day follows)
+    // Cooldown: can't have 2 recovery days in a row
     if (previousDayWasRecovery) return false
 
-    // Check if any of the last 3 days had cognitive load >= 12
+    // Require previous day to be very heavy (>= 15) for immediate recovery
+    if (previousDayLoad >= 15) return true
+
+    // OR require at least 2 of the last 3 days to be heavy (>= 12 each)
+    let heavyDayCount = 0
     for (let i = 1; i <= 3; i++) {
         const checkIndex = dayIndex - i
         if (checkIndex >= 0) {
             const checkDay = DAYS_OF_WEEK[checkIndex]
             const checkLoad = allDayLoads[checkDay] || 0
-            if (checkLoad >= 12) return true
+            if (checkLoad >= 12) heavyDayCount++
         }
     }
-
-    // Also check current threshold
-    if (previousDayLoad >= 15) return true
+    if (heavyDayCount >= 2) return true
 
     return false
 }

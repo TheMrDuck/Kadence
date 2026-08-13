@@ -2,8 +2,9 @@
 
 import { ReactNode, useEffect, useState, useRef, useCallback } from 'react'
 import ErrorBoundary from './ErrorBoundary'
-import { GripVertical, Eye, EyeOff, Move } from 'lucide-react'
-import { useOrder, SectionPosition } from './ReorderProvider'
+import SectionCustomizer from './SectionCustomizer'
+import { GripVertical, Eye, EyeOff, Move, Palette } from 'lucide-react'
+import { useOrder, SectionPosition, AttachmentType, SectionAttachment } from './ReorderProvider'
 
 interface SectionWrapperProps {
     children: ReactNode
@@ -12,18 +13,119 @@ interface SectionWrapperProps {
     variant?: 'default' | 'sticky-mint' | 'sticky-pink' | 'sticky-blue' | 'sticky-yellow' | 'sticky-peach' | 'pinned' | 'notebook'
 }
 
+// Smart alignment constants
+const SNAP_THRESHOLD = 1.5 // % — soft snap when within this distance
+const GUIDE_COLOR = 'rgba(180, 120, 60, 0.35)'
+
+interface AlignmentGuide {
+    type: 'vertical' | 'horizontal'
+    position: number // percentage
+    label?: string
+}
+
 export default function SectionWrapper({ children, title, id, variant = 'default' }: SectionWrapperProps) {
-    const { isEditing, positions, updatePosition, persistPositions, hiddenSections, toggleSectionHidden } = useOrder()
+    const { isEditing, positions, updatePosition, persistPositions, hiddenSections, toggleSectionHidden, sectionBounds, getSectionAppearance, getSectionAttachment, setIsDragging: setGlobalDragging, animationsEnabled } = useOrder()
     const sortId = id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'
     const [mounted, setMounted] = useState(false)
     const [isDragging, setIsDragging] = useState(false)
     const [dragZIndex, setDragZIndex] = useState(10)
+    const [guides, setGuides] = useState<AlignmentGuide[]>([])
+    const [showCustomizer, setShowCustomizer] = useState(false)
+    const customizeRef = useRef<HTMLButtonElement | null>(null)
     const dragStartRef = useRef<{ x: number; y: number; startX: number; startY: number; pointerId: number } | null>(null)
     const hasMoved = useRef(false)
     const elementRef = useRef<HTMLDivElement | null>(null)
     const canvasRef = useRef<HTMLElement | null>(null)
+    const selfWidthRef = useRef<number>(46)
+    const prevAttachmentTypeRef = useRef<AttachmentType>('none')
+    const washiAnimatingRef = useRef(false)
+    const pinAnimatingRef = useRef(false)
+
+    const appearance = getSectionAppearance(sortId)
+    const attachment = getSectionAttachment(sortId)
 
     useEffect(() => { setMounted(true) }, [])
+
+    // ── Attachment animation orchestration ──
+    // Orchestrates enter/exit animations when attachment type or color changes.
+    // Sequence: old attachment animates out → 100ms gap → new attachment animates in
+    useEffect(() => {
+        if (!animationsEnabled || !mounted) return
+
+        const oldType = prevAttachmentTypeRef.current
+        const newType = attachment.type
+
+        if (oldType === newType) {
+            // Same type — only color changed (CSS transition handles it)
+            prevAttachmentTypeRef.current = newType
+            return
+        }
+
+        const orchestrate = () => {
+            const washiEl = elementRef.current?.querySelector('.section-attachment-washi') as HTMLElement | null
+            const pinEl = elementRef.current?.querySelector('.section-attachment-pin') as HTMLElement | null
+
+            const removeEl = oldType === 'washi' ? washiEl : oldType === 'pin' ? pinEl : null
+            const enterEl = newType === 'washi' ? washiEl : newType === 'pin' ? pinEl : null
+
+            if (!removeEl) {
+                // Going to 'none' — just animate out the existing element
+                if (enterEl) {
+                    enterEl.style.display = 'none'
+                    enterEl.setAttribute('data-animating', '')
+                }
+                prevAttachmentTypeRef.current = newType
+                return
+            }
+
+            // Animate old element out
+            removeEl.style.display = 'block'
+            removeEl.setAttribute('data-animating', 'exit')
+
+            const removeDuration = oldType === 'washi' ? 300 : 250
+
+            setTimeout(() => {
+                if (newType === 'none') {
+                    removeEl.style.display = 'none'
+                    removeEl.setAttribute('data-animating', '')
+                } else if (enterEl) {
+                    // Animate new element in after gap
+                    enterEl.style.display = 'block'
+                    enterEl.setAttribute('data-animating', 'enter')
+                    // Clean up after animation completes
+                    setTimeout(() => {
+                        enterEl.setAttribute('data-animating', '')
+                    }, 600)
+                }
+                removeEl.setAttribute('data-animating', '')
+                prevAttachmentTypeRef.current = newType
+            }, removeDuration + 100)
+        }
+
+        orchestrate()
+    }, [attachment.type, animationsEnabled, mounted])
+
+    // Ensure attachment elements have correct initial display state
+    useEffect(() => {
+        if (!mounted) return
+        const washiEl = elementRef.current?.querySelector('.section-attachment-washi') as HTMLElement | null
+        const pinEl = elementRef.current?.querySelector('.section-attachment-pin') as HTMLElement | null
+
+        if (washiEl) washiEl.style.display = attachment.type === 'washi' ? 'block' : 'none'
+        if (pinEl) pinEl.style.display = attachment.type === 'pin' ? 'block' : 'none'
+
+        // On first mount with an attachment, trigger enter animation
+        if (animationsEnabled && prevAttachmentTypeRef.current === 'none') {
+            if (attachment.type === 'washi' && washiEl) {
+                washiEl.setAttribute('data-animating', 'enter')
+                setTimeout(() => washiEl.setAttribute('data-animating', ''), 500)
+            } else if (attachment.type === 'pin' && pinEl) {
+                pinEl.setAttribute('data-animating', 'enter')
+                setTimeout(() => pinEl.setAttribute('data-animating', ''), 600)
+            }
+        }
+        prevAttachmentTypeRef.current = attachment.type
+    }, [attachment.type, animationsEnabled, mounted])
 
     // Find canvas container for coordinate calculations
     useEffect(() => {
@@ -32,14 +134,119 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         }
     }, [isEditing])
 
+    // Measure self and register bounds for alignment
+    useEffect(() => {
+        if (!mounted || !elementRef.current) return
+        const el = elementRef.current
+        const canvas = el.closest('.journal-canvas')
+        if (!canvas) return
+
+        const measure = () => {
+            const canvasRect = canvas.getBoundingClientRect()
+            const elRect = el.getBoundingClientRect()
+            if (canvasRect.width > 0 && canvasRect.height > 0) {
+                const widthPct = (elRect.width / canvasRect.width) * 100
+                const heightPct = (elRect.height / canvasRect.height) * 100
+                selfWidthRef.current = widthPct
+                sectionBounds.current?.set(sortId, { width: widthPct, height: heightPct })
+            }
+        }
+
+        measure()
+        const ro = new ResizeObserver(measure)
+        ro.observe(el)
+        return () => ro.disconnect()
+    }, [mounted, sortId, sectionBounds])
+
     const pos = positions[sortId] || { x: 2, y: 2 }
 
-    const clampPosition = useCallback((x: number, y: number): SectionPosition => {
-        return {
-            x: Math.max(0, Math.min(92, x)),
-            y: Math.max(0, Math.min(92, y)),
+    const clampPosition = useCallback((x: number, y: number): SectionPosition => ({
+        x: Math.max(0, Math.min(92, x)),
+        y: Math.max(0, Math.min(92, y)),
+    }), [])
+
+    // Compute alignment snaps against all other sections
+    const computeAlignment = useCallback((dragX: number, dragY: number): { snapped: SectionPosition; guides: AlignmentGuide[] } => {
+        const selfBounds = sectionBounds.current?.get(sortId)
+        const selfW = selfBounds?.width || selfWidthRef.current || 46
+        const selfH = selfBounds?.height || 20 // fallback
+
+        // Self edges
+        const selfLeft = dragX
+        const selfCenterX = dragX + selfW / 2
+        const selfRight = dragX + selfW
+        const selfTop = dragY
+        const selfCenterY = dragY + selfH / 2
+        const selfBottom = dragY + selfH
+
+        let snappedX = dragX
+        let snappedY = dragY
+        const newGuides: AlignmentGuide[] = []
+        let bestDX = Infinity
+        let bestDY = Infinity
+
+        // Check against all other sections
+        for (const [otherId, otherPos] of Object.entries(positions)) {
+            if (otherId === sortId) continue
+            const otherBounds = sectionBounds.current?.get(otherId)
+            const otherW = otherBounds?.width || 46
+            const otherH = otherBounds?.height || 20
+
+            const otherLeft = otherPos.x
+            const otherCenterX = otherPos.x + otherW / 2
+            const otherRight = otherPos.x + otherW
+            const otherTop = otherPos.y
+            const otherCenterY = otherPos.y + otherH / 2
+            const otherBottom = otherPos.y + otherH
+
+            // Vertical alignment (x-axis)
+            const vChecks: Array<{ self: number; target: number; label: string }> = [
+                { self: selfLeft, target: otherLeft, label: 'left' },
+                { self: selfLeft, target: otherRight, label: 'left' },
+                { self: selfRight, target: otherLeft, label: 'right' },
+                { self: selfRight, target: otherRight, label: 'right' },
+                { self: selfCenterX, target: otherCenterX, label: 'center-x' },
+            ]
+
+            for (const check of vChecks) {
+                const dist = Math.abs(check.self - check.target)
+                if (dist < SNAP_THRESHOLD && dist < bestDX) {
+                    bestDX = dist
+                    snappedX = dragX + (check.target - check.self)
+                    // Remove old vertical guides, add new one
+                    newGuides.push({ type: 'vertical', position: check.target })
+                }
+            }
+
+            // Horizontal alignment (y-axis)
+            const hChecks: Array<{ self: number; target: number; label: string }> = [
+                { self: selfTop, target: otherTop, label: 'top' },
+                { self: selfTop, target: otherBottom, label: 'top' },
+                { self: selfBottom, target: otherTop, label: 'bottom' },
+                { self: selfBottom, target: otherBottom, label: 'bottom' },
+                { self: selfCenterY, target: otherCenterY, label: 'center-y' },
+            ]
+
+            for (const check of hChecks) {
+                const dist = Math.abs(check.self - check.target)
+                if (dist < SNAP_THRESHOLD && dist < bestDY) {
+                    bestDY = dist
+                    snappedY = dragY + (check.target - check.self)
+                    newGuides.push({ type: 'horizontal', position: check.target })
+                }
+            }
         }
-    }, [])
+
+        // Deduplicate guides
+        const uniqueGuides = newGuides.filter((g, i, arr) =>
+            arr.findIndex(x => x.type === g.type && Math.abs(x.position - g.position) < 0.1) === i
+        )
+
+        return {
+            snapped: clampPosition(snappedX, snappedY),
+            guides: uniqueGuides,
+        }
+    }, [sortId, positions, sectionBounds, clampPosition])
 
     const handlePointerDown = useCallback((e: React.PointerEvent) => {
         if (!isEditing) return
@@ -86,11 +293,14 @@ export default function SectionWrapper({ children, title, id, variant = 'default
             const newX = dragStartRef.current.startX + dxPercent
             const newY = dragStartRef.current.startY + dyPercent
 
-            const clamped = clampPosition(newX, newY)
-            updatePosition(sortId, clamped)
+            // Smart alignment: snap to nearby edges/centers of other sections
+            const { snapped, guides: newGuides } = computeAlignment(newX, newY)
+            setGuides(newGuides)
+            updatePosition(sortId, snapped)
 
             if (!isDragging) {
                 setIsDragging(true)
+                setGlobalDragging(true)
                 setDragZIndex(100)
             }
         }
@@ -107,7 +317,9 @@ export default function SectionWrapper({ children, title, id, variant = 'default
 
             if (hasMoved.current) {
                 setIsDragging(false)
+                setGlobalDragging(false)
                 setDragZIndex(10)
+                setGuides([])
                 persistPositions()
             }
             dragStartRef.current = null
@@ -124,7 +336,9 @@ export default function SectionWrapper({ children, title, id, variant = 'default
             document.body.style.userSelect = ''
             document.body.style.cursor = ''
             setIsDragging(false)
+            setGlobalDragging(false)
             setDragZIndex(10)
+            setGuides([])
             dragStartRef.current = null
             hasMoved.current = false
         }
@@ -134,7 +348,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         el.addEventListener('pointercancel', onPointerCancel)
         document.body.style.userSelect = 'none'
         document.body.style.cursor = 'grabbing'
-    }, [isEditing, pos, sortId, updatePosition, persistPositions, clampPosition, isDragging])
+    }, [isEditing, pos, sortId, updatePosition, persistPositions, clampPosition, isDragging, computeAlignment])
 
     const variantClasses: Record<string, string> = {
         'default':       'journal-card paper-grain',
@@ -146,6 +360,20 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         'pinned':        'pinned-card journal-card paper-grain',
         'notebook':      'journal-card ruled-page paper-grain',
     }
+
+    const stickyColorClasses: Record<string, string> = {
+        wheat:   'note-wheat',
+        cream:   'note-cream',
+        blush:   'note-blush',
+        sky:     'note-sky',
+        sage:    'note-sage',
+        orange:  'note-orange',
+        lavender: 'note-lavender',
+    }
+
+    const effectiveVariantClass = appearance.variant === 'sticky'
+        ? `note-card section-appearance-note ${stickyColorClasses[appearance.color || 'wheat'] || 'note-wheat'}`
+        : variantClasses[variant] ?? variantClasses.default
 
     // Always use percentage-based absolute positioning (positions are persisted)
     const sectionStyle: React.CSSProperties = {
@@ -190,7 +418,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 }}
                 onPointerDown={isEditing ? handlePointerDown : undefined}
                 className={`
-                    ${variantClasses[variant] ?? variantClasses.default}
+                    ${effectiveVariantClass}
                     transition-all duration-200
                     ${isDragging ? 'shadow-modal ring-2 ring-primary/30 scale-[1.02]' : ''}
                     ${isEditing ? 'section-editing' : 'animate-fade-in-up'}
@@ -199,6 +427,43 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 data-journal-section={isEditing || undefined}
                 data-dragging={isDragging || undefined}
             >
+                {/* ── Alignment guides (visible only while dragging) ── */}
+                {isDragging && guides.map((guide, i) => (
+                    <div
+                        key={`${guide.type}-${i}`}
+                        className="alignment-guide"
+                        style={guide.type === 'vertical' ? {
+                            position: 'absolute',
+                            left: `${guide.position}%`,
+                            top: 0,
+                            bottom: 0,
+                            width: '1px',
+                            background: GUIDE_COLOR,
+                            pointerEvents: 'none',
+                            zIndex: 200,
+                        } : {
+                            position: 'absolute',
+                            top: `${guide.position}%`,
+                            left: 0,
+                            right: 0,
+                            height: '1px',
+                            background: GUIDE_COLOR,
+                            pointerEvents: 'none',
+                            zIndex: 200,
+                        }}
+                    />
+                ))}
+                {/* ── Attachment decoration ── */}
+                <div
+                    className="section-attachment-washi"
+                    data-color={attachment.type === 'washi' ? (attachment.washiColor || 'primary') : (attachment.washiColor || 'primary')}
+                    style={{ display: attachment.type === 'washi' ? 'block' : 'none' }}
+                />
+                <div
+                    className="section-attachment-pin"
+                    data-color={attachment.type === 'pin' ? (attachment.pinColor || 'red') : (attachment.pinColor || 'red')}
+                    style={{ display: attachment.type === 'pin' ? 'block' : 'none' }}
+                />
                 {/* ── Section header ── */}
                 {title && (
                     <div className="flex items-center justify-between pt-3 px-5">
@@ -219,6 +484,16 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                                         ? <EyeOff size={13} />
                                         : <Eye size={13} />
                                     }
+                                </button>
+                                <button
+                                    ref={customizeRef}
+                                    onClick={() => setShowCustomizer(prev => !prev)}
+                                    className="btn-icon-sm btn-ghost"
+                                    data-no-drag
+                                    title="Customize appearance"
+                                    aria-label={`Customize ${title} appearance`}
+                                >
+                                    <Palette size={13} />
                                 </button>
                                 <span
                                     className="btn-icon-sm btn-ghost cursor-grab inline-flex items-center justify-center w-8 h-8 rounded-sm"
@@ -242,6 +517,14 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 <div className={title ? 'px-5 pt-3 pb-5' : 'p-5'}>
                     {children}
                 </div>
+
+                {showCustomizer && (
+                    <SectionCustomizer
+                        sectionId={sortId}
+                        triggerRef={customizeRef}
+                        onClose={() => setShowCustomizer(false)}
+                    />
+                )}
             </div>
         </ErrorBoundary>
     )

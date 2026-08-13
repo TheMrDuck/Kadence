@@ -1,12 +1,15 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from 'react'
 
 const ORDER_KEY = 'dashboard_section_order'
 const LOCK_KEY = 'dashboard_sections_unlocked'
 const HIDDEN_KEY = 'dashboard_hidden_sections'
 const POSITIONS_KEY = 'dashboard_section_positions'
 const CANVAS_HEIGHT_KEY = 'dashboard_canvas_height'
+const APPEARANCES_KEY = 'dashboard_section_appearances'
+const ATTACHMENTS_KEY = 'dashboard_section_attachments'
+const ANIMATIONS_KEY = 'dashboard_animations_enabled'
 
 export const DEFAULT_ORDER = [
     'todays-focus', 'daily-streak', 'progress-insights',
@@ -17,6 +20,33 @@ export const DEFAULT_ORDER = [
 export interface SectionPosition {
     x: number // percentage 0-100
     y: number // percentage 0-100
+}
+
+export interface SectionBounds {
+    width: number // percentage 0-100
+    height: number // percentage 0-100
+}
+
+export type StickyColor = 'sage' | 'blush' | 'sky' | 'wheat' | 'lavender' | 'cream' | 'orange'
+
+export interface SectionAppearance {
+    variant: 'card' | 'sticky'
+    color?: StickyColor
+}
+
+const DEFAULT_APPEARANCES: Record<string, SectionAppearance> = {
+    'daily-streak': { variant: 'sticky', color: 'wheat' },
+    'prayer':       { variant: 'sticky', color: 'sky' },
+}
+
+export type AttachmentType = 'none' | 'washi' | 'pin'
+export type WashiColor = 'primary' | 'ochre' | 'rose' | 'sage' | 'sky' | 'lavender' | 'peach'
+export type PinColor = 'red' | 'blue' | 'yellow' | 'green' | 'pink' | 'black' | 'white'
+
+export interface SectionAttachment {
+    type: AttachmentType
+    washiColor?: WashiColor
+    pinColor?: PinColor
 }
 
 // Default positions — free-form journal canvas (all values are PERCENTAGES)
@@ -34,6 +64,8 @@ const DEFAULT_POSITIONS: Record<string, SectionPosition> = {
 
 interface ReorderContextType {
     isEditing: boolean
+    isDragging: boolean
+    setIsDragging: (v: boolean) => void
     positions: Record<string, SectionPosition>
     canvasHeight: number
     updatePosition: (id: string, pos: SectionPosition) => void
@@ -45,6 +77,16 @@ interface ReorderContextType {
     order: string[]
     hiddenSections: Set<string>
     toggleSectionHidden: (id: string) => void
+    sectionBounds: React.RefObject<Map<string, SectionBounds>>
+    sectionAppearances: Record<string, SectionAppearance>
+    getSectionAppearance: (id: string) => SectionAppearance
+    setSectionAppearance: (id: string, appearance: SectionAppearance) => void
+    sectionAttachments: Record<string, SectionAttachment>
+    getSectionAttachment: (id: string) => SectionAttachment
+    setSectionAttachment: (id: string, attachment: SectionAttachment) => void
+    // Animation control
+    animationsEnabled: boolean
+    setAnimationsEnabled: (enabled: boolean) => void
     // Legacy
     isUnlocked: boolean
     toggleLock: () => void
@@ -52,6 +94,8 @@ interface ReorderContextType {
 
 const ReorderContext = createContext<ReorderContextType>({
     isEditing: false,
+    isDragging: false,
+    setIsDragging: () => {},
     positions: DEFAULT_POSITIONS,
     canvasHeight: 0,
     updatePosition: () => {},
@@ -63,6 +107,15 @@ const ReorderContext = createContext<ReorderContextType>({
     order: DEFAULT_ORDER,
     hiddenSections: new Set(),
     toggleSectionHidden: () => {},
+    sectionBounds: { current: new Map() },
+    sectionAppearances: DEFAULT_APPEARANCES,
+    getSectionAppearance: () => ({ variant: 'card' }),
+    setSectionAppearance: () => {},
+    sectionAttachments: {},
+    getSectionAttachment: () => ({ type: 'none' }),
+    setSectionAttachment: () => {},
+    animationsEnabled: true,
+    setAnimationsEnabled: () => {},
     isUnlocked: false,
     toggleLock: () => {},
 })
@@ -81,16 +134,21 @@ let draftPositions: Record<string, SectionPosition> | null = null
 
 export function ReorderProvider({ children }: { children: ReactNode }) {
     const [isEditing, setIsEditing] = useState(false)
+    const [isDragging, setIsDragging] = useState(false)
     const [mounted, setMounted] = useState(false)
     const [positions, setPositions] = useState<Record<string, SectionPosition>>(DEFAULT_POSITIONS)
     const [canvasHeight, setCanvasHeightState] = useState(0)
     const [hiddenSections, setHiddenSections] = useState<Set<string>>(new Set())
     const [order] = useState<string[]>(DEFAULT_ORDER)
+    const [sectionAppearances, setSectionAppearancesState] = useState<Record<string, SectionAppearance>>(DEFAULT_APPEARANCES)
+    const [sectionAttachments, setSectionAttachmentsState] = useState<Record<string, SectionAttachment>>({})
+    const [animationsEnabled, setAnimationsEnabledState] = useState(true)
+    // Section bounds for alignment — updated by each SectionWrapper after measurement
+    const sectionBoundsRef = useRef<Map<string, SectionBounds>>(new Map())
 
     useEffect(() => {
         setMounted(true)
         const storedPositions = localStorage.getItem(POSITIONS_KEY)
-        const storedCanvasHeight = localStorage.getItem(CANVAS_HEIGHT_KEY)
         const storedHidden = localStorage.getItem(HIDDEN_KEY)
 
         if (storedPositions) {
@@ -114,12 +172,10 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             }
         }
 
-        if (storedCanvasHeight) {
-            try {
-                const h = parseInt(storedCanvasHeight)
-                if (h > 0) setCanvasHeightState(h)
-            } catch {}
-        }
+        // Canvas height is NOT loaded from localStorage — it is always recalculated
+        // from section positions by DashboardCanvas.recalcCanvasHeight.
+        // This prevents the feedback loop where persisted height → different clientHeight
+        // → different recalculation → different persisted height → drift.
 
         if (storedHidden) {
             try {
@@ -140,6 +196,38 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
                     localStorage.setItem(HIDDEN_KEY, JSON.stringify([...defaults]))
                 })
         }
+
+        const storedAppearances = localStorage.getItem(APPEARANCES_KEY)
+        if (storedAppearances) {
+            try {
+                const parsed = JSON.parse(storedAppearances) as Record<string, SectionAppearance>
+                setSectionAppearancesState({ ...DEFAULT_APPEARANCES, ...parsed })
+            } catch {
+                setSectionAppearancesState(DEFAULT_APPEARANCES)
+            }
+        }
+
+        const storedAttachments = localStorage.getItem(ATTACHMENTS_KEY)
+        if (storedAttachments) {
+            try {
+                const parsed = JSON.parse(storedAttachments) as Record<string, SectionAttachment>
+                setSectionAttachmentsState(parsed)
+            } catch {}
+        }
+
+        const storedAnimations = localStorage.getItem(ANIMATIONS_KEY)
+        if (storedAnimations !== null) {
+            setAnimationsEnabledState(storedAnimations !== 'false')
+        }
+
+        // Listen for changes from settings page (same tab or other tabs)
+        const onStorage = (e: StorageEvent) => {
+            if (e.key === ANIMATIONS_KEY) {
+                setAnimationsEnabledState(e.newValue !== 'false')
+            }
+        }
+        window.addEventListener('storage', onStorage)
+        return () => window.removeEventListener('storage', onStorage)
     }, [])
 
     const enterEditMode = useCallback(() => {
@@ -169,17 +257,24 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
 
     const setCanvasHeight = useCallback((h: number) => {
         setCanvasHeightState(h)
-        localStorage.setItem(CANVAS_HEIGHT_KEY, String(h))
+        // Canvas height is NOT persisted to localStorage — it is always recalculated
+        // from section positions on mount. See note in useEffect above.
     }, [])
 
     const resetLayout = useCallback(() => {
         setPositions(DEFAULT_POSITIONS)
         setCanvasHeightState(0)
         setHiddenSections(new Set())
+        setSectionAppearancesState(DEFAULT_APPEARANCES)
+        setSectionAttachmentsState({})
+        setAnimationsEnabledState(true)
         draftPositions = null
         localStorage.removeItem(POSITIONS_KEY)
-        localStorage.removeItem(CANVAS_HEIGHT_KEY)
+        localStorage.removeItem(CANVAS_HEIGHT_KEY) // Cleanup for existing users
         localStorage.removeItem(HIDDEN_KEY)
+        localStorage.removeItem(APPEARANCES_KEY)
+        localStorage.removeItem(ATTACHMENTS_KEY)
+        localStorage.removeItem(ANIMATIONS_KEY)
     }, [])
 
     const toggleSectionHidden = useCallback((id: string) => {
@@ -193,6 +288,35 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             localStorage.setItem(HIDDEN_KEY, JSON.stringify([...next]))
             return next
         })
+    }, [])
+
+    const getSectionAppearance = useCallback((id: string): SectionAppearance => {
+        return sectionAppearances[id] || { variant: 'card' }
+    }, [sectionAppearances])
+
+    const setSectionAppearance = useCallback((id: string, appearance: SectionAppearance) => {
+        setSectionAppearancesState(prev => {
+            const next = { ...prev, [id]: appearance }
+            localStorage.setItem(APPEARANCES_KEY, JSON.stringify(next))
+            return next
+        })
+    }, [])
+
+    const getSectionAttachment = useCallback((id: string): SectionAttachment => {
+        return sectionAttachments[id] || { type: 'none' }
+    }, [sectionAttachments])
+
+    const setSectionAttachment = useCallback((id: string, attachment: SectionAttachment) => {
+        setSectionAttachmentsState(prev => {
+            const next = { ...prev, [id]: attachment }
+            localStorage.setItem(ATTACHMENTS_KEY, JSON.stringify(next))
+            return next
+        })
+    }, [])
+
+    const setAnimationsEnabled = useCallback((enabled: boolean) => {
+        setAnimationsEnabledState(enabled)
+        localStorage.setItem(ANIMATIONS_KEY, enabled.toString())
     }, [])
 
     // Legacy compatibility
@@ -209,6 +333,8 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
     return (
         <ReorderContext.Provider value={{
             isEditing,
+            isDragging,
+            setIsDragging,
             positions,
             canvasHeight,
             updatePosition,
@@ -220,6 +346,16 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             order,
             hiddenSections,
             toggleSectionHidden,
+            sectionBounds: sectionBoundsRef,
+            sectionAppearances,
+            getSectionAppearance,
+            setSectionAppearance,
+            sectionAttachments,
+            getSectionAttachment,
+            setSectionAttachment,
+            animationsEnabled,
+            setAnimationsEnabled,
+            // Legacy
             isUnlocked,
             toggleLock,
         }}>

@@ -14,6 +14,7 @@ export default function NavigationBar() {
     const navItems = [
         { name: 'Dashboard', href: '/' },
         { name: 'Focus', href: '/focus' },
+        { name: 'Journal', href: '/journal' },
         { name: 'Analytics', href: '/stats' },
         { name: 'Settings', href: '/settings' },
     ]
