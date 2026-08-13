@@ -1,9 +1,7 @@
 import { redirect, notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
-import JournalCanvas from '../components/JournalCanvas'
-import JournalToolbar from '../components/JournalToolbar'
-import JournalPageSelector from '../components/JournalPageSelector'
+import JournalPageClient from './JournalPageClient'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,28 +18,48 @@ export default async function JournalPageView({
 
   const { pageId } = await params
 
-  const page = await prisma.journalPage.findUnique({
-    where: { id: pageId },
-    include: {
-      elements: { orderBy: { zIndex: 'asc' } },
-    },
-  })
+  let page
+  try {
+    page = await prisma.journalPage.findUnique({
+      where: { id: pageId },
+      include: {
+        elements: { orderBy: { zIndex: 'asc' } },
+      },
+    })
+  } catch (e) {
+    console.error('Failed to fetch journal page:', e)
+    notFound()
+  }
 
   if (!page || page.userId !== userId) {
     notFound()
   }
 
-  // Fetch all user's pages for sidebar
-  const allPages = await prisma.journalPage.findMany({
-    where: { userId },
-    orderBy: { updatedAt: 'desc' },
-    include: { _count: { select: { elements: true } } },
-  })
+  let allPages: Array<{
+    id: string
+    userId: string
+    title: string | null
+    pageDate: Date | null
+    type: string
+    createdAt: Date
+    updatedAt: Date
+  }> = []
+  try {
+    allPages = await prisma.journalPage.findMany({
+      where: { userId },
+      orderBy: { updatedAt: 'desc' },
+    })
+  } catch (e) {
+    console.error('Failed to fetch pages:', e)
+    allPages = []
+  }
 
   const serializedPages = allPages.map(p => ({
     ...p,
     pageDate: p.pageDate?.toISOString() || null,
+    createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
+    _count: { elements: 0 },
   }))
 
   const serializedElements = page.elements.map(el => ({
@@ -53,17 +71,10 @@ export default async function JournalPageView({
   }))
 
   return (
-    <div className="flex h-[calc(100vh-4rem)]">
-      <JournalPageSelector pages={serializedPages} currentPageId={pageId} />
-
-      <main className="flex-1 relative">
-        <JournalCanvas
-          pageId={pageId}
-          elements={serializedElements}
-          onUpdateElement={async () => {}}
-          onDeleteElement={async () => {}}
-        />
-      </main>
-    </div>
+    <JournalPageClient
+      pageId={pageId}
+      pages={serializedPages}
+      elements={serializedElements}
+    />
   )
 }
