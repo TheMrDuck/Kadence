@@ -1,24 +1,19 @@
 # Phase 4 — Freehand Journal Board
 
 **Date:** 2026-08-12
-**Status:** Spec Approved — Ready for Implementation
-**Scope:** Canvas foundation, drawing, text, content cards, images
+**Status:** Revised — Ready for Implementation
+**Scope:** Canvas foundation, drawing, text, images, notes, read-only Kadence cards
 
 ---
 
-## 1. Conceptual Model
+## 1. Design Principles
 
-A digital physical journal whose pages happen to be interactive. Not a whiteboard with widgets. Not Notion. Not Miro. A personal digital space that can become whatever the user wants.
-
-```
-JournalPage
-    └── JournalElement[]
-```
-
-- Each page is a freeform canvas
-- Elements are placed freely (no grid)
-- Canvas uses logical coordinates (not percentages)
-- User experience: "infinite" via large bounds + pan/zoom
+1. **Prisma/API is the source of truth.** Client state is optimistic cache only. Every mutation goes through authenticated API → Zod validation → Prisma.
+2. **One model, typed content.** `JournalElement` stores structured JSON validated by Zod discriminated unions. No separate tables per element type.
+3. **SVG path data, not raw SVG.** Drawings are `{ points, color, width, tool }[]`. No user-supplied SVG markup enters the system.
+4. **Independent positioning.** Journal uses its own logical canvas coordinates. No shared positioning logic with the dashboard.
+5. **Security first-class.** No raw HTML. No arbitrary SVG. No arbitrary URLs/iframes. No client-only authorization. No trusting MIME types or filenames. Strict payload limits. Ownership checks on every mutation. Sanitized and normalized data before persistence.
+6. **Keep v1 small.** Text, drawing, images, notes, read-only Kadence cards. Nothing else. No Miro. No Notion.
 
 ---
 
@@ -32,7 +27,7 @@ model JournalPage {
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title       String?
-  pageDate    DateTime? @db.Date  // null = freeform page
+  pageDate    DateTime? @db.Date   // null = freeform page
   type        String   @default("freeform") // "daily" | "freeform"
   elements    JournalElement[]
   createdAt   DateTime @default(now())
@@ -50,14 +45,14 @@ model JournalElement {
   id          String   @id @default(cuid())
   pageId      String
   page        JournalPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
-  type        String   // discriminated by content schema
+  type        String   // discriminated union member
+  locked      Boolean  @default(false)
   x           Float    // logical canvas coordinate
   y           Float
   width       Float
   height      Float
   rotation    Float    @default(0)
   zIndex      Int      @default(0)
-  decoration  Json?    // optional decoration: { type: "tape" | "pin", ... }
   content     Json     // type-specific validated payload
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -73,11 +68,15 @@ model JournalElement {
 journalPages JournalPage[]
 ```
 
+### Migration
+
+```
+npx prisma migrate dev --name add-journal-models
+```
+
 ---
 
-## 3. Element Types & Content Schemas
-
-### Type Discriminator
+## 3. Element Types — v1 Only
 
 ```typescript
 type JournalElementType =
@@ -89,24 +88,22 @@ type JournalElementType =
   | "habit"
   | "todo"
   | "focus-session"
-  | "quote"
-  | "mood"
 ```
+
+No Quote. No Mood. No tables. No code blocks. No embeds. No arbitrary URLs. No iframes.
 
 ### Zod Discriminated Union
 
 ```typescript
 const JournalElementContentSchema = z.discriminatedUnion("type", [
-  TextContentSchema,      // type: "text"
-  DrawingContentSchema,   // type: "drawing"
-  ImageContentSchema,     // type: "image"
-  NoteContentSchema,      // type: "note"
-  GoalContentSchema,      // type: "goal"
-  HabitContentSchema,     // type: "habit"
-  TodoContentSchema,      // type: "todo"
-  FocusSessionSchema,     // type: "focus-session"
-  QuoteContentSchema,     // type: "quote"
-  MoodContentSchema,      // type: "mood"
+  TextContentSchema,
+  DrawingContentSchema,
+  ImageContentSchema,
+  NoteContentSchema,
+  GoalContentSchema,
+  HabitContentSchema,
+  TodoContentSchema,
+  FocusSessionSchema,
 ])
 ```
 
@@ -116,32 +113,37 @@ const JournalElementContentSchema = z.discriminatedUnion("type", [
 // ── Text ──
 const TextContentSchema = z.object({
   type: z.literal("text"),
-  text: z.string().max(5000),         // plain text only
+  text: z.string().max(5000),
   fontSize: z.number().min(12).max(72).default(16),
   fontWeight: z.enum(["normal", "bold"]).default("normal"),
   fontStyle: z.enum(["normal", "italic"]).default("normal"),
-  color: z.string().default("#000000"),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#000000"),
 })
 
 // ── Drawing ──
 const DrawingContentSchema = z.object({
   type: z.literal("drawing"),
   version: z.literal(1),
-  strokes: z.array(z.object({
-    points: z.array(z.object({ x: z.number(), y: z.number() })),
-    color: z.string(),
-    width: z.number().min(1).max(16),
-    tool: z.enum(["pen", "eraser"]),
-  })),
+  strokes: z.array(DrawingStrokeSchema).max(100),
+})
+
+const DrawingStrokeSchema = z.object({
+  points: z.array(z.object({
+    x: z.number().min(-10000).max(10000),
+    y: z.number().min(-10000).max(10000),
+  })).max(10000),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  width: z.number().min(1).max(16),
+  tool: z.enum(["pen", "eraser"]),
 })
 
 // ── Image ──
 const ImageContentSchema = z.object({
   type: z.literal("image"),
-  assetId: z.string(),                 // safe storage key, not user-controlled URL
+  assetId: z.string().max(200),        // server-generated storage key
   alt: z.string().max(200).default(""),
-  originalWidth: z.number(),
-  originalHeight: z.number(),
+  originalWidth: z.number().positive(),
+  originalHeight: z.number().positive(),
 })
 
 // ── Note (sticky) ──
@@ -152,90 +154,89 @@ const NoteContentSchema = z.object({
   fontSize: z.number().min(12).max(32).default(14),
 })
 
-// ── Goal ──
+// ── Goal (read-only card) ──
 const GoalContentSchema = z.object({
   type: z.literal("goal"),
-  sourceId: z.string(),                // reference to existing Goal
-  displayName: z.string(),             // denormalized display name
+  sourceId: z.string(),                // FK to Goal.id
+  displayName: z.string().max(200),
 })
 
-// ── Habit ──
+// ── Habit (read-only card) ──
 const HabitContentSchema = z.object({
   type: z.literal("habit"),
   sourceId: z.string(),
-  displayName: z.string(),
+  displayName: z.string().max(200),
 })
 
-// ── Todo ──
+// ── Todo (read-only card) ──
 const TodoContentSchema = z.object({
   type: z.literal("todo"),
   sourceId: z.string(),
-  displayName: z.string(),
+  displayName: z.string().max(200),
 })
 
-// ── Focus Session ──
+// ── Focus Session (read-only card) ──
 const FocusSessionSchema = z.object({
   type: z.literal("focus-session"),
   sourceId: z.string(),
-  displayName: z.string(),
-  duration: z.number().optional(),
+  displayName: z.string().max(200),
+  duration: z.number().positive().optional(),
 })
+```
 
-// ── Quote ──
-const QuoteContentSchema = z.object({
-  type: z.literal("quote"),
-  text: z.string().max(2000),
-  author: z.string().max(200).optional(),
+### Create Element Request
+
+```typescript
+const CreateElementSchema = z.object({
+  type: JournalElementType,
+  x: z.number().min(-10000).max(10000),
+  y: z.number().min(-10000).max(10000),
+  width: z.number().min(20).max(2000),
+  height: z.number().min(20).max(2000),
+  rotation: z.number().min(-180).max(180).default(0),
+  zIndex: z.number().int().min(0).max(1000).default(0),
+  content: JournalElementContentSchema,
 })
+```
 
-// ── Mood ──
-const MoodContentSchema = z.object({
-  type: z.literal("mood"),
-  rating: z.number().min(1).max(5),
-  label: z.string().max(50).optional(),
+### Update Element Request
+
+```typescript
+const UpdateElementSchema = z.object({
+  x: z.number().min(-10000).max(10000).optional(),
+  y: z.number().min(-10000).max(10000).optional(),
+  width: z.number().min(20).max(2000).optional(),
+  height: z.number().min(20).max(2000).optional(),
+  rotation: z.number().min(-180).max(180).optional(),
+  zIndex: z.number().int().min(0).max(1000).optional(),
+  locked: z.boolean().optional(),
+  content: JournalElementContentSchema.optional(),
 })
 ```
 
 ---
 
-## 4. Decoration System
-
-Decoupled from layout. Reuses visual language from existing tape/pin system.
-
-```typescript
-const DecorationSchema = z.object({
-  type: z.enum(["none", "tape", "pin"]),
-  color: z.string().optional(),         // washi/pin color
-  rotation: z.number().min(-45).max(45).default(0),
-})
-```
-
-Each `JournalElement` optionally has:
-
-```typescript
-decoration: {
-  type: "tape" | "pin" | "none",
-  color?: "primary" | "ochre" | "rose" | "sage" | "sky" | "lavender" | "peach",
-  rotation?: number,
-}
-```
-
-Visual components are imported from existing design tokens — not coupled to `SectionWrapper`.
-
----
-
-## 5. Canvas Architecture
+## 4. Canvas Architecture
 
 ### Coordinate System
 
-Logical canvas coordinates, not percentages:
+Logical canvas coordinates — **not percentages**:
 
 ```
 Bounds: -10000 to +10000 in both axes
-Viewport: transforms via screen = canvasCoord × zoom + pan
+Viewport transform: screen = (canvas - pan) × zoom
 ```
 
-This gives the user "infinite" feel while keeping positioning stable.
+This gives "infinite" feel while keeping positioning stable and debuggable.
+
+### Why Not Percentages
+
+The existing dashboard uses percentage-based positioning for responsive layout. The journal is a spatial composition tool — it needs absolute coordinates for:
+- Drawing strokes (natural point-to-point)
+- Precise element placement
+- Rotation and transform math
+- Pan/zoom math
+- Stable persistence
 
 ### Pan/Zoom
 
@@ -245,22 +246,26 @@ screenY = (canvasY - panY) × zoom
 ```
 
 - Mouse wheel = zoom
-- Middle-click drag or two-finger = pan
-- Ctrl+scroll = zoom
+- Middle-click drag = pan
+- Touch: two-finger = pan
 - Pan/zoom state persisted in localStorage (not DB)
 
 ### Selection
 
 - Click to select single element
-- Shift+click for multi-select (future)
 - Click on empty canvas = deselect
-- Drag on empty canvas = selection box (future)
+- Selected element shows resize handles
+- Locked elements: no drag, no resize, no delete (visual indicator only)
 
 ---
 
-## 6. Persistence Strategy
+## 5. Persistence Strategy
 
-### Optimistic Local State + Debounced Server Persistence
+### Prisma/API Is the Source of Truth
+
+All state lives in Prisma. Client React state is an optimistic cache.
+
+### Optimistic Updates + Debounced Persistence
 
 ```
 User interaction
@@ -269,32 +274,38 @@ React state (instant)
        ↓
 UI update
        ↓
-debounce 500-1000ms
+markDirty()
        ↓
-PATCH /api/journal/elements
+debounce 800ms
        ↓
-Prisma
+batchPendingChanges()
+       ↓
+PATCH /api/journal/pages/[id]/elements/batch
+       ↓
+Zod validation
+       ↓
+Prisma upsertMany()
 ```
 
-- Canvas state held in React (zustand or useRef)
-- On element change: mark dirty, start debounce timer
-- On debounce fire: batch all changes into single PATCH request
-- On page unload: flush pending changes immediately
-- On server error: keep local state, show retry option
+- On page unload: flush pending changes immediately via `navigator.sendBeacon`
+- On server error: keep local state, show retry toast
+- On network failure: queue changes, retry on reconnect
 
 ### Page Load
 
 ```
-Server (Prisma) → initial state
+GET /api/journal/pages/[id]
        ↓
-React (local state)
+Prisma (source of truth)
        ↓
-All subsequent changes via optimistic updates
+React state (initial)
+       ↓
+All subsequent mutations via optimistic updates
 ```
 
 ---
 
-## 7. API Routes
+## 6. API Routes
 
 ### Pages
 
@@ -303,64 +314,67 @@ GET    /api/journal/pages              → list user's pages
 POST   /api/journal/pages              → create new page
 GET    /api/journal/pages/[pageId]     → fetch page + elements
 PATCH  /api/journal/pages/[pageId]     → update page metadata
-DELETE /api/journal/pages/[pageId]     → soft delete page
+DELETE /api/journal/pages/[pageId]     → hard delete page + cascade elements
 ```
 
 ### Elements
 
 ```
-POST   /api/journal/pages/[pageId]/elements      → create element
-PATCH  /api/journal/pages/[pageId]/elements/[id]  → update element
-DELETE /api/journal/pages/[pageId]/elements/[id]  → delete element
-PATCH  /api/journal/pages/[pageId]/elements/batch → batch update (positions, z-indices)
+POST   /api/journal/pages/[pageId]/elements           → create element
+PATCH  /api/journal/pages/[pageId]/elements/[elementId] → update element
+DELETE /api/journal/pages/[pageId]/elements/[elementId] → delete element
+PATCH  /api/journal/pages/[pageId]/elements/batch      → batch update (positions, z-indices)
 ```
 
 ### Images
 
 ```
 POST   /api/journal/images/upload      → upload image (multipart)
-GET    /api/journal/images/[assetId]   → serve processed image
 ```
 
-### Security at Every Boundary
+Image serving: via `GET /api/journal/images/[assetId]` (returns processed WebP).
 
-```
-requireAuth(request)
-    ↓
-derive userId from JWT
-    ↓
-verify JournalPage.userId === request.userId
-    ↓
-reject if mismatch
+### Authorization at Every Boundary
+
+```typescript
+// Every route handler:
+const userId = await requireAuth(request)       // JWT → userId
+const page = await prisma.journalPage.findUnique({ where: { id: pageId } })
+if (!page || page.userId !== userId) {
+  return NextResponse.json({ error: "Not found" }, { status: 404 })
+}
 ```
 
-Never trust client-sent `userId`. Server derives from authenticated session.
+- Server derives `userId` from JWT — never trusts client-sent `userId`
+- If someone sends `pageId: "someone-elses-page"` → rejected
+- Element mutations verify `element.pageId === pageId`
+- Locked elements: reject mutation requests (except unlock by owner)
 
 ---
 
-## 8. Image Security
+## 7. Image Security
 
 ### Upload Pipeline
 
 ```
 User drops image
        ↓
-validate content type (file-type library — sniff actual bytes)
+validate file content (file-type library — sniff actual bytes)
        ↓
-reject if not JPEG/PNG/WebP
+reject if not JPEG / PNG / WebP
        ↓
 reject if > 5MB
        ↓
 process with sharp:
-  - resize to max 1920×1080 (maintain aspect)
+  - resize to max 1920×1080 (maintain aspect ratio)
   - convert to WebP
-  - strip metadata (EXIF, ICC)
+  - strip all metadata (EXIF, ICC, XMP)
        ↓
-generate storage key: {userId}/{uuid}.webp
+generate storage key: journal/{userId}/{uuid}.webp
        ↓
 store via abstracted storage adapter
        ↓
-return { assetId, url, width, height }
+return { assetId, width, height }
 ```
 
 ### Storage Abstraction
@@ -374,20 +388,21 @@ interface JournalImageStorage {
 ```
 
 Implementations:
-- `LocalImageStorage` — development (writes to /public/uploads)
-- `S3ImageStorage` — production (Vercel Blob or S3)
+- `LocalImageStorage` — dev (writes to `/public/uploads/journal/`)
+- `VercelBlobStorage` — production (Vercel Blob or S3-compatible)
 
-Database stores `assetId` (the storage key), never user-controlled URLs.
+Database stores `assetId` (the storage key), never user-controlled URLs or paths.
 
 ### Serving
 
-- Serve images with `Content-Type: image/webp`
-- Do NOT use `Content-Disposition: attachment` — images render in the journal
-- Add `Cache-Control: public, max-age=31536000, immutable` for processed images
+- `GET /api/journal/images/[assetId]` → serve processed WebP
+- Validate `assetId` belongs to requesting user
+- `Content-Type: image/webp`
+- `Cache-Control: public, max-age=31536000, immutable`
 
 ---
 
-## 9. Component Architecture
+## 8. Component Architecture
 
 ```
 app/journal/
@@ -396,32 +411,30 @@ app/journal/
 │   └── page.tsx                       # SSR: fetch page + elements
 │
 ├── components/
-│   ├── JournalCanvas.tsx              # Canvas container (pan/zoom, grid)
-│   ├── JournalToolbar.tsx             # Tool palette
+│   ├── JournalCanvas.tsx              # Canvas container (pan/zoom, selection)
+│   ├── JournalToolbar.tsx             # Tool palette (pen, text, image, note)
 │   ├── JournalPageSelector.tsx        # Page list sidebar
-│   ├── JournalContentPicker.tsx       # Modal to add existing Kadence content
+│   ├── JournalContentPicker.tsx       # Modal to add Kadence content cards
 │   ├── JournalImageUpload.tsx         # Secure image upload handler
 │   │
 │   └── elements/
 │       ├── JournalTextElement.tsx     # Safe text (textContent only)
-│       ├── JournalDrawingElement.tsx  # SVG path rendering
+│       ├── JournalDrawingElement.tsx  # SVG path rendering from structured data
 │       ├── JournalImageElement.tsx    # Safe img with processed asset
 │       ├── JournalNoteElement.tsx     # Sticky note
 │       ├── JournalGoalElement.tsx     # Read-only goal card
 │       ├── JournalHabitElement.tsx    # Read-only habit card
 │       ├── JournalTodoElement.tsx     # Read-only todo card
-│       ├── JournalFocusElement.tsx    # Read-only focus card
-│       ├── JournalQuoteElement.tsx    # Quote display
-│       └── JournalMoodElement.tsx     # Mood indicator
+│       └── JournalFocusElement.tsx    # Read-only focus card
 │
 ├── hooks/
-│   ├── useJournalCanvas.ts            # Pan/zoom, selection, transform utils
+│   ├── useJournalCanvas.ts            # Pan/zoom, selection, coordinate transforms
 │   ├── useJournalElements.ts          # Element CRUD, optimistic updates
-│   ├── useJournalDrawing.ts           # SVG stroke management
+│   ├── useJournalDrawing.ts           # SVG stroke capture and management
 │   └── useJournalPersistence.ts       # Debounced save, batch updates
 │
 ├── lib/
-│   ├── journal-api.ts                 # Server actions for CRUD
+│   ├── journal-api.ts                 # API client functions
 │   ├── journal-validations.ts         # Zod schemas
 │   └── journal-storage.ts            # Image storage abstraction
 │
@@ -431,69 +444,116 @@ app/journal/
 
 ---
 
-## 10. Security Model
+## 9. Rendering Rules
 
-### Input Validation
+### Text
 
-```typescript
-// Every element creation/update goes through Zod
-const CreateElementSchema = z.object({
-  type: JournalElementType,
-  x: z.number().min(-10000).max(10000),
-  y: z.number().min(-10000).max(10000),
-  width: z.number().min(20).max(2000),
-  height: z.number().min(20).max(2000),
-  rotation: z.number().min(-180).max(180).default(0),
-  zIndex: z.number().int().min(0).max(1000).default(0),
-  decoration: DecorationSchema.optional(),
-  content: JournalElementContentSchema,  // discriminated by type
-})
+```tsx
+// CORRECT — plain text rendering
+<div style={{ fontSize: element.content.fontSize }}>
+  {element.content.text}
+</div>
+
+// NEVER — XSS vector
+<div dangerouslySetInnerHTML={{ __html: element.content.text }} />
 ```
 
-### Limits
+### Images
 
-| Resource | Limit |
-|----------|-------|
-| Elements per page | 500 |
-| Text content | 5,000 chars |
-| Note content | 2,000 chars |
-| Image file size | 5 MB |
-| Image dimensions | 1920 × 1080 max |
-| Stroke points | 10,000 per element |
-| Pages per user | 200 |
-| Strokes per drawing | 100 |
+```tsx
+// CORRECT — assetId comes from server-validated response
+<img src={`/api/journal/images/${element.content.assetId}`}
+     alt={element.content.alt} />
 
-### Rendering Rules
+// NEVER — user-supplied URL
+<img src={element.content.url} />
+```
 
-- **Text**: Use `textContent`, never `dangerouslySetInnerHTML`
-- **Images**: Use `<img src={url}>` where `url` comes from server-validated `assetId`
-- **Drawings**: Render SVG `<path>` elements from structured point data
-- **Cards**: Render from structured fields, never inject raw content
+### Drawings
 
-### Attack Surfaces Mitigated
+```tsx
+// CORRECT — structured point data rendered as SVG paths
+<svg width={element.width} height={element.height}>
+  {element.content.strokes.map((stroke, i) => (
+    <path key={i}
+          d={stroke.points.map((p, j) =>
+            `${j === 0 ? 'M' : 'L'} ${p.x} ${p.y}`
+          ).join(' ')}
+          stroke={stroke.color}
+          strokeWidth={stroke.width}
+          fill="none" />
+  ))}
+</svg>
 
-| Attack | Mitigation |
-|--------|------------|
-| XSS via text | Plain text rendering, no HTML parsing |
+// NEVER — raw SVG from user
+<div dangerouslySetInnerHTML={{ __html: userSvg }} />
+```
+
+### Read-Only Cards
+
+```tsx
+// CORRECT — structured fields from live data fetch
+<div className="journal-card">
+  <h3>{goal.name}</h3>
+  <p>{goal.progress}%</p>
+</div>
+
+// NEVER — inject arbitrary content
+<div dangerouslySetInnerHTML={{ __html: cardHtml }} />
+```
+
+---
+
+## 10. Security Model
+
+### Attack Surface Matrix
+
+| Vector | v1 Mitigation |
+|--------|---------------|
+| XSS via text | `textContent` only, no HTML parsing |
 | XSS via SVG upload | SVG rejected in v1 |
 | XSS via image metadata | Sharp strips EXIF/ICC on processing |
 | SSRF via URLs | No arbitrary URL support in v1 |
 | IDOR | Server derives userId from JWT, never trusts client |
-| File type spoofing | Content sniffing via `file-type` library |
+| File type spoofing | Content sniffing via `file-type` library, not MIME |
 | Path traversal | Storage keys generated server-side, not from user input |
 | DoS via large payloads | Element limits, content size limits, batch size limits |
+| Locked element mutation | Server rejects updates to `locked: true` elements |
+| Client-only auth | All routes require `requireAuth()` — JWT verified server-side |
+
+### Payload Limits
+
+| Resource | Limit |
+|----------|-------|
+| Elements per page | 500 |
+| Pages per user | 200 |
+| Text content | 5,000 chars |
+| Note content | 2,000 chars |
+| Image file size | 5 MB |
+| Image dimensions | 1920 × 1080 max |
+| Strokes per drawing | 100 |
+| Points per stroke | 10,000 |
+| Batch update size | 50 elements |
+| Canvas bounds | ±10,000 |
+
+### Locked Elements
+
+- `locked: true` prevents: move, resize, rotate, delete, content edit
+- `locked: true` allows: z-index change, decoration change
+- Only page owner can lock/unlock
+- Visual indicator: lock icon overlay
 
 ---
 
 ## 11. Navigation Integration
 
-Add to `SideNav.tsx`:
+### SideNav.tsx
 
 ```typescript
 { name: 'Journal', href: '/journal', icon: PenTool, description: 'Freehand' },
 ```
 
-Add to `NavigationBar.tsx`:
+### NavigationBar.tsx
 
 ```typescript
 { name: 'Journal', href: '/journal' },
@@ -505,43 +565,49 @@ Add to `NavigationBar.tsx`:
 
 ### Phase 1 — Canvas Foundation (3-4 hours)
 
-- Prisma models: `JournalPage`, `JournalElement`
+- Prisma models: `JournalPage`, `JournalElement` (with `locked` field)
+- Migration: `npx prisma migrate dev --name add-journal-models`
 - API routes: `/api/journal/pages`, `/api/journal/pages/[pageId]/elements`
 - Zod validation schemas
-- `JournalPage` page with canvas + pan/zoom
-- `JournalCanvas` component
+- `JournalPage` SSR page with auth check
+- `JournalCanvas` component (pan/zoom, coordinate transforms)
 - `JournalPageSelector` (sidebar with page list)
+- `JournalToolbar` (tool palette)
 - Basic element CRUD via API
 - Optimistic local state + debounced persistence
+- Locked element support
 
 ### Phase 2 — Drawing (2-3 hours)
 
-- `useJournalDrawing` hook for SVG stroke management
-- `JournalDrawingElement` component
+- `useJournalDrawing` hook for stroke capture
+- `JournalDrawingElement` component (SVG path rendering from structured data)
 - Pen tool with configurable stroke size (1-8px)
 - Eraser tool
 - Undo/redo stack
-- Stroke persistence in `content: { version: 1, strokes: [...] }`
+- Content schema: `{ version: 1, strokes: [...] }`
 
-### Phase 3 — Text (1-2 hours)
+### Phase 3 — Text + Notes (1-2 hours)
 
-- `JournalTextElement` component (uses `textContent`)
+- `JournalTextElement` component (plain text rendering)
+- `JournalNoteElement` component (sticky note)
 - Double-click to edit inline
 - Basic formatting: bold, italic, font size
 - Resize handles
 
-### Phase 4 — Existing Kadence Content (2-3 hours)
+### Phase 4 — Images (2-3 hours)
 
-- Content picker modal (Goal, Habit, Todo, Focus Session, Quote, Mood)
-- Read-only embedded cards
-- `JournalGoalElement`, `JournalHabitElement`, etc.
-
-### Phase 5 — Images (2-3 hours)
-
-- Secure upload API with content sniffing
-- Sharp processing pipeline
 - `JournalImageStorage` abstraction
+- Upload API with content sniffing (file-type)
+- Sharp processing pipeline (resize, WebP, strip metadata)
 - `JournalImageElement` component
+- Image serving route with auth check
+
+### Phase 5 — Kadence Content Cards (2-3 hours)
+
+- `JournalContentPicker` modal (Goal, Habit, Todo, Focus Session)
+- Read-only embedded cards (live data from existing models)
+- `JournalGoalElement`, `JournalHabitElement`, `JournalTodoElement`, `JournalFocusElement`
+- Cards link to source entity — server fetches and validates
 
 ---
 
@@ -553,6 +619,7 @@ Add to `NavigationBar.tsx`:
 - Authorization checks (ownership verification)
 - Image processing pipeline (file-type detection, size limits)
 - Canvas coordinate transforms
+- Locked element rejection
 
 ### Integration Tests
 
@@ -560,6 +627,7 @@ Add to `NavigationBar.tsx`:
 - Image upload: valid files, invalid files, oversized files
 - Batch element updates
 - Page deletion cascading
+- Locked element mutation rejection
 
 ### E2E Tests (Playwright)
 
@@ -569,17 +637,18 @@ Add to `NavigationBar.tsx`:
 - Add goal card, verify live data displays
 - Pan/zoom behavior
 - Tool switching
+- Lock/unlock element
 
 ---
 
-## 14. Migration Plan
+## 14. Migration Steps
 
-1. Add `JournalPage` and `JournalElement` models to schema
+1. Add `JournalPage` and `JournalElement` models to `prisma/schema.prisma`
 2. Add `journalPages` relation to `User` model
 3. Run `npx prisma migrate dev --name add-journal-models`
-4. Create API routes
-5. Create components
-6. Add navigation links
+4. Create API routes under `app/api/journal/`
+5. Create components under `app/journal/components/`
+6. Add navigation links to `SideNav.tsx` and `NavigationBar.tsx`
 7. Test end-to-end
 
 ---
@@ -598,14 +667,12 @@ export type JournalElementType =
   | "habit"
   | "todo"
   | "focus-session"
-  | "quote"
-  | "mood"
 
 export interface JournalPage {
   id: string
   userId: string
   title: string | null
-  pageDate: string | null   // ISO date string
+  pageDate: string | null
   type: "daily" | "freeform"
   elements: JournalElement[]
   createdAt: string
@@ -616,22 +683,16 @@ export interface JournalElement {
   id: string
   pageId: string
   type: JournalElementType
+  locked: boolean
   x: number
   y: number
   width: number
   height: number
   rotation: number
   zIndex: number
-  decoration: ElementDecoration | null
   content: JournalElementContent
   createdAt: string
   updatedAt: string
-}
-
-export type ElementDecoration = {
-  type: "tape" | "pin"
-  color?: string
-  rotation?: number
 }
 
 export type JournalElementContent =
@@ -643,8 +704,6 @@ export type JournalElementContent =
   | HabitContent
   | TodoContent
   | FocusSessionContent
-  | QuoteContent
-  | MoodContent
 
 export interface TextContent {
   type: "text"
@@ -707,18 +766,6 @@ export interface FocusSessionContent {
   displayName: string
   duration?: number
 }
-
-export interface QuoteContent {
-  type: "quote"
-  text: string
-  author?: string
-}
-
-export interface MoodContent {
-  type: "mood"
-  rating: number
-  label?: string
-}
 ```
 
 ---
@@ -749,4 +796,4 @@ export interface MoodContent {
 
 ---
 
-*Spec written and committed. Ready for implementation plan.*
+*Revised spec. Ready for implementation plan.*
