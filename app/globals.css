@@ -2654,3 +2654,69 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   to { opacity: 1; }
 }
 
+/* ── Journal Canvas Polish (Phase 6) ── */
+
+/* Paper texture for journal canvas */
+.journal-canvas.paper-grain::before {
+  opacity: 0.03;
+}
+
+/* Locked element overlay */
+.journal-element-locked {
+  opacity: 0.85;
+  filter: grayscale(20%);
+}
+
+.journal-lock-overlay {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 4px;
+  padding: 2px;
+  color: hsl(var(--muted-foreground));
+  z-index: 10;
+  pointer-events: none;
+}
+
+.journal-lock-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 4px;
+  padding: 2px;
+  color: hsl(var(--muted-foreground));
+  z-index: 10;
+  opacity: 0.7;
+  transition: opacity 150ms ease;
+}
+
+.journal-lock-toggle:hover {
+  background: hsl(var(--accent));
+  opacity: 1;
+}
+
+/* Smooth transitions for journal elements */
+.journal-canvas > div > div {
+  transition: transform 150ms ease-out;
+}
+
+/* Loading spinner for canvas */
+.journal-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: hsl(var(--muted-foreground));
+}
+
+/* Responsive: toolbar adjustments on mobile */
+@media (max-width: 640px) {
+  .journal-canvas {
+    padding-top: 72px;
+  }
+}
+

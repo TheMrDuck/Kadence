@@ -2,6 +2,8 @@
 
 import { useRef, useCallback, useEffect, useState } from 'react'
 import { useJournalCanvas } from '../hooks/useJournalCanvas'
+import { useJournalDrawing } from '../hooks/useJournalDrawing'
+import JournalToolbar from './JournalToolbar'
 import JournalTextElement from './elements/JournalTextElement'
 import JournalDrawingElement from './elements/JournalDrawingElement'
 import JournalNoteElement from './elements/JournalNoteElement'
@@ -11,7 +13,8 @@ import TodoCard from './elements/TodoCard'
 import FocusCard from './elements/FocusCard'
 import EntityPicker from './EntityPicker'
 import type { JournalElement } from '@/types/journal'
-import { Plus } from 'lucide-react'
+import { Lock } from 'lucide-react'
+import { toast } from 'sonner'
 
 interface JournalCanvasProps {
   pageId: string
@@ -70,11 +73,15 @@ export default function JournalCanvas({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newElement),
-      }).then(res => res.json()).then(({ data }) => {
-        if (data) {
+      }).then(res => res.json()).then(({ data, error }) => {
+        if (error) {
+          toast.error(error)
+        } else if (data) {
           selectElement(data.id)
           setTool('select')
         }
+      }).catch(() => {
+        toast.error('Failed to create element')
       })
     } else if (tool === 'note') {
       const newElement = {
@@ -96,11 +103,15 @@ export default function JournalCanvas({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newElement),
-      }).then(res => res.json()).then(({ data }) => {
-        if (data) {
+      }).then(res => res.json()).then(({ data, error }) => {
+        if (error) {
+          toast.error(error)
+        } else if (data) {
           selectElement(data.id)
           setTool('select')
         }
+      }).catch(() => {
+        toast.error('Failed to create element')
       })
     } else if (tool === 'image') {
       fileInputRef.current?.click()
@@ -160,10 +171,14 @@ export default function JournalCanvas({
             selectElement(created.id)
             setTool('select')
           }
+        } else {
+          toast.error('Failed to save image element')
         }
+      } else {
+        toast.error('Failed to upload image')
       }
     } catch (error) {
-      console.error('Failed to upload image:', error)
+      toast.error('Upload failed')
     }
 
     // Reset file input
@@ -208,6 +223,8 @@ export default function JournalCanvas({
         selectElement(created.id)
         setTool('select')
       }
+    } else {
+      toast.error('Failed to create card')
     }
 
     setEntityPicker(null)
@@ -222,11 +239,18 @@ export default function JournalCanvas({
   // Handle double-click to edit text
   const handleElementDoubleClick = useCallback((e: React.MouseEvent, element: JournalElement) => {
     e.stopPropagation()
+    if (element.locked) return
     if (element.type === 'text' || element.type === 'note') {
       const target = e.currentTarget as HTMLElement
       target.dispatchEvent(new CustomEvent('startEdit', { bubbles: true }))
     }
   }, [])
+
+  // Handle lock toggle
+  const handleLockToggle = useCallback((e: React.MouseEvent, element: JournalElement) => {
+    e.stopPropagation()
+    onUpdateElement(element.id, { locked: !element.locked })
+  }, [onUpdateElement])
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -237,21 +261,29 @@ export default function JournalCanvas({
           if (element && !element.locked) {
             onDeleteElement(selectedElementId)
             deselectAll()
+          } else if (element?.locked) {
+            toast.error('Element is locked')
           }
         }
       }
       if (e.key === 'Escape') {
         deselectAll()
       }
+      if (e.key === 'l' && e.shiftKey && selectedElementId) {
+        const element = elements.find(el => el.id === selectedElementId)
+        if (element) {
+          onUpdateElement(element.id, { locked: !element.locked })
+        }
+      }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedElementId, elements, onDeleteElement, deselectAll])
+  }, [selectedElementId, elements, onDeleteElement, deselectAll, onUpdateElement])
 
   return (
     <div
       ref={canvasRef}
-      className="journal-canvas relative w-full h-full overflow-hidden cursor-grab active:cursor-grabbing"
+      className="journal-canvas paper-grain relative w-full h-full overflow-hidden cursor-grab active:cursor-grabbing"
       style={{ background: 'repeating-linear-gradient(45deg, #f5f3ee, #f5f3ee 10px, #ede8df 10px, #ede8df 20px)' }}
       onWheel={handleWheel}
       onMouseDown={handleMouseDown}
@@ -268,60 +300,109 @@ export default function JournalCanvas({
         onChange={handleImageUpload}
       />
 
-      {/* Canvas transform layer */}
+      {/* Journal Toolbar */}
+      <JournalToolbar
+        tool={tool}
+        onToolChange={setTool}
+        onUndo={() => {}}
+        onRedo={() => {}}
+        canUndo={false}
+        canRedo={false}
+        onResetView={() => {}}
+        showLockToggle={selectedElementId !== null}
+        isLocked={selectedElementId ? (elements.find(el => el.id === selectedElementId)?.locked ?? false) : false}
+        onLockToggle={() => {
+          if (!selectedElementId) return
+          const element = elements.find(el => el.id === selectedElementId)
+          if (element) {
+            onUpdateElement(element.id, { locked: !element.locked })
+          }
+        }}
+      />
+
+      {/* Canvas transform layer with smooth transitions */}
       <div
+        className="transition-transform duration-150 ease-out"
         style={{
           transform: `translate(${panX}px, ${panY}px) scale(${zoom})`,
           transformOrigin: '0 0',
         }}
       >
-        {elements.map(element => (
-          <div
-            key={element.id}
-            onClick={(e) => handleElementClick(e, element.id)}
-            onDoubleClick={(e) => handleElementDoubleClick(e, element)}
-            className={`absolute ${selectedElementId === element.id ? 'ring-2 ring-primary' : ''}`}
-            style={{
-              left: element.x,
-              top: element.y,
-              width: element.width,
-              height: element.height,
-              transform: `rotate(${element.rotation}deg)`,
-              zIndex: element.zIndex,
-            }}
-          >
-            {element.type === 'text' && (
-              <JournalTextElement
-                element={element}
-                isSelected={selectedElementId === element.id}
-                onUpdate={(changes) => onUpdateElement(element.id, changes)}
-              />
-            )}
-            {element.type === 'drawing' && (
-              <JournalDrawingElement element={element} />
-            )}
-            {element.type === 'note' && (
-              <JournalNoteElement
-                element={element}
-                isSelected={selectedElementId === element.id}
-                onUpdate={(changes) => onUpdateElement(element.id, changes)}
-              />
-            )}
-            {element.type === 'image' && 'filename' in element.content && (
-              <div className="w-full h-full bg-card rounded shadow-sm overflow-hidden">
-                <img
-                  src={`/api/journal/images/${element.content.filename}`}
-                  alt={'alt' in element.content ? String(element.content.alt) : ''}
-                  className="w-full h-full object-contain"
+        {elements.map(element => {
+          const isLocked = element.locked
+          const isSelected = selectedElementId === element.id
+
+          return (
+            <div
+              key={element.id}
+              onClick={(e) => handleElementClick(e, element.id)}
+              onDoubleClick={(e) => handleElementDoubleClick(e, element)}
+              className={`absolute ${isSelected ? 'ring-2 ring-primary' : ''} ${
+                isLocked ? 'journal-element-locked' : ''
+              }`}
+              style={{
+                left: element.x,
+                top: element.y,
+                width: element.width,
+                height: element.height,
+                transform: `rotate(${element.rotation}deg)`,
+                zIndex: element.zIndex,
+              }}
+            >
+              {element.type === 'text' && (
+                <JournalTextElement
+                  element={element}
+                  isSelected={isSelected}
+                  onUpdate={(changes) => onUpdateElement(element.id, changes)}
                 />
-              </div>
-            )}
-            {element.type === 'goal' && <GoalCard element={element} />}
-            {element.type === 'habit' && <HabitCard element={element} />}
-            {element.type === 'todo' && <TodoCard element={element} />}
-            {element.type === 'focus-session' && <FocusCard element={element} />}
-          </div>
-        ))}
+              )}
+              {element.type === 'drawing' && (
+                <JournalDrawingElement element={element} />
+              )}
+              {element.type === 'note' && (
+                <JournalNoteElement
+                  element={element}
+                  isSelected={isSelected}
+                  onUpdate={(changes) => onUpdateElement(element.id, changes)}
+                />
+              )}
+              {element.type === 'image' && 'filename' in element.content && (
+                <div className="w-full h-full bg-card rounded shadow-sm overflow-hidden">
+                  <img
+                    src={`/api/journal/images/${element.content.filename}`}
+                    alt={'alt' in element.content ? String(element.content.alt) : ''}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              )}
+              {element.type === 'goal' && <GoalCard element={element} />}
+              {element.type === 'habit' && <HabitCard element={element} />}
+              {element.type === 'todo' && <TodoCard element={element} />}
+              {element.type === 'focus-session' && <FocusCard element={element} />}
+
+              {/* Lock overlay for locked elements */}
+              {isLocked && (
+                <div
+                  className="journal-lock-overlay"
+                  title="This element is locked. Shift+L to unlock"
+                >
+                  <Lock size={14} />
+                </div>
+              )}
+
+              {/* Lock toggle button for selected elements */}
+              {isSelected && (
+                <button
+                  onClick={(e) => handleLockToggle(e, element)}
+                  className="journal-lock-toggle"
+                  title={isLocked ? 'Unlock element (Shift+L)' : 'Lock element (Shift+L)'}
+                >
+                  <Lock size={12} />
+                </button>
+              )}
+            </div>
+          )
+        })}
       </div>
 
       {/* Zoom indicator */}

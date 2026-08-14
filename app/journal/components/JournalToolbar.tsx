@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Pen, Type, StickyNote, Image, Target, Flame, CheckSquare, Timer } from 'lucide-react'
+import { Pen, Type, StickyNote, Image, Target, Flame, CheckSquare, Timer, Lock, Unlock } from 'lucide-react'
 
 type ToolType = 'select' | 'pen' | 'eraser' | 'text' | 'note' | 'image' | 'goal' | 'habit' | 'todo' | 'focus'
 
@@ -13,6 +13,9 @@ interface JournalToolbarProps {
   canUndo: boolean
   canRedo: boolean
   onResetView: () => void
+  showLockToggle: boolean
+  isLocked: boolean
+  onLockToggle: () => void
 }
 
 export default function JournalToolbar({
@@ -23,6 +26,9 @@ export default function JournalToolbar({
   canUndo,
   canRedo,
   onResetView,
+  showLockToggle,
+  isLocked,
+  onLockToggle,
 }: JournalToolbarProps) {
   const tools = [
     { id: 'select' as const, icon: null, label: 'Select', shortcut: 'V' },
@@ -99,6 +105,24 @@ export default function JournalToolbar({
           <path d="M3 21l7-7" />
         </svg>
       </button>
+
+      {showLockToggle && (
+        <>
+          <div className="w-px h-6 bg-border mx-1" />
+          <button
+            onClick={onLockToggle}
+            className={`p-2 rounded transition-colors ${
+              isLocked
+                ? 'bg-primary text-primary-foreground'
+                : 'hover:bg-muted text-muted-foreground'
+            }`}
+            title={isLocked ? 'Unlock element (Shift+L)' : 'Lock element (Shift+L)'}
+            aria-label={isLocked ? 'Unlock' : 'Lock'}
+          >
+            {isLocked ? <Unlock size={16} /> : <Lock size={16} />}
+          </button>
+        </>
+      )}
     </div>
   )
 }
