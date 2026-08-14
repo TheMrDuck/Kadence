@@ -38,7 +38,7 @@ export default function JournalCanvas({
   } | null>(null)
   const {
     panX, panY, zoom, selectedElementId, tool,
-    selectElement, deselectAll, setTool,
+    selectElement, deselectAll, setTool, resetView,
     screenToCanvas, handleWheel, handleMouseDown, handleMouseMove, handleMouseUp,
   } = useJournalCanvas()
 
@@ -308,7 +308,7 @@ export default function JournalCanvas({
         onRedo={() => {}}
         canUndo={false}
         canRedo={false}
-        onResetView={() => {}}
+        onResetView={resetView}
         showLockToggle={selectedElementId !== null}
         isLocked={selectedElementId ? (elements.find(el => el.id === selectedElementId)?.locked ?? false) : false}
         onLockToggle={() => {
