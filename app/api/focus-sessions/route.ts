@@ -112,12 +112,28 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'Duration cannot exceed 480 minutes (8 hours)' }, { status: 400 })
         }
 
-        const { dailyBlockId } = body
+        const { dailyBlockId, clientId } = body
+
+        // Idempotency: if clientId provided, check for existing session from retry
+        if (clientId) {
+            const existingSession = await prisma.focusSession.findFirst({
+                where: {
+                    userId,
+                    tag: goalId || null,
+                    createdAt: { gte: new Date(Date.now() - 5 * 60 * 1000) },
+                    durationMinutes: duration,
+                },
+                orderBy: { createdAt: 'desc' },
+            })
+            if (existingSession) {
+                return NextResponse.json({ success: true, data: existingSession })
+            }
+        }
 
         const session = await prisma.focusSession.create({
             data: {
                 userId,
-                startTime: new Date(Date.now() - duration * 60 * 1000), // Calculate start time
+                startTime: new Date(Date.now() - duration * 60 * 1000),
                 endTime: new Date(),
                 durationMinutes: duration,
                 completed,

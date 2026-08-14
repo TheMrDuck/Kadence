@@ -1,0 +1,49 @@
+export interface ActiveFocusSession {
+  v: number
+  status: 'running' | 'paused'
+  startedAt: number
+  targetMs: number
+  accumulatedPausedMs: number
+  pausedAt: number | null
+  goalId: string | null
+  goalName: string | null
+  blockId: string | null
+  isBreak: boolean
+  clientId: string
+  syncStatus: 'pending' | 'synced' | 'failed'
+}
+
+export interface SyncQueueEntry {
+  clientId: string
+  payload: Record<string, unknown>
+  attempts: number
+  nextRetryAt: number
+}
+
+export interface FocusTimerOptions {
+  onTick?: (remainingMs: number) => void
+  onComplete?: () => void
+  onStateChange?: (session: ActiveFocusSession | null) => void
+}
+
+export interface FocusTimerReturn {
+  isActive: boolean
+  isPaused: boolean
+  isBreak: boolean
+  remainingMs: number
+  remainingDisplay: string
+  progress: number
+  session: ActiveFocusSession | null
+  start: (targetMinutes: number, goalId?: string | null, goalName?: string | null, blockId?: string | null, isBreak?: boolean) => void
+  pause: () => void
+  resume: () => void
+  complete: () => void
+  abandon: () => void
+  reset: () => void
+  syncStatus: 'idle' | 'syncing' | 'synced' | 'failed'
+}
+
+export interface FocusTimerPageProps {
+  initialGoalId?: string | null
+  initialBlockId?: string | null
+}

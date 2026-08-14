@@ -8,9 +8,25 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.10.4'
+export const CURRENT_VERSION = '1.11.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.0',
+        date: '2026-08-14',
+        title: 'Local-First Focus Timer',
+        changes: [
+            { type: 'changed', description: 'Focus timer refactored to local-first architecture — browser is source of truth for live timer state' },
+            { type: 'changed', description: 'Timer elapsed time now derived from timestamps (Date.now() - startedAt) instead of setInterval decrement — accurate across tab switches, background tabs, and laptop sleep' },
+            { type: 'changed', description: 'Consolidated 8 scattered localStorage keys into single kadence_focus_session JSON with versioned structure' },
+            { type: 'added', description: 'Sync queue with exponential backoff retry (5 attempts, 2s-60s) for failed session saves' },
+            { type: 'added', description: 'Idempotent session creation via clientId — retries cannot create duplicate records' },
+            { type: 'added', description: 'Legacy localStorage migration — old 8-key format auto-converted to new structure' },
+            { type: 'fixed', description: 'UniversalFocusTimer no longer silently loses sessions on API failure (was catch {} with no retry)' },
+            { type: 'removed', description: 'Removed server heartbeat pings (/api/health every 3min) that consumed unnecessary compute resources' },
+            { type: 'removed', description: 'Removed dead TimerContext (132 lines, never imported)' },
+        ],
+    },
     {
         version: '1.10.4',
         date: '2026-08-10',

@@ -149,9 +149,9 @@ describe('Prisma Module', () => {
       expect(typeof testModule.disconnect).toBe('function');
     });
 
-    it('should have raw query methods', () => {
-      expect(typeof testModule.$executeRawUnsafe).toBe('function');
-      expect(typeof testModule.$queryRawUnsafe).toBe('function');
+    it('should have raw query methods on client', () => {
+      expect(typeof testModule.client.$executeRawUnsafe).toBe('function');
+      expect(typeof testModule.client.$queryRawUnsafe).toBe('function');
     });
   });
 
