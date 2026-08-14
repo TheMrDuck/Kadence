@@ -39,8 +39,8 @@ export default function JournalCanvas({
   const {
     panX, panY, zoom, selectedElementId, tool,
     selectElement, deselectAll, setTool, resetView,
-    screenToCanvas, handleWheel, handleMouseDown, handleMouseMove, handleMouseUp,
-  } = useJournalCanvas()
+    screenToCanvas, handleMouseDown, handleMouseMove, handleMouseUp,
+  } = useJournalCanvas(canvasRef)
 
   // Handle canvas click (deselect or create elements)
   const handleCanvasClick = useCallback((e: React.MouseEvent) => {
@@ -285,7 +285,6 @@ export default function JournalCanvas({
       ref={canvasRef}
       className="journal-canvas paper-grain relative w-full h-full overflow-hidden cursor-grab active:cursor-grabbing"
       style={{ background: 'repeating-linear-gradient(45deg, #f5f3ee, #f5f3ee 10px, #ede8df 10px, #ede8df 20px)' }}
-      onWheel={handleWheel}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}

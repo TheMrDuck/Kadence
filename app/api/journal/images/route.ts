@@ -53,6 +53,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: { url, filename } }, { status: 201 })
   } catch (error) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Image upload error:', error)
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    return NextResponse.json({ error: 'Internal server error', detail: message }, { status: 500 })
   }
 }

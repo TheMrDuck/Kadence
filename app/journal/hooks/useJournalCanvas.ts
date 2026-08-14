@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 
 const PAN_KEY = 'journal_pan'
+const PAN_Y_KEY = 'journal_pan_y'
 const ZOOM_KEY = 'journal_zoom'
 
 interface CanvasState {
@@ -21,11 +22,11 @@ const DEFAULT_STATE: CanvasState = {
   tool: 'select',
 }
 
-export function useJournalCanvas() {
+export function useJournalCanvas(canvasRef: React.RefObject<HTMLDivElement | null>) {
   const [state, setState] = useState<CanvasState>(() => {
     if (typeof window === 'undefined') return DEFAULT_STATE
     const savedPanX = localStorage.getItem(PAN_KEY)
-    const savedPanY = localStorage.getItem(PAN_KEY)
+    const savedPanY = localStorage.getItem(PAN_Y_KEY)
     const savedZoom = localStorage.getItem(ZOOM_KEY)
     return {
       ...DEFAULT_STATE,
@@ -37,11 +38,13 @@ export function useJournalCanvas() {
 
   const isPanning = useRef(false)
   const lastPanPos = useRef({ x: 0, y: 0 })
+  const stateRef = useRef(state)
+  stateRef.current = state
 
   // Persist pan/zoom to localStorage
   useEffect(() => {
     localStorage.setItem(PAN_KEY, String(state.panX))
-    localStorage.setItem(PAN_KEY, String(state.panY))
+    localStorage.setItem(PAN_Y_KEY, String(state.panY))
     localStorage.setItem(ZOOM_KEY, String(state.zoom))
   }, [state.panX, state.panY, state.zoom])
 
@@ -80,18 +83,25 @@ export function useJournalCanvas() {
     }
   }, [state.panX, state.panY, state.zoom])
 
-  // Handle wheel for zoom
-  const handleWheel = useCallback((e: React.WheelEvent) => {
-    e.preventDefault()
-    if (e.ctrlKey || e.metaKey) {
-      // Zoom
-      const delta = -e.deltaY * 0.01
-      setZoom(state.zoom + delta)
-    } else {
-      // Pan
-      setPan(state.panX - e.deltaX, state.panY - e.deltaY)
+  // Attach wheel listener imperatively with { passive: false } so preventDefault() works
+  useEffect(() => {
+    const el = canvasRef.current
+    if (!el) return
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const s = stateRef.current
+      if (e.ctrlKey || e.metaKey) {
+        const delta = -e.deltaY * 0.01
+        setZoom(s.zoom + delta)
+      } else {
+        setPan(s.panX - e.deltaX, s.panY - e.deltaY)
+      }
     }
-  }, [state.panX, state.panY, state.zoom, setPan, setZoom])
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [canvasRef, setPan, setZoom])
 
   // Handle middle-click pan
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
@@ -124,7 +134,6 @@ export function useJournalCanvas() {
     setTool,
     resetView,
     screenToCanvas,
-    handleWheel,
     handleMouseDown,
     handleMouseMove,
     handleMouseUp,

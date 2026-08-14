@@ -1,4 +1,4 @@
-import { put, del } from '@vercel/blob'
+import { put, del, get as blobGet } from '@vercel/blob'
 import path from 'path'
 import fs from 'fs/promises'
 import os from 'os'
@@ -23,9 +23,9 @@ class VercelBlobStorage implements StorageAdapter {
 
   async get(key: string) {
     try {
-      const response = await fetch(`https://blob.vercel-storage.com/${key}`, {
-        headers: { Authorization: `Bearer ${BLOB_READ_WRITE_TOKEN}` },
-      })
+      const result = await blobGet(key, { access: 'public', token: BLOB_READ_WRITE_TOKEN })
+      if (!result?.blob?.url) return null
+      const response = await fetch(result.blob.url)
       if (!response.ok) return null
       const arrayBuffer = await response.arrayBuffer()
       const data = Buffer.from(arrayBuffer)

@@ -8,9 +8,21 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.0'
+export const CURRENT_VERSION = '1.11.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.1',
+        date: '2026-08-14',
+        title: 'Journal Bug Fixes',
+        changes: [
+            { type: 'fixed', description: 'Fixed passive event listener warning — canvas wheel listener now attached imperatively with { passive: false } so preventDefault() works' },
+            { type: 'fixed', description: 'Fixed duplicate font loading — removed redundant @import url() from globals.css that loaded same fonts as next/font/google' },
+            { type: 'fixed', description: 'Fixed localStorage pan Y coordinate saving to wrong key (was using PAN_KEY for both X and Y)' },
+            { type: 'fixed', description: 'Fixed VercelBlobStorage.get() to use @vercel/blob get() API instead of raw fetch' },
+            { type: 'fixed', description: 'Added error logging to image upload endpoint for debugging 500 errors' },
+        ],
+    },
     {
         version: '1.11.0',
         date: '2026-08-14',
