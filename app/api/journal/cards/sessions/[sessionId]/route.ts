@@ -10,9 +10,9 @@ export async function GET(
     const userId = await requireAuth(req)
     const { sessionId } = await params
 
-    const session = await prisma.focusSession.findUnique({ where: { id: sessionId } })
+    const session = await prisma.focusSession.findFirst({ where: { id: sessionId, userId: userId } })
 
-    if (!session || session.userId !== userId) {
+    if (!session) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 

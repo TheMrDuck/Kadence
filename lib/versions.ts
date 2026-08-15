@@ -8,9 +8,26 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.1'
+export const CURRENT_VERSION = '1.11.2'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.2',
+        date: '2026-08-14',
+        title: 'Journal & Security Bug Fixes',
+        changes: [
+            { type: 'fixed', description: 'Fixed Today page layout drift — canvas height now uses offsetTop/offsetHeight instead of getBoundingClientRect() to avoid viewport-relative offset accumulation' },
+            { type: 'fixed', description: 'Fixed horizontal overflow on /profile and /goals pages at mobile/tablet viewports — responsive padding and overflow-x-hidden added' },
+            { type: 'fixed', description: 'Fixed passive event listener warning on journal canvas wheel events — now attached imperatively with { passive: false }' },
+            { type: 'fixed', description: 'Removed redundant Google Fonts @import in globals.css that caused duplicate font loads' },
+            { type: 'fixed', description: 'Fixed localStorage pan Y coordinate key bug (was saving both X and Y to PAN_KEY)' },
+            { type: 'fixed', description: 'Fixed VercelBlobStorage.get() to use @vercel/blob get() API instead of raw fetch' },
+            { type: 'added', description: 'Added error logging to image upload endpoint for debugging 500 errors' },
+            { type: 'fixed', description: 'CRITICAL: Hardened journal element API routes — collapsed page+element ownership checks into single atomic query (PATCH/DELETE [elementId])' },
+            { type: 'fixed', description: 'CRITICAL: Fixed cross-tenant access in journal card API routes — all 4 [id] routes now use findFirst with userId filter instead of findUnique + post-query check' },
+            { type: 'fixed', description: 'Harden batch element update route with pre-flight ownership verification' },
+        ],
+    },
     {
         version: '1.11.1',
         date: '2026-08-14',

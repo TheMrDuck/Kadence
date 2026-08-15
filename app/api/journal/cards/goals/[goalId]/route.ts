@@ -10,9 +10,9 @@ export async function GET(
     const userId = await requireAuth(req)
     const { goalId } = await params
 
-    const goal = await prisma.goal.findUnique({ where: { id: goalId } })
+    const goal = await prisma.goal.findFirst({ where: { id: goalId, userId: userId } })
 
-    if (!goal || goal.userId !== userId) {
+    if (!goal) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 

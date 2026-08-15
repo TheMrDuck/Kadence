@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useCallback, useEffect, useState } from 'react'
-import { useJournalCanvas } from '../hooks/useJournalCanvas'
+import { useRef, useCallback, useEffect, useState, useMemo } from 'react'
+import { useJournalCanvas, type JournalTool } from '../hooks/useJournalCanvas'
 import { useJournalDrawing } from '../hooks/useJournalDrawing'
-import JournalToolbar from './JournalToolbar'
+import JournalToolbar, { INK_PALETTE, PEN_SIZES } from './JournalToolbar'
 import JournalTextElement from './elements/JournalTextElement'
 import JournalDrawingElement from './elements/JournalDrawingElement'
 import JournalNoteElement from './elements/JournalNoteElement'
@@ -12,153 +12,828 @@ import HabitCard from './elements/HabitCard'
 import TodoCard from './elements/TodoCard'
 import FocusCard from './elements/FocusCard'
 import EntityPicker from './EntityPicker'
-import type { JournalElement } from '@/types/journal'
-import { Lock } from 'lucide-react'
+import type { JournalElement, Stroke, DrawingContent, TextContent, NoteContent } from '@/types/journal'
+import { Lock, ZoomIn, ZoomOut, RotateCcw, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface JournalCanvasProps {
   pageId: string
   elements: JournalElement[]
-  onUpdateElement: (id: string, changes: Partial<JournalElement>) => void
-  onDeleteElement: (id: string) => void
+  onUpdateElement?: (id: string, changes: Partial<JournalElement>) => void
+  onDeleteElement?: (id: string) => void
+}
+
+type ResizeHandle = 'nw' | 'ne' | 'sw' | 'se' | 'n' | 's' | 'e' | 'w'
+
+function strokeToPath(stroke: Stroke): string {
+  if (!stroke.points || stroke.points.length === 0) return ''
+  if (stroke.points.length === 1) {
+    const p = stroke.points[0]
+    return `M ${p.x} ${p.y} L ${p.x + 0.1} ${p.y + 0.1}`
+  }
+  const pts = stroke.points
+  let path = `M ${pts[0].x} ${pts[0].y}`
+  for (let i = 1; i < pts.length; i++) {
+    const xc = (pts[i].x + pts[i - 1].x) / 2
+    const yc = (pts[i].y + pts[i - 1].y) / 2
+    path += ` Q ${pts[i - 1].x} ${pts[i - 1].y}, ${xc} ${yc}`
+  }
+  path += ` L ${pts[pts.length - 1].x} ${pts[pts.length - 1].y}`
+  return path
 }
 
 export default function JournalCanvas({
   pageId,
-  elements,
-  onUpdateElement,
-  onDeleteElement,
+  elements: initialElements,
+  onUpdateElement: externalUpdateElement,
+  onDeleteElement: externalDeleteElement,
 }: JournalCanvasProps) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const isInteractingWithElement = useRef(false)
+
+  // Local elements state for instant optimistic updates
+  const [elements, setElements] = useState<JournalElement[]>(initialElements)
+  const elementsRef = useRef(elements)
+  elementsRef.current = elements
+
+  // Sync when initialElements changes (e.g. page navigation)
+  useEffect(() => {
+    setElements(initialElements)
+  }, [initialElements])
+
+  // Drawing settings
+  const [penColor, setPenColor] = useState(INK_PALETTE[0].color)
+  const [penWidth, setPenWidth] = useState(PEN_SIZES[0].width)
+
+  // Entity Picker state
   const [entityPicker, setEntityPicker] = useState<{
     type: 'goal' | 'habit' | 'todo' | 'focus'
     x: number
     y: number
   } | null>(null)
+
+  // Canvas View & Tool Hook
   const {
-    panX, panY, zoom, selectedElementId, tool,
-    selectElement, deselectAll, setTool, resetView,
-    screenToCanvas, handleMouseDown, handleMouseMove, handleMouseUp,
+    panX,
+    panY,
+    zoom,
+    selectedElementId,
+    tool,
+    isSpacePressed,
+    selectElement,
+    deselectAll,
+    setTool,
+    setZoom,
+    zoomIn,
+    zoomOut,
+    resetView,
+    screenToCanvas,
+    handleMouseDown: handleCanvasPanMouseDown,
+    handleMouseMove: handleCanvasPanMouseMove,
+    handleMouseUp: handleCanvasPanMouseUp,
+    handleTouchStart: handleCanvasTouchStart,
+    handleTouchMove: handleCanvasTouchMove,
+    handleTouchEnd: handleCanvasTouchEnd,
   } = useJournalCanvas(canvasRef)
 
-  // Handle canvas click (deselect or create elements)
-  const handleCanvasClick = useCallback((e: React.MouseEvent) => {
-    if (e.target !== canvasRef.current) return
+  // Find active drawing element for page
+  const drawingElement = useMemo(
+    () => initialElements.find((el) => el.type === 'drawing'),
+    [initialElements]
+  )
 
-    deselectAll()
+  const drawingElementIdRef = useRef<string | null>(drawingElement?.id || null)
 
-    const rect = canvasRef.current.getBoundingClientRect()
-    const { x: canvasX, y: canvasY } = screenToCanvas(e.clientX, e.clientY, rect)
-
-    if (tool === 'text') {
-      const newElement = {
-        type: 'text' as const,
-        x: canvasX,
-        y: canvasY,
-        width: 200,
-        height: 40,
-        rotation: 0,
-        zIndex: elements.length,
-        content: {
-          type: 'text' as const,
-          text: '',
-          fontSize: 16,
-          fontWeight: 'normal' as const,
-          fontStyle: 'normal' as const,
-          color: '#000000',
-        },
+  const initialStrokes = useMemo(() => {
+    if (!drawingElement) return []
+    let content = drawingElement.content as any
+    if (typeof content === 'string') {
+      try {
+        content = JSON.parse(content)
+      } catch {
+        content = {}
       }
-      fetch(`/api/journal/pages/${pageId}/elements`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newElement),
-      }).then(res => res.json()).then(({ data, error }) => {
-        if (error) {
-          toast.error(error)
-        } else if (data) {
-          selectElement(data.id)
-          setTool('select')
-        }
-      }).catch(() => {
-        toast.error('Failed to create element')
-      })
-    } else if (tool === 'note') {
-      const newElement = {
-        type: 'note' as const,
-        x: canvasX,
-        y: canvasY,
-        width: 200,
-        height: 200,
-        rotation: 0,
-        zIndex: elements.length,
-        content: {
-          type: 'note' as const,
-          text: '',
-          color: 'wheat',
-          fontSize: 14,
-        },
-      }
-      fetch(`/api/journal/pages/${pageId}/elements`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newElement),
-      }).then(res => res.json()).then(({ data, error }) => {
-        if (error) {
-          toast.error(error)
-        } else if (data) {
-          selectElement(data.id)
-          setTool('select')
-        }
-      }).catch(() => {
-        toast.error('Failed to create element')
-      })
-    } else if (tool === 'image') {
-      fileInputRef.current?.click()
-    } else if (tool === 'goal' || tool === 'habit' || tool === 'todo' || tool === 'focus') {
-      setEntityPicker({ type: tool, x: canvasX, y: canvasY })
     }
-  }, [tool, elements.length, pageId, selectElement, setTool, deselectAll, screenToCanvas])
+    return content && Array.isArray(content.strokes) ? content.strokes : []
+  }, [drawingElement])
 
-  // Handle image upload
-  const handleImageUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+  // Callback when drawings are updated
+  const handleStrokesChange = useCallback(
+    async (newStrokes: Stroke[]) => {
+      const updatedContent: DrawingContent = {
+        type: 'drawing',
+        version: 1,
+        strokes: newStrokes,
+      }
 
-    const formData = new FormData()
-    formData.append('file', file)
+      if (drawingElementIdRef.current) {
+        const id = drawingElementIdRef.current
+        setElements((prev) =>
+          prev.map((el) => (el.id === id ? { ...el, content: updatedContent } : el))
+        )
 
-    try {
-      const res = await fetch('/api/journal/images', {
-        method: 'POST',
-        body: formData,
-      })
-
-      if (res.ok) {
-        const { data } = await res.json()
-
-        // Create image element at center of viewport
-        const centerX = -panX / zoom + window.innerWidth / 2 / zoom
-        const centerY = -panY / zoom + window.innerHeight / 2 / zoom
-
-        const newElement = {
-          type: 'image' as const,
-          x: centerX - 150,
-          y: centerY - 100,
-          width: 300,
-          height: 200,
+        try {
+          await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: updatedContent }),
+          })
+        } catch {
+          console.error('Failed to sync strokes')
+        }
+      } else if (newStrokes.length > 0) {
+        // Create initial drawing element for page
+        const newDrawing: Partial<JournalElement> = {
+          type: 'drawing',
+          x: -2000,
+          y: -2000,
+          width: 6000,
+          height: 6000,
           rotation: 0,
-          zIndex: elements.length,
-          content: {
-            type: 'image' as const,
-            assetId: data.filename,
-            filename: data.filename,
-            alt: file.name,
-            originalWidth: 300,
-            originalHeight: 200,
-          },
+          zIndex: 1,
+          content: updatedContent,
         }
 
+        try {
+          const res = await fetch(`/api/journal/pages/${pageId}/elements`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newDrawing),
+          })
+          if (res.ok) {
+            const { data } = await res.json()
+            if (data) {
+              drawingElementIdRef.current = data.id
+              setElements((prev) => [data, ...prev])
+            }
+          }
+        } catch {
+          console.error('Failed to create drawing element')
+        }
+      }
+    },
+    [pageId]
+  )
+
+  // Editing state for elements
+  const [editingElementId, setEditingElementId] = useState<string | null>(null)
+  const lastClickTimeRef = useRef<{ id: string; time: number } | null>(null)
+
+  // Drawing Hook
+  const {
+    isDrawing,
+    currentStroke,
+    strokes,
+    canUndo: canUndoDrawing,
+    canRedo: canRedoDrawing,
+    startStroke,
+    addPoint,
+    endStroke,
+    undo: undoDrawing,
+    redo: redoDrawing,
+    setStrokesDirect,
+  } = useJournalDrawing({
+    color: penColor,
+    strokeWidth: penWidth,
+    tool: tool === 'eraser' ? 'eraser' : 'pen',
+    initialStrokes,
+    onStrokesChange: handleStrokesChange,
+  })
+
+  // Sync strokes on page change or initial page load
+  useEffect(() => {
+    if (drawingElement) {
+      drawingElementIdRef.current = drawingElement.id
+    }
+    if (initialStrokes.length > 0) {
+      setStrokesDirect(initialStrokes)
+    }
+  }, [initialStrokes, drawingElement, setStrokesDirect])
+
+  // Debounced server element updater
+  const updateElementOnServer = useCallback(
+    async (id: string, changes: Partial<JournalElement>) => {
+      try {
+        await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(changes),
+        })
+      } catch (err) {
+        console.error('Failed to update element on server:', err)
+      }
+    },
+    [pageId]
+  )
+
+  // Optimistic update element
+  const handleUpdateElement = useCallback(
+    (id: string, changes: Partial<JournalElement>) => {
+      setElements((prev) =>
+        prev.map((el) => (el.id === id ? { ...el, ...changes } : el))
+      )
+      externalUpdateElement?.(id, changes)
+      updateElementOnServer(id, changes)
+    },
+    [externalUpdateElement, updateElementOnServer]
+  )
+
+  // Delete element
+  const handleDeleteElement = useCallback(
+    async (id: string) => {
+      const el = elementsRef.current.find((e) => e.id === id)
+      if (el?.locked) {
+        toast.error('Element is locked')
+        return
+      }
+
+      setElements((prev) => prev.filter((e) => e.id !== id))
+      deselectAll()
+      externalDeleteElement?.(id)
+
+      try {
+        const res = await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
+          method: 'DELETE',
+        })
+        if (res.ok) {
+          toast.success('Element deleted')
+        } else {
+          toast.error('Failed to delete element')
+        }
+      } catch {
+        toast.error('Network error deleting element')
+      }
+    },
+    [pageId, deselectAll, externalDeleteElement]
+  )
+
+  // Bring selected element to front
+  const bringToFront = useCallback(
+    (id: string) => {
+      setElements((prev) => {
+        const target = prev.find((e) => e.id === id)
+        if (!target) return prev
+        const maxZ = Math.max(...prev.map((e) => e.zIndex || 0), 0)
+        if (target.zIndex >= maxZ) return prev
+        const newZ = maxZ + 1
+        updateElementOnServer(id, { zIndex: newZ })
+        return prev.map((e) => (e.id === id ? { ...e, zIndex: newZ } : e))
+      })
+    },
+    [updateElementOnServer]
+  )
+
+  // ============================================
+  // ELEMENT DRAGGING SYSTEM
+  // ============================================
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const dragStartRef = useRef<{
+    startX: number
+    startY: number
+    elementInitialX: number
+    elementInitialY: number
+  } | null>(null)
+
+  const startDrag = useCallback(
+    (e: React.PointerEvent, element: JournalElement) => {
+      if (element.locked || tool === 'pen' || tool === 'eraser') return
+      e.stopPropagation()
+      selectElement(element.id)
+      bringToFront(element.id)
+
+      const target = e.currentTarget as HTMLElement
+      target.setPointerCapture(e.pointerId)
+
+      setDraggingId(element.id)
+      dragStartRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        elementInitialX: element.x,
+        elementInitialY: element.y,
+      }
+      isInteractingWithElement.current = true
+    },
+    [tool, selectElement, bringToFront]
+  )
+
+  const onDragMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!draggingId || !dragStartRef.current) return
+      e.stopPropagation()
+
+      const dx = (e.clientX - dragStartRef.current.startX) / zoom
+      const dy = (e.clientY - dragStartRef.current.startY) / zoom
+
+      const newX = Math.round(dragStartRef.current.elementInitialX + dx)
+      const newY = Math.round(dragStartRef.current.elementInitialY + dy)
+
+      setElements((prev) =>
+        prev.map((el) => (el.id === draggingId ? { ...el, x: newX, y: newY } : el))
+      )
+    },
+    [draggingId, zoom]
+  )
+
+  const endDrag = useCallback(
+    (e: React.PointerEvent) => {
+      if (!draggingId) return
+      e.stopPropagation()
+
+      const el = elementsRef.current.find((e) => e.id === draggingId)
+      if (el) {
+        handleUpdateElement(draggingId, { x: el.x, y: el.y })
+      }
+
+      setDraggingId(null)
+      dragStartRef.current = null
+      setTimeout(() => {
+        isInteractingWithElement.current = false
+      }, 50)
+    },
+    [draggingId, handleUpdateElement]
+  )
+
+  // ============================================
+  // ELEMENT RESIZING SYSTEM
+  // ============================================
+  const [resizing, setResizing] = useState<{
+    id: string
+    handle: ResizeHandle
+    startX: number
+    startY: number
+    initX: number
+    initY: number
+    initW: number
+    initH: number
+  } | null>(null)
+
+  const startResize = useCallback(
+    (e: React.PointerEvent, handle: ResizeHandle, element: JournalElement) => {
+      if (element.locked) return
+      e.stopPropagation()
+      const target = e.currentTarget as HTMLElement
+      target.setPointerCapture(e.pointerId)
+
+      setResizing({
+        id: element.id,
+        handle,
+        startX: e.clientX,
+        startY: e.clientY,
+        initX: element.x,
+        initY: element.y,
+        initW: element.width,
+        initH: element.height,
+      })
+      isInteractingWithElement.current = true
+    },
+    []
+  )
+
+  const onResizeMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!resizing) return
+      e.stopPropagation()
+
+      const dx = (e.clientX - resizing.startX) / zoom
+      const dy = (e.clientY - resizing.startY) / zoom
+
+      let { initX, initY, initW, initH, handle, id } = resizing
+      let newX = initX
+      let newY = initY
+      let newW = initW
+      let newH = initH
+
+      const MIN_SIZE = 40
+
+      if (handle.includes('e')) newW = Math.max(MIN_SIZE, initW + dx)
+      if (handle.includes('s')) newH = Math.max(MIN_SIZE, initH + dy)
+      if (handle.includes('w')) {
+        const potentialW = initW - dx
+        if (potentialW >= MIN_SIZE) {
+          newW = potentialW
+          newX = initX + dx
+        }
+      }
+      if (handle.includes('n')) {
+        const potentialH = initH - dy
+        if (potentialH >= MIN_SIZE) {
+          newH = potentialH
+          newY = initY + dy
+        }
+      }
+
+      setElements((prev) =>
+        prev.map((el) =>
+          el.id === id
+            ? {
+                ...el,
+                x: Math.round(newX),
+                y: Math.round(newY),
+                width: Math.round(newW),
+                height: Math.round(newH),
+              }
+            : el
+        )
+      )
+    },
+    [resizing, zoom]
+  )
+
+  const endResize = useCallback(
+    (e: React.PointerEvent) => {
+      if (!resizing) return
+      e.stopPropagation()
+
+      const el = elementsRef.current.find((e) => e.id === resizing.id)
+      if (el) {
+        handleUpdateElement(resizing.id, {
+          x: el.x,
+          y: el.y,
+          width: el.width,
+          height: el.height,
+        })
+      }
+
+      setResizing(null)
+      setTimeout(() => {
+        isInteractingWithElement.current = false
+      }, 50)
+    },
+    [resizing, handleUpdateElement]
+  )
+
+  // ============================================
+  // ELEMENT ROTATION SYSTEM
+  // ============================================
+  const [rotating, setRotating] = useState<{
+    id: string
+    centerX: number
+    centerY: number
+    initAngle: number
+    initElementAngle: number
+  } | null>(null)
+
+  const startRotate = useCallback(
+    (e: React.PointerEvent, element: JournalElement) => {
+      if (element.locked) return
+      e.stopPropagation()
+      const target = e.currentTarget as HTMLElement
+      target.setPointerCapture(e.pointerId)
+
+      const rect = canvasRef.current?.getBoundingClientRect()
+      if (!rect) return
+
+      // Center in screen pixels
+      const centerScreenX = rect.left + panX + (element.x + element.width / 2) * zoom
+      const centerScreenY = rect.top + panY + (element.y + element.height / 2) * zoom
+
+      const currentAngleRad = Math.atan2(e.clientY - centerScreenY, e.clientX - centerScreenX)
+      const currentAngleDeg = (currentAngleRad * 180) / Math.PI
+
+      setRotating({
+        id: element.id,
+        centerX: centerScreenX,
+        centerY: centerScreenY,
+        initAngle: currentAngleDeg,
+        initElementAngle: element.rotation || 0,
+      })
+      isInteractingWithElement.current = true
+    },
+    [panX, panY, zoom]
+  )
+
+  const onRotateMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!rotating) return
+      e.stopPropagation()
+
+      const angleRad = Math.atan2(e.clientY - rotating.centerY, e.clientX - rotating.centerX)
+      const angleDeg = (angleRad * 180) / Math.PI
+
+      const delta = angleDeg - rotating.initAngle
+      let newRotation = Math.round((rotating.initElementAngle + delta) % 360)
+      if (newRotation > 180) newRotation -= 360
+      if (newRotation < -180) newRotation += 360
+
+      setElements((prev) =>
+        prev.map((el) => (el.id === rotating.id ? { ...el, rotation: newRotation } : el))
+      )
+    },
+    [rotating]
+  )
+
+  const endRotate = useCallback(
+    (e: React.PointerEvent) => {
+      if (!rotating) return
+      e.stopPropagation()
+
+      const el = elementsRef.current.find((e) => e.id === rotating.id)
+      if (el) {
+        handleUpdateElement(rotating.id, { rotation: el.rotation })
+      }
+
+      setRotating(null)
+      setTimeout(() => {
+        isInteractingWithElement.current = false
+      }, 50)
+    },
+    [rotating, handleUpdateElement]
+  )
+
+  // ============================================
+  // CANVAS POINTER & CREATION HANDLERS
+  // ============================================
+  const handleCanvasPointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      const rect = canvasRef.current?.getBoundingClientRect()
+      if (!rect) return
+
+      const { x: canvasX, y: canvasY } = screenToCanvas(e.clientX, e.clientY, rect)
+
+      if (tool === 'pen' || tool === 'eraser') {
+        startStroke(canvasX, canvasY)
+        return
+      }
+
+      const isInteractive = Boolean((e.target as HTMLElement).closest('[data-element-id], button, input, textarea, .no-canvas-click'))
+
+      // If clicking canvas background
+      if (!isInteractive) {
+        deselectAll()
+
+        if (tool === 'text') {
+          const tempId = `temp_${Date.now()}`
+          const newElement = {
+            type: 'text' as const,
+            x: Math.round(canvasX - 100),
+            y: Math.round(canvasY - 20),
+            width: 260,
+            height: 60,
+            rotation: 0,
+            zIndex: elementsRef.current.length + 1,
+            content: {
+              type: 'text' as const,
+              text: '',
+              fontSize: 16,
+              fontWeight: 'normal' as const,
+              fontStyle: 'normal' as const,
+              color: 'inherit',
+            },
+          }
+
+          const optimisticElement: JournalElement = {
+            id: tempId,
+            pageId,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            locked: false,
+            ...newElement,
+          }
+
+          setElements((prev) => [...prev, optimisticElement])
+          selectElement(tempId)
+          setEditingElementId(tempId)
+          setTool('select')
+
+          fetch(`/api/journal/pages/${pageId}/elements`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newElement),
+          })
+            .then((res) => res.json())
+            .then(({ data, error }) => {
+              if (error) {
+                toast.error(error)
+                setElements((prev) => prev.filter((e) => e.id !== tempId))
+              } else if (data) {
+                setElements((prev) =>
+                  prev.map((e) => (e.id === tempId ? { ...e, id: data.id } : e))
+                )
+                selectElement(data.id)
+              }
+            })
+            .catch(() => {
+              toast.error('Failed to create text')
+              setElements((prev) => prev.filter((e) => e.id !== tempId))
+            })
+        } else if (tool === 'note') {
+          const tempId = `temp_${Date.now()}`
+          const newElement = {
+            type: 'note' as const,
+            x: Math.round(canvasX - 100),
+            y: Math.round(canvasY - 100),
+            width: 220,
+            height: 220,
+            rotation: 0,
+            zIndex: elementsRef.current.length + 1,
+            content: {
+              type: 'note' as const,
+              text: '',
+              color: 'wheat',
+              fontSize: 14,
+            },
+          }
+
+          const optimisticElement: JournalElement = {
+            id: tempId,
+            pageId,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            locked: false,
+            ...newElement,
+          }
+
+          setElements((prev) => [...prev, optimisticElement])
+          selectElement(tempId)
+          setTool('select')
+
+          fetch(`/api/journal/pages/${pageId}/elements`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newElement),
+          })
+            .then((res) => res.json())
+            .then(({ data, error }) => {
+              if (error) {
+                toast.error(error)
+                setElements((prev) => prev.filter((e) => e.id !== tempId))
+              } else if (data) {
+                setElements((prev) =>
+                  prev.map((e) => (e.id === tempId ? { ...e, id: data.id } : e))
+                )
+                selectElement(data.id)
+              }
+            })
+            .catch(() => {
+              toast.error('Failed to create note')
+              setElements((prev) => prev.filter((e) => e.id !== tempId))
+            })
+        } else if (tool === 'image') {
+          fileInputRef.current?.click()
+        } else if (tool === 'goal' || tool === 'habit' || tool === 'todo' || tool === 'focus') {
+          setEntityPicker({ type: tool, x: canvasX, y: canvasY })
+        }
+      }
+    },
+    [tool, pageId, selectElement, deselectAll, setTool, screenToCanvas, startStroke]
+  )
+
+  const handleCanvasPointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (resizing) {
+        onResizeMove(e)
+        return
+      }
+      if (rotating) {
+        onRotateMove(e)
+        return
+      }
+      if (draggingId) {
+        onDragMove(e)
+        return
+      }
+
+      if (isDrawing) {
+        const rect = canvasRef.current?.getBoundingClientRect()
+        if (rect) {
+          const { x: canvasX, y: canvasY } = screenToCanvas(e.clientX, e.clientY, rect)
+          addPoint(canvasX, canvasY)
+        }
+      }
+    },
+    [isDrawing, resizing, rotating, draggingId, onResizeMove, onRotateMove, onDragMove, addPoint, screenToCanvas]
+  )
+
+  const handleCanvasPointerUp = useCallback(
+    (e: React.PointerEvent) => {
+      if (resizing) {
+        endResize(e)
+        return
+      }
+      if (rotating) {
+        endRotate(e)
+        return
+      }
+      if (draggingId) {
+        endDrag(e)
+        return
+      }
+      if (isDrawing) {
+        endStroke()
+      }
+    },
+    [isDrawing, resizing, rotating, draggingId, endResize, endRotate, endDrag, endStroke]
+  )
+
+  // ============================================
+  // IMAGE UPLOAD HANDLER
+  // ============================================
+  const handleImageUpload = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (!file) return
+
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const toastId = toast.loading('Uploading image...')
+
+      try {
+        const res = await fetch('/api/journal/images', {
+          method: 'POST',
+          body: formData,
+        })
+
+        if (res.ok) {
+          const { data } = await res.json()
+
+          // Calculate center of current viewport in logical coordinates
+          const rect = canvasRef.current?.getBoundingClientRect() || { width: 800, height: 600 }
+          const centerX = -panX / zoom + rect.width / 2 / zoom
+          const centerY = -panY / zoom + rect.height / 2 / zoom
+
+          const newElement = {
+            type: 'image' as const,
+            x: Math.round(centerX - 160),
+            y: Math.round(centerY - 120),
+            width: 320,
+            height: 240,
+            rotation: 0,
+            zIndex: elementsRef.current.length + 1,
+            content: {
+              type: 'image' as const,
+              assetId: data.filename,
+              filename: data.filename,
+              alt: file.name,
+              originalWidth: 320,
+              originalHeight: 240,
+            },
+          }
+
+          const createRes = await fetch(`/api/journal/pages/${pageId}/elements`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newElement),
+          })
+
+          if (createRes.ok) {
+            const { data: created } = await createRes.json()
+            if (created) {
+              setElements((prev) => [...prev, created])
+              selectElement(created.id)
+              setTool('select')
+              toast.success('Image added', { id: toastId })
+            }
+          } else {
+            toast.error('Failed to create image element', { id: toastId })
+          }
+        } else {
+          const err = await res.json().catch(() => ({}))
+          toast.error(err.error || 'Failed to upload image', { id: toastId })
+        }
+      } catch {
+        toast.error('Upload failed', { id: toastId })
+      }
+
+      e.target.value = ''
+    },
+    [panX, panY, zoom, pageId, selectElement, setTool]
+  )
+
+  // ============================================
+  // ENTITY SELECT HANDLER
+  // ============================================
+  const handleEntitySelect = useCallback(
+    async (id: string, displayName: string, extra?: { duration?: number }) => {
+      if (!entityPicker) return
+
+      const typeMap = {
+        goal: 'goal' as const,
+        habit: 'habit' as const,
+        todo: 'todo' as const,
+        focus: 'focus-session' as const,
+      }
+
+      const selectedType = typeMap[entityPicker.type]
+
+      const newElement = {
+        type: selectedType,
+        x: Math.round(entityPicker.x - 110),
+        y: Math.round(entityPicker.y - 50),
+        width: 220,
+        height: 105,
+        rotation: 0,
+        zIndex: elementsRef.current.length + 1,
+        content: {
+          type: selectedType,
+          sourceId: id,
+          displayName,
+          ...(extra?.duration ? { duration: extra.duration } : {}),
+        },
+      }
+
+      try {
         const createRes = await fetch(`/api/journal/pages/${pageId}/elements`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -168,127 +843,129 @@ export default function JournalCanvas({
         if (createRes.ok) {
           const { data: created } = await createRes.json()
           if (created) {
+            setElements((prev) => [...prev, created])
             selectElement(created.id)
             setTool('select')
+            toast.success(`Linked ${entityPicker.type}`)
           }
         } else {
-          toast.error('Failed to save image element')
+          toast.error('Failed to place card')
         }
-      } else {
-        toast.error('Failed to upload image')
+      } catch {
+        toast.error('Network error creating card')
       }
-    } catch (error) {
-      toast.error('Upload failed')
-    }
 
-    // Reset file input
-    e.target.value = ''
-  }, [panX, zoom, panY, elements.length, pageId, selectElement, setTool])
+      setEntityPicker(null)
+    },
+    [entityPicker, pageId, selectElement, setTool]
+  )
 
-  // Handle entity selection from picker
-  const handleEntitySelect = useCallback(async (id: string, displayName: string) => {
-    if (!entityPicker) return
-
-    const typeMap = {
-      goal: 'goal' as const,
-      habit: 'habit' as const,
-      todo: 'todo' as const,
-      focus: 'focus-session' as const,
-    }
-
-    const newElement = {
-      type: typeMap[entityPicker.type],
-      x: entityPicker.x,
-      y: entityPicker.y,
-      width: 200,
-      height: 100,
-      rotation: 0,
-      zIndex: elements.length,
-      content: {
-        type: typeMap[entityPicker.type],
-        sourceId: id,
-        displayName,
-      },
-    }
-
-    const createRes = await fetch(`/api/journal/pages/${pageId}/elements`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newElement),
-    })
-
-    if (createRes.ok) {
-      const { data: created } = await createRes.json()
-      if (created) {
-        selectElement(created.id)
-        setTool('select')
-      }
-    } else {
-      toast.error('Failed to create card')
-    }
-
-    setEntityPicker(null)
-  }, [entityPicker, elements.length, pageId, selectElement, setTool])
-
-  // Handle element click
-  const handleElementClick = useCallback((e: React.MouseEvent, elementId: string) => {
-    e.stopPropagation()
-    selectElement(elementId)
-  }, [selectElement])
-
-  // Handle double-click to edit text
-  const handleElementDoubleClick = useCallback((e: React.MouseEvent, element: JournalElement) => {
-    e.stopPropagation()
-    if (element.locked) return
-    if (element.type === 'text' || element.type === 'note') {
-      const target = e.currentTarget as HTMLElement
-      target.dispatchEvent(new CustomEvent('startEdit', { bubbles: true }))
-    }
-  }, [])
-
-  // Handle lock toggle
-  const handleLockToggle = useCallback((e: React.MouseEvent, element: JournalElement) => {
-    e.stopPropagation()
-    onUpdateElement(element.id, { locked: !element.locked })
-  }, [onUpdateElement])
-
-  // Keyboard shortcuts
+  // ============================================
+  // KEYBOARD SHORTCUTS
+  // ============================================
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't trigger shortcuts when typing in inputs/textareas
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target as HTMLElement).isContentEditable
+      ) {
+        return
+      }
+
+      // Tool shortcuts
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key === 'v' || e.key === 'V') setTool('select')
+        if (e.key === 'p' || e.key === 'P') setTool('pen')
+        if (e.key === 'e' || e.key === 'E') setTool('eraser')
+        if (e.key === 't' || e.key === 'T') setTool('text')
+        if (e.key === 'n' || e.key === 'N') setTool('note')
+        if (e.key === 'i' || e.key === 'I') setTool('image')
+        if (e.key === 'g' || e.key === 'G') setTool('goal')
+        if (e.key === 'h' || e.key === 'H') setTool('habit')
+        if (e.key === 'd' || e.key === 'D') setTool('todo')
+        if (e.key === 'f' || e.key === 'F') setTool('focus')
+      }
+
+      // Delete key
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (selectedElementId) {
-          const element = elements.find(el => el.id === selectedElementId)
-          if (element && !element.locked) {
-            onDeleteElement(selectedElementId)
-            deselectAll()
-          } else if (element?.locked) {
-            toast.error('Element is locked')
-          }
+          e.preventDefault()
+          handleDeleteElement(selectedElementId)
         }
       }
+
+      // Escape
       if (e.key === 'Escape') {
         deselectAll()
+        setTool('select')
       }
-      if (e.key === 'l' && e.shiftKey && selectedElementId) {
-        const element = elements.find(el => el.id === selectedElementId)
-        if (element) {
-          onUpdateElement(element.id, { locked: !element.locked })
+
+      // Shift + L to toggle lock
+      if (e.key === 'L' && e.shiftKey && selectedElementId) {
+        e.preventDefault()
+        const el = elementsRef.current.find((item) => item.id === selectedElementId)
+        if (el) {
+          handleUpdateElement(el.id, { locked: !el.locked })
+          toast(el.locked ? 'Element unlocked' : 'Element locked')
         }
       }
+
+      // Undo / Redo
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+        e.preventDefault()
+        if (canUndoDrawing) undoDrawing()
+      }
+      if (
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'z' || e.key === 'Z')) ||
+        ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y'))
+      ) {
+        e.preventDefault()
+        if (canRedoDrawing) redoDrawing()
+      }
     }
+
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedElementId, elements, onDeleteElement, deselectAll, onUpdateElement])
+  }, [
+    selectedElementId,
+    canUndoDrawing,
+    canRedoDrawing,
+    undoDrawing,
+    redoDrawing,
+    handleDeleteElement,
+    handleUpdateElement,
+    deselectAll,
+    setTool,
+  ])
+
+  const selectedElement = elements.find((el) => el.id === selectedElementId)
 
   return (
     <div
       ref={canvasRef}
-      className="journal-canvas paper-grain relative w-full h-full overflow-hidden cursor-grab active:cursor-grabbing"
-      style={{ background: 'repeating-linear-gradient(45deg, #f5f3ee, #f5f3ee 10px, #ede8df 10px, #ede8df 20px)' }}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onClick={handleCanvasClick}
+      className={`journal-canvas relative w-full h-full overflow-hidden select-none touch-none ${
+        isSpacePressed || tool === 'select' ? 'cursor-default' : tool === 'pen' ? 'cursor-crosshair' : 'cursor-default'
+      }`}
+      style={{
+        backgroundColor: 'hsl(var(--paper-10, 42 22% 94%))',
+        backgroundImage: `
+          linear-gradient(to right, hsl(var(--border, 38 15% 80%) / 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, hsl(var(--border, 38 15% 80%) / 0.35) 1px, transparent 1px)
+        `,
+        backgroundSize: `${32 * zoom}px ${32 * zoom}px`,
+        backgroundPosition: `${panX}px ${panY}px`,
+      }}
+      onPointerDown={handleCanvasPointerDown}
+      onPointerMove={handleCanvasPointerMove}
+      onPointerUp={handleCanvasPointerUp}
+      onMouseDown={handleCanvasPanMouseDown}
+      onMouseMove={handleCanvasPanMouseMove}
+      onMouseUp={handleCanvasPanMouseUp}
+      onTouchStart={handleCanvasTouchStart}
+      onTouchMove={handleCanvasTouchMove}
+      onTouchEnd={handleCanvasTouchEnd}
     >
       {/* Hidden file input for image uploads */}
       <input
@@ -299,117 +976,268 @@ export default function JournalCanvas({
         onChange={handleImageUpload}
       />
 
-      {/* Journal Toolbar */}
+      {/* Floating Dynamic Toolbar */}
       <JournalToolbar
         tool={tool}
         onToolChange={setTool}
-        onUndo={() => {}}
-        onRedo={() => {}}
-        canUndo={false}
-        canRedo={false}
+        penColor={penColor}
+        onPenColorChange={setPenColor}
+        penWidth={penWidth}
+        onPenWidthChange={setPenWidth}
+        onUndo={undoDrawing}
+        onRedo={redoDrawing}
+        canUndo={canUndoDrawing}
+        canRedo={canRedoDrawing}
         onResetView={resetView}
-        showLockToggle={selectedElementId !== null}
-        isLocked={selectedElementId ? (elements.find(el => el.id === selectedElementId)?.locked ?? false) : false}
+        showElementActions={selectedElementId !== null && selectedElement?.type !== 'drawing'}
+        isLocked={selectedElement?.locked ?? false}
         onLockToggle={() => {
-          if (!selectedElementId) return
-          const element = elements.find(el => el.id === selectedElementId)
-          if (element) {
-            onUpdateElement(element.id, { locked: !element.locked })
+          if (selectedElement) {
+            handleUpdateElement(selectedElement.id, { locked: !selectedElement.locked })
+            toast(selectedElement.locked ? 'Element unlocked' : 'Element locked')
           }
+        }}
+        onDeleteElement={() => {
+          if (selectedElementId) handleDeleteElement(selectedElementId)
         }}
       />
 
-      {/* Canvas transform layer with smooth transitions */}
+      {/* Canvas Transform Layer */}
       <div
-        className="transition-transform duration-150 ease-out"
+        className="journal-canvas-layer absolute inset-0 origin-top-left pointer-events-auto"
         style={{
-          transform: `translate(${panX}px, ${panY}px) scale(${zoom})`,
-          transformOrigin: '0 0',
+          transform: `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`,
         }}
       >
-        {elements.map(element => {
-          const isLocked = element.locked
-          const isSelected = selectedElementId === element.id
+        {/* Drawing strokes layer (reactive, persistent, high-performance) */}
+        <svg
+          className="journal-drawing-svg absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+          style={{ zIndex: 1 }}
+        >
+          {strokes.map((stroke, i) => (
+            <path
+              key={i}
+              d={strokeToPath(stroke)}
+              stroke={
+                stroke.tool === 'eraser'
+                  ? 'hsl(var(--paper-10, 42 22% 94%))'
+                  : stroke.color || 'var(--ink-00, #1f1508)'
+              }
+              strokeWidth={stroke.width || 3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+              opacity={stroke.tool === 'eraser' ? 0.95 : 1}
+            />
+          ))}
 
-          return (
-            <div
-              key={element.id}
-              onClick={(e) => handleElementClick(e, element.id)}
-              onDoubleClick={(e) => handleElementDoubleClick(e, element)}
-              className={`absolute ${isSelected ? 'ring-2 ring-primary' : ''} ${
-                isLocked ? 'journal-element-locked' : ''
-              }`}
-              style={{
-                left: element.x,
-                top: element.y,
-                width: element.width,
-                height: element.height,
-                transform: `rotate(${element.rotation}deg)`,
-                zIndex: element.zIndex,
-              }}
-            >
-              {element.type === 'text' && (
-                <JournalTextElement
-                  element={element}
-                  isSelected={isSelected}
-                  onUpdate={(changes) => onUpdateElement(element.id, changes)}
-                />
-              )}
-              {element.type === 'drawing' && (
-                <JournalDrawingElement element={element} />
-              )}
-              {element.type === 'note' && (
-                <JournalNoteElement
-                  element={element}
-                  isSelected={isSelected}
-                  onUpdate={(changes) => onUpdateElement(element.id, changes)}
-                />
-              )}
-              {element.type === 'image' && 'filename' in element.content && (
-                <div className="w-full h-full bg-card rounded shadow-sm overflow-hidden">
-                  <img
-                    src={`/api/journal/images/${element.content.filename}`}
-                    alt={'alt' in element.content ? String(element.content.alt) : ''}
-                    className="w-full h-full object-contain"
+          {/* Live Active Stroke Preview while drawing */}
+          {isDrawing && currentStroke.length > 1 && (
+            <path
+              d={strokeToPath({
+                points: currentStroke,
+                color: penColor,
+                width: penWidth,
+                tool: tool === 'eraser' ? 'eraser' : 'pen',
+              })}
+              stroke={tool === 'eraser' ? 'hsl(var(--paper-10))' : penColor}
+              strokeWidth={penWidth}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+              opacity={tool === 'eraser' ? 0.9 : 1}
+            />
+          )}
+        </svg>
+
+        {/* Canvas Elements (Text, Notes, Cards, Images) */}
+        {elements
+          .filter((el) => el.type !== 'drawing')
+          .map((element) => {
+            const isSelected = selectedElementId === element.id
+            const isLocked = element.locked
+
+            return (
+              <div
+                key={element.id}
+                data-element-id={element.id}
+                onPointerDown={(e) => startDrag(e, element)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  selectElement(element.id)
+                  bringToFront(element.id)
+
+                  const now = Date.now()
+                  if (
+                    lastClickTimeRef.current &&
+                    lastClickTimeRef.current.id === element.id &&
+                    now - lastClickTimeRef.current.time < 500
+                  ) {
+                    if (!isLocked) {
+                      setEditingElementId(element.id)
+                    }
+                    lastClickTimeRef.current = null
+                  } else {
+                    lastClickTimeRef.current = { id: element.id, time: now }
+                  }
+                }}
+                className={`absolute group transition-shadow ${
+                  isSelected
+                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-background z-30'
+                    : isLocked
+                    ? 'opacity-85 filter grayscale-15'
+                    : 'hover:ring-1 hover:ring-border'
+                }`}
+                style={{
+                  left: element.x,
+                  top: element.y,
+                  width: element.width,
+                  height: element.height,
+                  transform: `rotate(${element.rotation || 0}deg)`,
+                  zIndex: element.zIndex || 2,
+                  cursor: isLocked ? 'default' : tool === 'select' ? 'move' : 'default',
+                }}
+              >
+                {/* Element Type Renderers */}
+                {element.type === 'text' && (
+                  <JournalTextElement
+                    element={element}
+                    isSelected={isSelected}
+                    isEditing={editingElementId === element.id}
+                    onEditingChange={(editing) =>
+                      setEditingElementId(editing ? element.id : null)
+                    }
+                    onUpdate={(changes) => handleUpdateElement(element.id, changes)}
                   />
-                </div>
-              )}
-              {element.type === 'goal' && <GoalCard element={element} />}
-              {element.type === 'habit' && <HabitCard element={element} />}
-              {element.type === 'todo' && <TodoCard element={element} />}
-              {element.type === 'focus-session' && <FocusCard element={element} />}
+                )}
 
-              {/* Lock overlay for locked elements */}
-              {isLocked && (
-                <div
-                  className="journal-lock-overlay"
-                  title="This element is locked. Shift+L to unlock"
-                >
-                  <Lock size={14} />
-                </div>
-              )}
+                {element.type === 'note' && (
+                  <JournalNoteElement
+                    element={element}
+                    isSelected={isSelected}
+                    isEditing={editingElementId === element.id}
+                    onEditingChange={(editing) =>
+                      setEditingElementId(editing ? element.id : null)
+                    }
+                    onUpdate={(changes) => handleUpdateElement(element.id, changes)}
+                  />
+                )}
 
-              {/* Lock toggle button for selected elements */}
-              {isSelected && (
-                <button
-                  onClick={(e) => handleLockToggle(e, element)}
-                  className="journal-lock-toggle"
-                  title={isLocked ? 'Unlock element (Shift+L)' : 'Lock element (Shift+L)'}
-                >
-                  <Lock size={12} />
-                </button>
-              )}
-            </div>
-          )
-        })}
+                {element.type === 'image' && 'filename' in element.content && (
+                  <div className="w-full h-full bg-card/60 backdrop-blur-xs rounded-xl shadow-xs border border-border/60 overflow-hidden select-none">
+                    <img
+                      src={`/api/journal/images/${element.content.filename}`}
+                      alt={'alt' in element.content ? String(element.content.alt) : 'Journal image'}
+                      className="w-full h-full object-cover pointer-events-none select-none"
+                    />
+                  </div>
+                )}
+
+                {element.type === 'goal' && <GoalCard element={element} />}
+                {element.type === 'habit' && <HabitCard element={element} />}
+                {element.type === 'todo' && <TodoCard element={element} />}
+                {element.type === 'focus-session' && <FocusCard element={element} />}
+
+                {/* Locked Badge Overlay */}
+                {isLocked && (
+                  <div
+                    className="absolute top-1.5 right-1.5 p-1 rounded-md bg-background/90 border border-border shadow-xs text-muted-foreground z-10 pointer-events-none"
+                    title="Element is locked. Press Shift+L to unlock"
+                  >
+                    <Lock size={12} />
+                  </div>
+                )}
+
+                {/* Resize & Rotate Handles (when selected and unlocked) */}
+                {isSelected && !isLocked && (
+                  <>
+                    {/* Rotate Handle */}
+                    <div
+                      onPointerDown={(e) => startRotate(e, element)}
+                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-card border-2 border-primary shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-115 transition-transform z-40"
+                      title="Drag to rotate element"
+                    >
+                      <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                    </div>
+                    {/* Rotate Line Connector */}
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-0.5 h-3.5 bg-primary/60 pointer-events-none" />
+
+                    {/* Corner Resize Handles */}
+                    <div
+                      onPointerDown={(e) => startResize(e, 'nw', element)}
+                      className="absolute -top-2 -left-2 w-3.5 h-3.5 rounded-full bg-card border-2 border-primary shadow-xs cursor-nwse-resize hover:scale-125 transition-transform z-40"
+                    />
+                    <div
+                      onPointerDown={(e) => startResize(e, 'ne', element)}
+                      className="absolute -top-2 -right-2 w-3.5 h-3.5 rounded-full bg-card border-2 border-primary shadow-xs cursor-nesw-resize hover:scale-125 transition-transform z-40"
+                    />
+                    <div
+                      onPointerDown={(e) => startResize(e, 'sw', element)}
+                      className="absolute -bottom-2 -left-2 w-3.5 h-3.5 rounded-full bg-card border-2 border-primary shadow-xs cursor-nesw-resize hover:scale-125 transition-transform z-40"
+                    />
+                    <div
+                      onPointerDown={(e) => startResize(e, 'se', element)}
+                      className="absolute -bottom-2 -right-2 w-3.5 h-3.5 rounded-full bg-card border-2 border-primary shadow-xs cursor-nwse-resize hover:scale-125 transition-transform z-40"
+                    />
+
+                    {/* Edge Resize Handles */}
+                    <div
+                      onPointerDown={(e) => startResize(e, 'n', element)}
+                      className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-4 h-2.5 rounded-xs bg-card border border-primary cursor-ns-resize hover:scale-110 transition-transform z-40"
+                    />
+                    <div
+                      onPointerDown={(e) => startResize(e, 's', element)}
+                      className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-2.5 rounded-xs bg-card border border-primary cursor-ns-resize hover:scale-110 transition-transform z-40"
+                    />
+                    <div
+                      onPointerDown={(e) => startResize(e, 'w', element)}
+                      className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-2.5 h-4 rounded-xs bg-card border border-primary cursor-ew-resize hover:scale-110 transition-transform z-40"
+                    />
+                    <div
+                      onPointerDown={(e) => startResize(e, 'e', element)}
+                      className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-4 rounded-xs bg-card border border-primary cursor-ew-resize hover:scale-110 transition-transform z-40"
+                    />
+                  </>
+                )}
+              </div>
+            )
+          })}
       </div>
 
-      {/* Zoom indicator */}
-      <div className="absolute bottom-4 right-4 bg-card/80 backdrop-blur-sm rounded px-3 py-1 text-xs text-muted-foreground">
-        {Math.round(zoom * 100)}%
+      {/* Floating Zoom Controls & Percentage at bottom-right */}
+      <div className="fixed bottom-4 right-4 z-40 bg-card/90 dark:bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-lg p-1.5 flex items-center gap-1 text-xs">
+        <button
+          type="button"
+          onClick={zoomOut}
+          className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+          title="Zoom out"
+          aria-label="Zoom out"
+        >
+          <ZoomOut size={14} />
+        </button>
+
+        <button
+          type="button"
+          onClick={resetView}
+          className="px-2 py-1 rounded-lg font-mono font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          title="Reset zoom to 100%"
+          aria-label="Reset zoom"
+        >
+          {Math.round(zoom * 100)}%
+        </button>
+
+        <button
+          type="button"
+          onClick={zoomIn}
+          className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+          title="Zoom in"
+          aria-label="Zoom in"
+        >
+          <ZoomIn size={14} />
+        </button>
       </div>
 
-      {/* Entity picker modal */}
+      {/* Entity Picker Modal */}
       {entityPicker && (
         <EntityPicker
           type={entityPicker.type}

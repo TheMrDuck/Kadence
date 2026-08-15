@@ -56,7 +56,7 @@ class ProfileErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       if (this.state.error?.message.includes('Token expired') || this.state.error?.message.includes('Unauthorized')) {
         return (
-          <div className="min-h-screen bg-background p-6 flex items-center justify-center">
+          <div className="min-h-screen bg-background px-4 py-6 sm:px-6 flex items-center justify-center">
             <div className="text-center max-w-md">
               <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-8">
                 <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
@@ -77,11 +77,11 @@ class ProfileErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="min-h-screen bg-background p-6 flex items-center justify-center">
-          <div className="text-center max-w-md">
-            <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-8">
-              <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-foreground mb-2">Something went wrong</h2>
+          <div className="min-h-screen bg-background px-4 py-6 sm:px-6 flex items-center justify-center">
+            <div className="text-center max-w-md">
+              <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-8">
+                <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+                <h2 className="text-xl font-bold text-foreground mb-2">Something went wrong</h2>
               <p className="text-muted-foreground mb-6">
                 {this.state.error?.message || 'An unexpected error occurred'}
               </p>
@@ -192,7 +192,7 @@ function ProfileContent() {
   // Loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-background p-6">
+      <div className="min-h-screen bg-background px-4 py-6 sm:px-6">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
@@ -208,7 +208,7 @@ function ProfileContent() {
   // Error state
   if (error || !profile) {
     return (
-      <div className="min-h-screen bg-background p-6">
+      <div className="min-h-screen bg-background px-4 py-6 sm:px-6">
         <div className="max-w-4xl mx-auto">
           <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">
             ← Back
@@ -256,8 +256,8 @@ function ProfileContent() {
   const avgScore = typeof stats.avgScore === 'number' ? stats.avgScore : 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="min-h-screen bg-background text-foreground px-4 py-6 sm:px-6 overflow-x-hidden">
+      <div className="max-w-4xl mx-auto w-full space-y-8">
         {/* Header */}
         <div>
           <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">

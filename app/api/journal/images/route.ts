@@ -26,23 +26,26 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)
 
-    // Content sniffing — reject SVG
+    // Content sniffing — strictly verify binary signature
     const detected = await fileTypeFromBuffer(buffer)
-    const mimeType = detected?.mime || file.type
-
-    if (!ALLOWED_TYPES.includes(mimeType)) {
-      return NextResponse.json({ error: 'Invalid file type. Allowed: JPEG, PNG, WebP' }, { status: 400 })
+    if (!detected || !ALLOWED_TYPES.includes(detected.mime)) {
+      return NextResponse.json({ error: 'Invalid or unsupported image file. Allowed: JPEG, PNG, WebP' }, { status: 400 })
     }
 
-    if (mimeType === 'image/svg+xml') {
+    if (detected.mime === 'image/svg+xml') {
       return NextResponse.json({ error: 'SVG files are not allowed for security' }, { status: 400 })
     }
 
     // Process with Sharp: resize, convert to WebP, strip metadata
-    const processed = await sharp(buffer)
-      .resize(MAX_DIMENSION, MAX_DIMENSION, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 85 })
-      .toBuffer()
+    let processed: Buffer
+    try {
+      processed = await sharp(buffer)
+        .resize(MAX_DIMENSION, MAX_DIMENSION, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 85 })
+        .toBuffer()
+    } catch {
+      return NextResponse.json({ error: 'Could not process image file' }, { status: 400 })
+    }
 
     // Generate safe filename
     const timestamp = Date.now()

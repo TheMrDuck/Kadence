@@ -31,7 +31,7 @@ export default async function GoalsPage() {
             </div>
 
             {/* ── Two-column editorial layout ── */}
-            <div className="editorial-grid">
+            <div className="editorial-grid overflow-x-hidden">
 
                 {/* Primary — Goal management */}
                 <div className="journal-section">

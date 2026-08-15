@@ -57,8 +57,8 @@ class LocalFileStorage implements StorageAdapter {
   }
 
   async put(key: string, data: Buffer, contentType: string) {
-    await this.ensureDir()
     const filePath = this.filePath(key)
+    await fs.mkdir(path.dirname(filePath), { recursive: true })
     await fs.writeFile(filePath, data)
     return { url: `/api/journal/images/${key}` }
   }

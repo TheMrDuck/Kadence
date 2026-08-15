@@ -13,16 +13,17 @@ export async function PATCH(
     const body = await req.json()
     const data = UpdateElementSchema.parse(body)
 
-    // Verify page ownership
-    const page = await prisma.journalPage.findUnique({ where: { id: pageId } })
-    if (!page || page.userId !== userId) {
+    // Single atomic ownership check — joins element, page, and user ownership
+    const element = await prisma.journalElement.findFirst({
+      where: {
+        id: elementId,
+        pageId: pageId,
+        page: { userId: userId },
+      },
+      include: { page: { select: { userId: true } } },
+    })
+    if (!element) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
-    }
-
-    // Verify element belongs to page
-    const element = await prisma.journalElement.findUnique({ where: { id: elementId } })
-    if (!element || element.pageId !== pageId) {
-      return NextResponse.json({ error: 'Element not found' }, { status: 404 })
     }
 
     // Reject mutation if locked (except by owner for unlock)
@@ -52,16 +53,16 @@ export async function DELETE(
     const userId = await requireAuth(req)
     const { pageId, elementId } = await params
 
-    // Verify page ownership
-    const page = await prisma.journalPage.findUnique({ where: { id: pageId } })
-    if (!page || page.userId !== userId) {
+    // Single atomic ownership check
+    const element = await prisma.journalElement.findFirst({
+      where: {
+        id: elementId,
+        pageId: pageId,
+        page: { userId: userId },
+      },
+    })
+    if (!element) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
-    }
-
-    // Verify element belongs to page
-    const element = await prisma.journalElement.findUnique({ where: { id: elementId } })
-    if (!element || element.pageId !== pageId) {
-      return NextResponse.json({ error: 'Element not found' }, { status: 404 })
     }
 
     // Reject delete if locked

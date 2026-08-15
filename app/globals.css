@@ -2625,14 +2625,16 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   border-radius: var(--r-md);
 }
 
-/* Toolbar overlap: add top padding to canvas when editing */
+/* Toolbar overlap: remove hardcoded padding on freeform journal pages */
 .journal-canvas {
-  padding-top: 56px;
+  padding-top: 0;
+  touch-action: none;
+  user-select: none;
 }
 
 @media (min-width: 768px) {
   .journal-canvas {
-    padding-top: 60px;
+    padding-top: 0;
   }
 }
 
@@ -2697,11 +2699,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   opacity: 1;
 }
 
-/* Smooth transitions for journal elements */
-.journal-canvas > div > div {
-  transition: transform 150ms ease-out;
-}
-
 /* Loading spinner for canvas */
 .journal-loading {
   position: absolute;
@@ -2711,10 +2708,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   color: hsl(var(--muted-foreground));
 }
 
-/* Responsive: toolbar adjustments on mobile */
 @media (max-width: 640px) {
   .journal-canvas {
-    padding-top: 72px;
+    padding-top: 0;
   }
 }
 

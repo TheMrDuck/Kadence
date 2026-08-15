@@ -10,9 +10,9 @@ export async function GET(
     const userId = await requireAuth(req)
     const { todoId } = await params
 
-    const todo = await prisma.todoItem.findUnique({ where: { id: todoId } })
+    const todo = await prisma.todoItem.findFirst({ where: { id: todoId, userId: userId } })
 
-    if (!todo || todo.userId !== userId) {
+    if (!todo) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 

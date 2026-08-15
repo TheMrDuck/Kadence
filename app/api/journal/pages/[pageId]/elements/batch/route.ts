@@ -19,10 +19,20 @@ export async function PATCH(
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
+    // Pre-flight: verify all submitted element IDs belong to this page
+    const elementIds = data.elements.map((el) => el.id)
+    const ownedElements = await prisma.journalElement.findMany({
+      where: { id: { in: elementIds }, pageId: pageId },
+      select: { id: true },
+    })
+    const ownedIds = new Set(ownedElements.map((e) => e.id))
+
     // Batch update — skip locked elements
     const updates = data.elements.map(async (el) => {
+      // Use pre-fetched set for ownership check, then fetch element for locked check
+      if (!ownedIds.has(el.id)) { return null }
       const element = await prisma.journalElement.findUnique({ where: { id: el.id } })
-      if (!element || element.pageId !== pageId || element.locked) {
+      if (!element || element.locked) {
         return null
       }
       return prisma.journalElement.update({
@@ -30,6 +40,9 @@ export async function PATCH(
         data: {
           ...(el.x !== undefined && { x: el.x }),
           ...(el.y !== undefined && { y: el.y }),
+          ...(el.width !== undefined && { width: el.width }),
+          ...(el.height !== undefined && { height: el.height }),
+          ...(el.rotation !== undefined && { rotation: el.rotation }),
           ...(el.zIndex !== undefined && { zIndex: el.zIndex }),
         },
       })
