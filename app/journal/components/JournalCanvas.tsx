@@ -211,17 +211,36 @@ export default function JournalCanvas({
     }
   }, [initialStrokes, drawingElement, setStrokesDirect])
 
-  // Debounced server element updater
+  const pendingUpdatesRef = useRef<Map<string, Partial<JournalElement>>>(new Map())
+
+  // Server element updater with keepalive so requests survive navigation/unmount
   const updateElementOnServer = useCallback(
     async (id: string, changes: Partial<JournalElement>) => {
+      if (id.startsWith('temp_')) {
+        const existing = pendingUpdatesRef.current.get(id) || {}
+        pendingUpdatesRef.current.set(id, { ...existing, ...changes })
+        return
+      }
+      const body = JSON.stringify(changes)
+      console.log('[updateElementOnServer] Sending PATCH for', id, changes)
       try {
-        await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
+        const res = await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(changes),
+          body,
+          keepalive: true,
         })
+        console.log('[updateElementOnServer] Response status:', res.status)
+        if (!res.ok) {
+          const errorText = await res.text().catch(() => 'Unknown error')
+          console.error('Failed to update element on server:', res.status, errorText)
+          throw new Error(`Server error: ${res.status} ${errorText}`)
+        }
+        console.log('[updateElementOnServer] Success for', id)
       } catch (err) {
         console.error('Failed to update element on server:', err)
+        // Re-throw so calling code can handle it if needed
+        throw err
       }
     },
     [pageId]
@@ -606,16 +625,31 @@ export default function JournalCanvas({
               if (error) {
                 toast.error(error)
                 setElements((prev) => prev.filter((e) => e.id !== tempId))
+                pendingUpdatesRef.current.delete(tempId)
               } else if (data) {
+                const currentEl = elementsRef.current.find((e) => e.id === tempId)
+                const currentContent = currentEl?.content
+
                 setElements((prev) =>
                   prev.map((e) => (e.id === tempId ? { ...e, id: data.id } : e))
                 )
                 selectElement(data.id)
+                setEditingElementId((curr) => (curr === tempId ? data.id : curr))
+
+                const pending = pendingUpdatesRef.current.get(tempId)
+                pendingUpdatesRef.current.delete(tempId)
+
+                if (pending) {
+                  updateElementOnServer(data.id, pending)
+                } else if (currentContent && JSON.stringify(currentContent) !== JSON.stringify(newElement.content)) {
+                  updateElementOnServer(data.id, { content: currentContent })
+                }
               }
             })
             .catch(() => {
               toast.error('Failed to create text')
               setElements((prev) => prev.filter((e) => e.id !== tempId))
+              pendingUpdatesRef.current.delete(tempId)
             })
         } else if (tool === 'note') {
           const tempId = `temp_${Date.now()}`
@@ -658,16 +692,31 @@ export default function JournalCanvas({
               if (error) {
                 toast.error(error)
                 setElements((prev) => prev.filter((e) => e.id !== tempId))
+                pendingUpdatesRef.current.delete(tempId)
               } else if (data) {
+                const currentEl = elementsRef.current.find((e) => e.id === tempId)
+                const currentContent = currentEl?.content
+
                 setElements((prev) =>
                   prev.map((e) => (e.id === tempId ? { ...e, id: data.id } : e))
                 )
                 selectElement(data.id)
+                setEditingElementId((curr) => (curr === tempId ? data.id : curr))
+
+                const pending = pendingUpdatesRef.current.get(tempId)
+                pendingUpdatesRef.current.delete(tempId)
+
+                if (pending) {
+                  updateElementOnServer(data.id, pending)
+                } else if (currentContent && JSON.stringify(currentContent) !== JSON.stringify(newElement.content)) {
+                  updateElementOnServer(data.id, { content: currentContent })
+                }
               }
             })
             .catch(() => {
               toast.error('Failed to create note')
               setElements((prev) => prev.filter((e) => e.id !== tempId))
+              pendingUpdatesRef.current.delete(tempId)
             })
         } else if (tool === 'image') {
           fileInputRef.current?.click()
@@ -979,7 +1028,14 @@ export default function JournalCanvas({
       {/* Floating Dynamic Toolbar */}
       <JournalToolbar
         tool={tool}
-        onToolChange={setTool}
+        onToolChange={(newTool) => {
+          if (newTool === 'image') {
+            fileInputRef.current?.click()
+            setTool('select')
+          } else {
+            setTool(newTool)
+          }
+        }}
         penColor={penColor}
         onPenColorChange={setPenColor}
         penWidth={penWidth}
