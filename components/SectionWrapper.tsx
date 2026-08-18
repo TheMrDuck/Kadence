@@ -426,6 +426,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 data-section-id={sortId}
                 data-journal-section={isEditing || undefined}
                 data-dragging={isDragging || undefined}
+                data-attachment={attachment.type}
             >
                 {/* ── Alignment guides (visible only while dragging) ── */}
                 {isDragging && guides.map((guide, i) => (

@@ -169,8 +169,8 @@
     --paper-00: 30 10% 11%;
     --paper-20: 32 9% 14%;
     --paper-30: 30 8% 22%;
-    --paper-40: 30 6% 45%;
-    --paper-50: 38 10% 65%;
+    --paper-40: 36 10% 62%;
+    --paper-50: 38 14% 75%;
     --ink-00: 42 28% 88%;
 
     /* Gold accent replaces sienna in dark mode */
@@ -567,6 +567,11 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     background: rgba(255, 255, 255, 0.15);
     border-color: rgba(255, 255, 255, 0.22);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Hide default tape when user selects "None" attachment */
+  .note-card[data-attachment="none"]::before {
+    display: none;
   }
 
   /* Note variants */

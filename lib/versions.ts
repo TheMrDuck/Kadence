@@ -8,9 +8,28 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.2'
+export const CURRENT_VERSION = '1.11.6'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.6',
+        date: '2026-08-18',
+        title: 'Journal Sticky Note Tape Fix',
+        changes: [
+            { type: 'fixed', description: 'Fixed sticky note showing default tape decoration when user selects "None" attachment — note-card::before now respects data-attachment="none" and hides the tape' },
+        ],
+    },
+    {
+        version: '1.11.3',
+        date: '2026-08-18',
+        title: 'Journal Text Persistence Fix',
+        changes: [
+            { type: 'fixed', description: 'Fixed journal text/note persistence — blur handler now properly saves content to backend and shows toast on failure instead of silently failing' },
+            { type: 'fixed', description: 'Fixed journal element update API — updateElementOnServer now properly checks HTTP response status and throws on error instead of silently ignoring failed saves' },
+            { type: 'fixed', description: 'Fixed JournalTextElement and JournalNoteElement — blur handlers now catch save errors, show toast notification, and re-focus editor instead of silently losing changes' },
+            { type: 'fixed', description: 'Fixed pending updates tracking — temp element updates now properly sync to server after creation' },
+        ],
+    },
     {
         version: '1.11.2',
         date: '2026-08-14',
