@@ -6,8 +6,8 @@ const DrawingStrokeSchema = z.object({
     x: z.number().min(-10000).max(10000),
     y: z.number().min(-10000).max(10000),
   })).max(10000),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  width: z.number().min(1).max(16),
+  color: z.string().max(50),
+  width: z.number().min(0.5).max(64),
   tool: z.enum(["pen", "eraser"]),
 })
 
@@ -15,17 +15,17 @@ const DrawingStrokeSchema = z.object({
 
 const TextContentSchema = z.object({
   type: z.literal("text"),
-  text: z.string().max(5000),
-  fontSize: z.number().min(12).max(72).default(16),
+  text: z.string().max(10000),
+  fontSize: z.number().min(10).max(120).default(16),
   fontWeight: z.enum(["normal", "bold"]).default("normal"),
   fontStyle: z.enum(["normal", "italic"]).default("normal"),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#000000"),
+  color: z.string().max(50).default("#000000"),
 })
 
 const DrawingContentSchema = z.object({
   type: z.literal("drawing"),
-  version: z.literal(1),
-  strokes: z.array(DrawingStrokeSchema).max(100),
+  version: z.number().default(1),
+  strokes: z.array(DrawingStrokeSchema).max(5000),
 })
 
 const ImageContentSchema = z.object({
@@ -88,20 +88,20 @@ export const CreateElementSchema = z.object({
   type: z.enum(["text", "drawing", "image", "note", "goal", "habit", "todo", "focus-session"]),
   x: z.number().min(-10000).max(10000),
   y: z.number().min(-10000).max(10000),
-  width: z.number().min(20).max(2000),
-  height: z.number().min(20).max(2000),
-  rotation: z.number().min(-180).max(180).default(0),
-  zIndex: z.number().int().min(0).max(1000).default(0),
+  width: z.number().min(20).max(5000),
+  height: z.number().min(20).max(5000),
+  rotation: z.number().min(-360).max(360).default(0),
+  zIndex: z.number().int().min(0).max(10000).default(0),
   content: JournalElementContentSchema,
 })
 
 export const UpdateElementSchema = z.object({
   x: z.number().min(-10000).max(10000).optional(),
   y: z.number().min(-10000).max(10000).optional(),
-  width: z.number().min(20).max(2000).optional(),
-  height: z.number().min(20).max(2000).optional(),
-  rotation: z.number().min(-180).max(180).optional(),
-  zIndex: z.number().int().min(0).max(1000).optional(),
+  width: z.number().min(20).max(5000).optional(),
+  height: z.number().min(20).max(5000).optional(),
+  rotation: z.number().min(-360).max(360).optional(),
+  zIndex: z.number().int().min(0).max(10000).optional(),
   locked: z.boolean().optional(),
   content: JournalElementContentSchema.optional(),
 })
@@ -111,8 +111,12 @@ export const BatchUpdateSchema = z.object({
     id: z.string(),
     x: z.number().min(-10000).max(10000).optional(),
     y: z.number().min(-10000).max(10000).optional(),
-    zIndex: z.number().int().min(0).max(1000).optional(),
-  })).max(50),
+    width: z.number().min(20).max(5000).optional(),
+    height: z.number().min(20).max(5000).optional(),
+    rotation: z.number().min(-360).max(360).optional(),
+    zIndex: z.number().int().min(0).max(10000).optional(),
+    locked: z.boolean().optional(),
+  })).max(100),
 })
 
 // ── Page Schemas ──
@@ -125,4 +129,6 @@ export const CreatePageSchema = z.object({
 
 export const UpdatePageSchema = z.object({
   title: z.string().max(200).optional(),
+  type: z.enum(["daily", "freeform"]).optional(),
+  pageDate: z.string().nullable().optional(),
 })

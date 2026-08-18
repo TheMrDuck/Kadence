@@ -82,33 +82,6 @@ export function useFocusTimer(): FocusTimerReturn {
   }, [])
 
   // Tick — re-derive remaining from timestamps, NOT increment
-  useEffect(() => {
-    if (!session || session.status === 'paused') {
-      if (tickRef.current) {
-        clearInterval(tickRef.current)
-        tickRef.current = null
-      }
-      if (session && session.status === 'paused') {
-        setRemainingMs(computeRemaining(session))
-      }
-      return
-    }
-
-    tickRef.current = setInterval(() => {
-      const s = sessionRef.current
-      if (!s || s.status === 'paused') return
-      const remaining = computeRemaining(s)
-      setRemainingMs(remaining)
-      if (remaining <= 0) {
-        handleTimerExpired()
-      }
-    }, 1000)
-
-    return () => {
-      if (tickRef.current) clearInterval(tickRef.current)
-    }
-  }, [session?.status])
-
   // Handle timer reaching zero
   const handleTimerExpired = useCallback(async () => {
     const s = sessionRef.current
@@ -137,6 +110,33 @@ export function useFocusTimer(): FocusTimerReturn {
       window.dispatchEvent(new Event('focusTimerStopped'))
     }
   }, [])
+
+  useEffect(() => {
+    if (!session || session.status === 'paused') {
+      if (tickRef.current) {
+        clearInterval(tickRef.current)
+        tickRef.current = null
+      }
+      if (session && session.status === 'paused') {
+        setRemainingMs(computeRemaining(session))
+      }
+      return
+    }
+
+    tickRef.current = setInterval(() => {
+      const s = sessionRef.current
+      if (!s || s.status === 'paused') return
+      const remaining = computeRemaining(s)
+      setRemainingMs(remaining)
+      if (remaining <= 0) {
+        handleTimerExpired()
+      }
+    }, 1000)
+
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current)
+    }
+  }, [session?.status, session, handleTimerExpired])
 
   // Start a new session
   const start = useCallback((

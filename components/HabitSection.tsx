@@ -32,6 +32,13 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
     useEffect(() => {
         const handleHabitKeyboardAdd = () => {
             setIsAdding(true)
+            setTimeout(() => {
+                const input = document.querySelector<HTMLInputElement>('input[aria-label="New habit name"]')
+                if (input) {
+                    input.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+                    input.focus()
+                }
+            }, 60)
         }
         window.addEventListener('habitKeyboardAdd', handleHabitKeyboardAdd)
         return () => window.removeEventListener('habitKeyboardAdd', handleHabitKeyboardAdd)

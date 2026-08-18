@@ -8,9 +8,30 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.6'
+export const CURRENT_VERSION = '1.11.7'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.7',
+        date: '2026-08-18',
+        title: 'Journal Improvements & Lint Cleanup',
+        changes: [
+            { type: 'fixed', description: 'Fixed sticky note showing default tape decoration when user selects "None" attachment — note-card::before now respects data-attachment="none" and hides the tape' },
+            { type: 'fixed', description: 'Fixed DailyCheckIn useEffect dependencies — loadCheckIns and loadTodayMood wrapped in useCallback' },
+            { type: 'fixed', description: 'Fixed FocusTimer useEffect dependency — added timer to dependency array' },
+            { type: 'fixed', description: 'Fixed MoodSelector handleMoodSelect — wrapped in useCallback, removed unnecessary toast dependency' },
+            { type: 'fixed', description: 'Fixed OnboardingFlow positionTooltip — added steps to dependency array' },
+            { type: 'fixed', description: 'Fixed SectionWrapper clampPosition — removed from useCallback deps, added useMemo for pos' },
+            { type: 'fixed', description: 'Fixed RescheduleSuggestions getDismissedKeys — wrapped in useCallback' },
+            { type: 'fixed', description: 'Fixed TodaysFocus useEffect — added blocks dependency' },
+            { type: 'fixed', description: 'Fixed useFocusTimer — moved handleTimerExpired before useEffect to fix build error' },
+            { type: 'fixed', description: 'Fixed GoalForm unescaped apostrophe — replaced with &apos;' },
+            { type: 'fixed', description: 'Fixed JournalCanvas updateElementOnServer — added to handleCanvasClick dependency array' },
+            { type: 'fixed', description: 'Fixed JournalCanvas image element — added eslint-disable for next/image warning' },
+            { type: 'fixed', description: 'Fixed JournalNoteElement/JournalTextElement handleKeyDown — added setIsEditing dependency' },
+            { type: 'fixed', description: 'Fixed useJournalElements — persistChanges added to updateElement deps, auto-flush on unmount' },
+        ],
+    },
     {
         version: '1.11.6',
         date: '2026-08-18',

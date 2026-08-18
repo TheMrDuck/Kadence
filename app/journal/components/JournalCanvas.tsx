@@ -725,7 +725,7 @@ export default function JournalCanvas({
         }
       }
     },
-    [tool, pageId, selectElement, deselectAll, setTool, screenToCanvas, startStroke]
+    [tool, pageId, selectElement, deselectAll, setTool, screenToCanvas, startStroke, updateElementOnServer]
   )
 
   const handleCanvasPointerMove = useCallback(
@@ -1181,6 +1181,7 @@ export default function JournalCanvas({
 
                 {element.type === 'image' && 'filename' in element.content && (
                   <div className="w-full h-full bg-card/60 backdrop-blur-xs rounded-xl shadow-xs border border-border/60 overflow-hidden select-none">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- authenticated endpoint requires <img> */}
                     <img
                       src={`/api/journal/images/${element.content.filename}`}
                       alt={'alt' in element.content ? String(element.content.alt) : 'Journal image'}

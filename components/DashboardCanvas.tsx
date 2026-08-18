@@ -36,39 +36,53 @@ export default function DashboardCanvas({
     const canvasRef = useRef<HTMLDivElement>(null)
     const lastHeightRef = useRef<number>(0)
 
-    // Recalculate canvas height based on section positions.
-    // Uses getBoundingClientRect() to measure sections relative to the canvas element
-    // itself (viewport-relative), avoiding the feedback loop where canvasHeight → clientHeight
-    // → recalcHeight → canvasHeight creates drifting values across mount cycles.
+    // ── Analytical canvas height — no DOM feedback loop ──────────────────────────
+    //
+    // Root cause of the drift: `top: pos.y%` on abs-positioned children resolves
+    // against the canvas explicit `height` (not `minHeight`). Measuring offsetTop then
+    // feeding it back into canvasHeight creates a geometric growth loop:
+    //
+    //   canvasHeight=H → offsetTop = pos.y/100 * H → maxBottom = offsetTop + sectionH
+    //   → newH = maxBottom + BUFFER → newOffsetTop = pos.y/100 * newH → ...
+    //
+    // Fix: solve the fixed-point equation analytically for each section.
+    // A section at percentage p with intrinsic height H is stable when:
+    //
+    //   CH = p * CH + H + BUFFER
+    //   CH * (1 - p) = H + BUFFER
+    //   CH = (H + BUFFER) / (1 - p)
+    //
+    // We compute this for every section and take the max — this is the exact height
+    // at which no further recalculation would produce a different value.
+    // scrollHeight gives each section's intrinsic content height, which is
+    // independent of the canvas size, so it does not participate in the loop.
     const recalcCanvasHeight = useCallback(() => {
         if (!canvasRef.current) return
         const sections = canvasRef.current.querySelectorAll('[data-section-id]')
         if (sections.length === 0) return
 
-        const canvasRect = canvasRef.current.getBoundingClientRect()
-
-        let maxBottomRelativeToContent = 0
+        const BUFFER = 80
+        let analyticalHeight = 0
 
         sections.forEach((el) => {
             const htmlEl = el as HTMLElement
-            const sectionRect = htmlEl.getBoundingClientRect()
+            // SectionWrapper sets inline style top: "X%" — read it directly.
+            const topStr = htmlEl.style.top          // e.g. "72%"
+            const p = topStr ? parseFloat(topStr) / 100 : 0  // e.g. 0.72
+            // scrollHeight is the intrinsic content height — stable regardless of canvas size
+            const H = htmlEl.scrollHeight || htmlEl.offsetHeight
 
-            // Section bottom relative to the canvas CONTENT area (below padding)
-            // canvasRect.top includes padding, sectionRect.top is the actual section position
-            const sectionBottomRelative = sectionRect.bottom - canvasRect.top
-
-            if (sectionBottomRelative > maxBottomRelativeToContent) {
-                maxBottomRelativeToContent = sectionBottomRelative
+            if (p < 1 && H > 0) {
+                const sectionCH = (H + BUFFER) / (1 - p)
+                analyticalHeight = Math.max(analyticalHeight, sectionCH)
             }
         })
 
         const minCanvasHeight = Math.max(600, window.innerHeight * 0.6)
-        const finalHeight = maxBottomRelativeToContent > 0
-            ? Math.max(minCanvasHeight, maxBottomRelativeToContent + 80)
-            : minCanvasHeight
+        const finalHeight = Math.max(minCanvasHeight, Math.ceil(analyticalHeight))
 
-        // Only update if height actually changed (prevents unnecessary re-renders)
-        if (finalHeight !== lastHeightRef.current) {
+        // ≥2px threshold prevents pointless re-renders from sub-pixel rounding
+        if (Math.abs(finalHeight - lastHeightRef.current) >= 2) {
             lastHeightRef.current = finalHeight
             setCanvasHeight(finalHeight)
         }
@@ -125,12 +139,16 @@ export default function DashboardCanvas({
             )}
 
             {/* ── FREE-FORM CANVAS — always rendered, positions persist across edit/view modes ── */}
-             <div
+            <div
                 ref={canvasRef}
                 className={`journal-canvas ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
                 style={{
                     position: 'relative',
-                    minHeight: canvasHeight ? `${canvasHeight}px` : '60vh',
+                    // Use explicit `height` (not minHeight) so `top: X%` on abs-positioned
+                    // children resolves correctly. Per CSS spec, percentage `top` resolves
+                    // against the containing block's height — `minHeight` alone does not
+                    // establish that context; only an explicit `height` does.
+                    height: canvasHeight ? `${canvasHeight}px` : '60vh',
                     width: '100%',
                 }}
             >

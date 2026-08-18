@@ -209,7 +209,7 @@ export default function OnboardingFlow() {
 
         setTooltipPosition({ top, left })
         target.classList.add('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
-    }, [currentStep, isActive, isPageReady])
+    }, [currentStep, isActive, isPageReady, steps])
 
     useEffect(() => {
         if (isActive && isPageReady) {

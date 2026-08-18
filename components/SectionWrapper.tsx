@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, useEffect, useState, useRef, useCallback } from 'react'
+import { ReactNode, useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import ErrorBoundary from './ErrorBoundary'
 import SectionCustomizer from './SectionCustomizer'
 import { GripVertical, Eye, EyeOff, Move, Palette } from 'lucide-react'
@@ -158,7 +158,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         return () => ro.disconnect()
     }, [mounted, sortId, sectionBounds])
 
-    const pos = positions[sortId] || { x: 2, y: 2 }
+    const pos = useMemo(() => positions[sortId] || { x: 2, y: 2 }, [positions, sortId])
 
     const clampPosition = useCallback((x: number, y: number): SectionPosition => ({
         x: Math.max(0, Math.min(92, x)),
@@ -348,7 +348,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         el.addEventListener('pointercancel', onPointerCancel)
         document.body.style.userSelect = 'none'
         document.body.style.cursor = 'grabbing'
-    }, [isEditing, pos, sortId, updatePosition, persistPositions, clampPosition, isDragging, computeAlignment])
+    }, [isEditing, pos, sortId, updatePosition, persistPositions, isDragging, computeAlignment, setGlobalDragging])
 
     const variantClasses: Record<string, string> = {
         'default':       'journal-card paper-grain',

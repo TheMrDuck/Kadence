@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import type { JournalElement, JournalElementContent } from '@/types/journal'
 
 interface UseJournalElementsOptions {
@@ -12,6 +12,24 @@ export function useJournalElements({ pageId, initialElements = [] }: UseJournalE
   const [elements, setElements] = useState<JournalElement[]>(initialElements)
   const [pendingChanges, setPendingChanges] = useState<Map<string, Partial<JournalElement>>>(new Map())
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
+
+  // Persist pending changes to server
+  const persistChanges = useCallback(async () => {
+    if (pendingChanges.size === 0) return
+
+    const batch = Array.from(pendingChanges.entries()).map(([id, changes]) => ({
+      id,
+      ...changes,
+    }))
+
+    setPendingChanges(new Map())
+
+    await fetch(`/api/journal/pages/${pageId}/elements/batch`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ elements: batch }),
+    })
+  }, [pageId, pendingChanges])
 
   // Add element
   const addElement = useCallback(async (data: {
@@ -55,25 +73,7 @@ export function useJournalElements({ pageId, initialElements = [] }: UseJournalE
     debounceTimer.current = setTimeout(() => {
       persistChanges()
     }, 800)
-  }, [])
-
-  // Persist pending changes to server
-  const persistChanges = useCallback(async () => {
-    if (pendingChanges.size === 0) return
-
-    const batch = Array.from(pendingChanges.entries()).map(([id, changes]) => ({
-      id,
-      ...changes,
-    }))
-
-    setPendingChanges(new Map())
-
-    await fetch(`/api/journal/pages/${pageId}/elements/batch`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ elements: batch }),
-    })
-  }, [pageId, pendingChanges])
+  }, [persistChanges])
 
   // Delete element
   const deleteElement = useCallback(async (id: string) => {
@@ -91,6 +91,13 @@ export function useJournalElements({ pageId, initialElements = [] }: UseJournalE
     if (debounceTimer.current) clearTimeout(debounceTimer.current)
     persistChanges()
   }, [persistChanges])
+
+  // Auto-flush on page unload
+  useEffect(() => {
+    return () => {
+      flush()
+    }
+  }, [flush])
 
   return {
     elements,

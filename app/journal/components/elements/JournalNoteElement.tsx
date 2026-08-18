@@ -88,7 +88,7 @@ export default function JournalNoteElement({
         clearTimeout(debounceTimerRef.current)
       }
     }
-  }, [])
+  }, [setIsEditing])
 
   const handleDoubleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -135,7 +135,7 @@ export default function JournalNoteElement({
         setIsEditing(false)
       }
     },
-    []
+    [setIsEditing]
   )
 
   const noteStyle = NOTE_COLOR_STYLES[content.color] || NOTE_COLOR_STYLES.wheat

@@ -8,21 +8,33 @@ interface FocusCardProps {
 }
 
 export default function FocusCard({ element }: FocusCardProps) {
-  const content = element.content as { type: 'focus-session'; sourceId: string; displayName: string; duration?: number }
+  const content = element.content as {
+    type: 'focus-session'
+    sourceId: string
+    displayName: string
+    duration?: number
+  }
+  const name = content?.displayName || 'Focus Session'
 
   return (
-    <div className="journal-card p-3 h-full flex flex-col">
-      <div className="flex items-center gap-2 mb-2">
-        <Timer className="w-4 h-4 text-blue-500" />
-        <span className="text-xs text-muted-foreground uppercase tracking-wider">Focus Session</span>
-      </div>
-      <div className="font-medium text-sm flex-1">{content.displayName}</div>
-      {content.duration && (
-        <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-          <Clock className="w-3 h-3" />
-          {content.duration} min
+    <div className="w-full h-full p-3.5 bg-card/90 dark:bg-card/80 backdrop-blur-xs rounded-xl border border-border/80 shadow-xs flex flex-col justify-between select-none overflow-hidden transition-shadow hover:shadow-md">
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <div className="flex items-center gap-1.5">
+          <div className="w-6 h-6 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <Timer size={14} />
+          </div>
+          <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+            Focus Session
+          </span>
         </div>
-      )}
+      </div>
+      <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
+        {name}
+      </div>
+      <div className="mt-2 text-[10px] text-muted-foreground flex items-center gap-1.5 opacity-70">
+        <Clock size={11} className="text-blue-500/70" />
+        <span>{content.duration ? `${content.duration} min deep work` : 'Focus block'}</span>
+      </div>
     </div>
   )
 }

@@ -68,7 +68,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
         if (idsWithSubGoals.length > 0) {
             setExpandedBlocks(new Set(idsWithSubGoals))
         }
-    }, [])
+    }, [blocks])
 
     const completedCount = blocks.filter(b => b.isCompleted).length
     const totalMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import confetti from 'canvas-confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
 import MoodTrajectoryModal from './MoodTrajectoryModal'
@@ -23,14 +23,30 @@ export default function DailyCheckIn() {
 
     const fetchedRef = useRef(false)
 
-    useEffect(() => {
-        if (!fetchedRef.current) {
-            fetchedRef.current = true
-            Promise.all([loadCheckIns(), loadTodayMood()]).finally(() => setLoading(false))
-        }
-    }, [])
+    const getDateString = useCallback((date: Date) => date.toISOString().split('T')[0], [])
 
-    const loadCheckIns = async () => {
+    const calculateStreak = useCallback((checkIns: CheckInDay[]) => {
+        const sorted = [...checkIns]
+            .filter(c => c.checked)
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+
+        let currentStreak = 0
+        const today = getDateString(new Date())
+        const yesterday = getDateString(new Date(Date.now() - 86400000))
+
+        for (let i = 0; i < sorted.length; i++) {
+            if (i === 0 && (sorted[i].date === today || sorted[i].date === yesterday)) {
+                currentStreak++
+            } else if (i > 0) {
+                const diffDays = (new Date(sorted[i - 1].date).getTime() - new Date(sorted[i].date).getTime()) / 86400000
+                if (diffDays === 1) currentStreak++
+                else break
+            }
+        }
+        setStreak(currentStreak)
+    }, [getDateString, setStreak])
+
+    const loadCheckIns = useCallback(async () => {
         const stored = localStorage.getItem('dailyCheckIns')
         let localCheckIns: CheckInDay[] = stored ? JSON.parse(stored) : []
 
@@ -53,9 +69,9 @@ export default function DailyCheckIn() {
         setTodayChecked(!!localCheckIns.find(c => c.date === todayDate)?.checked)
         setCheckIns(localCheckIns)
         calculateStreak(localCheckIns)
-    }
+    }, [setTodayChecked, setCheckIns, calculateStreak, getDateString])
 
-    const loadTodayMood = async () => {
+    const loadTodayMood = useCallback(async () => {
         try {
             const todayStr = getDateString(new Date())
             const response = await fetch('/api/moods?days=1')
@@ -71,30 +87,7 @@ export default function DailyCheckIn() {
         } catch {
             // Ignore
         }
-    }
-
-    const getDateString = (date: Date) => date.toISOString().split('T')[0]
-
-    const calculateStreak = (checkIns: CheckInDay[]) => {
-        const sorted = [...checkIns]
-            .filter(c => c.checked)
-            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-
-        let currentStreak = 0
-        const today = getDateString(new Date())
-        const yesterday = getDateString(new Date(Date.now() - 86400000))
-
-        for (let i = 0; i < sorted.length; i++) {
-            if (i === 0 && (sorted[i].date === today || sorted[i].date === yesterday)) {
-                currentStreak++
-            } else if (i > 0) {
-                const diffDays = (new Date(sorted[i - 1].date).getTime() - new Date(sorted[i].date).getTime()) / 86400000
-                if (diffDays === 1) currentStreak++
-                else break
-            }
-        }
-        setStreak(currentStreak)
-    }
+    }, [setTodayMood, getDateString])
 
     const recordCheckIn = async (todayDateStr: string) => {
         const newCheckIns = [...checkIns]

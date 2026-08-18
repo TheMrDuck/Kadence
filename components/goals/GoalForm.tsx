@@ -382,7 +382,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 className="journal-input w-full"
                             />
                             <p className="text-xs text-muted-foreground mt-1">
-                                Optional target date. Helps with planning but won't auto-complete the goal.
+                                Optional target date. Helps with planning but won&apos;t auto-complete the goal.
                             </p>
                         </div>
 

@@ -27,20 +27,6 @@ export default function JournalPageClient({
   pages,
   elements: initialElements,
 }: JournalPageClientProps) {
-  const handleUpdateElement = useCallback(async (id: string, changes: Partial<JournalElement>) => {
-    await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(changes),
-    })
-  }, [pageId])
-
-  const handleDeleteElement = useCallback(async (id: string) => {
-    await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
-      method: 'DELETE',
-    })
-  }, [pageId])
-
   return (
     <div className="flex h-[calc(100vh-4rem)]">
       <JournalPageSelector pages={pages} currentPageId={pageId} />
@@ -49,8 +35,6 @@ export default function JournalPageClient({
         <JournalCanvas
           pageId={pageId}
           elements={initialElements}
-          onUpdateElement={handleUpdateElement}
-          onDeleteElement={handleDeleteElement}
         />
       </main>
     </div>

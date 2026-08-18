@@ -172,10 +172,10 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             }
         }
 
-        // Canvas height is NOT loaded from localStorage — it is always recalculated
-        // from section positions by DashboardCanvas.recalcCanvasHeight.
-        // This prevents the feedback loop where persisted height → different clientHeight
-        // → different recalculation → different persisted height → drift.
+        // Canvas height is intentionally NOT restored from localStorage.
+        // DashboardCanvas.recalcCanvasHeight now computes the exact stable height
+        // analytically from section percentages and intrinsic content heights,
+        // so starting from 0 always converges to the same correct value in one pass.
 
         if (storedHidden) {
             try {
@@ -257,8 +257,8 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
 
     const setCanvasHeight = useCallback((h: number) => {
         setCanvasHeightState(h)
-        // Canvas height is NOT persisted to localStorage — it is always recalculated
-        // from section positions on mount. See note in useEffect above.
+        // Not persisted — recalcCanvasHeight computes the correct value analytically
+        // on every mount, so persistence is unnecessary and could cause staleness.
     }, [])
 
     const resetLayout = useCallback(() => {
@@ -270,7 +270,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         setAnimationsEnabledState(true)
         draftPositions = null
         localStorage.removeItem(POSITIONS_KEY)
-        localStorage.removeItem(CANVAS_HEIGHT_KEY) // Cleanup for existing users
+        localStorage.removeItem(CANVAS_HEIGHT_KEY)
         localStorage.removeItem(HIDDEN_KEY)
         localStorage.removeItem(APPEARANCES_KEY)
         localStorage.removeItem(ATTACHMENTS_KEY)

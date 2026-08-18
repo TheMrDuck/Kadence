@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Clock, ArrowRight, AlertTriangle, Coffee, Shuffle, TrendingDown, TrendingUp, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -21,7 +21,7 @@ export default function RescheduleSuggestions() {
     const [applying, setApplying] = useState<string | null>(null)
 
     // Load dismissed suggestion keys from localStorage
-    const getDismissedKeys = (): Set<string> => {
+    const getDismissedKeys = useCallback((): Set<string> => {
         try {
             const stored = localStorage.getItem('dismissed-suggestions')
             if (!stored) return new Set()
@@ -35,7 +35,7 @@ export default function RescheduleSuggestions() {
         } catch {
             return new Set()
         }
-    }
+    }, [])
 
     const currentWeekStart = () => {
         const now = new Date()
@@ -72,7 +72,7 @@ export default function RescheduleSuggestions() {
                 }
             })
             .finally(() => setLoading(false))
-    }, [])
+    }, [getDismissedKeys])
 
     const handleApply = async (suggestion: RescheduleSuggestion) => {
         setApplying(suggestion.goalId)

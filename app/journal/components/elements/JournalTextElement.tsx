@@ -49,7 +49,7 @@ export default function JournalTextElement({
         clearTimeout(debounceTimerRef.current)
       }
     }
-  }, [])
+  }, [setIsEditing])
 
   const handleDoubleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -96,7 +96,7 @@ export default function JournalTextElement({
         setIsEditing(false)
       }
     },
-    []
+    [setIsEditing]
   )
 
   if (isEditing) {

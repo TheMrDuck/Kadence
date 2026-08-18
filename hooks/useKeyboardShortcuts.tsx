@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useCallback, useState, useMemo } from 'react'
+import { useEffect, useCallback, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 
 interface KeyboardShortcut {
@@ -33,6 +33,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             { key: 'f', description: 'Go to Focus', action: () => router.push('/focus'), alt: true },
             { key: 'n', description: 'New task', action: () => { const el = document.querySelector<HTMLInputElement>('input[aria-label="New task title"]'); el?.focus() }, alt: true },
             { key: 'h', description: 'New habit', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) }, alt: true },
+            { key: '1-5', description: 'Quick mood rating', action: () => {} },
             { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
         ]
         if (onComplete) {
@@ -95,13 +96,19 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
                 return (event.altKey && !event.shiftKey && isK) || ((event.ctrlKey || event.metaKey) && isK)
             }
 
-            const keyMatch = (s.key || '').toLowerCase() === (event.key || '').toLowerCase() ||
-                (s.key === '1' && event.key >= '1' && event.key <= '5')
-            
-            const ctrlMatch = s.ctrl ? (event.ctrlKey || event.metaKey) : true
-            const altMatch = s.alt ? event.altKey : !event.altKey && !event.ctrlKey && !event.metaKey
+            if (s.key === '1-5') {
+                return false
+            }
 
-            return keyMatch && ctrlMatch && (s.alt ? event.altKey : true)
+            const keyLower = (s.key || '').toLowerCase()
+            const eventKeyLower = (event.key || '').toLowerCase()
+            const keyMatch = keyLower === eventKeyLower || event.code === `Key${keyLower.toUpperCase()}`
+            
+            const ctrlMatch = s.ctrl ? (event.ctrlKey || event.metaKey) : (!event.ctrlKey && !event.metaKey)
+            const altMatch = s.alt ? event.altKey : !event.altKey
+            const shiftMatch = s.shift ? event.shiftKey : !event.shiftKey
+
+            return keyMatch && ctrlMatch && altMatch && shiftMatch
         })
 
         if (shortcut) {
@@ -134,24 +141,99 @@ export function KeyboardShortcutsHelp({
     onClose: () => void
     shortcuts: KeyboardShortcut[]
 }) {
+    const modalRef = useRef<HTMLDivElement>(null)
+    const previousActiveElementRef = useRef<HTMLElement | null>(null)
+    const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+    // Focus trap & focus restoration
+    useEffect(() => {
+        if (!isOpen) return
+
+        // Save element that was focused before opening
+        previousActiveElementRef.current = (document.activeElement as HTMLElement) || null
+
+        // Move focus into the modal
+        const focusTimer = setTimeout(() => {
+            closeButtonRef.current?.focus()
+        }, 30)
+
+        const handleModalKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                e.preventDefault()
+                onClose()
+                return
+            }
+
+            if (e.key === 'Tab' && modalRef.current) {
+                const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+                    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                )
+                if (focusable.length === 0) {
+                    e.preventDefault()
+                    return
+                }
+
+                const firstEl = focusable[0]
+                const lastEl = focusable[focusable.length - 1]
+
+                if (e.shiftKey) {
+                    if (document.activeElement === firstEl || !modalRef.current.contains(document.activeElement)) {
+                        e.preventDefault()
+                        lastEl.focus()
+                    }
+                } else {
+                    if (document.activeElement === lastEl || !modalRef.current.contains(document.activeElement)) {
+                        e.preventDefault()
+                        firstEl.focus()
+                    }
+                }
+            }
+        }
+
+        document.addEventListener('keydown', handleModalKeyDown)
+
+        return () => {
+            clearTimeout(focusTimer)
+            document.removeEventListener('keydown', handleModalKeyDown)
+            // Restore focus when closing (after DOM unmount tick)
+            setTimeout(() => {
+                const prev = previousActiveElementRef.current
+                if (prev && prev !== document.body && typeof prev.focus === 'function' && document.body.contains(prev)) {
+                    prev.focus()
+                } else {
+                    const triggerBtn = document.querySelector<HTMLElement>('button[aria-label="Keyboard shortcuts"]')
+                    triggerBtn?.focus()
+                }
+            }, 50)
+        }
+    }, [isOpen, onClose])
+
     if (!isOpen) return null
 
     return (
         <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
             onClick={onClose}
+            role="presentation"
         >
             <div
+                ref={modalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="shortcuts-modal-title"
                 className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-2xl animate-scale-in"
                 onClick={e => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
-                        <span className="text-2xl">⌨️</span>
+                    <h2 id="shortcuts-modal-title" className="text-xl font-bold text-foreground flex items-center gap-3">
+                        <span className="text-2xl" aria-hidden="true">⌨️</span>
                         Keyboard Shortcuts
                     </h2>
                     <button
+                        ref={closeButtonRef}
                         onClick={onClose}
+                        aria-label="Close keyboard shortcuts modal"
+                        title="Close (Escape)"
                         className="w-8 h-8 rounded-lg bg-secondary hover:bg-secondary/80 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                     >
                         ✕
@@ -178,7 +260,7 @@ export function KeyboardShortcutsHelp({
                                 {shortcut.shift && (
                                     <span className="text-muted-foreground mr-1">Shift</span>
                                 )}
-                                {shortcut.key === '?' ? '?' : shortcut.key === '1' ? '1-5' : shortcut.key.toUpperCase()}
+                                {shortcut.key === '?' ? '?' : shortcut.key === '1-5' ? '1-5' : shortcut.key.toUpperCase()}
                             </kbd>
                         </div>
                     ))}

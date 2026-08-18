@@ -1,95 +1,159 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
-import type { Stroke, DrawingContent } from '@/types/journal'
+import type { Stroke } from '@/types/journal'
 
 interface UseJournalDrawingOptions {
   color: string
   strokeWidth: number
-  onStrokeComplete: (strokes: Stroke[]) => void
+  tool: 'pen' | 'eraser'
+  initialStrokes?: Stroke[]
+  onStrokesChange?: (strokes: Stroke[]) => void
 }
 
-export function useJournalDrawing({ color, strokeWidth, onStrokeComplete }: UseJournalDrawingOptions) {
+interface HistoryState {
+  past: Stroke[][]
+  present: Stroke[]
+  future: Stroke[][]
+}
+
+export function useJournalDrawing({
+  color,
+  strokeWidth,
+  tool,
+  initialStrokes = [],
+  onStrokesChange,
+}: UseJournalDrawingOptions) {
   const [isDrawing, setIsDrawing] = useState(false)
   const [currentStroke, setCurrentStroke] = useState<{ x: number; y: number }[]>([])
-  const [strokes, setStrokes] = useState<Stroke[]>([])
-  const [undoStack, setUndoStack] = useState<Stroke[][]>([])
-  const [redoStack, setRedoStack] = useState<Stroke[][]>([])
-  const pointsRef = useRef<{ x: number; y: number }[]>([])
+  
+  const [history, setHistory] = useState<HistoryState>({
+    past: [],
+    present: initialStrokes,
+    future: [],
+  })
 
-  const startStroke = useCallback((x: number, y: number, tool: 'pen' | 'eraser' = 'pen') => {
+  const pointsRef = useRef<{ x: number; y: number }[]>([])
+  const activeToolRef = useRef<'pen' | 'eraser'>(tool)
+  const activeColorRef = useRef<string>(color)
+  const activeWidthRef = useRef<number>(strokeWidth)
+
+  activeToolRef.current = tool
+  activeColorRef.current = color
+  activeWidthRef.current = strokeWidth
+
+  const startStroke = useCallback((x: number, y: number) => {
     setIsDrawing(true)
-    pointsRef.current = [{ x, y }]
-    setCurrentStroke([{ x, y }])
+    const initialPoint = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }
+    pointsRef.current = [initialPoint]
+    setCurrentStroke([initialPoint])
   }, [])
 
   const addPoint = useCallback((x: number, y: number) => {
     if (!isDrawing) return
-    pointsRef.current.push({ x, y })
+    const newPoint = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }
+    const last = pointsRef.current[pointsRef.current.length - 1]
+
+    if (last) {
+      const dx = newPoint.x - last.x
+      const dy = newPoint.y - last.y
+      if (dx * dx + dy * dy < 2.25) return
+    }
+
+    pointsRef.current.push(newPoint)
     setCurrentStroke([...pointsRef.current])
   }, [isDrawing])
 
-  const endStroke = useCallback((tool: 'pen' | 'eraser' = 'pen') => {
-    if (!isDrawing || pointsRef.current.length < 2) {
-      setIsDrawing(false)
-      setCurrentStroke([])
+  const endStroke = useCallback(() => {
+    if (!isDrawing) return
+    setIsDrawing(false)
+
+    const points = [...pointsRef.current]
+    pointsRef.current = []
+    setCurrentStroke([])
+
+    if (points.length < 2) {
       return
     }
 
     const newStroke: Stroke = {
-      points: [...pointsRef.current],
-      color,
-      width: strokeWidth,
-      tool,
+      points,
+      color: activeColorRef.current,
+      width: activeWidthRef.current,
+      tool: activeToolRef.current,
     }
 
-    const newStrokes = [...strokes, newStroke]
-    setStrokes(newStrokes)
-    setUndoStack(prev => [...prev, strokes])
-    setRedoStack([])
-    setIsDrawing(false)
-    setCurrentStroke([])
-    pointsRef.current = []
-
-    onStrokeComplete(newStrokes)
-  }, [isDrawing, color, strokeWidth, strokes, onStrokeComplete])
+    setHistory((curr) => {
+      const nextPresent = [...curr.present, newStroke]
+      onStrokesChange?.(nextPresent)
+      return {
+        past: [...curr.past, curr.present],
+        present: nextPresent,
+        future: [],
+      }
+    })
+  }, [isDrawing, onStrokesChange])
 
   const undo = useCallback(() => {
-    if (undoStack.length === 0) return
-    const prev = undoStack[undoStack.length - 1]
-    setRedoStack(redo => [...redo, strokes])
-    setStrokes(prev)
-    setUndoStack(stack => stack.slice(0, -1))
-    onStrokeComplete(prev)
-  }, [undoStack, strokes, onStrokeComplete])
+    setHistory((curr) => {
+      if (curr.past.length === 0) return curr
+      const previous = curr.past[curr.past.length - 1]
+      const newPast = curr.past.slice(0, -1)
+      onStrokesChange?.(previous)
+      return {
+        past: newPast,
+        present: previous,
+        future: [curr.present, ...curr.future],
+      }
+    })
+  }, [onStrokesChange])
 
   const redo = useCallback(() => {
-    if (redoStack.length === 0) return
-    const next = redoStack[redoStack.length - 1]
-    setUndoStack(undo => [...undo, strokes])
-    setStrokes(next)
-    setRedoStack(stack => stack.slice(0, -1))
-    onStrokeComplete(next)
-  }, [redoStack, strokes, onStrokeComplete])
+    setHistory((curr) => {
+      if (curr.future.length === 0) return curr
+      const next = curr.future[0]
+      const newFuture = curr.future.slice(1)
+      onStrokesChange?.(next)
+      return {
+        past: [...curr.past, curr.present],
+        present: next,
+        future: newFuture,
+      }
+    })
+  }, [onStrokesChange])
 
   const clear = useCallback(() => {
-    setUndoStack(prev => [...prev, strokes])
-    setRedoStack([])
-    setStrokes([])
-    onStrokeComplete([])
-  }, [strokes, onStrokeComplete])
+    setHistory((curr) => {
+      if (curr.present.length === 0) return curr
+      onStrokesChange?.([])
+      return {
+        past: [...curr.past, curr.present],
+        present: [],
+        future: [],
+      }
+    })
+  }, [onStrokesChange])
+
+  const setStrokesDirect = useCallback((newStrokes: Stroke[]) => {
+    setHistory({
+      past: [],
+      present: newStrokes,
+      future: [],
+    })
+  }, [])
 
   return {
     isDrawing,
     currentStroke,
-    strokes,
-    canUndo: undoStack.length > 0,
-    canRedo: redoStack.length > 0,
+    strokes: history.present,
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
     startStroke,
     addPoint,
     endStroke,
     undo,
     redo,
     clear,
+    setStrokesDirect,
   }
 }

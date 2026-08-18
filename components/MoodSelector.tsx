@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
 
 interface MoodSelectorProps {
@@ -38,18 +38,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
             .catch(() => {})
     }, [])
 
-    // Listen for keyboard shortcuts
-    useEffect(() => {
-        const handleMoodKeyboardSelect = (e: CustomEvent<{ mood: number }>) => {
-            if (!isSubmitting) {
-                handleMoodSelect(e.detail.mood)
-            }
-        }
-        window.addEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
-        return () => window.removeEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
-    }, [isSubmitting])
-
-    const handleMoodSelect = async (mood: number) => {
+    const handleMoodSelect = useCallback(async (mood: number) => {
         if (isSubmitting) return
         
         setSelectedMood(mood)
@@ -97,7 +86,18 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
         } finally {
             setIsSubmitting(false)
         }
-    }
+    }, [isSubmitting, onMoodSelected])
+
+    // Listen for keyboard shortcuts
+    useEffect(() => {
+        const handleMoodKeyboardSelect = (e: CustomEvent<{ mood: number }>) => {
+            if (!isSubmitting) {
+                handleMoodSelect(e.detail.mood)
+            }
+        }
+        window.addEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
+        return () => window.removeEventListener('moodKeyboardSelect', handleMoodKeyboardSelect as EventListener)
+    }, [isSubmitting, handleMoodSelect])
 
     if (compact) {
         return (
@@ -113,7 +113,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                         <span className="text-xs">· today</span>
                     </div>
                 )}
-                <div className="flex gap-1">
+                <div className="flex gap-1" role="group" aria-label="Mood selector">
                     {MOODS.map((mood) => (
                         <button
                             key={mood.value}
@@ -124,6 +124,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                                 disabled:opacity-50`}
                             title={mood.label}
                             aria-label={`Mood: ${mood.label}`}
+                            aria-pressed={selectedMood === mood.value}
                         >
                             {mood.emoji}
                         </button>
@@ -145,7 +146,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                     ))}
                 </div>
             )}
-            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-2.5 w-full">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-2.5 w-full" role="group" aria-label="Mood selector">
                 {MOODS.map((mood) => (
                     <button
                         key={mood.value}
@@ -155,6 +156,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                             ${selectedMood === mood.value ? 'ring-2 ring-primary scale-105' : ''}
                             disabled:opacity-50 disabled:cursor-not-allowed`}
                         aria-label={`Mood: ${mood.label}`}
+                        aria-pressed={selectedMood === mood.value}
                     >
                         <span className="text-xl sm:text-2xl md:text-3xl">{mood.emoji}</span>
                         <span className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate w-full text-center">{mood.label}</span>

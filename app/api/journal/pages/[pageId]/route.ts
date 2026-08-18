@@ -46,7 +46,11 @@ export async function PATCH(
 
     const updated = await prisma.journalPage.update({
       where: { id: pageId },
-      data: { title: data.title },
+      data: {
+        ...(data.title !== undefined && { title: data.title }),
+        ...(data.type !== undefined && { type: data.type }),
+        ...(data.pageDate !== undefined && { pageDate: data.pageDate ? new Date(data.pageDate) : null }),
+      },
     })
 
     return NextResponse.json({ success: true, data: updated })
