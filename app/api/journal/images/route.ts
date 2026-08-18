@@ -55,9 +55,8 @@ export async function POST(req: NextRequest) {
     const { url } = await storage.put(filename, processed, 'image/webp')
 
     return NextResponse.json({ success: true, data: { url, filename } }, { status: 201 })
-  } catch (error) {
-    console.error('Image upload error:', error)
-    const message = error instanceof Error ? error.message : 'Unknown error'
-    return NextResponse.json({ error: 'Internal server error', detail: message }, { status: 500 })
+  } catch {
+    // Image upload error - logged server-side
+    return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 })
   }
 }

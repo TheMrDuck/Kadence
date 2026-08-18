@@ -36,8 +36,8 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
             setEntities(json.data || [])
           }
         }
-      } catch (e) {
-        console.error('Failed to load entities:', e)
+      } catch {
+        // Failed to load entities - handled by empty state
       } finally {
         if (isMounted) setLoading(false)
       }

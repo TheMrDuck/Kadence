@@ -15,6 +15,7 @@ import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
 import CommandPalette from '@/components/CommandPalette'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
+import { FocusTimerProvider } from '@/hooks/useFocusTimer'
 
 /* ── V2 Font Stack — Field Notes Visual Language ── */
 const cormorant = Cormorant_Garamond({
@@ -94,51 +95,53 @@ export default function RootLayout({
                 style={{ fontFamily: 'var(--font-sans)' }}
             >
                 <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                    {/* Accessibility */}
-                    <SkipLink />
-                    <AccessibilityAnnouncer />
-                    <OfflineIndicator />
+                    <FocusTimerProvider>
+                        {/* Accessibility */}
+                        <SkipLink />
+                        <AccessibilityAnnouncer />
+                        <OfflineIndicator />
 
-                    {/* ── Desktop Sidebar Spine ── */}
-                    <SideNav />
+                        {/* ── Desktop Sidebar Spine ── */}
+                        <SideNav />
 
-                    {/* ── Main layout container ── */}
-                    <div className="main-content">
-                        <KeyboardShortcutsProvider>
-                            <main
-                                id="main-content"
-                                className="page-inner"
-                                role="main"
-                                tabIndex={-1}
-                            >
-                                <PageTransition>
-                                    {children}
-                                </PageTransition>
-                            </main>
-                        </KeyboardShortcutsProvider>
-                    </div>
+                        {/* ── Main layout container ── */}
+                        <div className="main-content">
+                            <KeyboardShortcutsProvider>
+                                <main
+                                    id="main-content"
+                                    className="page-inner"
+                                    role="main"
+                                    tabIndex={-1}
+                                >
+                                    <PageTransition>
+                                        {children}
+                                    </PageTransition>
+                                </main>
+                            </KeyboardShortcutsProvider>
+                        </div>
 
-                    {/* ── Mobile Floating Dock ── */}
-                    <BottomDock />
+                        {/* ── Mobile Floating Dock ── */}
+                        <BottomDock />
 
-                    {/* Global overlays */}
-                    <QuickAddFloatingBar />
-                    <CommandPalette />
-                    <FocusTimerWrapper />
-                    <OnboardingFlow />
-                    <ThemeInitializer />
-                    <ServiceWorkerRegistration />
-                    <Toaster
-                        position="top-center"
-                        richColors={false}
-                        closeButton
-                        toastOptions={{
-                            duration: 4000,
-                            style: {
-                                padding: '12px 16px',
-                            },
-                        }}
-                    />
+                        {/* Global overlays */}
+                        <QuickAddFloatingBar />
+                        <CommandPalette />
+                        <FocusTimerWrapper />
+                        <OnboardingFlow />
+                        <ThemeInitializer />
+                        <ServiceWorkerRegistration />
+                        <Toaster
+                            position="top-center"
+                            richColors={false}
+                            closeButton
+                            toastOptions={{
+                                duration: 4000,
+                                style: {
+                                    padding: '12px 16px',
+                                },
+                            }}
+                        />
+                    </FocusTimerProvider>
 
                     {/* SVG Filter Definitions (sketch/wiggle effects) */}
                     <svg

@@ -121,7 +121,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
       timer.reset()
       return
     }
-    const elapsedSec = (timer.session.targetMs - timer.remainingMs) / 1000
+    const elapsedSec = (timer.session.originalTargetMs - timer.remainingMs) / 1000
     if (elapsedSec < 60) {
       toast.info('Focus session too short (less than 1 minute). Not saved.')
       timer.reset()
@@ -260,10 +260,10 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         <button
           onClick={(e) => { e.stopPropagation(); handleStop() }}
           className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-          aria-label="Stop and save session"
+          aria-label={timer.isBreak ? 'End break' : 'Stop and save session'}
         >
           <Square size={12} />
-          Save
+          {timer.isBreak ? 'End' : 'Save'}
         </button>
       </div>
     </div>

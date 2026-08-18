@@ -82,8 +82,7 @@ export default function JournalTextElement({
     setIsEditing(false)
     try {
       await onUpdate({ content: { ...content, text: textRef.current } as TextContent })
-    } catch (err) {
-      console.error('Failed to save text:', err)
+    } catch {
       toast.error('Failed to save text')
       setIsEditing(true)
       setTimeout(() => inputRef.current?.focus(), 0)

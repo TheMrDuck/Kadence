@@ -1,6 +1,6 @@
 import type { ActiveFocusSession, SyncQueueEntry } from './types'
 
-const SESSION_KEY = 'kadence_focus_session'
+export const SESSION_KEY = 'kadence_focus_session'
 const SYNC_QUEUE_KEY = 'kadence_focus_sync_queue'
 const LEGACY_KEYS = [
   'focusTimerStartTime',
@@ -115,9 +115,9 @@ export function migrateLegacyState(): ActiveFocusSession | null {
     const durationMin = parseInt(duration)
     if (isNaN(startMs) || isNaN(durationMin)) return null
 
-    const targetMs = durationMin * 60 * 1000
+    const originalTargetMs = durationMin * 60 * 1000
     const elapsed = Date.now() - startMs
-    if (elapsed >= targetMs) return null
+    if (elapsed >= originalTargetMs) return null
 
     const pausedRemaining = localStorage.getItem('focusTimerPausedRemaining')
     const isBreak = localStorage.getItem('focusTimerIsBreak') === 'true'
@@ -125,21 +125,17 @@ export function migrateLegacyState(): ActiveFocusSession | null {
     const session: ActiveFocusSession = {
       v: 1,
       status: pausedRemaining ? 'paused' : 'running',
-      startedAt: startMs,
-      targetMs,
-      accumulatedPausedMs: 0,
-      pausedAt: pausedRemaining ? Date.now() : null,
+      clientId: crypto.randomUUID(),
       goalId: localStorage.getItem('focusTimerGoalId') || null,
       goalName: localStorage.getItem('focusTimerGoalName') || null,
       blockId: localStorage.getItem('focusTimerBlockId') || null,
       isBreak,
-      clientId: crypto.randomUUID(),
+      originalTargetMs,
+      startedAt: startMs,
+      accumulatedPausedMs: pausedRemaining ? elapsed : 0,
+      currentRunStartedAt: pausedRemaining ? null : startMs,
+      pausedAt: pausedRemaining ? Date.now() : null,
       syncStatus: 'pending',
-    }
-
-    if (pausedRemaining) {
-      session.targetMs = parseInt(pausedRemaining) * 1000 + elapsed
-      session.accumulatedPausedMs = 0
     }
 
     clearLegacyKeys()

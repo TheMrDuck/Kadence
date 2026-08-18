@@ -26,8 +26,7 @@ export default async function JournalPageView({
         elements: { orderBy: { zIndex: 'asc' } },
       },
     })
-  } catch (e) {
-    console.error('Failed to fetch journal page:', e)
+  } catch {
     notFound()
   }
 
@@ -49,8 +48,7 @@ export default async function JournalPageView({
       where: { userId },
       orderBy: { updatedAt: 'desc' },
     })
-  } catch (e) {
-    console.error('Failed to fetch pages:', e)
+  } catch {
     allPages = []
   }
 

@@ -375,6 +375,9 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         ? `note-card section-appearance-note ${stickyColorClasses[appearance.color || 'wheat'] || 'note-wheat'}`
         : variantClasses[variant] ?? variantClasses.default
 
+    // Allow overflow for attachments (washi tape, pin) positioned outside the card bounds
+    const hasAttachment = attachment.type !== 'none'
+
     // Always use percentage-based absolute positioning (positions are persisted)
     const sectionStyle: React.CSSProperties = {
         position: 'absolute',
@@ -386,6 +389,8 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         touchAction: isEditing ? 'none' : 'auto',
         userSelect: isEditing ? 'none' : 'auto',
         transition: isDragging ? 'none' : 'box-shadow 200ms ease, transform 200ms ease',
+        // Allow attachments to render outside card bounds (they use negative top positioning)
+        overflow: hasAttachment ? 'visible' : 'hidden',
     }
 
     return (

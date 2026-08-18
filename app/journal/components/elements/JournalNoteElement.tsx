@@ -85,6 +85,13 @@ export default function JournalNoteElement({
     }
   }, [content.text, isEditing])
 
+  // Focus textarea when entering edit mode (from parent or double-click)
+  useEffect(() => {
+    if (isEditing) {
+      setTimeout(() => inputRef.current?.focus(), 0)
+    }
+  }, [isEditing])
+
   useEffect(() => {
     return () => {
       if (debounceTimerRef.current) {
@@ -130,8 +137,7 @@ export default function JournalNoteElement({
     setIsEditing(false)
     try {
       await onUpdate({ content: { ...content, text: textRef.current } as NoteContent })
-    } catch (err) {
-      console.error('Failed to save note:', err)
+    } catch {
       toast.error('Failed to save note')
       setIsEditing(true)
       setTimeout(() => inputRef.current?.focus(), 0)

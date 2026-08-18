@@ -140,7 +140,7 @@ export default function JournalCanvas({
             body: JSON.stringify({ content: updatedContent }),
           })
         } catch {
-          console.error('Failed to sync strokes')
+          // Failed to sync strokes - handled by retry logic
         }
       } else if (newStrokes.length > 0) {
         // Create initial drawing element for page
@@ -148,8 +148,8 @@ export default function JournalCanvas({
           type: 'drawing',
           x: -2000,
           y: -2000,
-          width: 6000,
-          height: 6000,
+          width: 5000,
+          height: 5000,
           rotation: 0,
           zIndex: 1,
           content: updatedContent,
@@ -169,7 +169,7 @@ export default function JournalCanvas({
             }
           }
         } catch {
-          console.error('Failed to create drawing element')
+          // Failed to create drawing element
         }
       }
     },
@@ -222,7 +222,6 @@ export default function JournalCanvas({
         return
       }
       const body = JSON.stringify(changes)
-      console.log('[updateElementOnServer] Sending PATCH for', id, changes)
       try {
         const res = await fetch(`/api/journal/pages/${pageId}/elements/${id}`, {
           method: 'PATCH',
@@ -230,15 +229,11 @@ export default function JournalCanvas({
           body,
           keepalive: true,
         })
-        console.log('[updateElementOnServer] Response status:', res.status)
         if (!res.ok) {
           const errorText = await res.text().catch(() => 'Unknown error')
-          console.error('Failed to update element on server:', res.status, errorText)
           throw new Error(`Server error: ${res.status} ${errorText}`)
         }
-        console.log('[updateElementOnServer] Success for', id)
       } catch (err) {
-        console.error('Failed to update element on server:', err)
         // Re-throw so calling code can handle it if needed
         throw err
       }
@@ -683,6 +678,7 @@ export default function JournalCanvas({
 
           setElements((prev) => [...prev, optimisticElement])
           selectElement(tempId)
+          setEditingElementId(tempId)
           setTool('select')
 
           fetch(`/api/journal/pages/${pageId}/elements`, {

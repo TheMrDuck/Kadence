@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 import EmptyState from './EmptyState'
 import { useFocusTimer } from '@/hooks/useFocusTimer'
-import { flushSyncQueue } from '@/lib/focus-timer/sync-queue'
 import { fetchGoals, fetchSettings, fetchRecentSessions } from '@/lib/focus-timer/api'
 
 interface Goal {
@@ -49,7 +48,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   const [workDuration, setWorkDuration] = useState(25)
   const [breakDuration, setBreakDuration] = useState(5)
   const [goals, setGoals] = useState<Goal[]>([])
-  const [selectedGoalId, setSelectedGoalId] = useState<string | null>(initialGoalId || null)
+  const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null)
   const [loadingGoals, setLoadingGoals] = useState(true)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(initialBlockId || null)
   const [sessions, setSessions] = useState<SessionHistory[]>([])
@@ -57,6 +56,15 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   const [showSettings, setShowSettings] = useState(false)
   const audioContextRef = useRef<AudioContext | null>(null)
   const audioSourcesRef = useRef<AudioScheduledSourceNode[]>([])
+
+  // Sync selectedGoalId from active session on mount/restore
+  useEffect(() => {
+    if (timer.session?.goalId) {
+      setSelectedGoalId(timer.session.goalId)
+    } else if (initialGoalId) {
+      setSelectedGoalId(initialGoalId)
+    }
+  }, [timer, timer.session?.goalId, initialGoalId])
 
   // Load goals, settings, and sessions on mount
   useEffect(() => {
@@ -272,13 +280,20 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   // Start/Pause toggle
   const handleToggle = () => {
     if (timer.isBreak) {
-      // Start break
-      timer.start(breakDuration, null, null, null, true)
+      if (timer.isPaused) {
+        timer.resume()
+      } else if (timer.session) {
+        timer.pause()
+      } else {
+        timer.start(breakDuration, null, null, null, true)
+      }
       return
     }
     if (!timer.isActive) {
-      const selectedGoal = goals.find((g) => g.id === selectedGoalId)
-      timer.start(workDuration, selectedGoalId, selectedGoal?.name || null, selectedBlockId)
+      // Use session's goalId if resuming a session, otherwise use dropdown selection
+      const goalId = selectedGoalId
+      const selectedGoal = goals.find((g) => g.id === goalId)
+      timer.start(workDuration, goalId, selectedGoal?.name || null, selectedBlockId)
     } else if (timer.isPaused) {
       timer.resume()
     } else {
@@ -289,7 +304,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   // Stop and save
   const handleStopAndSave = () => {
     if (!timer.isActive) return
-    const elapsedSec = (timer.session?.targetMs ?? 0) / 1000
+    const elapsedSec = (timer.session?.originalTargetMs ?? 0 - timer.remainingMs) / 1000
     if (elapsedSec < 60) {
       toast.info('Focus session too short (less than 1 minute). Not saved.')
       timer.reset()
@@ -307,7 +322,6 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   // Complete work → start break
   useEffect(() => {
     if (timer.syncStatus === 'synced' && !timer.isBreak && !timer.isActive) {
-      // Work session just completed, start break
       toast.success('Time for a break!')
       timer.start(breakDuration, null, null, null, true)
     }
@@ -400,12 +414,15 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         <button
           onClick={handleToggle}
           className={`px-8 py-3 rounded-full text-lg font-bold transition-all ${
-            timer.isActive && !timer.isPaused
+            (timer.isActive && !timer.isPaused) || (timer.isBreak && timer.session && !timer.isPaused)
               ? 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
               : 'bg-primary hover:bg-primary/90 text-primary-foreground'
           }`}
         >
-          {timer.isActive && !timer.isPaused ? 'Pause' : timer.isPaused ? 'Resume' : 'Start Focus'}
+          {timer.isBreak
+            ? (timer.isPaused ? 'Resume Break' : timer.session ? 'Pause Break' : 'Start Break')
+            : (timer.isActive && !timer.isPaused ? 'Pause' : timer.isPaused ? 'Resume' : 'Start Focus')
+          }
         </button>
         {timer.isActive && !timer.isBreak && (
           <button
@@ -413,6 +430,16 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             className="px-6 py-3 rounded-full bg-ochre/20 text-ochre hover:bg-ochre/30 font-medium transition-all border border-ochre/30"
           >
             ⏹ Stop & Save
+          </button>
+        )}
+        {timer.isBreak && timer.session && (
+          <button
+            onClick={() => {
+              timer.reset()
+            }}
+            className="px-6 py-3 rounded-full bg-verdigris/20 text-verdigris hover:bg-verdigris/30 font-medium transition-all border border-verdigris/30"
+          >
+            ⏹ End Break
           </button>
         )}
         <button

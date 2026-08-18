@@ -1,15 +1,16 @@
 export interface ActiveFocusSession {
   v: number
   status: 'running' | 'paused'
-  startedAt: number
-  targetMs: number
-  accumulatedPausedMs: number
-  pausedAt: number | null
+  clientId: string
   goalId: string | null
   goalName: string | null
   blockId: string | null
   isBreak: boolean
-  clientId: string
+  originalTargetMs: number
+  startedAt: number
+  accumulatedPausedMs: number
+  currentRunStartedAt: number | null
+  pausedAt: number | null
   syncStatus: 'pending' | 'synced' | 'failed'
 }
 

@@ -1,27 +1,44 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react'
 import type { ActiveFocusSession, FocusTimerReturn } from '@/lib/focus-timer/types'
 import {
   getActiveSession,
   saveActiveSession,
   migrateLegacyState,
+  SESSION_KEY,
 } from '@/lib/focus-timer/local-storage'
 import { saveFocusSession } from '@/lib/focus-timer/api'
 import { flushSyncQueue, queueForRetry } from '@/lib/focus-timer/sync-queue'
 
-function computeRemaining(session: ActiveFocusSession): number {
-  if (session.status === 'paused' && session.pausedAt) {
-    const pausedElapsed = session.pausedAt - session.startedAt - session.accumulatedPausedMs
-    return Math.max(0, session.targetMs - pausedElapsed)
+const FocusTimerContext = createContext<FocusTimerReturn | null>(null)
+
+export function useFocusTimerContext(): FocusTimerReturn {
+  const context = useContext(FocusTimerContext)
+  if (!context) {
+    throw new Error('useFocusTimerContext must be used within a FocusTimerProvider')
   }
-  const elapsed = Date.now() - session.startedAt - session.accumulatedPausedMs
-  return Math.max(0, session.targetMs - elapsed)
+  return context
+}
+
+interface FocusTimerProviderProps {
+  children: ReactNode
+}
+
+function computeRemaining(session: ActiveFocusSession, now = Date.now()): number {
+  if (session.status === 'paused') {
+    return Math.max(0, session.originalTargetMs - session.accumulatedPausedMs)
+  }
+  const runElapsed = session.currentRunStartedAt ? now - session.currentRunStartedAt : 0
+  const totalElapsed = session.accumulatedPausedMs + runElapsed
+  return Math.max(0, session.originalTargetMs - totalElapsed)
 }
 
 function computeProgress(session: ActiveFocusSession): number {
   const remaining = computeRemaining(session)
-  return Math.max(0, Math.min(100, ((session.targetMs - remaining) / session.targetMs) * 100))
+  const total = session.originalTargetMs
+  if (total <= 0) return 0
+  return Math.max(0, Math.min(100, ((total - remaining) / total) * 100))
 }
 
 function formatRemaining(ms: number): string {
@@ -32,7 +49,7 @@ function formatRemaining(ms: number): string {
 }
 
 function buildSessionPayload(session: ActiveFocusSession, completed: boolean): Record<string, unknown> {
-  const durationMs = session.targetMs
+  const durationMs = session.originalTargetMs - computeRemaining(session)
   const durationMinutes = Math.max(1, Math.round(durationMs / 60000))
   return {
     duration: durationMinutes,
@@ -54,19 +71,17 @@ async function syncSession(session: ActiveFocusSession, completed: boolean): Pro
   }
 }
 
-export function useFocusTimer(): FocusTimerReturn {
+export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
   const [session, setSession] = useState<ActiveFocusSession | null>(null)
   const [remainingMs, setRemainingMs] = useState(0)
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'failed'>('idle')
   const tickRef = useRef<NodeJS.Timeout | null>(null)
   const sessionRef = useRef<ActiveFocusSession | null>(null)
 
-  // Keep ref in sync
   useEffect(() => {
     sessionRef.current = session
   }, [session])
 
-  // Recover from localStorage on mount
   useEffect(() => {
     const existing = getActiveSession()
     if (existing) {
@@ -81,52 +96,45 @@ export function useFocusTimer(): FocusTimerReturn {
     }
   }, [])
 
-  // Tick — re-derive remaining from timestamps, NOT increment
-  // Handle timer reaching zero
   const handleTimerExpired = useCallback(async () => {
     const s = sessionRef.current
     if (!s || s.isBreak) {
       if (s?.isBreak) {
-        // Break finished — just clear
         setSession(null)
         saveActiveSession(null)
       }
       return
     }
 
-    // Work session complete — sync to DB
     setSyncStatus('syncing')
     try {
       await syncSession(s, true)
       setSyncStatus('synced')
-      // Clear session
       setSession(null)
       saveActiveSession(null)
       window.dispatchEvent(new Event('focusTimerStopped'))
     } catch {
       setSyncStatus('failed')
-      setSession(null)
-      saveActiveSession(null)
-      window.dispatchEvent(new Event('focusTimerStopped'))
     }
   }, [])
 
   useEffect(() => {
-    if (!session || session.status === 'paused') {
+    const s = sessionRef.current
+    if (!s || s.status === 'paused') {
       if (tickRef.current) {
         clearInterval(tickRef.current)
         tickRef.current = null
       }
-      if (session && session.status === 'paused') {
-        setRemainingMs(computeRemaining(session))
+      if (s && s.status === 'paused') {
+        setRemainingMs(computeRemaining(s))
       }
       return
     }
 
     tickRef.current = setInterval(() => {
-      const s = sessionRef.current
-      if (!s || s.status === 'paused') return
-      const remaining = computeRemaining(s)
+      const s2 = sessionRef.current
+      if (!s2 || s2.status === 'paused') return
+      const remaining = computeRemaining(s2)
       setRemainingMs(remaining)
       if (remaining <= 0) {
         handleTimerExpired()
@@ -136,9 +144,8 @@ export function useFocusTimer(): FocusTimerReturn {
     return () => {
       if (tickRef.current) clearInterval(tickRef.current)
     }
-  }, [session?.status, session, handleTimerExpired])
+  }, [session?.status, handleTimerExpired])
 
-  // Start a new session
   const start = useCallback((
     targetMinutes: number,
     goalId: string | null = null,
@@ -146,49 +153,46 @@ export function useFocusTimer(): FocusTimerReturn {
     blockId: string | null = null,
     isBreak = false,
   ) => {
+    const targetMs = targetMinutes * 60 * 1000
+    const now = Date.now()
     const newSession: ActiveFocusSession = {
       v: 1,
       status: 'running',
-      startedAt: Date.now(),
-      targetMs: targetMinutes * 60 * 1000,
-      accumulatedPausedMs: 0,
-      pausedAt: null,
+      clientId: crypto.randomUUID(),
       goalId,
       goalName,
       blockId,
       isBreak,
-      clientId: crypto.randomUUID(),
+      originalTargetMs: targetMs,
+      startedAt: now,
+      accumulatedPausedMs: 0,
+      currentRunStartedAt: now,
+      pausedAt: null,
       syncStatus: 'pending',
     }
     setSession(newSession)
     saveActiveSession(newSession)
-    setRemainingMs(newSession.targetMs)
+    setRemainingMs(targetMs)
     window.dispatchEvent(new Event('focusTimerStarted'))
   }, [])
 
-  // Pause — save remaining as target, record pausedAt
   const pause = useCallback(() => {
     const s = sessionRef.current
-    if (!s || s.status !== 'running') return
+    if (!s || s.status !== 'running' || !s.currentRunStartedAt) return
 
     const now = Date.now()
-    const actualElapsed = now - s.startedAt - s.accumulatedPausedMs
-    const remainingTarget = Math.max(0, s.targetMs - actualElapsed)
-
     const paused: ActiveFocusSession = {
       ...s,
       status: 'paused',
-      targetMs: remainingTarget,
-      startedAt: now,
-      accumulatedPausedMs: 0,
+      accumulatedPausedMs: s.accumulatedPausedMs + (now - s.currentRunStartedAt),
+      currentRunStartedAt: null,
       pausedAt: now,
     }
     setSession(paused)
     saveActiveSession(paused)
-    setRemainingMs(remainingTarget)
+    setRemainingMs(computeRemaining(paused))
   }, [])
 
-  // Resume — clear pausedAt, adjust startedAt
   const resume = useCallback(() => {
     const s = sessionRef.current
     if (!s || s.status !== 'paused') return
@@ -197,16 +201,14 @@ export function useFocusTimer(): FocusTimerReturn {
     const resumed: ActiveFocusSession = {
       ...s,
       status: 'running',
-      startedAt: now,
-      accumulatedPausedMs: 0,
+      currentRunStartedAt: now,
       pausedAt: null,
     }
     setSession(resumed)
     saveActiveSession(resumed)
-    setRemainingMs(s.targetMs)
+    setRemainingMs(computeRemaining(resumed))
   }, [])
 
-  // Complete — sync immediately
   const complete = useCallback(async () => {
     const s = sessionRef.current
     if (!s || s.isBreak) return
@@ -223,7 +225,6 @@ export function useFocusTimer(): FocusTimerReturn {
     window.dispatchEvent(new Event('focusTimerStopped'))
   }, [])
 
-  // Abandon — sync as incomplete
   const abandon = useCallback(async () => {
     const s = sessionRef.current
     if (!s) return
@@ -240,7 +241,6 @@ export function useFocusTimer(): FocusTimerReturn {
     window.dispatchEvent(new Event('focusTimerStopped'))
   }, [])
 
-  // Reset — clear everything without saving
   const reset = useCallback(() => {
     setSession(null)
     saveActiveSession(null)
@@ -248,7 +248,6 @@ export function useFocusTimer(): FocusTimerReturn {
     window.dispatchEvent(new Event('focusTimerStopped'))
   }, [])
 
-  // Sync queue flush on mount and periodically
   useEffect(() => {
     flushSyncQueue().then(({ flushed }) => {
       if (flushed > 0) setSyncStatus('synced')
@@ -259,12 +258,11 @@ export function useFocusTimer(): FocusTimerReturn {
     return () => clearInterval(interval)
   }, [])
 
-  // Sync on visibility change (user returns to tab)
   useEffect(() => {
     const handleVisibility = () => {
       if (!document.hidden) {
         const s = sessionRef.current
-        if (s && s.status === 'running') {
+        if (s) {
           setRemainingMs(computeRemaining(s))
         }
         flushSyncQueue()
@@ -274,7 +272,6 @@ export function useFocusTimer(): FocusTimerReturn {
     return () => document.removeEventListener('visibilitychange', handleVisibility)
   }, [])
 
-  // Save remaining time on page unload
   useEffect(() => {
     const handleBeforeUnload = () => {
       const s = sessionRef.current
@@ -284,7 +281,23 @@ export function useFocusTimer(): FocusTimerReturn {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [])
 
-  return {
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === SESSION_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as ActiveFocusSession
+          if (parsed?.clientId !== sessionRef.current?.clientId) {
+            setSession(parsed)
+            setRemainingMs(computeRemaining(parsed))
+          }
+        } catch {}
+      }
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
+  const value: FocusTimerReturn = {
     isActive: !!session && !session.isBreak,
     isPaused: session ? session.status === 'paused' : false,
     isBreak: session ? session.isBreak : false,
@@ -300,4 +313,14 @@ export function useFocusTimer(): FocusTimerReturn {
     reset,
     syncStatus,
   }
+
+  return (
+    <FocusTimerContext.Provider value={value}>
+      {children}
+    </FocusTimerContext.Provider>
+  )
+}
+
+export function useFocusTimer(): FocusTimerReturn {
+  return useFocusTimerContext()
 }

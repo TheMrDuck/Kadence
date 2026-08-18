@@ -8,9 +8,23 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.8'
+export const CURRENT_VERSION = '1.11.9'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.9',
+        date: '2026-08-18',
+        title: 'Focus Timer — Pause/Resume Fix, Navigation Persistence & Goal Sync',
+        changes: [
+            { type: 'fixed', description: 'Pause → Resume no longer resets timer visually — new timestamp-based session model (originalTargetMs, accumulatedPausedMs, currentRunStartedAt) preserves elapsed time correctly' },
+            { type: 'fixed', description: 'Active timer persists across page navigation, reload, tab switches — single shared React Context (FocusTimerProvider) replaces multiple independent useFocusTimer instances' },
+            { type: 'fixed', description: 'Selected goal no longer resets to "General Focus" — dropdown now syncs from restored session\'s goalId on mount' },
+            { type: 'fixed', description: 'Sync failures no longer destroy local session — handleTimerExpired keeps session, marks syncStatus="failed", queues retry' },
+            { type: 'fixed', description: 'Pause/Resume never creates duplicate sessions — clientId preserved, accumulatedPausedMs accumulates correctly' },
+            { type: 'changed', description: 'FocusTimerWrapper, UniversalFocusTimer now consume shared Context — eliminated 5s polling, added storage event listener for cross-tab sync' },
+            { type: 'added', description: 'Timestamp-based elapsed calculation — accurate across background tabs, sleep/wake, browser throttling' },
+        ],
+    },
     {
         version: '1.11.8',
         date: '2026-08-18',
