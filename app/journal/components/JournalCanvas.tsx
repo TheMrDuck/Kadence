@@ -565,6 +565,9 @@ export default function JournalCanvas({
   // ============================================
   const handleCanvasPointerDown = useCallback(
     (e: React.PointerEvent) => {
+      // Ignore middle/right mouse buttons - only left click (button 0) should interact
+      if (e.button !== 0) return
+
       const rect = canvasRef.current?.getBoundingClientRect()
       if (!rect) return
 

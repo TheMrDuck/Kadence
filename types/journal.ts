@@ -81,6 +81,11 @@ export interface NoteContent {
   text: string
   color: string
   fontSize: number
+  attachment?: {
+    type: 'none' | 'washi' | 'pin'
+    washiColor?: 'primary' | 'ochre' | 'rose' | 'sage' | 'sky' | 'lavender' | 'peach'
+    pinColor?: 'red' | 'blue' | 'yellow' | 'green' | 'pink' | 'black' | 'white'
+  }
 }
 
 export interface GoalContent {
@@ -106,4 +111,7 @@ export interface FocusSessionContent {
   sourceId: string
   displayName: string
   duration?: number
+  goalId?: string
+  goalName?: string
+  goalColor?: string
 }

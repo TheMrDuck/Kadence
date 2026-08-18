@@ -8,9 +8,23 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.7'
+export const CURRENT_VERSION = '1.11.8'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.8',
+        date: '2026-08-18',
+        title: 'Journal UX Fixes & Enhancements',
+        changes: [
+            { type: 'fixed', description: 'Fixed middle mouse button drawing when pen tool active — only left click now starts drawing' },
+            { type: 'fixed', description: 'Fixed Shift + ? opening shortcut menu while typing in textboxes — now properly detects input focus' },
+            { type: 'fixed', description: 'Fixed sticky note color picker lag — added 300ms debounce to color changes' },
+            { type: 'removed', description: 'Removed subtle top line on sticky notes (was a decorative fold highlight)' },
+            { type: 'added', description: 'Added washi tape and push pin attachments to sticky notes — 7 washi colors + 7 pin colors, with type/color pickers' },
+            { type: 'added', description: 'Focus session cards now show connected goal — displays goal name with target icon and goal color' },
+            { type: 'fixed', description: 'FocusSessionContent type extended with goalId, goalName, goalColor for goal linkage' },
+        ],
+    },
     {
         version: '1.11.7',
         date: '2026-08-18',

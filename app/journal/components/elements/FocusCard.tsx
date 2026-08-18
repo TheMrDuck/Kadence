@@ -1,7 +1,7 @@
 'use client'
 
 import type { JournalElement } from '@/types/journal'
-import { Timer, Clock } from 'lucide-react'
+import { Timer, Clock, Target } from 'lucide-react'
 
 interface FocusCardProps {
   element: JournalElement
@@ -13,6 +13,9 @@ export default function FocusCard({ element }: FocusCardProps) {
     sourceId: string
     displayName: string
     duration?: number
+    goalId?: string
+    goalName?: string
+    goalColor?: string
   }
   const name = content?.displayName || 'Focus Session'
 
@@ -31,6 +34,12 @@ export default function FocusCard({ element }: FocusCardProps) {
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
         {name}
       </div>
+      {content.goalName && (
+        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <Target size={10} className={content.goalColor ? `text-[${content.goalColor}]` : 'text-primary'} />
+          <span className="truncate max-w-[120px]">{content.goalName}</span>
+        </div>
+      )}
       <div className="mt-2 text-[10px] text-muted-foreground flex items-center gap-1.5 opacity-70">
         <Clock size={11} className="text-blue-500/70" />
         <span>{content.duration ? `${content.duration} min deep work` : 'Focus block'}</span>

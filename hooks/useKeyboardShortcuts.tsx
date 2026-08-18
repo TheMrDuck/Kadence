@@ -61,12 +61,13 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             (document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)
 
         // Allow Shift + ? or Alt+K even if focused, unless typing normal characters
-        if (isInputActive && !event.altKey && !event.ctrlKey && !event.metaKey && event.key !== '?') {
+        const isShiftQuestion = event.key === '?' || (event.key === '/' && event.shiftKey)
+        if (isInputActive && !event.altKey && !event.ctrlKey && !event.metaKey && !isShiftQuestion) {
             return
         }
 
         // Dedicated check for Shift + ? / ?
-        if (event.key === '?' || (event.key === '/' && event.shiftKey)) {
+        if (isShiftQuestion) {
             event.preventDefault()
             setShowHelp(prev => !prev)
             return
