@@ -3,8 +3,7 @@
 import { useRef, useCallback, useEffect, useState, useMemo } from 'react'
 import { useJournalCanvas, type JournalTool } from '../hooks/useJournalCanvas'
 import { useJournalDrawing } from '../hooks/useJournalDrawing'
-import JournalToolbar from './JournalToolbar'
-import { INK_PALETTE, PEN_SIZES } from './JournalToolbar'
+import JournalToolbar, * as JournalToolbarExports from './JournalToolbar'
 import JournalTextElement from './elements/JournalTextElement'
 import JournalDrawingElement from './elements/JournalDrawingElement'
 import JournalNoteElement from './elements/JournalNoteElement'
@@ -64,8 +63,8 @@ export default function JournalCanvas({
   }, [initialElements])
 
   // Drawing settings
-  const [penColor, setPenColor] = useState(INK_PALETTE[0].color)
-  const [penWidth, setPenWidth] = useState(PEN_SIZES[0].width)
+  const [penColor, setPenColor] = useState(JournalToolbarExports.INK_PALETTE[0].color)
+  const [penWidth, setPenWidth] = useState(JournalToolbarExports.PEN_SIZES[0].width)
 
   // Entity Picker state
   const [entityPicker, setEntityPicker] = useState<{
