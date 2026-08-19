@@ -47,17 +47,27 @@ export default async function JournalPageView({
     allPages = await prisma.journalPage.findMany({
       where: { userId },
       orderBy: { updatedAt: 'desc' },
+      include: { _count: { select: { elements: true } } },
     })
   } catch {
     allPages = []
   }
 
-  const serializedPages = allPages.map(p => ({
+  const serializedPages = (allPages as Array<{
+    id: string
+    userId: string
+    title: string | null
+    pageDate: Date | null
+    type: string
+    createdAt: Date
+    updatedAt: Date
+    _count?: { elements: number }
+  }>).map(p => ({
     ...p,
     pageDate: p.pageDate?.toISOString() || null,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
-    _count: { elements: 0 },
+    _count: { elements: p._count?.elements ?? 0 },
   }))
 
   const serializedElements = page.elements.map(el => ({

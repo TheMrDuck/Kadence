@@ -54,11 +54,26 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
         }
 
         // Don't trigger letter shortcuts when typing in inputs/textareas
+        // Check both document.activeElement and event.target (for Portal inputs)
+        // Also walk up the DOM tree from event.target to catch nested inputs in Portals
+        // Also check for CommandPalette search input specifically (rendered in Portal) via global flag
+        const target = event.target as HTMLElement | null
+        const isTargetInput = target && (
+            target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement ||
+            target instanceof HTMLSelectElement ||
+            (target instanceof HTMLElement && target.isContentEditable) ||
+            target.closest('input, textarea, select, [contenteditable="true"]') !== null
+        )
+        // Also check for CommandPalette search input specifically (rendered in Portal) via global flag
+        const isCommandPaletteInputFocused = (typeof window !== 'undefined' && (window as any).__commandPaletteInputFocused) === true
         const isInputActive =
             document.activeElement instanceof HTMLInputElement ||
             document.activeElement instanceof HTMLTextAreaElement ||
             document.activeElement instanceof HTMLSelectElement ||
-            (document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)
+            (document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable) ||
+            isTargetInput ||
+            isCommandPaletteInputFocused
 
         // Allow Shift + ? or Alt+K even if focused, unless typing normal characters
         const isShiftQuestion = event.key === '?' || (event.key === '/' && event.shiftKey)
@@ -66,8 +81,8 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             return
         }
 
-        // Dedicated check for Shift + ? / ?
-        if (isShiftQuestion) {
+        // Dedicated check for Shift + ? / ? — but NOT when typing in an input/textarea
+        if (isShiftQuestion && !isInputActive) {
             event.preventDefault()
             setShowHelp(prev => !prev)
             return

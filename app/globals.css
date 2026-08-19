@@ -569,8 +569,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   }
 
-  /* Hide default tape when user selects "None" attachment */
-  .note-card[data-attachment="none"]::before {
+  /* Hide default tape when user selects "None" attachment or a specific attachment (washi/pin) */
+  .note-card[data-attachment="none"]::before,
+  .note-card[data-attachment="washi"]::before,
+  .note-card[data-attachment="pin"]::before {
     display: none;
   }
 
@@ -621,6 +623,12 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
       inset 0 1.5px 2px rgba(255, 255, 255, 0.8);
     z-index: 40;
     pointer-events: none;
+  }
+
+  /* Hide default pin when user selects "None" or "Washi" attachment */
+  .pinned-card[data-attachment="none"]::after,
+  .pinned-card[data-attachment="washi"]::after {
+    display: none;
   }
 
 

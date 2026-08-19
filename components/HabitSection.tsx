@@ -190,7 +190,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
         }
     }
 
-    const displayHabits = initialHabits
+    const displayHabits = habits
 
     return (
         <div>

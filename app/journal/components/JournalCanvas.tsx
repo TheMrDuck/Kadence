@@ -312,12 +312,17 @@ export default function JournalCanvas({
   const startDrag = useCallback(
     (e: React.PointerEvent, element: JournalElement) => {
       if (element.locked || tool === 'pen' || tool === 'eraser') return
+
+      // Don't start drag if clicking on interactive elements (buttons, inputs, color pickers, etc.)
+      const target = e.target as HTMLElement
+      if (target.closest('button, input, textarea, select, a, [role="button"], [data-no-drag]')) return
+
       e.stopPropagation()
       selectElement(element.id)
       bringToFront(element.id)
 
-      const target = e.currentTarget as HTMLElement
-      target.setPointerCapture(e.pointerId)
+      const targetEl = e.currentTarget as HTMLElement
+      targetEl.setPointerCapture(e.pointerId)
 
       setDraggingId(element.id)
       dragStartRef.current = {
@@ -853,7 +858,7 @@ export default function JournalCanvas({
   // ENTITY SELECT HANDLER
   // ============================================
   const handleEntitySelect = useCallback(
-    async (id: string, displayName: string, extra?: { duration?: number }) => {
+    async (id: string, displayName: string, extra?: { duration?: number; goalName?: string; goalId?: string; goalColor?: string }) => {
       if (!entityPicker) return
 
       const typeMap = {
@@ -878,6 +883,9 @@ export default function JournalCanvas({
           sourceId: id,
           displayName,
           ...(extra?.duration ? { duration: extra.duration } : {}),
+          ...(extra?.goalName ? { goalName: extra.goalName } : {}),
+          ...(extra?.goalId ? { goalId: extra.goalId } : {}),
+          ...(extra?.goalColor ? { goalColor: extra.goalColor } : {}),
         },
       }
 

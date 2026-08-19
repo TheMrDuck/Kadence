@@ -184,7 +184,7 @@ export default function JournalNoteElement({
     <div
       onDoubleClick={handleDoubleClick}
       dir="auto"
-      className="w-full h-full rounded-lg shadow-md p-3.5 flex flex-col transition-all overflow-hidden relative group"
+      className="w-full h-full rounded-lg shadow-md p-3.5 flex flex-col transition-all relative group"
       style={{
         backgroundColor: noteStyle.bg,
         color: noteStyle.fg,
@@ -192,6 +192,7 @@ export default function JournalNoteElement({
         boxShadow: isSelected
           ? '0 6px 16px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.08)'
           : 'var(--shadow-note)',
+        overflow: attachment.type !== 'none' ? 'visible' : 'hidden',
       }}
     >
       {/* Attachment: Washi tape or Pin */}
@@ -282,6 +283,7 @@ export default function JournalNoteElement({
                 title={colorKey}
                 aria-label={`Set color ${colorKey}`}
                 aria-pressed={content.color === colorKey}
+                data-no-drag
               />
             ))}
           </div>
@@ -303,6 +305,7 @@ export default function JournalNoteElement({
                 title={type === 'none' ? 'None' : type === 'washi' ? 'Washi Tape' : 'Pin'}
                 aria-label={type === 'none' ? 'No attachment' : type === 'washi' ? 'Washi tape' : 'Push pin'}
                 aria-pressed={attachment.type === type}
+                data-no-drag
               >
                 {type === 'none' ? (
                   <Paperclip size={12} className="text-muted-foreground" />
@@ -332,6 +335,7 @@ export default function JournalNoteElement({
                     title={washiColor}
                     aria-label={`Washi ${washiColor}`}
                     aria-pressed={attachment.washiColor === washiColor}
+                    data-no-drag
                   />
                 ))}
               </div>
@@ -355,6 +359,7 @@ export default function JournalNoteElement({
                     title={pinColor}
                     aria-label={`Pin ${pinColor}`}
                     aria-pressed={attachment.pinColor === pinColor}
+                    data-no-drag
                   />
                 ))}
               </div>

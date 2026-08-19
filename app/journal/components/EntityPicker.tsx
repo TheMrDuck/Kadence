@@ -5,7 +5,7 @@ import { X, Search, Target, Flame, CheckSquare, Timer, Loader2 } from 'lucide-re
 
 interface EntityPickerProps {
   type: 'goal' | 'habit' | 'todo' | 'focus'
-  onSelect: (id: string, displayName: string, extra?: { duration?: number }) => void
+  onSelect: (id: string, displayName: string, extra?: { duration?: number; goalName?: string; goalId?: string; goalColor?: string }) => void
   onClose: () => void
 }
 
@@ -139,6 +139,9 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
                   onClick={() =>
                     onSelect(item.id, displayName, {
                       duration: item.durationMinutes,
+                      goalName: item.dailyBlock?.goal?.name,
+                      goalId: item.dailyBlock?.goal?.id,
+                      goalColor: item.dailyBlock?.goal?.category,
                     })
                   }
                   className="w-full text-left p-3 rounded-xl hover:bg-muted/80 border border-transparent hover:border-border transition-all flex items-center justify-between group"
@@ -152,6 +155,11 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
                   {item.category && (
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
                       {item.category}
+                    </span>
+                  )}
+                  {item.dailyBlock?.goal?.name && (
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary shrink-0">
+                      {item.dailyBlock.goal.name}
                     </span>
                   )}
                 </button>

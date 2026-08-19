@@ -22,6 +22,11 @@ const NAV_ITEMS = [
     { label: 'Settings', href: '/settings', icon: <Settings size={16} /> },
 ]
 
+// Global flag to track CommandPalette input focus
+if (typeof window !== 'undefined') {
+    (window as any).__commandPaletteInputFocused = false
+}
+
 export default function CommandPalette() {
     const [isOpen, setIsOpen] = useState(false)
     const [query, setQuery] = useState('')
@@ -39,19 +44,48 @@ export default function CommandPalette() {
             // Standard Alt+K (works cleanly without Shift or CapsLock)
             if (e.altKey && isK && !e.shiftKey) {
                 e.preventDefault()
-                setIsOpen(prev => !prev)
+                setIsOpen(prev => {
+                    const next = !prev
+                    if (!next) {
+                        ;(window as any).__commandPaletteInputFocused = false
+                    }
+                    return next
+                })
             } else if ((e.ctrlKey || e.metaKey) && isK) {
                 // Also standard Ctrl/Cmd+K
                 e.preventDefault()
-                setIsOpen(prev => !prev)
+                setIsOpen(prev => {
+                    const next = !prev
+                    if (!next) {
+                        ;(window as any).__commandPaletteInputFocused = false
+                    }
+                    return next
+                })
             }
 
             if (e.key === 'Escape' && isOpen) {
                 setIsOpen(false)
+                ;(window as any).__commandPaletteInputFocused = false
             }
         }
         document.addEventListener('keydown', handleKeyDown)
-        return () => document.removeEventListener('keydown', handleKeyDown)
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown)
+            ;(window as any).__commandPaletteInputFocused = false
+        }
+    }, [isOpen])
+
+    // Capture-phase listener to stop Shift+? from reaching global shortcut handler
+    useEffect(() => {
+        if (!isOpen) return
+        const handleKeyDownCapture = (e: KeyboardEvent) => {
+            const isShiftQuestion = e.key === '?' || (e.key === '/' && e.shiftKey)
+            if (isShiftQuestion) {
+                e.stopPropagation()
+            }
+        }
+        document.addEventListener('keydown', handleKeyDownCapture, true)
+        return () => document.removeEventListener('keydown', handleKeyDownCapture, true)
     }, [isOpen])
 
     // Listen for openCommandPalette event from SideNav
@@ -203,6 +237,12 @@ export default function CommandPalette() {
 
     // Keyboard navigation in results
     const handleKeyDown = (e: React.KeyboardEvent) => {
+        // Stop Shift+? from bubbling up to global shortcut handler when typing in search
+        const isShiftQuestion = e.key === '?' || (e.key === '/' && e.shiftKey)
+        if (isShiftQuestion) {
+            e.nativeEvent.stopPropagation()
+            return
+        }
         if (e.key === 'ArrowDown') {
             e.preventDefault()
             setSelectedIndex(prev => Math.min(prev + 1, results.length - 1))
@@ -245,6 +285,8 @@ export default function CommandPalette() {
                         value={query}
                         onChange={e => setQuery(e.target.value)}
                         onKeyDown={handleKeyDown}
+                        onFocus={() => { (window as any).__commandPaletteInputFocused = true }}
+                        onBlur={() => { (window as any).__commandPaletteInputFocused = false }}
                         placeholder="Search goals, tasks, habits..."
                         className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                     />

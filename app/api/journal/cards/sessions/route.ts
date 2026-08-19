@@ -9,7 +9,13 @@ export async function GET(req: NextRequest) {
       where: { userId },
       orderBy: { startTime: 'desc' },
       take: 50,
-      select: { id: true, startTime: true, endTime: true, durationMinutes: true, completed: true },
+      include: {
+        dailyBlock: {
+          include: {
+            goal: { select: { id: true, name: true, category: true } },
+          },
+        },
+      },
     })
     return NextResponse.json({ success: true, data: sessions })
   } catch (error) {

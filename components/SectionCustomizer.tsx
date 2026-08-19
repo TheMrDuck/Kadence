@@ -57,17 +57,20 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
     const attachment = getSectionAttachment(sectionId)
 
     const handleClickOutside = useCallback((e: MouseEvent) => {
-        if (
-            panelRef.current && !panelRef.current.contains(e.target as Node) &&
-            triggerRef.current && !triggerRef.current.contains(e.target as Node)
-        ) {
+        // Check if click is outside the panel and trigger
+        // Use a more robust check that works with Portals
+        const clickedInsidePanel = panelRef.current?.contains(e.target as Node) ?? false
+        const clickedInsideTrigger = triggerRef.current?.contains(e.target as Node) ?? false
+        
+        if (!clickedInsidePanel && !clickedInsideTrigger) {
             onClose()
         }
     }, [onClose, triggerRef])
 
     useEffect(() => {
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
+        // Use capture phase to catch clicks before they're stopped by other handlers
+        document.addEventListener('mousedown', handleClickOutside, true)
+        return () => document.removeEventListener('mousedown', handleClickOutside, true)
     }, [handleClickOutside])
 
     const handleVariantChange = (variant: 'card' | 'sticky') => {

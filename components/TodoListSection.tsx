@@ -40,6 +40,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
     const [showAdvanced, setShowAdvanced] = useState(false)
 
+    // SWR for todos with cross-device sync
     const { data: swrData, error, isLoading, mutate } = useSWR(
         () => `/api/todos?filter=${filter}`,
         fetcher,
@@ -47,7 +48,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
             revalidateOnFocus: true,
             revalidateOnReconnect: true,
             dedupingInterval: 5000,
-            refreshInterval: 30000, // Poll every 30 seconds for cross-device sync
+            refreshInterval: 30000,
         }
     )
 

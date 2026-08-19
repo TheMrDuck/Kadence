@@ -82,9 +82,11 @@ export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { habitId, completed } = body
+        // Accept both 'id' and 'habitId' for compatibility
+        const { id, habitId, completed } = body
+        const habitIdValue = habitId ?? id
 
-        if (!habitId) {
+        if (!habitIdValue) {
             return NextResponse.json(
                 { success: false, error: 'Habit ID is required' },
                 { status: 400 }
@@ -92,7 +94,7 @@ export async function PATCH(request: NextRequest) {
         }
 
         const habit = await prisma.habit.findUnique({
-            where: { id: habitId },
+            where: { id: habitIdValue },
         })
 
         if (!habit) {
@@ -115,7 +117,7 @@ export async function PATCH(request: NextRequest) {
         const isCompleting = completed ?? !habit.completed
 
         const updatedHabit = await prisma.habit.update({
-            where: { id: habitId },
+            where: { id: habitIdValue },
             data: {
                 completed: isCompleting,
                 lastCompletedAt: isCompleting ? today : habit.lastCompletedAt,
@@ -140,7 +142,8 @@ export async function DELETE(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const { searchParams } = new URL(request.url)
-        const habitId = searchParams.get('habitId')
+        // Accept both 'habitId' and 'id' for compatibility
+        const habitId = searchParams.get('habitId') ?? searchParams.get('id')
 
         if (!habitId) {
             return NextResponse.json(
