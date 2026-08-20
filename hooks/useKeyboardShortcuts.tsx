@@ -53,7 +53,7 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             return
         }
 
-        // Don't trigger letter shortcuts when typing in inputs/textareas
+        // Don't trigger ANY shortcuts when typing in inputs/textareas
         // Check both document.activeElement and event.target (for Portal inputs)
         // Also walk up the DOM tree from event.target to catch nested inputs in Portals
         // Also check for CommandPalette search input specifically (rendered in Portal) via global flag
@@ -75,13 +75,32 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             isTargetInput ||
             isCommandPaletteInputFocused
 
-        // Allow Shift + ? or Alt+K even if focused, unless typing normal characters
-        const isShiftQuestion = event.key === '?' || (event.key === '/' && event.shiftKey)
-        if (isInputActive && !event.altKey && !event.ctrlKey && !event.metaKey && !isShiftQuestion) {
+        // If we're in an input/textarea, don't trigger ANY shortcuts
+        // (including Shift+?, Alt+K, etc.) — let the input handle the keystroke
+        if (isInputActive) {
+            // Only allow Escape to close modals/blur
+            if (event.key === 'Escape') {
+                if (showHelp) {
+                    setShowHelp(false)
+                } else if (document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur()
+                }
+            }
+            return
+        }
+
+        // Escape always works — close help or blur active element
+        if (event.key === 'Escape') {
+            if (showHelp) {
+                setShowHelp(false)
+            } else if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur()
+            }
             return
         }
 
         // Dedicated check for Shift + ? / ? — but NOT when typing in an input/textarea
+        const isShiftQuestion = event.key === '?' || (event.key === '/' && event.shiftKey)
         if (isShiftQuestion && !isInputActive) {
             event.preventDefault()
             setShowHelp(prev => !prev)

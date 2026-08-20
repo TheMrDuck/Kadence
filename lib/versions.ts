@@ -8,9 +8,19 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.11'
+export const CURRENT_VERSION = '1.11.12'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.12',
+        date: '2026-08-20',
+        title: 'Shift+? Fix in All Text Inputs',
+        changes: [
+            { type: 'fixed', description: 'Shift+? no longer opens shortcuts modal when typing in ANY text input (todo, habits, journal, sticky notes, command palette search) — early return for all input types' },
+            { type: 'fixed', description: 'Shift+? still works to open shortcuts modal when NOT in a text input' },
+            { type: 'fixed', description: 'Command palette search input: Shift+? types "?" but does not open shortcuts modal' },
+        ],
+    },
     {
         version: '1.11.11',
         date: '2026-08-20',
