@@ -355,7 +355,7 @@ export default function JournalNoteElement({
                     className={`w-3.5 h-3.5 rounded-full border transition-transform ${
                       attachment.pinColor === pinColor ? 'scale-125 border-white shadow-xs' : 'border-black/20 hover:scale-110'
                     }`}
-                    style={{ backgroundColor: `var(--pin-${pinColor}, ${getPinColor(pinColor)})` }}
+                    style={{ background: `var(--pin-${pinColor}, ${getPinColor(pinColor)})` }}
                     title={pinColor}
                     aria-label={`Pin ${pinColor}`}
                     aria-pressed={attachment.pinColor === pinColor}
