@@ -32,7 +32,7 @@ export default function DashboardCanvas({
     habits,
     todaysBlocks,
 }: DashboardCanvasProps) {
-    const { isEditing, isDragging, positions, canvasHeight, setCanvasHeight, enterEditMode, animationsEnabled, hiddenSections } = useOrder()
+    const { isEditing, isDragging, positions, canvasHeight, setCanvasHeight, enterEditMode, animationsEnabled, hiddenSections, layoutReady } = useOrder()
     const canvasRef = useRef<HTMLDivElement>(null)
     const lastHeightRef = useRef<number>(0)
 
@@ -97,7 +97,7 @@ export default function DashboardCanvas({
     // ── Canvas height is FIXED and only recalculated in EDIT MODE ──────────────────
     //
     // Root cause of drift: `top: pos.y%` on abs-positioned children resolves against
-    // the canvas explicit `height`. When canvas height changes, sections with percentage
+    // the canvas explicit `height` (not `minHeight`). When canvas height changes, sections with percentage
     // `top` visually shift even though their percentage positions haven't changed.
     //
     // The previous code recalculated canvas height on every position change, resize, etc.,
@@ -109,16 +109,18 @@ export default function DashboardCanvas({
     // and keeps sections visually stable when not editing.
 
     // Initial calculation on mount (after sections render) and on window resize
+    // Only run when layout is ready (positions loaded and sections rendered)
     useEffect(() => {
+        if (!layoutReady) return
         const timer = setTimeout(recalcCanvasHeight, 200)
         return () => clearTimeout(timer)
-    }, [recalcCanvasHeight])
+    }, [recalcCanvasHeight, layoutReady])
 
     useEffect(() => {
         const onResize = () => recalcCanvasHeight()
         window.addEventListener('resize', onResize)
         return () => window.removeEventListener('resize', onResize)
-    }, [recalcCanvasHeight])
+    }, [recalcCanvasHeight, layoutReady])
 
     // Recalculate when entering edit mode
     useEffect(() => {

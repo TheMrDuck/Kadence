@@ -10,6 +10,7 @@ const CANVAS_HEIGHT_KEY = 'dashboard_canvas_height'
 const APPEARANCES_KEY = 'dashboard_section_appearances'
 const ATTACHMENTS_KEY = 'dashboard_section_attachments'
 const ANIMATIONS_KEY = 'dashboard_animations_enabled'
+const LAYOUT_READY_KEY = 'dashboard_layout_ready'
 
 export const DEFAULT_ORDER = [
     'todays-focus', 'daily-streak', 'progress-insights',
@@ -87,6 +88,8 @@ interface ReorderContextType {
     // Animation control
     animationsEnabled: boolean
     setAnimationsEnabled: (enabled: boolean) => void
+    // Layout stability
+    layoutReady: boolean
     // Legacy
     isUnlocked: boolean
     toggleLock: () => void
@@ -118,6 +121,7 @@ const ReorderContext = createContext<ReorderContextType>({
     setAnimationsEnabled: () => {},
     isUnlocked: false,
     toggleLock: () => {},
+    layoutReady: false,
 })
 
 export function useOrder() {
@@ -136,6 +140,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
     const [isEditing, setIsEditing] = useState(false)
     const [isDragging, setIsDragging] = useState(false)
     const [mounted, setMounted] = useState(false)
+    const [layoutReady, setLayoutReady] = useState(false)
     const [positions, setPositions] = useState<Record<string, SectionPosition>>(DEFAULT_POSITIONS)
     const [canvasHeight, setCanvasHeightState] = useState(0)
     const [hiddenSections, setHiddenSections] = useState<Set<string>>(new Set())
@@ -150,6 +155,15 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         setMounted(true)
         const storedPositions = localStorage.getItem(POSITIONS_KEY)
         const storedHidden = localStorage.getItem(HIDDEN_KEY)
+        const storedCanvasHeight = localStorage.getItem(CANVAS_HEIGHT_KEY)
+
+        // Restore canvas height from localStorage to prevent layout shift on hard refresh/offline
+        if (storedCanvasHeight) {
+            const parsedHeight = parseInt(storedCanvasHeight, 10)
+            if (!isNaN(parsedHeight) && parsedHeight > 0) {
+                setCanvasHeightState(parsedHeight)
+            }
+        }
 
         if (storedPositions) {
             try {
@@ -171,6 +185,9 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
                 setPositions(DEFAULT_POSITIONS)
             }
         }
+
+        // Mark layout as ready after positions are loaded
+        setLayoutReady(true)
 
         // Canvas height is intentionally NOT restored from localStorage.
         // DashboardCanvas.recalcCanvasHeight now computes the exact stable height
@@ -257,8 +274,10 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
 
     const setCanvasHeight = useCallback((h: number) => {
         setCanvasHeightState(h)
-        // Not persisted — recalcCanvasHeight computes the correct value analytically
-        // on every mount, so persistence is unnecessary and could cause staleness.
+        // Persist canvas height to localStorage to prevent layout shift on hard refresh/offline
+        if (h > 0) {
+            localStorage.setItem(CANVAS_HEIGHT_KEY, h.toString())
+        }
     }, [])
 
     const resetLayout = useCallback(() => {
@@ -358,6 +377,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             // Legacy
             isUnlocked,
             toggleLock,
+            layoutReady,
         }}>
             {children}
         </ReorderContext.Provider>
