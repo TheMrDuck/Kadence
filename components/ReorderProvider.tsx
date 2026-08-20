@@ -189,10 +189,10 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         // Mark layout as ready after positions are loaded
         setLayoutReady(true)
 
-        // Canvas height is intentionally NOT restored from localStorage.
-        // DashboardCanvas.recalcCanvasHeight now computes the exact stable height
-        // analytically from section percentages and intrinsic content heights,
-        // so starting from 0 always converges to the same correct value in one pass.
+        // Canvas height IS restored from localStorage to prevent layout shift on
+        // hard refresh/offline. DashboardCanvas.recalcCanvasHeight only runs
+        // on initial mount when no persisted height exists (canvasHeight === 0),
+        // so the analytical formula computes the correct height from a clean slate.
 
         if (storedHidden) {
             try {

@@ -8,9 +8,18 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.12'
+export const CURRENT_VERSION = '1.11.13'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.13',
+        date: '2026-08-20',
+        title: 'Today Page Canvas Height Stability After Refresh',
+        changes: [
+            { type: 'fixed', description: 'Canvas height no longer changes after hard refresh/offline→online — persisted canvasHeight now respected on mount, recalcCanvasHeight skipped when height already restored from localStorage' },
+            { type: 'fixed', description: 'Fixed stale comment in ReorderProvider claiming canvas height was "intentionally NOT restored" — code actually restores it, comment updated to reflect reality' },
+        ],
+    },
     {
         version: '1.11.12',
         date: '2026-08-20',

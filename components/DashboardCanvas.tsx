@@ -110,11 +110,15 @@ export default function DashboardCanvas({
 
     // Initial calculation on mount (after sections render) and on window resize
     // Only run when layout is ready (positions loaded and sections rendered)
+    // Skip if canvasHeight was already restored from localStorage — prevents
+    // overwriting the correct persisted height with a calculation based on
+    // incomplete section content (scrollHeight not finalized yet at 200ms)
     useEffect(() => {
         if (!layoutReady) return
+        if (canvasHeight > 0) return
         const timer = setTimeout(recalcCanvasHeight, 200)
         return () => clearTimeout(timer)
-    }, [recalcCanvasHeight, layoutReady])
+    }, [recalcCanvasHeight, layoutReady, canvasHeight])
 
     useEffect(() => {
         const onResize = () => recalcCanvasHeight()

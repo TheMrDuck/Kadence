@@ -2,6 +2,37 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.11.13] - 2026-08-20
+
+### Fixed
+- Canvas height no longer changes after hard refresh/offline→online — persisted canvasHeight now respected on mount, recalcCanvasHeight skipped when height already restored from localStorage
+- Fixed stale comment in ReorderProvider claiming canvas height was "intentionally NOT restored" — code actually restores it, comment updated to reflect reality
+
+## [1.11.12] - 2026-08-20
+
+### Fixed
+- Shift+? no longer opens shortcuts modal when typing in ANY text input (todo, habits, journal, sticky notes, command palette search) — early return for all input types
+- Shift+? still works to open shortcuts modal when NOT in a text input
+- Command palette search input: Shift+? types "?" but does not open shortcuts modal
+
+## [1.11.11] - 2026-08-20
+
+### Fixed
+- Today page section shifting eliminated — canvas height now only recalculates in EDIT MODE, eliminating feedback loop that caused sections to drift upward when idle
+- Dragging a section no longer moves other sections — synchronous isDraggingRef prevents race condition where position updates triggered canvas height recalculation during drag
+- Sections no longer overlap when page is stale/idle — canvas height only recalculates in EDIT MODE, keeping view mode stable
+- Sticky note color picker now works with select tool active — startDrag ignores clicks on buttons/inputs/color pickers via data-no-drag
+- Sticky note tape/pin no longer cut off — overflow: visible when attachment exists
+- Pin color picker now works — added data-no-drag to all pin color buttons
+- Todo section filters & SWR sync restored — re-added SWR hook with proper hook ordering
+- Todo section drag-drop & Complete All work — SWR hook re-added with proper hook ordering
+- TodoListSection SWR hook ordering fixed — sensors/handleDragEnd before early returns
+- TodoListSection SWR hook restored with proper hook ordering — sensors/handleDragEnd before early returns
+- SectionWrapper drag now sets isDraggingRef synchronously to prevent race conditions during drag
+- DashboardCanvas canvas height now only recalculates in EDIT MODE — eliminates feedback loop causing sections to drift upward when idle
+- SectionCustomizer click-outside close fixed via capture-phase listener (works with Portals)
+- CommandPalette Shift+? blocked in search input via capture-phase listener
+
 ## [1.10.4] - 2026-08-10
 
 ### Fixed
