@@ -32,7 +32,7 @@ export default function DashboardCanvas({
     habits,
     todaysBlocks,
 }: DashboardCanvasProps) {
-    const { isEditing, isDragging, positions, canvasHeight, setCanvasHeight, enterEditMode, animationsEnabled } = useOrder()
+    const { isEditing, isDragging, positions, canvasHeight, setCanvasHeight, enterEditMode, animationsEnabled, hiddenSections } = useOrder()
     const canvasRef = useRef<HTMLDivElement>(null)
     const lastHeightRef = useRef<number>(0)
 
@@ -88,7 +88,27 @@ export default function DashboardCanvas({
         }
     }, [setCanvasHeight])
 
-    // Recalculate on mount (after sections render) and on window resize
+    // Prevent recalculation during drag by using a ref that tracks dragging state
+    const isDraggingRef = useRef(false)
+    const setIsDragging = useCallback((v: boolean) => {
+        isDraggingRef.current = v
+    }, [])
+
+    // ── Canvas height is FIXED and only recalculated in EDIT MODE ──────────────────
+    //
+    // Root cause of drift: `top: pos.y%` on abs-positioned children resolves against
+    // the canvas explicit `height`. When canvas height changes, sections with percentage
+    // `top` visually shift even though their percentage positions haven't changed.
+    //
+    // The previous code recalculated canvas height on every position change, resize, etc.,
+    // creating a feedback loop: canvasHeight changes → section visual positions shift →
+    // recalcCanvasHeight sees new positions → canvasHeight changes again.
+    //
+    // FIX: Only recalculate canvas height in EDIT MODE. In view mode, use a stable
+    // height (initial calculation + window resize only). This prevents the feedback loop
+    // and keeps sections visually stable when not editing.
+
+    // Initial calculation on mount (after sections render) and on window resize
     useEffect(() => {
         const timer = setTimeout(recalcCanvasHeight, 200)
         return () => clearTimeout(timer)
@@ -108,19 +128,30 @@ export default function DashboardCanvas({
         }
     }, [isEditing, recalcCanvasHeight])
 
-    // Recalculate when positions change (debounced) — skip during active drag
+    // Recalculate when positions change (debounced) — ONLY in edit mode, skip during active drag
     useEffect(() => {
-        if (!isEditing || isDragging) return
+        if (!isEditing || isDraggingRef.current) return
         const timer = setTimeout(recalcCanvasHeight, 50)
         return () => clearTimeout(timer)
-    }, [positions, isEditing, isDragging, recalcCanvasHeight])
+    }, [positions, isEditing, recalcCanvasHeight])
 
-    // Recalculate canvas height after drag ends
+    // Recalculate canvas height after drag ends (only in edit mode)
     useEffect(() => {
-        if (isDragging) return
+        if (!isEditing || isDraggingRef.current) return
         const timer = setTimeout(recalcCanvasHeight, 100)
         return () => clearTimeout(timer)
-    }, [isDragging, recalcCanvasHeight])
+    }, [isDragging, isEditing, recalcCanvasHeight])
+
+    // Also recalculate when sections are added/removed (hidden sections change) - only in edit mode
+    useEffect(() => {
+        if (!isEditing || isDraggingRef.current) return
+        recalcCanvasHeight()
+    }, [hiddenSections, isEditing, recalcCanvasHeight])
+
+    // Sync isDraggingRef with isDragging state
+    useEffect(() => {
+        isDraggingRef.current = isDragging
+    }, [isDragging])
 
     return (
         <>

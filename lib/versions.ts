@@ -8,23 +8,28 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.10'
+export const CURRENT_VERSION = '1.11.11'
 
 export const changelog: ChangelogEntry[] = [
     {
-        version: '1.11.10',
-        date: '2026-08-19',
-        title: 'Today Page Stability & Habit/Journal Fixes',
+        version: '1.11.11',
+        date: '2026-08-20',
+        title: 'Today Page Layout Stability & Drag Fixes',
         changes: [
-            { type: 'fixed', description: 'Today page section shifting eliminated — analytical canvas height calculation (CH = (H + BUFFER) / (1 - p)) replaces feedback loop' },
-            { type: 'fixed', description: 'Habit section — new habits now appear immediately and mark-complete/incomplete works (displayHabits uses habits state, API accepts both id/habitId)' },
-            { type: 'fixed', description: 'Habit toggle complete/incomplete works — API accepts both id/habitId, accepts both id/habitId for DELETE' },
-            { type: 'fixed', description: 'Sticky note color picker works with select tool — startDrag ignores clicks on buttons/inputs/color pickers via data-no-drag' },
+            { type: 'fixed', description: 'Today page section shifting eliminated — canvas height now only recalculates in EDIT MODE, eliminating feedback loop that caused sections to drift upward when idle' },
+            { type: 'fixed', description: 'Dragging a section no longer moves other sections — synchronous isDraggingRef prevents race condition where position updates triggered canvas height recalculation during drag' },
+            { type: 'fixed', description: 'Sections no longer overlap when page is stale/idle — canvas height only recalculates in EDIT MODE, keeping view mode stable' },
+            { type: 'fixed', description: 'Sticky note color picker now works with select tool active — startDrag ignores clicks on buttons/inputs/color pickers via data-no-drag' },
             { type: 'fixed', description: 'Sticky note tape/pin no longer cut off — overflow: visible when attachment exists' },
-            { type: 'fixed', description: 'Pin color picker works — added data-no-drag to all pin color buttons' },
-            { type: 'fixed', description: 'Todo section filters & SWR sync — re-added SWR hook with proper hook ordering' },
+            { type: 'fixed', description: 'Pin color picker now works — added data-no-drag to all pin color buttons' },
+            { type: 'fixed', description: 'Todo section filters & SWR sync restored — re-added SWR hook with proper hook ordering' },
             { type: 'fixed', description: 'Todo section drag-drop & Complete All work — SWR hook re-added with proper hook ordering' },
             { type: 'fixed', description: 'TodoListSection SWR hook ordering fixed — sensors/handleDragEnd before early returns' },
+            { type: 'fixed', description: 'TodoListSection SWR hook restored with proper hook ordering — sensors/handleDragEnd before early returns' },
+            { type: 'fixed', description: 'SectionWrapper drag now sets isDraggingRef synchronously to prevent race conditions during drag' },
+            { type: 'fixed', description: 'DashboardCanvas canvas height now only recalculates in EDIT MODE — eliminates feedback loop causing sections to drift upward when idle' },
+            { type: 'fixed', description: 'SectionCustomizer click-outside close fixed via capture-phase listener (works with Portals)' },
+            { type: 'fixed', description: 'CommandPalette Shift+? blocked in search input via capture-phase listener' },
         ],
     },
     {

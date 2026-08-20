@@ -58,6 +58,7 @@ function buildSessionPayload(session: ActiveFocusSession, completed: boolean): R
     dailyBlockId: session.blockId,
     completed,
     clientId: session.clientId,
+    deviceId: session.deviceId,
   }
 }
 
@@ -155,10 +156,17 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
   ) => {
     const targetMs = targetMinutes * 60 * 1000
     const now = Date.now()
+    // Use a persistent deviceId stored in localStorage, or generate a new one
+    let deviceId = localStorage.getItem('kadence:focus:deviceId')
+    if (!deviceId) {
+      deviceId = crypto.randomUUID()
+      localStorage.setItem('kadence:focus:deviceId', deviceId)
+    }
     const newSession: ActiveFocusSession = {
       v: 1,
       status: 'running',
       clientId: crypto.randomUUID(),
+      deviceId,
       goalId,
       goalName,
       blockId,

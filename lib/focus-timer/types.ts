@@ -2,6 +2,7 @@ export interface ActiveFocusSession {
   v: number
   status: 'running' | 'paused'
   clientId: string
+  deviceId: string
   goalId: string | null
   goalName: string | null
   blockId: string | null

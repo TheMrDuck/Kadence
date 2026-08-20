@@ -122,10 +122,18 @@ export function migrateLegacyState(): ActiveFocusSession | null {
     const pausedRemaining = localStorage.getItem('focusTimerPausedRemaining')
     const isBreak = localStorage.getItem('focusTimerIsBreak') === 'true'
 
+    // Get or create deviceId for legacy migration
+    let deviceId = localStorage.getItem('kadence:focus:deviceId')
+    if (!deviceId) {
+      deviceId = crypto.randomUUID()
+      localStorage.setItem('kadence:focus:deviceId', deviceId)
+    }
+
     const session: ActiveFocusSession = {
       v: 1,
       status: pausedRemaining ? 'paused' : 'running',
       clientId: crypto.randomUUID(),
+      deviceId,
       goalId: localStorage.getItem('focusTimerGoalId') || null,
       goalName: localStorage.getItem('focusTimerGoalName') || null,
       blockId: localStorage.getItem('focusTimerBlockId') || null,

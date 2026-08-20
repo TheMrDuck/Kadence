@@ -40,6 +40,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
     const prevAttachmentTypeRef = useRef<AttachmentType>('none')
     const washiAnimatingRef = useRef(false)
     const pinAnimatingRef = useRef(false)
+    const isDraggingRef = useRef(false)
 
     const appearance = getSectionAppearance(sortId)
     const attachment = getSectionAttachment(sortId)
@@ -266,6 +267,13 @@ export default function SectionWrapper({ children, title, id, variant = 'default
 
         const canvasRect = canvas.getBoundingClientRect()
 
+        // Set dragging state FIRST before any position updates to prevent feedback loop
+        setIsDragging(true)
+        setGlobalDragging(true)
+        setDragZIndex(100)
+        // Set ref synchronously to prevent race conditions with position updates
+        isDraggingRef.current = true
+
         dragStartRef.current = {
             x: e.clientX,
             y: e.clientY,
@@ -298,14 +306,9 @@ export default function SectionWrapper({ children, title, id, variant = 'default
             setGuides(newGuides)
             updatePosition(sortId, snapped)
 
-            if (!isDragging) {
-                setIsDragging(true)
-                setGlobalDragging(true)
-                setDragZIndex(100)
-            }
+            // isDragging is already true from handlePointerDown
         }
-
-        const onPointerUp = (ev: PointerEvent) => {
+const onPointerUp = (ev: PointerEvent) => {
             el.removeEventListener('pointermove', onPointerMove)
             el.removeEventListener('pointerup', onPointerUp)
             el.removeEventListener('pointercancel', onPointerCancel)
@@ -322,6 +325,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 setGuides([])
                 persistPositions()
             }
+            isDraggingRef.current = false
             dragStartRef.current = null
             hasMoved.current = false
         }
@@ -335,10 +339,12 @@ export default function SectionWrapper({ children, title, id, variant = 'default
 
             document.body.style.userSelect = ''
             document.body.style.cursor = ''
+
             setIsDragging(false)
             setGlobalDragging(false)
             setDragZIndex(10)
             setGuides([])
+            isDraggingRef.current = false
             dragStartRef.current = null
             hasMoved.current = false
         }
@@ -348,7 +354,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
         el.addEventListener('pointercancel', onPointerCancel)
         document.body.style.userSelect = 'none'
         document.body.style.cursor = 'grabbing'
-    }, [isEditing, pos, sortId, updatePosition, persistPositions, isDragging, computeAlignment, setGlobalDragging])
+    }, [isEditing, pos, sortId, updatePosition, persistPositions, computeAlignment, setGlobalDragging])
 
     const variantClasses: Record<string, string> = {
         'default':       'journal-card paper-grain',
@@ -425,7 +431,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 className={`
                     ${effectiveVariantClass}
                     transition-all duration-200
-                    ${isDragging ? 'shadow-modal ring-2 ring-primary/30 scale-[1.02]' : ''}
+                    ${isDragging ? 'shadow-modal ring-2 ring-primary/30 scale-[1.02] origin-center' : ''}
                     ${isEditing ? 'section-editing' : 'animate-fade-in-up'}
                 `}
                 data-section-id={sortId}

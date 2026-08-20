@@ -83,6 +83,7 @@ export async function POST(request: NextRequest) {
                     durationMinutes: duration || 25,
                     completed: false,
                     deviceId,
+                    clientId: body.clientId || null,
                     isActive: true,
                     tag: goalId || null,
                 }
@@ -119,7 +120,10 @@ export async function POST(request: NextRequest) {
             const existingSession = await prisma.focusSession.findFirst({
                 where: {
                     userId,
-                    tag: goalId || null,
+                    // Match tag flexibly: goalId, goalName, or null
+                    tag: {
+                        in: [goalId, goalName, null].filter(Boolean) as string[]
+                    },
                     createdAt: { gte: new Date(Date.now() - 5 * 60 * 1000) },
                     durationMinutes: duration,
                 },
@@ -128,6 +132,19 @@ export async function POST(request: NextRequest) {
             if (existingSession) {
                 return NextResponse.json({ success: true, data: existingSession })
             }
+        }
+
+        // Invalidate other active sessions from the same device
+        if (body.deviceId) {
+            await prisma.focusSession.updateMany({
+                where: {
+                    userId,
+                    deviceId: body.deviceId,
+                    isActive: true,
+                    NOT: { clientId: body.clientId } // Don't deactivate the current session if it's somehow active
+                },
+                data: { isActive: false }
+            })
         }
 
         const session = await prisma.focusSession.create({
@@ -141,6 +158,8 @@ export async function POST(request: NextRequest) {
                 note: note || null,
                 isActive: false,
                 dailyBlockId: dailyBlockId || null,
+                deviceId: body.deviceId || null,
+                clientId: body.clientId || null,
             }
         })
 
