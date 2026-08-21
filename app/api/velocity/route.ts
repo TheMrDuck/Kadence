@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { calculateVelocity, getWeeklySummary } from '@/lib/planner/velocity'
+import { checkRateLimit, getRateLimitInfo, getClientIP } from '@/lib/rateLimit'
 
 // GET /api/velocity - Get learning velocity and weekly summary
 export async function GET(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
+
+        // Rate limit: 30 requests per minute per user
+        const ip = getClientIP(request.headers)
+        const rateLimitKey = `velocity:${userId}:${ip}`
+        if (!checkRateLimit(rateLimitKey, 30, 60 * 1000)) {
+            const { headers } = getRateLimitInfo(rateLimitKey, 30, 60 * 1000)
+            return NextResponse.json(
+                { success: false, error: 'Too many requests. Please try again later.' },
+                { status: 429, headers }
+            )
+        }
+
         const { searchParams } = new URL(request.url)
         const weekParam = searchParams.get('week')
         const period = searchParams.get('period') as 'week' | 'month' | null

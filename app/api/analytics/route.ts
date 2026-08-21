@@ -6,6 +6,7 @@ import {
   getTopPerformers,
   getUserPerformanceHistory,
 } from "@/lib/services/analytics";
+import { checkRateLimit, getRateLimitInfo, getClientIP } from "@/lib/rateLimit";
 
 const getCachedUserAnalytics = cache((userId: string) =>
   getUserAnalytics(userId)
@@ -20,6 +21,17 @@ const getCachedUserPerformanceHistory = cache((userId: string) =>
 export async function GET(req: NextRequest) {
   try {
     const userId = await requireAuth(req);
+
+    // Rate limit: 30 requests per minute per user
+    const ip = getClientIP(req.headers)
+    const rateLimitKey = `analytics:${userId}:${ip}`
+    if (!checkRateLimit(rateLimitKey, 30, 60 * 1000)) {
+      const { headers } = getRateLimitInfo(rateLimitKey, 30, 60 * 1000)
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { status: 429, headers }
+      )
+    }
 
     const { searchParams } = new URL(req.url);
     const type = searchParams.get("type") || "user";

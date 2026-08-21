@@ -15,6 +15,22 @@ const securityHeaders = {
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
 }
 
+// CSP for HTML pages - allows inline scripts/styles for Next.js, restricts external resources
+const htmlCSP = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Next.js requires unsafe-inline/eval for hydration
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // Google Fonts
+    "font-src 'self' https://fonts.gstatic.com data:", // Google Fonts + data URIs
+    "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com", // Vercel Blob + data URIs
+    "connect-src 'self' https://*.public.blob.vercel-storage.com", // Vercel Blob uploads
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+].join('; ')
+
+// CSP for API routes - strict, no inline scripts
+const apiCSP = "default-src 'none'; frame-ancestors 'none';"
+
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
 
@@ -79,11 +95,12 @@ export async function proxy(request: NextRequest) {
         response.headers.set(key, value)
     })
 
+    // Apply appropriate CSP based on route type
     if (pathname.startsWith('/api/')) {
-        response.headers.set(
-            'Content-Security-Policy',
-            "default-src 'none'; frame-ancestors 'none';"
-        )
+        response.headers.set('Content-Security-Policy', apiCSP)
+    } else if (!pathname.startsWith('/_next') && !pathname.includes('.')) {
+        // HTML pages get the more permissive CSP
+        response.headers.set('Content-Security-Policy', htmlCSP)
     }
 
     return response
