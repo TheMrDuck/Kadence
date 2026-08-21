@@ -16,8 +16,8 @@ export async function POST(request: NextRequest) {
         const userId = await requireAuth(request)
 
         const rateLimitKey = `streak-reset:${userId}`
-        if (!checkRateLimit(rateLimitKey, 3, 60 * 60 * 1000)) {
-            const info = getRateLimitInfo(rateLimitKey, 3, 60 * 60 * 1000)
+        if (!await checkRateLimit(rateLimitKey, 3, 60 * 60 * 1000)) {
+            const info = await getRateLimitInfo(rateLimitKey, 3, 60 * 60 * 1000)
             return NextResponse.json(
                 { success: false, error: 'Too many requests. Try again later.' },
                 { status: 429, headers: info.headers }

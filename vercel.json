@@ -1,12 +1,27 @@
 {
-    "$schema": "https://openapi.vercel.sh/vercel.json",
-    "regions": [
-        "fra1"
-    ],
-    "functions": {
-        "app/api/**/*.ts": {
-            "memory": 1024,
-            "maxDuration": 30
-        }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "functions": {
+    "app/api/**/*.ts": {
+      "memory": 1024,
+      "maxDuration": 30
+    },
+    "app/api/health/route.ts": {
+      "memory": 256,
+      "maxDuration": 10
     }
+  },
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_SOURCE_MAPS": "false"
+    }
+  },
+  "headers": [
+    {
+      "source": "/_next/static/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
 }

@@ -1,70 +1,109 @@
 /**
  * Rate Limiting Utility
- * Prevents brute-force attacks on sensitive endpoints
+ * Uses Upstash Redis when configured, falls back to in-memory
  */
 
+import { Ratelimit } from '@upstash/ratelimit'
+import { Redis } from '@upstash/redis'
 import { LRUCache } from 'lru-cache'
 
-// In-memory store for rate limit tracking
-const limiter = new LRUCache<string, number[]>({
+// --- Upstash Redis (persistent, works across serverless instances) ---
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN
+
+let upstashLimiter: Ratelimit | null = null
+
+if (redisUrl && redisToken) {
+    const redis = new Redis({ url: redisUrl, token: redisToken })
+
+    upstashLimiter = new Ratelimit({
+        redis,
+        limiter: Ratelimit.slidingWindow(5, '15 m'), // 5 requests per 15 minutes
+        analytics: true,
+        prefix: 'kadence:ratelimit',
+    })
+}
+
+// --- In-memory fallback (for local dev or if Redis is down) ---
+const memLimiter = new LRUCache<string, number[]>({
     max: 1000,
-    ttl: 1000 * 60 * 30, // Keep entries for 30 minutes
+    ttl: 1000 * 60 * 30,
 })
 
 // DDoS protection: Track requests by IP in sliding windows
 const ipRequestCounts = new LRUCache<string, number[]>({
     max: 10000,
-    ttl: 1000 * 60 * 5, // 5 minute window
+    ttl: 1000 * 60 * 5,
 })
 
 // Global request counter with sliding window
 const globalRequests = new LRUCache<string, number>({
     max: 1,
-    ttl: 1000 * 60, // 1 minute
+    ttl: 1000 * 60,
 })
 
 /**
  * Check if request should be rate limited
- * @param key - Identifier (email, IP, etc.)
- * @param maxAttempts - Max attempts allowed
- * @param windowMs - Time window in milliseconds
- * @returns true if request is allowed, false if rate limited
+ * Uses Upstash Redis if configured, otherwise falls back to in-memory
  */
-export function checkRateLimit(key: string, maxAttempts = 5, windowMs = 15 * 60 * 1000): boolean {
-    const now = Date.now()
-    const attempts = limiter.get(key) || []
+export async function checkRateLimit(
+    key: string,
+    maxAttempts = 5,
+    windowMs = 15 * 60 * 1000
+): Promise<boolean> {
+    // Use Upstash if available
+    if (upstashLimiter) {
+        const { success } = await upstashLimiter.limit(key)
+        return success
+    }
 
-    // Remove attempts outside the window
+    // Fallback: in-memory
+    const now = Date.now()
+    const attempts = memLimiter.get(key) || []
     const recentAttempts = attempts.filter((time) => now - time < windowMs)
 
     if (recentAttempts.length >= maxAttempts) {
-        return false // Rate limit exceeded
+        return false
     }
 
     recentAttempts.push(now)
-    limiter.set(key, recentAttempts)
+    memLimiter.set(key, recentAttempts)
     return true
 }
 
 /**
  * Get rate limit info for response headers
  */
-export function getRateLimitInfo(
+export async function getRateLimitInfo(
     key: string,
     maxAttempts = 5,
     windowMs = 15 * 60 * 1000
-): {
+): Promise<{
     remaining: number
     retryAfter: number
     headers: Record<string, string>
-} {
-    const now = Date.now()
-    const attempts = limiter.get(key) || []
+}> {
+    // Use Upstash if available
+    if (upstashLimiter) {
+        const { success, limit, remaining, reset } = await upstashLimiter.limit(key)
+        const retryAfter = success ? 0 : Math.ceil((reset - Date.now()) / 1000)
+        return {
+            remaining,
+            retryAfter,
+            headers: {
+                'X-RateLimit-Limit': limit.toString(),
+                'X-RateLimit-Remaining': remaining.toString(),
+                'X-RateLimit-Reset': reset.toString(),
+                ...(!success && { 'Retry-After': retryAfter.toString() }),
+            },
+        }
+    }
 
+    // Fallback: in-memory
+    const now = Date.now()
+    const attempts = memLimiter.get(key) || []
     const recentAttempts = attempts.filter((time) => now - time < windowMs)
     const remaining = Math.max(0, maxAttempts - recentAttempts.length)
-
-    // Calculate seconds until oldest attempt expires
     const oldestAttempt = recentAttempts[0]
     const retryAfter = oldestAttempt ? Math.ceil((oldestAttempt + windowMs - now) / 1000) : 0
 
@@ -82,13 +121,10 @@ export function getRateLimitInfo(
 
 /**
  * Check for DDoS attack patterns (middleware-level)
- * @param ip - Client IP address
- * @returns true if suspicious activity detected
  */
 export function detectDDoS(ip: string): boolean {
     const now = Date.now()
 
-    // --- Per-IP: max 300 requests per 60s sliding window ---
     const ipTimestamps = ipRequestCounts.get(ip) || []
     const recentIp = ipTimestamps.filter((t) => now - t < 60_000)
     recentIp.push(now)
@@ -99,7 +135,6 @@ export function detectDDoS(ip: string): boolean {
         return true
     }
 
-    // --- Global: max 10000 requests per 60s across all IPs ---
     const globalCount = (globalRequests.get('global') || 0) + 1
     globalRequests.set('global', globalCount)
 
@@ -128,8 +163,8 @@ export function getClientIP(headers: Headers): string {
  */
 export function clearRateLimit(key?: string): void {
     if (key) {
-        limiter.delete(key)
+        memLimiter.delete(key)
     } else {
-        limiter.clear()
+        memLimiter.clear()
     }
 }

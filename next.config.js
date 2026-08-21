@@ -4,12 +4,12 @@ const path = require('path')
 const nextConfig = {
     reactStrictMode: true,
     poweredByHeader: false,
+    productionBrowserSourceMaps: false,
     modularizeImports: {
         '@mui/icons-material': {
             transform: '@mui/icons-material/{{member}}',
         },
     },
-    // Request size limits - prevent abuse from oversized payloads
     experimental: {
         serverActions: {
             bodySizeLimit: '5mb',

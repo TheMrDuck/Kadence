@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
         // Rate limit: 10 creates per minute
         const ip = getClientIP(request.headers)
-        if (!checkRateLimit(`habit-create:${userId}:${ip}`, 10, 60 * 1000)) {
+        if (!await checkRateLimit(`habit-create:${userId}:${ip}`, 10, 60 * 1000)) {
             return NextResponse.json(
                 { success: false, error: 'Too many requests. Please try again later.' },
                 { status: 429 }

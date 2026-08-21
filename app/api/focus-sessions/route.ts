@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
 
         // Rate limit: 20 creates per minute
         const ip = getClientIP(request.headers)
-        if (!checkRateLimit(`focus-session:${userId}:${ip}`, 20, 60 * 1000)) {
+        if (!await checkRateLimit(`focus-session:${userId}:${ip}`, 20, 60 * 1000)) {
             return NextResponse.json(
                 { success: false, error: 'Too many requests. Please try again later.' },
                 { status: 429 }

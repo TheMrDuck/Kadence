@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
 
         // Rate limit by email (3 per hour)
         const emailRateLimitKey = `forgot-password:${userEmail}`
-        if (!checkRateLimit(emailRateLimitKey, 3, 60 * 60 * 1000)) {
+        if (!await checkRateLimit(emailRateLimitKey, 3, 60 * 60 * 1000)) {
             return NextResponse.json(
                 { success: false, message: 'Too many requests. Please try again later.' },
                 { status: 429 }
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
         // Rate limit by IP (10 per hour)
         const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown'
         const ipRateLimitKey = `forgot-password-ip:${ip}`
-        if (!checkRateLimit(ipRateLimitKey, 10, 60 * 60 * 1000)) {
+        if (!await checkRateLimit(ipRateLimitKey, 10, 60 * 60 * 1000)) {
             return NextResponse.json(
                 { success: false, message: 'Too many requests. Please try again later.' },
                 { status: 429 }

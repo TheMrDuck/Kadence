@@ -48,8 +48,8 @@ export async function POST(req: NextRequest) {
         const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown'
         const rateLimitKey = `login:${userEmail}:${ip}`
 
-        if (!checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000)) {
-            const { headers } = getRateLimitInfo(rateLimitKey, 5, 15 * 60 * 1000)
+        if (!await checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000)) {
+            const { headers } = await getRateLimitInfo(rateLimitKey, 5, 15 * 60 * 1000)
             return NextResponse.json(
                 { success: false, message: 'Too many login attempts. Please try again later.' },
                 { status: 429, headers }
@@ -138,7 +138,7 @@ export async function PUT(req: NextRequest) {
         const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown'
         const rateLimitKey = `register:${userEmail}:${ip}`
 
-        if (!checkRateLimit(rateLimitKey, 3, 60 * 60 * 1000)) {
+        if (!await checkRateLimit(rateLimitKey, 3, 60 * 60 * 1000)) {
             return NextResponse.json(
                 { success: false, message: 'Too many registration attempts. Please try again later.' },
                 { status: 429 }

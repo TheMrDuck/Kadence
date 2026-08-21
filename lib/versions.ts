@@ -8,9 +8,20 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.13'
+export const CURRENT_VERSION = '1.11.14'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.14',
+        date: '2026-08-21',
+        title: 'Production Infrastructure - Upstash Redis & Free-Tier Setup',
+        changes: [
+            { type: 'added', description: 'Upstash Redis integration for persistent rate limiting across Vercel serverless instances' },
+            { type: 'added', description: 'Automated DB restore test workflow (weekly Neon branch creation + migration test)' },
+            { type: 'added', description: 'Infrastructure setup script for free-tier deployment (Upstash, UptimeRobot, GitHub Actions)' },
+            { type: 'changed', description: 'Rate limiting now falls back to in-memory when Redis is unavailable (local dev)' },
+        ],
+    },
     {
         version: '1.11.13',
         date: '2026-08-20',

@@ -20,8 +20,8 @@ export async function GET(req: NextRequest) {
     // Rate limit: 20 requests per minute per user
     const ip = getClientIP(req.headers)
     const rateLimitKey = `search:${user.userId}:${ip}`
-    if (!checkRateLimit(rateLimitKey, 20, 60 * 1000)) {
-      const { headers } = getRateLimitInfo(rateLimitKey, 20, 60 * 1000)
+    if (!await checkRateLimit(rateLimitKey, 20, 60 * 1000)) {
+      const { headers } = await getRateLimitInfo(rateLimitKey, 20, 60 * 1000)
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
         { status: 429, headers }
