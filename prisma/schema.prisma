@@ -283,6 +283,12 @@ model FocusSession {
   note String? // User notes about what they worked on
 
   createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([deviceId])
+  @@index([clientId])
+  @@index([userId, isActive])
 }
 
 model UserSettings {

@@ -120,12 +120,8 @@ export async function POST(request: NextRequest) {
             const existingSession = await prisma.focusSession.findFirst({
                 where: {
                     userId,
-                    // Match tag flexibly: goalId, goalName, or null
-                    tag: {
-                        in: [goalId, goalName, null].filter(Boolean) as string[]
-                    },
+                    clientId,
                     createdAt: { gte: new Date(Date.now() - 5 * 60 * 1000) },
-                    durationMinutes: duration,
                 },
                 orderBy: { createdAt: 'desc' },
             })
