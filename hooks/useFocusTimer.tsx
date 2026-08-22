@@ -62,22 +62,27 @@ function buildSessionPayload(session: ActiveFocusSession, completed: boolean): R
   }
 }
 
-async function syncSession(session: ActiveFocusSession, completed: boolean): Promise<void> {
-  const payload = buildSessionPayload(session, completed)
-  try {
-    await saveFocusSession(payload)
-  } catch {
-    queueForRetry(payload)
-    throw new Error('Sync failed, queued for retry')
-  }
-}
-
 export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
   const [session, setSession] = useState<ActiveFocusSession | null>(null)
   const [remainingMs, setRemainingMs] = useState(0)
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'failed'>('idle')
   const tickRef = useRef<NodeJS.Timeout | null>(null)
   const sessionRef = useRef<ActiveFocusSession | null>(null)
+  const lastSyncedClientIdRef = useRef<string | null>(null)
+
+  const syncSession = useCallback(async (session: ActiveFocusSession, completed: boolean): Promise<void> => {
+    if (lastSyncedClientIdRef.current === session.clientId) {
+      return
+    }
+    const payload = buildSessionPayload(session, completed)
+    try {
+      await saveFocusSession(payload)
+      lastSyncedClientIdRef.current = session.clientId
+    } catch {
+      queueForRetry(payload)
+      throw new Error('Sync failed, queued for retry')
+    }
+  }, [])
 
   useEffect(() => {
     sessionRef.current = session
@@ -103,6 +108,8 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
       if (s?.isBreak) {
         setSession(null)
         saveActiveSession(null)
+        setSyncStatus('idle')
+        lastSyncedClientIdRef.current = null
       }
       return
     }
@@ -113,11 +120,12 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
       setSyncStatus('synced')
       setSession(null)
       saveActiveSession(null)
+      lastSyncedClientIdRef.current = null
       window.dispatchEvent(new Event('focusTimerStopped'))
     } catch {
       setSyncStatus('failed')
     }
-  }, [])
+  }, [syncSession])
 
   useEffect(() => {
     const s = sessionRef.current
@@ -181,6 +189,7 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     setSession(newSession)
     saveActiveSession(newSession)
     setRemainingMs(targetMs)
+    lastSyncedClientIdRef.current = null
     window.dispatchEvent(new Event('focusTimerStarted'))
   }, [])
 
@@ -230,8 +239,9 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     }
     setSession(null)
     saveActiveSession(null)
+    lastSyncedClientIdRef.current = null
     window.dispatchEvent(new Event('focusTimerStopped'))
-  }, [])
+  }, [syncSession])
 
   const abandon = useCallback(async () => {
     const s = sessionRef.current
@@ -246,13 +256,16 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     }
     setSession(null)
     saveActiveSession(null)
+    lastSyncedClientIdRef.current = null
     window.dispatchEvent(new Event('focusTimerStopped'))
-  }, [])
+  }, [syncSession])
 
   const reset = useCallback(() => {
     setSession(null)
     saveActiveSession(null)
     setRemainingMs(0)
+    setSyncStatus('idle')
+    lastSyncedClientIdRef.current = null
     window.dispatchEvent(new Event('focusTimerStopped'))
   }, [])
 

@@ -8,9 +8,20 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.15'
+export const CURRENT_VERSION = '1.11.16'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.16',
+        date: '2026-08-22',
+        title: 'Focus Timer Bug Fixes — Duplicate Sessions, Break Loop, Reset Issues',
+        changes: [
+            { type: 'fixed', description: 'Duplicate focus sessions prevented — syncSession now guards against double-sync per clientId' },
+            { type: 'fixed', description: 'End break no longer starts new break — syncStatus resets to idle, break-start effect deps fixed' },
+            { type: 'fixed', description: 'Reset button clears sync state properly — syncStatus=Idle, lastSyncedClientIdRef cleared' },
+            { type: 'fixed', description: 'Auto-expiration and manual save no longer race — lastSyncedClientIdRef deduplicates' },
+        ],
+    },
     {
         version: '1.11.15',
         date: '2026-08-22',

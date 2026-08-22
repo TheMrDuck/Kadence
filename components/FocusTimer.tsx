@@ -325,7 +325,8 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
       toast.success('Time for a break!')
       timer.start(breakDuration, null, null, null, true)
     }
-  }, [timer, timer.syncStatus, timer.isBreak, timer.isActive, breakDuration, timer.start])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer.syncStatus, timer.isBreak, timer.isActive, breakDuration, timer.start])
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
