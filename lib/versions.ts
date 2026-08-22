@@ -8,9 +8,28 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.14'
+export const CURRENT_VERSION = '1.11.15'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.11.15',
+        date: '2026-08-22',
+        title: 'DesignMeter Critique Fixes — Contrast, Accessibility & Auth Polish',
+        changes: [
+            { type: 'fixed', description: 'Color contrast: --muted-foreground darkened from 62% to 50% lightness (WCAG AA now passes)' },
+            { type: 'fixed', description: 'Removed opacity modifiers from placeholders and helper text globally' },
+            { type: 'added', description: 'Field-level error states on all auth pages (red borders, aria-invalid, aria-describedby, inline messages)' },
+            { type: 'added', description: 'Spinners on all auth submit buttons; inputs disabled during submission' },
+            { type: 'changed', description: 'Error banners moved above forms with aria-live="assertive" for screen readers' },
+            { type: 'added', description: 'Login page: feature preview grid, clearer tagline, "Get Started" tab label, visible trust line' },
+            { type: 'added', description: 'Auth pages: BottomDock, SideNav, FAB now hidden via AppShell pathname check' },
+            { type: 'fixed', description: 'FAB z-index increased (55) and spacing adjusted to clear BottomDock' },
+            { type: 'fixed', description: 'mobile-compact-input CSS class defined (was dead class)' },
+            { type: 'fixed', description: 'Password requirements now use text + color (not color-only), with aria labels' },
+            { type: 'fixed', description: 'All auth pages: consistent accessible markup, proper labels, autocomplete, roles' },
+            { type: 'fixed', description: 'CI: TruffleHog scan fixed (full repo), Node.js updated to 24' },
+        ],
+    },
     {
         version: '1.11.14',
         date: '2026-08-21',

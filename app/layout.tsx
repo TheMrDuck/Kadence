@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Lora, Plus_Jakarta_Sans, Fira_Code } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
-import SideNav from '@/components/SideNav'
-import BottomDock from '@/components/BottomDock'
+import AppShell from '@/components/AppShell'
 import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
 import OnboardingFlow from '@/components/OnboardingFlow'
 import PageTransition from '@/components/PageTransition'
@@ -101,30 +100,16 @@ export default function RootLayout({
                         <AccessibilityAnnouncer />
                         <OfflineIndicator />
 
-                        {/* ── Desktop Sidebar Spine ── */}
-                        <SideNav />
-
-                        {/* ── Main layout container ── */}
-                        <div className="main-content">
+                        {/* ── App Shell (Sidebar, Main Content, Bottom Dock, FAB) ── */}
+                        <AppShell>
                             <KeyboardShortcutsProvider>
-                                <main
-                                    id="main-content"
-                                    className="page-inner"
-                                    role="main"
-                                    tabIndex={-1}
-                                >
-                                    <PageTransition>
-                                        {children}
-                                    </PageTransition>
-                                </main>
+                                <PageTransition>
+                                    {children}
+                                </PageTransition>
                             </KeyboardShortcutsProvider>
-                        </div>
-
-                        {/* ── Mobile Floating Dock ── */}
-                        <BottomDock />
+                        </AppShell>
 
                         {/* Global overlays */}
-                        <QuickAddFloatingBar />
                         <CommandPalette />
                         <FocusTimerWrapper />
                         <OnboardingFlow />
