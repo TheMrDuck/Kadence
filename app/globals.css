@@ -10,88 +10,74 @@
 
 /* ─────────────────────────────────────────────────────────
    DESIGN TOKENS — CSS Custom Properties
+   Kadence Living Journal — 5-Color Semantic System
    ───────────────────────────────────────────────────────── */
 
 @layer base {
   :root {
-    /* ── Field Notes Palette — Light Mode ──
-       Inspired by: 19th-century botanical field journals,
-       aged linen, verdigris copper, burnt sienna ink, ochre pigment */
+    /* ── Core 5-Color Palette ──
+       Every color has ONE specific meaning. No rainbow. */
 
-    /* Paper surfaces */
-    --paper-00: 43 30% 97%;          /* bleached page — almost white but warm */
-    --paper-10: 42 22% 94%;          /* natural page — default background */
-    --paper-20: 40 18% 89%;          /* foxed surface — secondary backgrounds */
-    --paper-30: 38 15% 80%;          /* aged edge — borders & dividers */
-    --paper-40: 35 10% 50%;          /* faded annotation — muted elements (darkened for WCAG AA contrast) */
-    --paper-50: 28 10% 42%;          /* old ink — secondary text */
-    --ink-00: 24 22% 11%;            /* fresh ink — primary text */
+    /* ink — page background, primary text */
+    --ink: 30 21% 7%;           /* #17130F */
+    --ink-fg: 42 30% 97%;       /* on-ink */
 
-    /* Primary accent: burnt sienna (the ink pen color) */
-    --sienna: 18 65% 40%;
-    --sienna-hover: 18 65% 34%;
-    --sienna-light: 18 50% 56%;
-    --sienna-pale: 18 45% 91%;
-    --sienna-fg: 42 30% 97%;
+    /* parchment — genuinely elevated surfaces only (nav rail, modals) */
+    --parchment: 30 26% 11%;    /* #221C14 */
+    --parchment-fg: 42 28% 88%;
 
-    /* Secondary: verdigris (aged copper green) */
-    --verdigris: 162 32% 40%;
-    --verdigris-light: 162 28% 56%;
-    --verdigris-pale: 162 35% 90%;
-    --verdigris-fg: 162 20% 97%;
+    /* gold — THE accent: emphasis, active, current, primary actions */
+    --gold: 38 56% 54%;         /* #C99B4C */
+    --gold-hover: 38 56% 48%;
+    --gold-light: 38 45% 65%;
+    --gold-pale: 38 25% 16%;
+    --gold-fg: 30 21% 7%;
 
-    /* Tertiary: ochre (yellow pigment) */
-    --ochre: 44 62% 50%;
-    --ochre-pale: 44 65% 91%;
+    /* sage — completion states ONLY */
+    --sage: 90 13% 55%;         /* #8A9A7E */
+    --sage-light: 90 15% 65%;
+    --sage-pale: 90 12% 20%;
+    --sage-fg: 90 20% 12%;
 
-    /* Alerts: madder lake (natural red pigment) */
-    --madder: 355 52% 40%;
-    --madder-pale: 355 50% 93%;
+    /* rose-dust — mood/affect ONLY */
+    --rose-dust: 18 26% 57%;    /* #B08373 */
+    --rose-dust-light: 18 30% 68%;
+    --rose-dust-pale: 18 15% 18%;
+    --rose-dust-fg: 18 30% 12%;
 
-    /* Focus mode: indigo ink */
-    --indigo-ink: 230 38% 38%;
-    --indigo-pale: 230 40% 92%;
-
-    /* ── Semantic Mapping ── */
-    --background: var(--paper-10);
-    --foreground: var(--ink-00);
-    --card: var(--paper-00);
-    --card-foreground: var(--ink-00);
-    --popover: var(--paper-00);
-    --popover-foreground: var(--ink-00);
-    --primary: var(--sienna);
-    --primary-foreground: var(--sienna-fg);
-    --secondary: var(--paper-20);
-    --secondary-foreground: var(--paper-50);
-    --muted: var(--paper-20);
-    --muted-foreground: var(--paper-40);
-    --accent: var(--sienna-pale);
-    --accent-foreground: var(--sienna-hover);
-    --destructive: var(--madder);
-    --destructive-foreground: 43 30% 97%;
-    --border: var(--paper-30);
-    --input: var(--paper-30);
-    --ring: var(--sienna);
+    /* ── Semantic Mapping (only 5 colors, each with one job) ── */
+    --background: var(--ink);
+    --foreground: var(--ink-fg);
+    --card: var(--parchment);
+    --card-foreground: var(--parchment-fg);
+    --popover: var(--parchment);
+    --popover-foreground: var(--parchment-fg);
+    --primary: var(--gold);
+    --primary-foreground: var(--gold-fg);
+    --secondary: var(--parchment);
+    --secondary-foreground: var(--parchment-fg);
+    --muted: var(--parchment);
+    --muted-foreground: 36 10% 62%;
+    --accent: var(--gold-pale);
+    --accent-foreground: var(--gold);
+    --destructive: var(--rose-dust);
+    --destructive-foreground: var(--rose-dust-fg);
+    --border: 30 15% 22%;
+    --input: 30 15% 22%;
+    --ring: var(--gold);
 
     /* ── Layout ── */
     --radius: 0.625rem;
     --sidebar-width: 240px;
+    --margin-rail-width: 80px;
 
-    /* ── Stationery Notes (Vibrant Pastel Sticky Notes) ── */
-    --note-sage: 145 42% 87%;
-    --note-sage-fg: 145 45% 18%;
-    --note-blush: 350 70% 90%;
-    --note-blush-fg: 350 50% 20%;
-    --note-sky: 205 65% 88%;
-    --note-sky-fg: 205 55% 18%;
+    /* ── Stationery Notes (3 variants only: wheat, sage, rose-dust) ── */
     --note-wheat: 48 85% 86%;
     --note-wheat-fg: 38 55% 18%;
-    --note-lavender: 270 55% 89%;
-    --note-lavender-fg: 270 50% 20%;
-    --note-cream: 45 60% 91%;
-    --note-cream-fg: 35 40% 20%;
-    --note-orange: 25 75% 87%;
-    --note-orange-fg: 20 60% 18%;
+    --note-sage: 90 13% 55%;
+    --note-sage-fg: 90 20% 12%;
+    --note-rose: 18 26% 57%;
+    --note-rose-fg: 18 30% 12%;
 
     /* ── Typography Scale ── */
     --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -125,95 +111,6 @@
 
     /* ── Elevation — Paper Stacking System ── */
     --shadow-resting:
-      0 1px 2px rgba(31, 21, 8, 0.05),
-      0 3px 8px rgba(31, 21, 8, 0.04);
-    --shadow-hover:
-      0 2px 4px rgba(31, 21, 8, 0.08),
-      0 8px 20px rgba(31, 21, 8, 0.06);
-    --shadow-modal:
-      0 8px 24px rgba(31, 21, 8, 0.10),
-      0 24px 48px rgba(31, 21, 8, 0.08);
-    --shadow-note:
-      1px 3px 8px rgba(31, 21, 8, 0.08),
-      0 1px 2px rgba(31, 21, 8, 0.06);
-    --shadow-fab:
-      0 4px 16px rgba(31, 21, 8, 0.12),
-      0 2px 6px rgba(31, 21, 8, 0.08);
-    --shadow-sidebar:
-      2px 0 16px rgba(31, 21, 8, 0.06);
-
-    /* ── Cognitive Load Barometer (wabi-sabi earth tones) ── */
-    --barometer-bg: #f4ebd0;
-    --barometer-border: rgba(139, 119, 101, 0.4);
-    --barometer-light: #8f9e8b;
-    --barometer-light-text: #606e5c;
-    --barometer-moderate: #d4a373;
-    --barometer-moderate-text: #b87f4c;
-    --barometer-heavy: #c38e70;
-    --barometer-heavy-text: #a26b4c;
-    --barometer-overload: #b05b4b;
-    --barometer-overload-text: #b05b4b;
-    --tooltip-bg: #fdfaf2;
-    --tooltip-fg: #2c2621;
-    --tooltip-border: #d2c2ad;
-    --tooltip-divider: #ebdcb9;
-    --tooltip-accent: #c38e70;
-  }
-
-  /* ── Dark Mode — Warm Charcoal & Bronze ──
-     Inspired by: candlelight on dark paper, aged leather,
-     bronze ink, deep forest at dusk */
-  .dark {
-    /* Surfaces */
-    --paper-10: 28 12% 8%;
-    --paper-00: 30 10% 11%;
-    --paper-20: 32 9% 14%;
-    --paper-30: 30 8% 22%;
-    --paper-40: 36 10% 62%;
-    --paper-50: 38 14% 75%;
-    --ink-00: 42 28% 88%;
-
-    /* Gold accent replaces sienna in dark mode */
-    --sienna: 38 72% 54%;
-    --sienna-hover: 38 72% 62%;
-    --sienna-light: 38 60% 70%;
-    --sienna-pale: 38 25% 16%;
-    --sienna-fg: 28 12% 8%;
-
-    /* Verdigris (slightly brighter for dark bg) */
-    --verdigris: 162 35% 48%;
-    --verdigris-pale: 162 25% 14%;
-
-    /* Ochre */
-    --ochre: 44 65% 58%;
-    --ochre-pale: 44 30% 14%;
-
-    /* Madder */
-    --madder: 355 55% 52%;
-    --madder-pale: 355 25% 14%;
-
-    /* Indigo */
-    --indigo-ink: 230 45% 55%;
-    --indigo-pale: 230 30% 15%;
-
-    /* Dark stationery notes — Rich Tinted Paper Sticky Notes */
-    --note-sage: 155 38% 24%;
-    --note-sage-fg: 145 70% 86%;
-    --note-blush: 345 38% 24%;
-    --note-blush-fg: 345 80% 88%;
-    --note-sky: 208 40% 24%;
-    --note-sky-fg: 205 85% 88%;
-    --note-wheat: 42 42% 24%;
-    --note-wheat-fg: 45 90% 84%;
-    --note-lavender: 268 38% 24%;
-    --note-lavender-fg: 268 75% 88%;
-    --note-cream: 42 35% 22%;
-    --note-cream-fg: 45 80% 85%;
-    --note-orange: 22 40% 24%;
-    --note-orange-fg: 25 85% 84%;
-
-    /* Shadows — warm-tinted in dark mode */
-    --shadow-resting:
       0 1px 2px rgba(0, 0, 0, 0.20),
       0 3px 8px rgba(0, 0, 0, 0.16);
     --shadow-hover:
@@ -231,22 +128,128 @@
     --shadow-sidebar:
       2px 0 16px rgba(0, 0, 0, 0.20);
 
-    /* Cognitive Load Barometer — warmer tones for dark mode */
-    --barometer-bg: #3d3428;
-    --barometer-border: rgba(139, 119, 101, 0.3);
-    --barometer-light: #7a8e76;
-    --barometer-light-text: #a3b89f;
-    --barometer-moderate: #c4935f;
-    --barometer-moderate-text: #d4a876;
-    --barometer-heavy: #b87d5a;
-    --barometer-heavy-text: #c89070;
-    --barometer-overload: #c4604e;
-    --barometer-overload-text: #d47060;
-    --tooltip-bg: #2c2621;
+    /* ── Cognitive Load Barometer (simplified: gold→sage→rose-dust) ── */
+    --barometer-bg: #1a1612;
+    --barometer-border: rgba(201, 155, 76, 0.2);
+    --barometer-light: #8A9A7E;      /* sage */
+    --barometer-light-text: #1a1612;
+    --barometer-moderate: #C99B4C;   /* gold */
+    --barometer-moderate-text: #1a1612;
+    --barometer-heavy: #B08373;      /* rose-dust */
+    --barometer-heavy-text: #1a1612;
+    --barometer-overload: #C99B4C;   /* gold for overload too */
+    --barometer-overload-text: #1a1612;
+    --tooltip-bg: #1a1612;
     --tooltip-fg: #e8dfd4;
-    --tooltip-border: #4a3f35;
-    --tooltip-divider: #3d3428;
-    --tooltip-accent: #b87d5a;
+    --tooltip-border: #3a3025;
+    --tooltip-divider: #2a2218;
+    --tooltip-accent: #C99B4C;
+  }
+
+  /* ── Light Mode (muted, warm paper — secondary) ──
+     For users who prefer light. Same 5 colors, inverted roles. */
+  .light {
+    --background: 42 22% 94%;       /* warm paper */
+    --foreground: 24 22% 11%;       /* dark ink */
+    --card: 43 30% 97%;             /* bleached page */
+    --card-foreground: 24 22% 11%;
+    --popover: 43 30% 97%;
+    --popover-foreground: 24 22% 11%;
+    --primary: 38 56% 44%;          /* gold (darker for light bg) */
+    --primary-foreground: 42 30% 97%;
+    --secondary: 40 18% 89%;
+    --secondary-foreground: 28 10% 42%;
+    --muted: 40 18% 89%;
+    --muted-foreground: 35 10% 50%;
+    --accent: 38 45% 91%;
+    --accent-foreground: 38 56% 34%;
+    --destructive: 18 26% 47%;      /* rose-dust (darker) */
+    --destructive-foreground: 42 30% 97%;
+    --border: 38 15% 80%;
+    --input: 38 15% 80%;
+    --ring: 38 56% 44%;
+
+    --ink: 24 22% 11%;
+    --ink-fg: 42 30% 97%;
+    --parchment: 43 30% 97%;
+    --parchment-fg: 24 22% 11%;
+    --gold: 38 56% 44%;
+    --gold-hover: 38 56% 38%;
+    --gold-light: 38 45% 55%;
+    --gold-pale: 38 45% 91%;
+    --gold-fg: 42 30% 97%;
+    --sage: 90 13% 45%;
+    --sage-light: 90 15% 55%;
+    --sage-pale: 90 12% 85%;
+    --sage-fg: 90 20% 12%;
+    --rose-dust: 18 26% 47%;
+    --rose-dust-light: 18 30% 58%;
+    --rose-dust-pale: 18 15% 88%;
+    --rose-dust-fg: 18 30% 12%;
+
+    --note-wheat: 48 85% 86%;
+    --note-wheat-fg: 38 55% 18%;
+    --note-sage: 145 42% 87%;
+    --note-sage-fg: 145 45% 18%;
+    --note-rose: 350 70% 90%;
+    --note-rose-fg: 350 50% 20%;
+
+    --shadow-resting:
+      0 1px 2px rgba(31, 21, 8, 0.05),
+      0 3px 8px rgba(31, 21, 8, 0.04);
+    --shadow-hover:
+      0 2px 4px rgba(31, 21, 8, 0.08),
+      0 8px 20px rgba(31, 21, 8, 0.06);
+    --shadow-modal:
+      0 8px 24px rgba(31, 21, 8, 0.10),
+      0 24px 48px rgba(31, 21, 8, 0.08);
+    --shadow-note:
+      1px 3px 8px rgba(31, 21, 8, 0.08),
+      0 1px 2px rgba(31, 21, 8, 0.06);
+    --shadow-fab:
+      0 4px 16px rgba(31, 21, 8, 0.12),
+      0 2px 6px rgba(31, 21, 8, 0.08);
+    --shadow-sidebar:
+      2px 0 16px rgba(31, 21, 8, 0.06);
+
+    --barometer-bg: #f4ebd0;
+    --barometer-border: rgba(139, 119, 101, 0.4);
+    --barometer-light: #8A9A7E;
+    --barometer-light-text: #2c2621;
+    --barometer-moderate: #C99B4C;
+    --barometer-moderate-text: #2c2621;
+    --barometer-heavy: #B08373;
+    --barometer-heavy-text: #2c2621;
+    --barometer-overload: #C99B4C;
+    --barometer-overload-text: #2c2621;
+    --tooltip-bg: #fdfaf2;
+    --tooltip-fg: #2c2621;
+    --tooltip-border: #d2c2ad;
+    --tooltip-divider: #ebdcb9;
+    --tooltip-accent: #C99B4C;
+  }
+
+  /* Default to dark (ink) — the primary experience */
+  :root:not(.light) {
+    --background: var(--ink);
+    --foreground: var(--ink-fg);
+    --card: var(--parchment);
+    --card-foreground: var(--parchment-fg);
+    --popover: var(--parchment);
+    --popover-foreground: var(--parchment-fg);
+    --primary: var(--gold);
+    --primary-foreground: var(--gold-fg);
+    --secondary: var(--parchment);
+    --secondary-foreground: var(--parchment-fg);
+    --muted: var(--parchment);
+    --muted-foreground: 36 10% 62%;
+    --accent: var(--gold-pale);
+    --accent-foreground: var(--gold);
+    --destructive: var(--rose-dust);
+    --destructive-foreground: var(--rose-dust-fg);
+    --border: 30 15% 22%;
+    --input: 30 15% 22%;
+    --ring: var(--gold);
   }
 }
 
@@ -363,7 +366,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
    ───────────────────────────────────────────────────────── */
 
 @layer utilities {
-  /* Display — chapter titles, hero headers */
+  /* Display — page titles and dates ONLY (italic, Cormorant) */
   .type-display {
     font-family: var(--font-display);
     font-size: clamp(2.25rem, 5vw, 3.75rem);
@@ -374,7 +377,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     color: hsl(var(--foreground));
   }
 
-  /* Headline — section titles */
+  /* Headline — section titles (Cormorant, non-italic) */
   .type-headline {
     font-family: var(--font-display);
     font-size: clamp(1.375rem, 3vw, 2rem);
@@ -383,7 +386,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     letter-spacing: -0.01em;
   }
 
-  /* Title — card headers, sub-sections */
+  /* Title — card headers, sub-sections (Cormorant, non-italic) */
   .type-title {
     font-family: var(--font-display);
     font-size: 1.125rem;
@@ -391,7 +394,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     line-height: 1.4;
   }
 
-  /* Body — prose text */
+  /* Body — prose text (Lora) */
   .type-body {
     font-family: var(--font-body);
     font-size: 1rem;
@@ -399,7 +402,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     line-height: 1.7;
   }
 
-  /* Caption — small body */
+  /* Caption — small body (Lora, italic) */
   .type-caption {
     font-family: var(--font-body);
     font-size: 0.875rem;
@@ -409,10 +412,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     color: hsl(var(--muted-foreground));
   }
 
-  /* Label — UI labels, buttons */
+  /* Label — UI labels, buttons (Plus Jakarta Sans, smaller) */
   .type-label {
     font-family: var(--font-ui);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.4;
     letter-spacing: 0.01em;
@@ -421,7 +424,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   /* Label small */
   .type-label-sm {
     font-family: var(--font-ui);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.02em;
   }
@@ -429,38 +432,38 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   /* Overline — section categories */
   .type-overline {
     font-family: var(--font-ui);
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: hsl(var(--muted-foreground));
   }
 
-  /* Mono — stats, timestamps, code */
+  /* Mono — timestamps, code (Fira Code) */
   .type-mono {
     font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
   }
   .type-mono-sm {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Number display — large statistics */
+  /* Number display — large statistics (Plus Jakarta Sans, NOT Cormorant) */
   .type-stat {
-    font-family: var(--font-display);
+    font-family: var(--font-ui);
     font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 300;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
-  /* Date — journal entry header date */
+  /* Date — journal entry header date (Cormorant, italic) */
   .type-date {
     font-family: var(--font-display);
     font-size: clamp(1.75rem, 4vw, 2.75rem);
@@ -576,14 +579,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     display: none;
   }
 
-  /* Note variants */
-  .note-sage     { background-color: hsl(var(--note-sage));     color: hsl(var(--note-sage-fg));     border: 1px solid hsl(var(--note-sage-fg) / 0.1); }
-  .note-blush    { background-color: hsl(var(--note-blush));    color: hsl(var(--note-blush-fg));    border: 1px solid hsl(var(--note-blush-fg) / 0.1); }
-  .note-sky      { background-color: hsl(var(--note-sky));      color: hsl(var(--note-sky-fg));      border: 1px solid hsl(var(--note-sky-fg) / 0.1); }
+  /* Note variants — 3 only: wheat (neutral), sage (completion), rose (mood) */
   .note-wheat    { background-color: hsl(var(--note-wheat));    color: hsl(var(--note-wheat-fg));    border: 1px solid hsl(var(--note-wheat-fg) / 0.1); }
-  .note-lavender { background-color: hsl(var(--note-lavender)); color: hsl(var(--note-lavender-fg)); border: 1px solid hsl(var(--note-lavender-fg) / 0.1); }
-  .note-cream    { background-color: hsl(var(--note-cream));    color: hsl(var(--note-cream-fg));    border: 1px solid hsl(var(--note-cream-fg) / 0.1); }
-  .note-orange   { background-color: hsl(var(--note-orange));   color: hsl(var(--note-orange-fg));   border: 1px solid hsl(var(--note-orange-fg) / 0.1); }
+  .note-sage     { background-color: hsl(var(--note-sage));     color: hsl(var(--note-sage-fg));     border: 1px solid hsl(var(--note-sage-fg) / 0.1); }
+  .note-rose     { background-color: hsl(var(--note-rose));     color: hsl(var(--note-rose-fg));     border: 1px solid hsl(var(--note-rose-fg) / 0.1); }
 
   /* ── Page Surface (full-bleed background) ── */
   .page-surface {
@@ -734,7 +733,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     box-shadow: 0 2px 8px hsl(var(--primary) / 0.28);
   }
   .btn-primary:hover {
-    background-color: hsl(var(--sienna-hover));
+    background-color: hsl(var(--gold-hover));
     box-shadow: 0 4px 12px hsl(var(--primary) / 0.36);
   }
 
@@ -922,9 +921,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1);
     transform-origin: left;
   }
-  .progress-fill--verdigris { background: hsl(var(--verdigris)); }
-  .progress-fill--ochre     { background: hsl(var(--ochre)); }
-  .progress-fill--madder    { background: hsl(var(--madder)); }
+  .progress-fill--sage     { background: hsl(var(--sage)); }
+  .progress-fill--gold     { background: hsl(var(--gold)); }
+  .progress-fill--rose-dust { background: hsl(var(--rose-dust)); }
 
   /* Track sizes */
   .progress-track-sm { height: 3px; }
@@ -946,7 +945,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     background: linear-gradient(
       90deg,
       hsl(var(--primary)) 0%,
-      hsl(var(--sienna-light)) 100%
+      hsl(var(--gold-light)) 100%
     );
     transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
@@ -995,8 +994,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     border: 1px solid hsl(var(--border) / 0.4);
   }
   .stat-chip--primary  { background: hsl(var(--primary) / 0.1); color: hsl(var(--primary)); border-color: hsl(var(--primary) / 0.2); }
-  .stat-chip--verdigris{ background: hsl(var(--verdigris) / 0.1); color: hsl(var(--verdigris)); border-color: hsl(var(--verdigris) / 0.2); }
-  .stat-chip--ochre    { background: hsl(var(--ochre) / 0.1); color: hsl(var(--ochre)); border-color: hsl(var(--ochre) / 0.2); }
+  .stat-chip--sage     { background: hsl(var(--sage) / 0.1); color: hsl(var(--sage)); border-color: hsl(var(--sage) / 0.2); }
+  .stat-chip--gold     { background: hsl(var(--gold) / 0.1); color: hsl(var(--gold)); border-color: hsl(var(--gold) / 0.2); }
 
   /* ── Large stat display ── */
   .stat-block {
@@ -1206,7 +1205,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
    PAGE LAYOUT SYSTEM
    ───────────────────────────────────────────────────────── */
 
-/* Main content area — leaves space for sidebar on desktop */
+/* Main content area — leaves space for margin rail or sidebar on desktop */
 .main-content {
   min-height: 100dvh;
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
@@ -1217,6 +1216,25 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     padding-bottom: 0;
     padding-left: var(--sp-8);
     padding-right: var(--sp-8);
+    padding-top: var(--sp-8);
+  }
+}
+
+/* When margin rail is present (Today page), use narrower left margin */
+.main-content--margin-rail {
+  min-height: 100dvh;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  /* Account for mobile horizontal prayer strip */
+  padding-top: 72px;
+}
+@media (min-width: 768px) {
+  .main-content--margin-rail {
+    margin-left: var(--margin-rail-width);
+    padding-bottom: 0;
+    padding-left: var(--sp-8);
+    padding-right: var(--sp-8);
+    padding-top: var(--sp-8);
+    /* Reset mobile padding-top on desktop */
     padding-top: var(--sp-8);
   }
 }
@@ -1361,8 +1379,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 .habit-row:active { opacity: 0.8; }
 .habit-row[data-completed="true"] {
-  background: hsl(var(--verdigris) / 0.06);
-  border-color: hsl(var(--verdigris) / 0.2);
+  background: hsl(var(--sage) / 0.06);
+  border-color: hsl(var(--sage) / 0.2);
 }
 .habit-row-emoji {
   font-size: 1.25rem;
@@ -1428,9 +1446,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   flex-shrink: 0;
   margin-top: 7px;
 }
-.priority-dot--high   { background: hsl(var(--madder)); }
-.priority-dot--medium { background: hsl(var(--ochre)); }
-.priority-dot--low    { background: hsl(var(--verdigris)); }
+.priority-dot--high   { background: hsl(var(--rose-dust)); }
+.priority-dot--medium { background: hsl(var(--gold)); }
+.priority-dot--low    { background: hsl(var(--sage)); }
 
 /* ─────────────────────────────────────────────────────────
    SCHEDULE & FOCUS BLOCKS
@@ -1491,8 +1509,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   box-shadow: var(--shadow-hover);
 }
 .focus-block[data-completed="true"] {
-  border-left-color: hsl(var(--verdigris));
-  background: hsl(var(--verdigris) / 0.04);
+  border-left-color: hsl(var(--sage));
+  background: hsl(var(--sage) / 0.04);
 }
 .focus-block-title {
   font-family: var(--font-ui);
@@ -1512,10 +1530,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
    ───────────────────────────────────────────────────────── */
 
 .prayer-panel {
-  background: hsl(var(--note-sky));
+  background: hsl(var(--note-wheat));
   border-radius: var(--r-md);
   padding: var(--sp-4) var(--sp-5);
-  border: 1px solid hsl(var(--note-sky-fg) / 0.12);
+  border: 1px solid hsl(var(--note-wheat-fg) / 0.12);
 }
 .prayer-panel-header {
   display: flex;
@@ -1527,7 +1545,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   font-family: var(--font-display);
   font-size: 0.9375rem;
   font-weight: 500;
-  color: hsl(var(--note-sky-fg));
+  color: hsl(var(--note-wheat-fg));
   font-style: italic;
 }
 .prayer-row {
@@ -1610,10 +1628,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   justify-content: center;
 }
 .focus-surface.focus-active {
-  background: hsl(var(--indigo-pale));
+  background: hsl(var(--gold-pale));
 }
 .dark .focus-surface.focus-active {
-  background: hsl(28 15% 7%);
+  background: hsl(var(--gold-pale));
 }
 .focus-clock-ring {
   position: relative;
@@ -1862,10 +1880,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 /* sticky-note → note-card */
 .sticky-note { @apply note-card; }
 .sticky-note--mint     { @apply note-sage; }
-.sticky-note--pink     { @apply note-blush; }
-.sticky-note--blue     { @apply note-sky; }
+.sticky-note--pink     { @apply note-rose; }
+.sticky-note--blue     { @apply note-wheat; }
 .sticky-note--yellow   { @apply note-wheat; }
-.sticky-note--peach    { @apply note-lavender; }
+.sticky-note--peach    { @apply note-rose; }
 
 /* pinned-note → pinned-card */
 .pinned-note { @apply pinned-card; }
@@ -1913,7 +1931,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 
 /* Ink fill */
 .ink-fill {
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--sienna-light)) 100%);
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--gold-light)) 100%);
   transform-origin: left;
   transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1960,9 +1978,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 .swipe-row-actions { position: absolute; inset-y: 0; right: 0; display: flex; align-items: stretch; }
 .swipe-row-action-btn { display: flex; align-items: center; justify-content: center; padding: 0 var(--sp-4); min-width: 64px; font-size: 0.75rem; font-weight: 600; color: white; }
-.swipe-row-action-btn--delete { background: hsl(var(--madder)); }
-.swipe-row-action-btn--edit   { background: hsl(var(--indigo-ink)); }
-.swipe-row-action-btn--done   { background: hsl(var(--verdigris)); }
+.swipe-row-action-btn--delete { background: hsl(var(--rose-dust)); }
+.swipe-row-action-btn--edit   { background: hsl(var(--gold)); }
+.swipe-row-action-btn--done   { background: hsl(var(--sage)); }
 
 /* Habit chip */
 .habit-chip { @apply habit-row; }
@@ -1972,7 +1990,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 /* Stat tiles */
 .stat-pill { @apply stat-chip; }
 .stat-pill--primary { @apply stat-chip--primary; }
-.stat-pill--success { @apply stat-chip--verdigris; }
+.stat-pill--success { @apply stat-chip--sage; }
 .stat-tile {
   display: flex; flex-direction: column; gap: 2px;
   padding: var(--sp-3); border-radius: var(--r-md);
@@ -2089,7 +2107,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground));
   transition: all 150ms ease; border: none; cursor: pointer;
 }
-.btn-settings-primary:hover { background-color: hsl(var(--sienna-hover)); }
+.btn-settings-primary:hover { background-color: hsl(var(--gold-hover)); }
 .btn-settings-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn-settings-secondary {
@@ -2117,16 +2135,15 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 
 /* Priority badges */
 .priority-badge { display: inline-flex; align-items: center; padding: 2px var(--sp-2); border-radius: var(--r-xs); font-family: var(--font-ui); font-size: 0.625rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-.priority-badge--high   { background: hsl(var(--madder) / 0.1); color: hsl(var(--madder)); }
-.priority-badge--medium { background: hsl(var(--ochre) / 0.12); color: hsl(var(--ochre)); }
-.priority-badge--low    { background: hsl(var(--verdigris) / 0.1); color: hsl(var(--verdigris)); }
+.priority-badge--high   { background: hsl(var(--rose-dust) / 0.1); color: hsl(var(--rose-dust)); }
+.priority-badge--medium { background: hsl(var(--gold) / 0.12); color: hsl(var(--gold)); }
+.priority-badge--low    { background: hsl(var(--sage) / 0.1); color: hsl(var(--sage)); }
 
 /* Banner tab */
 .banner-tab { position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-6) var(--sp-1) var(--sp-3); background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-family: var(--font-ui); font-weight: 500; font-size: 0.875rem; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
-.banner-tab--mint { background-color: hsl(var(--note-sage)); color: hsl(var(--note-sage-fg)); }
-.banner-tab--pink { background-color: hsl(var(--note-blush)); color: hsl(var(--note-blush-fg)); }
-.banner-tab--blue { background-color: hsl(var(--note-sky)); color: hsl(var(--note-sky-fg)); }
-.banner-tab--yellow { background-color: hsl(var(--note-wheat)); color: hsl(var(--note-wheat-fg)); }
+.banner-tab--sage     { background-color: hsl(var(--note-sage)); color: hsl(var(--note-sage-fg)); }
+.banner-tab--rose    { background-color: hsl(var(--note-rose)); color: hsl(var(--note-rose-fg)); }
+.banner-tab--wheat   { background-color: hsl(var(--note-wheat)); color: hsl(var(--note-wheat-fg)); }
 
 /* Washi tape (V1 compat) */
 .washi-tape { position: relative; }
@@ -2173,10 +2190,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 /* Highlighter wash */
 .highlighter-wash { position: relative; display: inline; }
 .highlighter-wash::before { content: ''; position: absolute; left: -2px; right: -2px; bottom: 0; height: 40%; background: hsl(var(--primary) / 0.15); border-radius: 2px; z-index: -1; pointer-events: none; }
-.highlighter-wash--mint::before { background: hsl(var(--verdigris) / 0.15); }
-.highlighter-wash--pink::before { background: hsl(var(--madder) / 0.12); }
-.highlighter-wash--blue::before { background: hsl(var(--indigo-ink) / 0.12); }
-.highlighter-wash--yellow::before { background: hsl(var(--ochre) / 0.15); }
+.highlighter-wash--sage::before { background: hsl(var(--sage) / 0.15); }
+.highlighter-wash--rose::before { background: hsl(var(--rose-dust) / 0.12); }
+.highlighter-wash--gold::before { background: hsl(var(--gold) / 0.15); }
 
 /* Hero strip */
 .hero-strip { display: flex; align-items: center; gap: var(--sp-3); border-radius: var(--r-lg); padding: var(--sp-3); border: 1px solid hsl(var(--border) / 0.4); background: hsl(var(--card)); min-height: 80px; box-shadow: var(--shadow-resting); }
@@ -2284,7 +2300,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 [data-sonner-toaster] {
   --toast-bg: hsl(var(--note-wheat));
   --toast-fg: hsl(var(--note-wheat-fg));
-  --toast-accent: hsl(var(--sienna));
+  --toast-accent: hsl(var(--gold));
   --toast-tape: rgba(240, 230, 210, 0.55);
 }
 
@@ -2295,8 +2311,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   border: 1px solid hsl(var(--note-wheat-fg) / 0.12) !important;
   border-radius: 3px 3px var(--r-md) var(--r-md) !important;
   box-shadow:
-    0 4px 16px rgba(31, 21, 8, 0.18),
-    0 1px 3px rgba(31, 21, 8, 0.1) !important;
+    0 4px 16px rgba(0, 0, 0, 0.25),
+    0 1px 3px rgba(0, 0, 0, 0.15) !important;
   transform-origin: top center;
   animation: toast-journal-in 350ms cubic-bezier(0.22, 1, 0.36, 1) !important;
   position: relative !important;
@@ -2344,8 +2360,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
-  --toast-bg: hsl(var(--note-blush));
-  --toast-fg: hsl(var(--note-blush-fg));
+  --toast-bg: hsl(var(--note-rose));
+  --toast-fg: hsl(var(--note-rose-fg));
   --toast-tape: rgba(240, 210, 210, 0.55);
 }
 
@@ -2354,23 +2370,23 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
-  --toast-bg: hsl(var(--note-sky));
-  --toast-fg: hsl(var(--note-sky-fg));
-  --toast-tape: rgba(200, 220, 240, 0.55);
+  --toast-bg: hsl(var(--note-wheat));
+  --toast-fg: hsl(var(--note-wheat-fg));
+  --toast-tape: rgba(201, 155, 76, 0.2);
 }
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-type="info"] {
-  --toast-tape: rgba(255, 255, 255, 0.1);
+  --toast-tape: rgba(201, 155, 76, 0.15);
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
-  --toast-bg: hsl(var(--note-lavender));
-  --toast-fg: hsl(var(--note-lavender-fg));
-  --toast-tape: rgba(220, 200, 240, 0.55);
+  --toast-bg: hsl(var(--note-wheat));
+  --toast-fg: hsl(var(--note-wheat-fg));
+  --toast-tape: rgba(201, 155, 76, 0.2);
 }
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
-  --toast-tape: rgba(255, 255, 255, 0.1);
+  --toast-tape: rgba(201, 155, 76, 0.15);
 }
 
 [data-sonner-toaster] [data-sonner-toast] [data-title] {
@@ -2515,21 +2531,15 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 /* Washi color variants */
-.section-attachment-washi[data-color="primary"] { background: hsla(var(--primary-h, 210) 60% 50% / 0.35); border: 1px solid hsla(var(--primary-h, 210) 60% 50% / 0.2); }
-.section-attachment-washi[data-color="ochre"]   { background: hsla(35 75% 50% / 0.4); border: 1px solid hsla(35 75% 50% / 0.2); }
-.section-attachment-washi[data-color="rose"]    { background: hsla(350 65% 55% / 0.35); border: 1px solid hsla(350 65% 55% / 0.2); }
-.section-attachment-washi[data-color="sage"]    { background: hsla(145 40% 55% / 0.35); border: 1px solid hsla(145 40% 55% / 0.2); }
-.section-attachment-washi[data-color="sky"]     { background: hsla(205 55% 55% / 0.35); border: 1px solid hsla(205 55% 55% / 0.2); }
-.section-attachment-washi[data-color="lavender"]{ background: hsla(270 50% 55% / 0.35); border: 1px solid hsla(270 50% 55% / 0.2); }
-.section-attachment-washi[data-color="peach"]   { background: hsla(20 65% 55% / 0.35); border: 1px solid hsla(20 65% 55% / 0.2); }
+.section-attachment-washi[data-color="primary"] { background: hsla(var(--primary-h, 38) 56% 54% / 0.35); border: 1px solid hsla(var(--primary-h, 38) 56% 54% / 0.2); }
+.section-attachment-washi[data-color="gold"]   { background: hsla(var(--gold) / 0.4); border: 1px solid hsla(var(--gold) / 0.2); }
+.section-attachment-washi[data-color="rose"]    { background: hsla(var(--rose-dust) / 0.35); border: 1px solid hsla(var(--rose-dust) / 0.2); }
+.section-attachment-washi[data-color="sage"]    { background: hsla(var(--sage) / 0.35); border: 1px solid hsla(var(--sage) / 0.2); }
 
-.dark .section-attachment-washi[data-color="primary"] { background: hsla(var(--primary-h, 210) 50% 60% / 0.3); }
-.dark .section-attachment-washi[data-color="ochre"]   { background: hsla(35 60% 55% / 0.3); }
-.dark .section-attachment-washi[data-color="rose"]    { background: hsla(350 55% 55% / 0.3); }
-.dark .section-attachment-washi[data-color="sage"]    { background: hsla(145 35% 50% / 0.3); }
-.dark .section-attachment-washi[data-color="sky"]     { background: hsla(205 45% 55% / 0.3); }
-.dark .section-attachment-washi[data-color="lavender"]{ background: hsla(270 40% 55% / 0.3); }
-.dark .section-attachment-washi[data-color="peach"]   { background: hsla(20 55% 55% / 0.3); }
+.dark .section-attachment-washi[data-color="primary"] { background: hsla(var(--primary-h, 38) 56% 54% / 0.3); }
+.dark .section-attachment-washi[data-color="gold"]   { background: hsla(var(--gold) / 0.35); }
+.dark .section-attachment-washi[data-color="rose"]    { background: hsla(var(--rose-dust) / 0.3); }
+.dark .section-attachment-washi[data-color="sage"]    { background: hsla(var(--sage) / 0.3); }
 
 /* ── Section Attachment: Push Pin ── */
 .section-attachment-pin {

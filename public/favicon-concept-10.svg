@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Concept 10: Measure / Music Notation - Written Rhythm -->
+  <defs>
+    <linearGradient id="bgGrad10" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f1e6"/>
+      <stop offset="100%" style="stop-color:#ebe5d9"/>
+    </linearGradient>
+    <linearGradient id="noteGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#b5551f"/>
+      <stop offset="100%" style="stop-color:#c9703a"/>
+    </linearGradient>
+  </defs>
+  
+  <rect width="512" height="512" rx="64" fill="url(#bgGrad10)"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#d4c9b8" stroke-width="4"/>
+  
+  <!-- 5-line staff (subtle) -->
+  <g stroke="#d4c9b8" stroke-width="1.5" stroke-opacity="0.5">
+    <line x1="80" y1="180" x2="432" y2="180"/>
+    <line x1="80" y1="220" x2="432" y2="220"/>
+    <line x1="80" y1="260" x2="432" y2="260"/>
+    <line x1="80" y1="300" x2="432" y2="300"/>
+    <line x1="80" y1="340" x2="432" y2="340"/>
+  </g>
+  
+  <!-- Bar lines -->
+  <g stroke="#b5551f" stroke-width="2.5">
+    <line x1="80" y1="180" x2="80" y2="340"/>        <!-- Bar 1 start -->
+    <line x1="256" y1="180" x2="256" y2="340"/>      <!-- Bar 2 (center) -->
+    <line x1="432" y1="180" x2="432" y2="340"/>      <!-- Bar 3 end -->
+  </g>
+  
+  <!-- Quarter notes in 4/4 time (one measure) -->
+  <g fill="url(#noteGrad)">
+    <!-- Beat 1 - quarter note on middle line (B) -->
+    <ellipse cx="140" cy="260" rx="14" ry="10" transform="rotate(-15 140 260)"/>
+    <rect x="152" y="180" width="8" height="100" rx="2" transform="rotate(-15 156 230)"/>
+    
+    <!-- Beat 2 - quarter note on space (C) -->
+    <ellipse cx="200" cy="240" rx="14" ry="10" transform="rotate(-15 200 240)"/>
+    <rect x="212" y="160" width="8" height="100" rx="2" transform="rotate(-15 216 210)"/>
+    
+    <!-- Beat 3 - quarter note on middle line (B) - DOWNBEAT accent -->
+    <ellipse cx="280" cy="260" rx="16" ry="12" transform="rotate(-15 280 260)"/>
+    <rect x="294" y="180" width="10" height="100" rx="2" transform="rotate(-15 299 230)"/>
+    
+    <!-- Beat 4 - quarter note on space (C) -->
+    <ellipse cx="340" cy="240" rx="14" ry="10" transform="rotate(-15 340 240)"/>
+    <rect x="352" y="160" width="8" height="100" rx="2" transform="rotate(-15 356 210)"/>
+  </g>
+  
+  <!-- Time signature 4/4 (small) -->
+  <text x="100" y="225" font-family="system-ui" font-size="28" font-weight="bold" fill="#b5551f" opacity="0.7">4</text>
+  <text x="100" y="285" font-family="system-ui" font-size="28" font-weight="bold" fill="#b5551f" opacity="0.7">4</text>
+  
+  <!-- Accent mark on beat 3 -->
+  <path d="M 280,150 L 290,165 L 270,165 Z" fill="#b5551f" opacity="0.8"/>
+</svg>

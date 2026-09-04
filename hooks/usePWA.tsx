@@ -19,14 +19,24 @@ const DEFAULT_SETTINGS: NotificationSettings = {
     goalDeadlineReminder: true,
 }
 
+interface PushSubscriptionData {
+    endpoint: string
+    keys: {
+        p256dh: string
+        auth: string
+    }
+}
+
 export function usePWA() {
     const [settings, setSettings] = useState<NotificationSettings>(DEFAULT_SETTINGS)
     const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null)
+    const [pushSubscription, setPushSubscription] = useState<PushSubscriptionData | null>(null)
 
     useEffect(() => {
         if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
             registerServiceWorker()
             loadSettings()
+            loadPushSubscription()
         }
     }, [])
 
@@ -34,6 +44,24 @@ export function usePWA() {
         const saved = localStorage.getItem('notificationSettings')
         if (saved) {
             setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(saved) })
+        }
+    }
+
+    const loadPushSubscription = async () => {
+        try {
+            const reg = await navigator.serviceWorker.ready
+            const sub = await reg.pushManager.getSubscription()
+            if (sub) {
+                setPushSubscription({
+                    endpoint: sub.endpoint,
+                    keys: {
+                        p256dh: btoa(String.fromCharCode(...new Uint8Array(sub.getKey('p256dh')!))),
+                        auth: btoa(String.fromCharCode(...new Uint8Array(sub.getKey('auth')!))),
+                    },
+                })
+            }
+        } catch (error) {
+            console.error('Failed to load push subscription:', error)
         }
     }
 
@@ -56,7 +84,7 @@ export function usePWA() {
 
     async function registerServiceWorker() {
         try {
-            const registration = await navigator.serviceWorker.register('/sw.js?v=6')
+            const registration = await navigator.serviceWorker.register('/sw.js?v=7')
             setSwRegistration(registration)
 
             // Auto-refresh when a new SW takes over
@@ -73,8 +101,6 @@ export function usePWA() {
                 if (newWorker) {
                     newWorker.addEventListener('statechange', () => {
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            // New SW installed — it will activate via skipWaiting()
-                            // controllerchange listener above will handle the reload
                             toast.info('Updating app...', {
                                 description: 'New version loaded.',
                                 duration: 3000,
@@ -88,7 +114,82 @@ export function usePWA() {
         }
     }
 
-    return { settings, saveSettings, swRegistration }
+    const subscribeToPush = async (): Promise<boolean> => {
+        if (!swRegistration) return false
+
+        try {
+            const response = await fetch('/api/push')
+            const { publicKey } = await response.json()
+
+            const subscription = await swRegistration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey),
+            })
+
+            const subData: PushSubscriptionData = {
+                endpoint: subscription.endpoint,
+                keys: {
+                    p256dh: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('p256dh')!))),
+                    auth: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('auth')!))),
+                },
+            }
+
+            await fetch('/api/push', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subscription: subData, action: 'subscribe' }),
+            })
+
+            setPushSubscription(subData)
+            toast.success('Push notifications subscribed!')
+            return true
+        } catch (error) {
+            console.error('Push subscription failed:', error)
+            toast.error('Failed to subscribe to push notifications')
+            return false
+        }
+    }
+
+    const unsubscribeFromPush = async (): Promise<boolean> => {
+        if (!swRegistration || !pushSubscription) return false
+
+        try {
+            const subscription = await swRegistration.pushManager.getSubscription()
+            if (subscription) {
+                await subscription.unsubscribe()
+            }
+
+            await fetch('/api/push', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'unsubscribe' }),
+            })
+
+            setPushSubscription(null)
+            toast.success('Push notifications unsubscribed')
+            return true
+        } catch (error) {
+            console.error('Push unsubscription failed:', error)
+            toast.error('Failed to unsubscribe from push notifications')
+            return false
+        }
+    }
+
+    return { 
+        settings, 
+        saveSettings, 
+        swRegistration,
+        pushSubscription,
+        subscribeToPush,
+        unsubscribeFromPush,
+    }
+}
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+    const rawData = window.atob(base64)
+    return Uint8Array.from([...rawData].map(char => char.charCodeAt(0)))
 }
 
 export async function enableNotifications(): Promise<boolean> {

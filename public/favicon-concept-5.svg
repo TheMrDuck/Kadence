@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Concept 5: Pulse Wave - ECG/Heartbeat Rhythm -->
+  <defs>
+    <linearGradient id="bgGrad5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f1e6"/>
+      <stop offset="100%" style="stop-color:#ebe5d9"/>
+    </linearGradient>
+    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#b5551f"/>
+      <stop offset="50%" style="stop-color:#c9703a"/>
+      <stop offset="100%" style="stop-color:#b5551f"/>
+    </linearGradient>
+  </defs>
+  
+  <rect width="512" height="512" rx="64" fill="url(#bgGrad5)"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#d4c9b8" stroke-width="4"/>
+  
+  <!-- Single continuous pulse wave - 3 beats visible -->
+  <path d="M 60,256 
+           L 140,256
+           Q 160,256 160,180 Q 160,110 180,110 Q 200,110 200,180 Q 200,256 220,256
+           L 260,256
+           Q 280,256 280,332 Q 280,402 300,402 Q 320,402 320,332 Q 320,256 340,256
+           L 380,256
+           Q 400,256 400,180 Q 400,110 420,110 Q 440,110 440,180 Q 440,256 452,256"
+        fill="none" stroke="url(#pulseGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Center resting line (baseline) -->
+  <line x1="60" y1="256" x2="452" y2="256" stroke="#d4c9b8" stroke-width="2" stroke-dasharray="8,12"/>
+  
+  <!-- Small center anchor dot -->
+  <circle cx="256" cy="256" r="6" fill="#b5551f"/>
+</svg>

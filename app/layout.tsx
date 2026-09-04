@@ -56,10 +56,7 @@ export const viewport: Viewport = {
     initialScale: 1,
     maximumScale: 5,
     userScalable: true,
-    themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#f0ece3' },
-        { media: '(prefers-color-scheme: dark)',  color: '#151210' },
-    ],
+    themeColor: '#17130F',
 }
 
 export const metadata: Metadata = {
@@ -93,7 +90,7 @@ export default function RootLayout({
                 className={`${cormorant.variable} ${lora.variable} ${plusJakarta.variable} ${firaCode.variable} min-h-screen bg-background text-foreground`}
                 style={{ fontFamily: 'var(--font-sans)' }}
             >
-                <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
                     <FocusTimerProvider>
                         {/* Accessibility */}
                         <SkipLink />

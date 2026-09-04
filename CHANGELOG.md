@@ -2,6 +2,26 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.12.1] - 2026-09-03
+
+### Fixed
+- Duplicate FocusSession records — root cause: `clientId` idempotency check was a race-prone "check-then-insert" with no DB unique constraint. Added `@@unique([userId, clientId])` to schema, extended idempotency window from 5 minutes to permanent, and server now returns the existing session on P2002 conflicts instead of failing.
+- Added `scripts/dedupe-focus-sessions.mjs` to remove existing duplicate sessions and fix inflated goal totals (run with `--delete` to apply).
+
+## [1.12.0] - 2026-08-31
+
+### Added
+- **Push Notifications (Web Push API)** — Full VAPID-based push subscription with `/api/push` endpoints. Users can subscribe/unsubscribe from Settings page. Works offline via Service Worker.
+- **Celebration Animations** — New `useCelebrations` hook with `triggerConfetti`, `triggerStreakCelebration`, `triggerMilestoneCelebration`, `triggerCelebration` (completion, streak, milestone, levelUp, perfectWeek).
+- **WCAG 2.2 Accessibility** — New hooks: `useReducedMotion`, `useHighContrast`, `useFocusVisible`, `useKeyboardNavigation`. Utility functions: `getAriaDescribedBy`, `useAriaDescribedBy`, `generateId`.
+- **Enhanced Offline Queue** — Retry logic with exponential backoff (3 retries, 1s/3s/10s delays). Supports 10 action types: blocks, goals, habits, todos, moods, focus sessions, settings. Added `clearQueue` and `retryFailed` functions.
+- **Unit Tests** — Added tests for `useCelebrations` (7 tests), `useAccessibility` (10 new tests), `useOfflineQueue` (9 tests). Total: 116 tests passing.
+
+### Changed
+- Updated Service Worker to v7 with push event handling
+- Extended `usePWA` hook with push subscription management
+- Settings page now includes push subscription UI
+
 ## [1.11.13] - 2026-08-20
 
 ### Fixed

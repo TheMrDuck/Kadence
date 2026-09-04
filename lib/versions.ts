@@ -8,9 +8,32 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.11.16'
+export const CURRENT_VERSION = '1.12.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.12.1',
+        date: '2026-09-03',
+        title: 'Duplicate Focus Sessions — Root Cause Fix',
+        changes: [
+            { type: 'fixed', description: 'Duplicate focus sessions eliminated at DB level — unique constraint on (userId, clientId) added' },
+            { type: 'fixed', description: 'Idempotency now permanent (was 5-minute window) — retry syncs always return the original session' },
+            { type: 'fixed', description: 'Duplicate toast notifications when enabling push notifications' },
+            { type: 'added', description: 'scripts/dedupe-focus-sessions.mjs — removes historical duplicates and fixes inflated goal totals' },
+        ],
+    },
+    {
+        version: '1.12.0',
+        date: '2026-08-31',
+        title: 'Push Notifications, Celebrations, Accessibility & Offline Enhancements',
+        changes: [
+            { type: 'added', description: 'Web Push notifications (VAPID) — subscribe/unsubscribe in Settings, works offline via Service Worker' },
+            { type: 'added', description: 'useCelebrations hook — streak, milestone, level-up and perfect-week celebration animations' },
+            { type: 'added', description: 'WCAG 2.2 accessibility hooks — reduced motion, high contrast, focus-visible, keyboard navigation helpers' },
+            { type: 'changed', description: 'Offline queue upgraded — retry with exponential backoff, 10 action types, clear/retry controls' },
+            { type: 'added', description: 'Unit tests for celebrations, accessibility, offline queue (116 tests total)' },
+        ],
+    },
     {
         version: '1.11.16',
         date: '2026-08-22',

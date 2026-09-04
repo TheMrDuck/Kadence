@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Concept 1: Minimal Target - Rhythm & Precision -->
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f1e6"/>
+      <stop offset="100%" style="stop-color:#ebe5d9"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Warm paper background with subtle texture hint -->
+  <rect width="512" height="512" rx="64" fill="url(#bgGrad)"/>
+  
+  <!-- Outer ring - subtle paper edge -->
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#d4c9b8" stroke-width="4"/>
+  
+  <!-- Target rings - rhythmic, evenly spaced -->
+  <circle cx="256" cy="256" r="180" fill="none" stroke="#b5551f" stroke-width="8" stroke-opacity="0.25"/>
+  <circle cx="256" cy="256" r="130" fill="none" stroke="#b5551f" stroke-width="6" stroke-opacity="0.5"/>
+  <circle cx="256" cy="256" r="80" fill="none" stroke="#b5551f" stroke-width="4" stroke-opacity="0.75"/>
+  
+  <!-- Center bullseye - the "hit" -->
+  <circle cx="256" cy="256" r="28" fill="#b5551f"/>
+  <circle cx="256" cy="256" r="12" fill="#f5f1e6"/>
+  <circle cx="256" cy="256" r="6" fill="#b5551f"/>
+  
+  <!-- Subtle accent dots at cardinal points (rhythm markers) -->
+  <g fill="#b5551f" opacity="0.4">
+    <circle cx="256" cy="76" r="4"/>
+    <circle cx="256" cy="436" r="4"/>
+    <circle cx="76" cy="256" r="4"/>
+    <circle cx="436" cy="256" r="4"/>
+  </g>
+</svg>

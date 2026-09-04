@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useState } from 'react'
 
 export function useFocusTrap(isActive: boolean) {
     const containerRef = useRef<HTMLDivElement>(null)
@@ -94,6 +94,111 @@ export function SkipLink() {
     )
 }
 
+export function useReducedMotion(): boolean {
+    const [reducedMotion, setReducedMotion] = useState(false)
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+
+        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+        setReducedMotion(mediaQuery.matches)
+
+        const handler = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
+        mediaQuery.addEventListener('change', handler)
+
+        return () => mediaQuery.removeEventListener('change', handler)
+    }, [])
+
+    return reducedMotion
+}
+
+export function useHighContrast(): boolean {
+    const [highContrast, setHighContrast] = useState(false)
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+
+        const mediaQuery = window.matchMedia('(prefers-contrast: high)')
+        setHighContrast(mediaQuery.matches)
+
+        const handler = (event: MediaQueryListEvent) => setHighContrast(event.matches)
+        mediaQuery.addEventListener('change', handler)
+
+        return () => mediaQuery.removeEventListener('change', handler)
+    }, [])
+
+    return highContrast
+}
+
+export function useFocusVisible() {
+    const [focusVisible, setFocusVisible] = useState(false)
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Tab') setFocusVisible(true)
+        }
+
+        const handleMouseDown = () => setFocusVisible(false)
+
+        document.addEventListener('keydown', handleKeyDown)
+        document.addEventListener('mousedown', handleMouseDown)
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown)
+            document.removeEventListener('mousedown', handleMouseDown)
+        }
+    }, [])
+
+    return focusVisible
+}
+
+export function useKeyboardNavigation() {
+    const handleArrowNavigation = useCallback((
+        e: React.KeyboardEvent,
+        items: HTMLElement[],
+        currentIndex: number,
+        onChange: (index: number) => void,
+        orientation: 'horizontal' | 'vertical' | 'both' = 'vertical'
+    ) => {
+        let newIndex = currentIndex
+
+        if (orientation === 'vertical' || orientation === 'both') {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault()
+                newIndex = (currentIndex + 1) % items.length
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault()
+                newIndex = (currentIndex - 1 + items.length) % items.length
+            }
+        }
+
+        if (orientation === 'horizontal' || orientation === 'both') {
+            if (e.key === 'ArrowRight') {
+                e.preventDefault()
+                newIndex = (currentIndex + 1) % items.length
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault()
+                newIndex = (currentIndex - 1 + items.length) % items.length
+            }
+        }
+
+        if (e.key === 'Home') {
+            e.preventDefault()
+            newIndex = 0
+        } else if (e.key === 'End') {
+            e.preventDefault()
+            newIndex = items.length - 1
+        }
+
+        if (newIndex !== currentIndex) {
+            onChange(newIndex)
+            items[newIndex]?.focus()
+        }
+    }, [])
+
+    return { handleArrowNavigation }
+}
+
 interface FocusRingProps {
     children: React.ReactNode
     className?: string
@@ -113,4 +218,21 @@ export function VisuallyHidden({ children }: { children: React.ReactNode }) {
             {children}
         </span>
     )
+}
+
+export function getAriaDescribedBy(...ids: (string | undefined)[]): string | undefined {
+    const filtered = ids.filter(Boolean)
+    return filtered.length > 0 ? filtered.join(' ') : undefined
+}
+
+export function useAriaDescribedBy(baseId: string) {
+    const errorId = `${baseId}-error`
+    const hintId = `${baseId}-hint`
+    const descriptionId = `${baseId}-description`
+
+    return { errorId, hintId, descriptionId }
+}
+
+export function generateId(prefix: string = 'kadence'): string {
+    return `${prefix}-${Math.random().toString(36).substring(2, 9)}`
 }

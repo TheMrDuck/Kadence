@@ -41,7 +41,7 @@ export default async function GoalsPage() {
                 {/* Secondary — Exam chapter markers */}
                 <div className="journal-section">
                     {/* Exam countdown + manager — always shown on Goals page */}
-                    <div className="note-card note-blush">
+                    <div className="note-card note-rose">
                         <div className="chapter-header" style={{ marginBottom: '0.75rem' }}>
                             <span className="chapter-number">§ Exams</span>
                             <span className="chapter-title" style={{ fontSize: '1rem' }}>

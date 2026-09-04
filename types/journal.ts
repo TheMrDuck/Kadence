@@ -83,7 +83,7 @@ export interface NoteContent {
   fontSize: number
   attachment?: {
     type: 'none' | 'washi' | 'pin'
-    washiColor?: 'primary' | 'ochre' | 'rose' | 'sage' | 'sky' | 'lavender' | 'peach'
+    washiColor?: 'primary' | 'gold' | 'rose' | 'sage'
     pinColor?: 'red' | 'blue' | 'yellow' | 'green' | 'pink' | 'black' | 'white'
   }
 }

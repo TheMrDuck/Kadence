@@ -115,14 +115,10 @@ export async function POST(request: NextRequest) {
 
         const { dailyBlockId, clientId } = body
 
-        // Idempotency: if clientId provided, check for existing session from retry
+        // Idempotency: if clientId provided, check for existing session (any time — clientId is unique per session)
         if (clientId) {
             const existingSession = await prisma.focusSession.findFirst({
-                where: {
-                    userId,
-                    clientId,
-                    createdAt: { gte: new Date(Date.now() - 5 * 60 * 1000) },
-                },
+                where: { userId, clientId },
                 orderBy: { createdAt: 'desc' },
             })
             if (existingSession) {
@@ -143,21 +139,35 @@ export async function POST(request: NextRequest) {
             })
         }
 
-        const session = await prisma.focusSession.create({
-            data: {
-                userId,
-                startTime: new Date(Date.now() - duration * 60 * 1000),
-                endTime: new Date(),
-                durationMinutes: duration,
-                completed,
-                tag: goalId || (goalName ? goalName : null),
-                note: note || null,
-                isActive: false,
-                dailyBlockId: dailyBlockId || null,
-                deviceId: body.deviceId || null,
-                clientId: body.clientId || null,
+        let session
+        try {
+            session = await prisma.focusSession.create({
+                data: {
+                    userId,
+                    startTime: new Date(Date.now() - duration * 60 * 1000),
+                    endTime: new Date(),
+                    durationMinutes: duration,
+                    completed,
+                    tag: goalId || (goalName ? goalName : null),
+                    note: note || null,
+                    isActive: false,
+                    dailyBlockId: dailyBlockId || null,
+                    deviceId: body.deviceId || null,
+                    clientId: body.clientId || null,
+                }
+            })
+        } catch (createError: any) {
+            // Race condition: another request with same clientId won — return its session
+            if (createError?.code === 'P2002' && clientId) {
+                const existing = await prisma.focusSession.findFirst({
+                    where: { userId, clientId },
+                })
+                if (existing) {
+                    return NextResponse.json({ success: true, data: existing })
+                }
             }
-        })
+            throw createError
+        }
 
         // If linked to a daily block, accumulate actualMinutes (don't auto-complete)
         if (dailyBlockId) {

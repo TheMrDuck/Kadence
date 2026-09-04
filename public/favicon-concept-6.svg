@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Concept 6: Concentric Ripples - Outward Expanding Rhythm -->
+  <defs>
+    <linearGradient id="bgGrad6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f1e6"/>
+      <stop offset="100%" style="stop-color:#ebe5d9"/>
+    </linearGradient>
+    <linearGradient id="rippleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#b5551f" stop-opacity="0.6"/>
+      <stop offset="100%" style="stop-color:#b5551f" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  
+  <rect width="512" height="512" rx="64" fill="url(#bgGrad6)"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#d4c9b8" stroke-width="4"/>
+  
+  <!-- Expanding ripples (not closing rings) - outward rhythm -->
+  <g fill="none" stroke="url(#rippleGrad)" stroke-linecap="round">
+    <circle cx="256" cy="256" r="30" stroke-width="6"/>
+    <circle cx="256" cy="256" r="70" stroke-width="5" stroke-opacity="0.8"/>
+    <circle cx="256" cy="256" r="110" stroke-width="4" stroke-opacity="0.6"/>
+    <circle cx="256" cy="256" r="150" stroke-width="3" stroke-opacity="0.4"/>
+    <circle cx="256" cy="256" r="190" stroke-width="2" stroke-opacity="0.25"/>
+  </g>
+  
+  <!-- Center impact point - the beat origin -->
+  <circle cx="256" cy="256" r="14" fill="#b5551f"/>
+  <circle cx="256" cy="256" r="5" fill="#f5f1e6"/>
+</svg>

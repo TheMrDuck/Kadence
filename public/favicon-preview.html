@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kadence Favicon Concepts</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #f5f1e6;
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #2d2724;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 8px;
+      color: #2d2724;
+    }
+    .subtitle {
+      text-align: center;
+      color: #b5551f;
+      font-size: 0.9rem;
+      margin-bottom: 40px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+    }
+    .card {
+      background: #fdfaf2;
+      border: 1px solid #d4c9b8;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(181, 85, 31, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(181, 85, 31, 0.15); }
+    .card h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+      color: #2d2724;
+    }
+    .card .tagline { font-size: 0.85rem; color: #8e8680; margin-bottom: 20px; line-height: 1.5; }
+    .preview {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 20px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f5f1e6;
+      box-shadow: inset 0 0 0 1px #d4c9b8;
+    }
+    .preview img, .preview svg { width: 100%; height: 100%; display: block; }
+    .sizes {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .size-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: #f5f1e6;
+      border: 1px solid #d4c9b8;
+      overflow: hidden;
+    }
+    .size-box img, .size-box svg { width: 100%; height: 100%; display: block; }
+    .size-label { font-size: 0.65rem; color: #8e8680; margin-top: 4px; display: block; text-align: center; }
+    .badges { display: flex; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ebe5d9;
+      color: #5a4e44;
+      font-weight: 500;
+    }
+    .badge.primary { background: #b5551f; color: #fdfaf2; }
+    .select-btn {
+      margin-top: 20px;
+      padding: 12px 28px;
+      background: #b5551f;
+      color: #fdfaf2;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    .select-btn:hover { background: #a04a1c; }
+    .select-btn:active { transform: scale(0.98); }
+    .select-btn.selected { background: #6d8b5e; }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #8e8680;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Kadence Favicon Concepts</h1>
+    <p class="subtitle">Field Notes • Botanical Journal • Burnt Sienna (#b5551f)</p>
+    
+    <div class="grid">
+      <!-- Concept 1 -->
+      <div class="card" data-concept="1">
+        <h2>Concept 1</h2>
+        <p class="tagline">Minimal Target — Concentric rings, center hit. Reads as target/archery, not rhythm.</p>
+        <div class="preview"><img src="favicon-concept-1.svg" alt="Concept 1"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-1.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-1.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-1.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge primary">Best at small sizes</span>
+          <span class="badge">High contrast</span>
+          <span class="badge">Reads as TARGET</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(1)">Select This</button>
+      </div>
+
+      <!-- Concept 2 -->
+      <div class="card" data-concept="2">
+        <h2>Concept 2</h2>
+        <p class="tagline">Botanical Rhythm — Growing stem with paired leaves at even intervals. Field Notes aesthetic.</p>
+        <div class="preview"><img src="favicon-concept-2.svg" alt="Concept 2"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-2.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-2.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-2.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge">Most on-brand</span>
+          <span class="badge">Organic warmth</span>
+          <span class="badge">Hard at 16px</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(2)">Select This</button>
+      </div>
+
+      <!-- Concept 3 -->
+      <div class="card" data-concept="3">
+        <h2>Concept 3</h2>
+        <p class="tagline">Open Notebook + Target — Journal meets precision. Spiral binding, target on right page.</p>
+        <div class="preview"><img src="favicon-concept-3.svg" alt="Concept 3"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-3.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-3.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-3.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge">Storytelling</span>
+          <span class="badge">Rich detail</span>
+          <span class="badge">Too complex</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(3)">Select This</button>
+      </div>
+
+      <!-- Concept 4 -->
+      <div class="card" data-concept="4">
+        <h2>Concept 4</h2>
+        <p class="tagline">K Monogram + Waves — Geometric K with rhythmic wave lines. Modern, scalable.</p>
+        <div class="preview"><img src="favicon-concept-4.svg" alt="Concept 4"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-4.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-4.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-4.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge">Modern & bold</span>
+          <span class="badge">Scalable letterform</span>
+          <span class="badge">Tech-forward</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(4)">Select This</button>
+      </div>
+
+      <!-- Concept 5 -->
+      <div class="card" data-concept="5">
+        <h2>Concept 5</h2>
+        <p class="tagline">Pulse Wave — ECG/heartbeat line with 3 visible beats. Single continuous rhythm line.</p>
+        <div class="preview"><img src="favicon-concept-5.svg" alt="Concept 5"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-5.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-5.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-5.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge primary">Reads as RHYTHM</span>
+          <span class="badge">Heartbeat metaphor</span>
+          <span class="badge">Clean at 16px</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(5)">Select This</button>
+      </div>
+
+      <!-- Concept 6 -->
+      <div class="card" data-concept="6">
+        <h2>Concept 6</h2>
+        <p class="tagline">Concentric Ripples — Expanding outward from center beat. Ripples ≠ rings. Rhythm radiates.</p>
+        <div class="preview"><img src="favicon-concept-6.svg" alt="Concept 6"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-6.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-6.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-6.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge primary">Outward rhythm</span>
+          <span class="badge">Center = beat origin</span>
+          <span class="badge">Scales well</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(6)">Select This</button>
+      </div>
+
+      <!-- Concept 7 -->
+      <div class="card" data-concept="7">
+        <h2>Concept 7</h2>
+        <p class="tagline">Metronome Tick Marks — Even intervals on a ruler. Musical meter, tempo, cadence.</p>
+        <div class="preview"><img src="favicon-concept-7.svg" alt="Concept 7"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-7.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-7.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-7.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge">Literal tempo</span>
+          <span class="badge">Clear at 16px</span>
+          <span class="badge">Metronome feel</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(7)">Select This</button>
+      </div>
+
+      <!-- Concept 8 -->
+      <div class="card" data-concept="8">
+        <h2>Concept 8</h2>
+        <p class="tagline">Equalizer Bars — Frequency visualization. 7 bars = one measure, strong-weak pattern.</p>
+        <div class="preview"><img src="favicon-concept-8.svg" alt="Concept 8"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-8.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-8.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-8.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge">Frequency vibe</span>
+          <span class="badge">Pattern visible</span>
+          <span class="badge">Modern</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(8)">Select This</button>
+      </div>
+
+      <!-- Concept 9 -->
+      <div class="card" data-concept="9">
+        <h2>Concept 9</h2>
+        <p class="tagline">Pendulum Arc — Swinging weight, arc trajectory, tick marks = beats. Physical rhythm.</p>
+        <div class="preview"><img src="favicon-concept-9.svg" alt="Concept 9"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-9.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-9.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-9.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge">Physical metaphor</span>
+          <span class="badge">Swing = cycle</span>
+          <span class="badge">Complex at 16px</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(9)">Select This</button>
+      </div>
+
+      <!-- Concept 10 -->
+      <div class="card" data-concept="10">
+        <h2>Concept 10</h2>
+        <p class="tagline">Measure / Notation — Written rhythm on staff. 4/4 time, quarter notes, bar lines.</p>
+        <div class="preview"><img src="favicon-concept-10.svg" alt="Concept 10"></div>
+        <div class="sizes">
+          <div class="size-box"><img src="favicon-concept-10.svg" alt="32px"></div>
+          <div class="size-box"><img src="favicon-concept-10.svg" alt="48px"></div>
+          <div class="size-box"><img src="favicon-concept-10.svg" alt="64px"></div>
+        </div>
+        <div class="size-label">Preview at 32 / 48 / 64px</div>
+        <div class="badges">
+          <span class="badge">Musical literacy</span>
+          <span class="badge">Journal connection</span>
+          <span class="badge">Too detailed</span>
+        </div>
+        <button class="select-btn" onclick="selectConcept(10)">Select This</button>
+      </div>
+    </div>
+
+    <footer>
+      All concepts use Kadence brand colors: Burnt Sienna <code>#b5551f</code> on Warm Paper <code>#f5f1e6</code><br>
+      Open this file directly in browser: <code>public/favicon-preview.html</code>
+    </footer>
+  </div>
+
+  <script>
+    function selectConcept(n) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll('.select-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.textContent = 'Select This';
+      });
+      const card = document.querySelector(`[data-concept="${n}"]`);
+      const btn = card.querySelector('.select-btn');
+      card.classList.add('selected');
+      btn.classList.add('selected');
+      btn.textContent = '✓ Selected';
+      console.log('Selected concept:', n);
+    }
+  </script>
+</body>
+</html>

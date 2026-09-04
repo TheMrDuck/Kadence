@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Concept 4: K Monogram with Rhythmic Waves - Modern, Scalable -->
+  <defs>
+    <linearGradient id="bgGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f1e6"/>
+      <stop offset="100%" style="stop-color:#ebe5d9"/>
+    </linearGradient>
+    <linearGradient id="kGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#b5551f"/>
+      <stop offset="50%" style="stop-color:#c9703a"/>
+      <stop offset="100%" style="stop-color:#d4a574"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#b5551f" stop-opacity="0.15"/>
+      <stop offset="50%" style="stop-color:#b5551f" stop-opacity="0.35"/>
+      <stop offset="100%" style="stop-color:#b5551f" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Warm paper background -->
+  <rect width="512" height="512" rx="64" fill="url(#bgGrad4)"/>
+  
+  <!-- Subtle paper edge -->
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#d4c9b8" stroke-width="4"/>
+  
+  <!-- Rhythmic wave lines behind the K (cadence visualization) -->
+  <g fill="none" stroke="url(#waveGrad)" stroke-width="3" stroke-linecap="round">
+    <path d="M 80,380 Q 160,360 256,380 Q 352,400 432,380"/>
+    <path d="M 80,320 Q 160,300 256,320 Q 352,340 432,320"/>
+    <path d="M 80,260 Q 160,240 256,260 Q 352,280 432,260"/>
+    <path d="M 80,200 Q 160,180 256,200 Q 352,220 432,200"/>
+    <path d="M 80,140 Q 160,120 256,140 Q 352,160 432,140"/>
+  </g>
+  
+  <!-- K Letter - strong, geometric with subtle hand-drawn warmth -->
+  <path d="M 140,420 L 140,100 
+           M 140,260 L 280,100 
+           M 140,260 L 280,420" 
+        fill="none" stroke="url(#kGrad)" stroke-width="18" 
+        stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Small center dot - the "beat" center -->
+  <circle cx="256" cy="256" r="8" fill="#b5551f" opacity="0.9"/>
+</svg>

@@ -6,41 +6,22 @@ import type { JournalElement, NoteContent } from '@/types/journal'
 import { Paperclip, MapPin } from 'lucide-react'
 
 // Stationery palette mapping using CSS variables defined in globals.css
+// 3 colors only: wheat (neutral), sage (completion), rose (mood)
 const NOTE_COLOR_STYLES: Record<string, { bg: string; fg: string; border: string }> = {
   wheat: {
     bg: 'hsl(var(--note-wheat, 48 85% 86%))',
     fg: 'hsl(var(--note-wheat-fg, 38 55% 18%))',
     border: 'hsl(var(--note-wheat-fg, 38 55% 18%) / 0.15)',
   },
-  cream: {
-    bg: 'hsl(var(--note-cream, 45 60% 91%))',
-    fg: 'hsl(var(--note-cream-fg, 35 40% 20%))',
-    border: 'hsl(var(--note-cream-fg, 35 40% 20%) / 0.15)',
-  },
-  blush: {
-    bg: 'hsl(var(--note-blush, 350 70% 90%))',
-    fg: 'hsl(var(--note-blush-fg, 350 50% 20%))',
-    border: 'hsl(var(--note-blush-fg, 350 50% 20%) / 0.15)',
-  },
-  sky: {
-    bg: 'hsl(var(--note-sky, 205 65% 88%))',
-    fg: 'hsl(var(--note-sky-fg, 205 55% 18%))',
-    border: 'hsl(var(--note-sky-fg, 205 55% 18%) / 0.15)',
-  },
   sage: {
-    bg: 'hsl(var(--note-sage, 145 42% 87%))',
-    fg: 'hsl(var(--note-sage-fg, 145 45% 18%))',
-    border: 'hsl(var(--note-sage-fg, 145 45% 18%) / 0.15)',
+    bg: 'hsl(var(--note-sage, 90 13% 55%))',
+    fg: 'hsl(var(--note-sage-fg, 90 20% 12%))',
+    border: 'hsl(var(--note-sage-fg, 90 20% 12%) / 0.15)',
   },
-  orange: {
-    bg: 'hsl(var(--note-orange, 25 75% 87%))',
-    fg: 'hsl(var(--note-orange-fg, 20 60% 18%))',
-    border: 'hsl(var(--note-orange-fg, 20 60% 18%) / 0.15)',
-  },
-  lavender: {
-    bg: 'hsl(var(--note-lavender, 270 55% 89%))',
-    fg: 'hsl(var(--note-lavender-fg, 270 50% 20%))',
-    border: 'hsl(var(--note-lavender-fg, 270 50% 20%) / 0.15)',
+  rose: {
+    bg: 'hsl(var(--note-rose, 18 26% 57%))',
+    fg: 'hsl(var(--note-rose-fg, 18 30% 12%))',
+    border: 'hsl(var(--note-rose-fg, 18 30% 12%) / 0.15)',
   },
 }
 
@@ -323,7 +304,7 @@ export default function JournalNoteElement({
             <>
               <div className="w-px h-4 bg-black/20 dark:bg-white/20" />
               <div className="flex items-center gap-1" role="radiogroup" aria-label="Washi tape colors">
-                {(['primary', 'ochre', 'rose', 'sage', 'sky', 'lavender', 'peach'] as const).map((washiColor) => (
+                {(['primary', 'gold', 'rose', 'sage'] as const).map((washiColor) => (
                   <button
                     key={washiColor}
                     type="button"
@@ -375,12 +356,9 @@ export default function JournalNoteElement({
 function getWashiColor(washiColor: string): string {
   const colors: Record<string, string> = {
     primary: 'hsl(var(--primary) / 0.35)',
-    ochre: 'hsl(35 75% 50% / 0.4)',
-    rose: 'hsl(350 65% 55% / 0.35)',
-    sage: 'hsl(145 40% 55% / 0.35)',
-    sky: 'hsl(205 55% 55% / 0.35)',
-    lavender: 'hsl(270 50% 55% / 0.35)',
-    peach: 'hsl(20 65% 55% / 0.35)',
+    gold: 'hsl(var(--gold) / 0.4)',
+    rose: 'hsl(var(--rose-dust) / 0.35)',
+    sage: 'hsl(var(--sage) / 0.35)',
   }
   return colors[washiColor] || colors.primary
 }

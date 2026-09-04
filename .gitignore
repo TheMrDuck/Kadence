@@ -89,3 +89,15 @@ qa2_*.png
 
 # Python test scripts
 test_*.py
+
+# Session context dumps (huge AI session exports)
+daily-schedule-app-context-*.json
+
+# One-off QA/debug artifacts
+drag_test.js
+test_drag.spec.js
+qa-audit-results.json
+qa-verify-results.json
+tests/debug-landing*.spec.ts
+tests/landing-page-debug.html
+tests/screenshots/

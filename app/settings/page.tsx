@@ -6,7 +6,7 @@ import ThemeScheduler from '@/components/ThemeScheduler'
 import { restartOnboarding } from '@/components/OnboardingFlow'
 import SessionManager from '@/components/SessionManager'
 import SnapshotManager from '@/components/SnapshotManager'
-import { enableNotifications, sendNotification } from '@/hooks/usePWA'
+import { enableNotifications, sendNotification, usePWA } from '@/hooks/usePWA'
 import CalendarExport from '@/components/CalendarExport'
 import EmailDigest from '@/components/EmailDigest'
 import ThemeCustomizer from '@/components/ThemeCustomizer'
@@ -44,12 +44,15 @@ export default function SettingsPage() {
     const [restDays, setRestDays] = useState<string[]>(['Friday'])
     const [role, setRole] = useState<string>('HOBBYIST')
     const { schedule } = useRoleLabels()
+    const { pushSubscription, subscribeToPush, unsubscribeFromPush } = usePWA()
 
     const [notificationsEnabled, setNotificationsEnabled] = useState(false)
     const [dailyReminder, setDailyReminder] = useState(true)
     const [reminderTime, setReminderTime] = useState('09:00')
     const [streakReminder, setStreakReminder] = useState(true)
     const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default')
+    const [pushSubscribed, setPushSubscribed] = useState(false)
+    const [pushSubscribing, setPushSubscribing] = useState(false)
 
     const [archivedGoals, setArchivedGoals] = useState<ArchivedGoal[]>([])
     const [loading, setLoading] = useState(true)
@@ -113,7 +116,9 @@ export default function SettingsPage() {
             setReminderTime(settings.reminderTime)
             setStreakReminder(settings.streakReminder)
         }
-    }, [])
+
+        setPushSubscribed(!!pushSubscription)
+    }, [pushSubscription])
 
     const handleSave = async () => {
         setSaving(true)
@@ -139,11 +144,11 @@ export default function SettingsPage() {
     }
 
     const handleEnableNotifications = async () => {
+        // enableNotifications already shows a toast — don't show another one here
         const granted = await enableNotifications()
         if (granted) {
             setNotificationPermission('granted')
             setNotificationsEnabled(true)
-            toast.success('Push notifications enabled!')
         }
     }
 
@@ -407,18 +412,67 @@ export default function SettingsPage() {
                                         <span>Enable Push Notifications</span>
                                     </button>
                                 ) : (
-                                    <div className="flex items-center justify-between py-2">
-                                        <span className="type-label">Push Notifications</span>
-                                        <button
-                                            type="button"
-                                            role="switch"
-                                            aria-checked={notificationsEnabled}
-                                            aria-label="Enable push notifications"
-                                            onClick={() => setNotificationsEnabled(!notificationsEnabled)}
-                                            className={`relative w-11 h-6 rounded-full transition-colors ${notificationsEnabled ? 'bg-primary' : 'bg-muted'}`}
-                                        >
-                                            <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${notificationsEnabled ? 'translate-x-5' : ''}`} />
-                                        </button>
+                                    <div className="space-y-4">
+                                        <div className="flex items-center justify-between py-2">
+                                            <span className="type-label">Push Notifications</span>
+                                            <button
+                                                type="button"
+                                                role="switch"
+                                                aria-checked={notificationsEnabled}
+                                                aria-label="Enable push notifications"
+                                                onClick={() => setNotificationsEnabled(!notificationsEnabled)}
+                                                className={`relative w-11 h-6 rounded-full transition-colors ${notificationsEnabled ? 'bg-primary' : 'bg-muted'}`}
+                                            >
+                                                <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${notificationsEnabled ? 'translate-x-5' : ''}`} />
+                                            </button>
+                                        </div>
+
+                                        <div className="flex items-center justify-between py-2">
+                                            <span className="type-label">Background Push (works offline)</span>
+                                            {pushSubscribed ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={async () => {
+                                                        setPushSubscribing(true)
+                                                        await unsubscribeFromPush()
+                                                        setPushSubscribed(false)
+                                                        setPushSubscribing(false)
+                                                    }}
+                                                    disabled={pushSubscribing}
+                                                    className="btn btn-secondary btn-sm"
+                                                >
+                                                    <span className="flex items-center gap-2">
+                                                        {pushSubscribing ? (
+                                                            <span className="animate-spin">⏳</span>
+                                                        ) : (
+                                                            <Check size={14} className="text-verdigris" />
+                                                        )}
+                                                        <span>{pushSubscribing ? 'Unsubscribing...' : 'Subscribed'}</span>
+                                                    </span>
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={async () => {
+                                                        setPushSubscribing(true)
+                                                        const success = await subscribeToPush()
+                                                        if (success) setPushSubscribed(true)
+                                                        setPushSubscribing(false)
+                                                    }}
+                                                    disabled={pushSubscribing}
+                                                    className="btn btn-primary btn-sm"
+                                                >
+                                                    <span className="flex items-center gap-2">
+                                                        {pushSubscribing ? (
+                                                            <span className="animate-spin">⏳</span>
+                                                        ) : (
+                                                            <span>🔔</span>
+                                                        )}
+                                                        <span>{pushSubscribing ? 'Subscribing...' : 'Subscribe'}</span>
+                                                    </span>
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 )}
                             </div>
