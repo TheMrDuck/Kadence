@@ -144,7 +144,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
 
       {/* Conversion Modal */}
       {showConversionModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
           <div className="bg-card rounded-lg shadow-lg max-w-md w-full mx-4 p-6 border border-border">
             <h3 className="text-lg font-bold mb-4 text-foreground">Convert Task</h3>
 

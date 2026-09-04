@@ -1100,7 +1100,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
             {/* Time Prompt Modal */}
             {completingBlock && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setCompletingBlock(null)}>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50" onClick={() => setCompletingBlock(null)}>
                     <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
                         <h3 className="text-sm font-medium text-foreground mb-3">How long did you spend?</h3>
                         {(() => {
@@ -1167,7 +1167,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
             {/* Skip Picker */}
             {skippingBlock && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setSkippingBlock(null)}>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50" onClick={() => setSkippingBlock(null)}>
                     <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
                         <h3 className="text-sm font-medium text-foreground mb-3">Why are you skipping?</h3>
                         {(() => {

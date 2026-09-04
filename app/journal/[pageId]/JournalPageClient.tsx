@@ -28,7 +28,7 @@ export default function JournalPageClient({
   elements: initialElements,
 }: JournalPageClientProps) {
   return (
-    <div className="flex h-[calc(100vh-4rem)]">
+    <div className="flex h-[calc(100dvh-4rem)]">
       <JournalPageSelector pages={pages} currentPageId={pageId} />
 
       <main className="flex-1 relative">

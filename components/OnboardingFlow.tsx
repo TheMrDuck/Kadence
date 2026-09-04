@@ -335,7 +335,7 @@ export default function OnboardingFlow() {
 
     return (
         <>
-            <div className="fixed inset-0 bg-black/60 z-40 animate-fade-in" onClick={handleSkip} />
+            <div className="fixed inset-0 bg-scrim/60 z-40 animate-fade-in" onClick={handleSkip} />
 
             <div
                 ref={tooltipRef}

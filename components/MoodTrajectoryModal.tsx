@@ -74,7 +74,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
     return (
         <Portal>
             <div
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+                className="fixed inset-0 bg-scrim/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
                 onClick={onClose}
             >
                 <div

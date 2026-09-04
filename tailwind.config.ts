@@ -62,6 +62,7 @@ const config: Config = {
                 verdigris: 'hsl(var(--verdigris))',
                 ochre:     'hsl(var(--ochre))',
                 madder:    'hsl(var(--madder))',
+                scrim:     'hsl(var(--scrim) / <alpha-value>)',
             },
             borderRadius: {
                 xs:  '2px',

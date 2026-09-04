@@ -255,7 +255,7 @@ export default function PlansPage() {
 
         {/* Import Modal */}
         {showImportModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-fade-in">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4 animate-fade-in">
             <div className="bg-card rounded-xl border border-border shadow-lg max-w-md w-full p-6 animate-scale-in">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-foreground">Import Plan</h2>

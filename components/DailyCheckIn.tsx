@@ -220,7 +220,7 @@ export default function DailyCheckIn() {
             {showReward && (
                 <Portal>
                     <div
-                        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto py-6"
+                        className="fixed inset-0 bg-scrim/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto py-6"
                         onClick={() => setShowReward(false)}
                     >
                         <div

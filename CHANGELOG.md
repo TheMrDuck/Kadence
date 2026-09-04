@@ -2,6 +2,16 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.12.2] - 2026-09-04
+
+### Fixed
+- iOS Safari viewport jump in journal editor — `100vh` → `100dvh` (dynamic viewport height survives address-bar collapse)
+- Modal scrims were pure black (`bg-black/50`) — replaced with warm ink-tinted `--scrim` token matching the parchment palette (19 backdrops)
+
+### Added
+- Branded 404 page (`app/not-found.tsx`) — "This page was never written" with return-home affordance
+- OpenGraph/Twitter card image metadata — link previews no longer blank
+
 ## [1.12.1] - 2026-09-03
 
 ### Fixed

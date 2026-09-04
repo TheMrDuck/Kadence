@@ -76,6 +76,13 @@ export const metadata: Metadata = {
         title: 'Kadence — The Living Journal',
         description: 'A personal journal that evolves with you.',
         type: 'website',
+        images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'Kadence' }],
+    },
+    twitter: {
+        card: 'summary',
+        title: 'Kadence — The Living Journal',
+        description: 'A personal journal that evolves with you.',
+        images: ['/icon-512.png'],
     },
 }
 

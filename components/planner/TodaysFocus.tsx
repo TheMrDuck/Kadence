@@ -490,7 +490,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             {/* Time Prompt Modal */}
             {completingBlock && (
-                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 p-4" onClick={() => setCompletingBlock(null)}>
+                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4" onClick={() => setCompletingBlock(null)}>
                     <div
                         className="bg-card border border-border rounded-2xl p-5 w-full max-w-sm shadow-xl"
                         onClick={(e) => e.stopPropagation()}
@@ -566,7 +566,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             {/* Skip Picker */}
             {skippingBlock && (
-                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 p-4" onClick={() => setSkippingBlock(null)}>
+                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4" onClick={() => setSkippingBlock(null)}>
                     <div
                         className="bg-card border border-border rounded-2xl p-5 w-full max-w-sm shadow-xl"
                         onClick={(e) => e.stopPropagation()}

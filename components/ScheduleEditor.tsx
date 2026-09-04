@@ -209,7 +209,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
     }, {} as Record<string, ScheduleItem & { days: string[] }>)
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in p-4 overflow-y-auto py-6">
+        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 animate-fade-in p-4 overflow-y-auto py-6">
             <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh] overflow-hidden my-auto">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
                     <h2 className="font-display text-xl text-foreground">Manage Schedule</h2>

@@ -154,7 +154,7 @@ export default function JournalPageSelector({
       {/* Mobile Backdrop */}
       {isOpenMobile && (
         <div
-          className="md:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs"
+          className="md:hidden fixed inset-0 z-40 bg-scrim/40 backdrop-blur-xs"
           onClick={() => setIsOpenMobile(false)}
         />
       )}
@@ -380,7 +380,7 @@ export default function JournalPageSelector({
       {/* Page Deletion Confirmation Modal */}
       {deleteConfirmId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/50 backdrop-blur-xs animate-fade-in"
           onClick={() => setDeleteConfirmId(null)}
         >
           <div

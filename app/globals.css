@@ -71,6 +71,9 @@
     --sidebar-width: 240px;
     --margin-rail-width: 80px;
 
+    /* Modal scrim — warm ink tint, not pure black */
+    --scrim: 30 25% 6%;
+
     /* ── Stationery Notes (3 variants only: wheat, sage, rose-dust) ── */
     --note-wheat: 48 85% 86%;
     --note-wheat-fg: 38 55% 18%;
@@ -168,6 +171,7 @@
     --border: 38 15% 80%;
     --input: 38 15% 80%;
     --ring: 38 56% 44%;
+    --scrim: 30 25% 10%;
 
     --ink: 24 22% 11%;
     --ink-fg: 42 30% 97%;

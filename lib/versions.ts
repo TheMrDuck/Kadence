@@ -8,9 +8,20 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.12.1'
+export const CURRENT_VERSION = '1.12.2'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.12.2',
+        date: '2026-09-04',
+        title: 'Design Audit Polish — 404 Page, Tinted Scrims, iOS Viewport',
+        changes: [
+            { type: 'fixed', description: 'iOS Safari viewport jump in journal editor — 100dvh replaces 100vh' },
+            { type: 'fixed', description: 'Modal scrims changed from pure black to warm ink-tinted --scrim token (19 backdrops)' },
+            { type: 'added', description: 'Branded 404 page with return-home link' },
+            { type: 'added', description: 'OpenGraph/Twitter card metadata for link previews' },
+        ],
+    },
     {
         version: '1.12.1',
         date: '2026-09-03',
