@@ -8,9 +8,20 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.12.2'
+export const CURRENT_VERSION = '1.12.3'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.12.3',
+        date: '2026-09-05',
+        title: 'Planner Skip Reason & CI Fixes',
+        changes: [
+            { type: 'added', description: 'New "Goal completed" skip reason for remaining planned blocks after early goal completion' },
+            { type: 'fixed', description: 'Goal-completed skips are now excluded from velocity skip counts and smart-rescheduler suggestions' },
+            { type: 'fixed', description: 'CI workflows updated from actions/checkout@v4 and actions/setup-node@v4 to v5 to resolve Node.js 20 deprecation warnings' },
+            { type: 'fixed', description: 'Escaped apostrophe in app/not-found.tsx to satisfy lint/security rules' },
+        ],
+    },
     {
         version: '1.12.2',
         date: '2026-09-04',

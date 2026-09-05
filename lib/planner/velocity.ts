@@ -95,7 +95,9 @@ export async function calculateVelocity(userId: string, period?: 'week' | 'month
             skips: {} as Record<string, number>,
         }
         const reason = block.skipReason || 'unknown'
-        existing.skips[reason] = (existing.skips[reason] || 0) + 1
+        if (reason !== 'goal_completed') {
+            existing.skips[reason] = (existing.skips[reason] || 0) + 1
+        }
         goalMap.set(block.goalId, existing)
     }
 

@@ -1183,6 +1183,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 { value: 'busy', label: 'Got busy' },
                                 { value: 'guests', label: 'Unexpected guests' },
                                 { value: 'unwell', label: 'Feeling unwell' },
+                                { value: 'goal_completed', label: 'Goal completed' },
                                 { value: 'other', label: 'Other' },
                             ].map(reason => (
                                 <button

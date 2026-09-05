@@ -22,7 +22,7 @@ export default function NotFound() {
                 <div className="rule-line my-8" aria-hidden="true" />
 
                 <Link href="/" className="btn btn-primary">
-                    <span>Return to today's page</span>
+                    <span>Return to today&rsquo;s page</span>
                 </Link>
             </div>
         </main>

@@ -2,6 +2,16 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.12.3] - 2026-09-05
+
+### Added
+- New "Goal completed" skip reason for remaining planned blocks after early goal completion
+
+### Fixed
+- Goal-completed skips are now excluded from velocity skip counts and smart-rescheduler suggestions
+- CI workflows updated from actions/checkout@v4 and actions/setup-node@v4 to v5 to resolve Node.js 20 deprecation warnings
+- Escaped apostrophe in app/not-found.tsx to satisfy lint/security rules
+
 ## [1.12.2] - 2026-09-04
 
 ### Fixed

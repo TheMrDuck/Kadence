@@ -76,8 +76,9 @@ export async function generateRescheduleSuggestions(userId: string): Promise<Res
                 priority: v.velocityRatio > 1.5 ? 'high' : 'medium',
             })
         }
-
         // High skip rate with "too_hard" reason
+        // Note: skipReason "goal_completed" is benign and ignored below
+
         if (v.skipReasons['too_hard'] && v.skipReasons['too_hard'] >= 2) {
             suggestions.push({
                 type: 'break_down',
