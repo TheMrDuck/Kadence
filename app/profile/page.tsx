@@ -267,7 +267,7 @@ function ProfileContent() {
           <div className="bg-card border border-border rounded-xl p-8">
             <div className="flex items-start justify-between flex-col md:flex-row gap-6">
               <div className="flex items-start gap-6">
-                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center">
+                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center rotate-3">
                   <User className="w-12 h-12 text-primary-foreground" />
                 </div>
                 <div>

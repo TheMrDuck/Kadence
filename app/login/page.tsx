@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { LogIn, UserPlus, Eye, EyeOff, Loader2, Shield, Target, CheckCircle2, Zap, Moon } from 'lucide-react'
 
 export default function LoginPage() {
@@ -193,7 +194,7 @@ export default function LoginPage() {
                                     value={name}
                                     onChange={(e) => { setName(e.target.value); validateField('name', e.target.value) }}
                                     onBlur={() => validateField('name', name)}
-                                    placeholder="John Doe"
+                                    placeholder="Your name"
                                     className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-colors ${
                                         fieldErrors.name ? 'border-destructive focus:ring-destructive' : 'border-border'
                                     }`}
@@ -342,9 +343,9 @@ export default function LoginPage() {
                         </button>
                     </form>
 
-                    <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-6 pt-4 border-t border-border">
-                        <Shield size={14} aria-hidden="true" />
-                        <span>Secure, encrypted authentication</span>
+                    <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground mt-6 pt-4 border-t border-border">
+                        <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+                        <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
                     </div>
                 </div>
             </div>

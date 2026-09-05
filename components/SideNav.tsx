@@ -193,6 +193,32 @@ export default function SideNav() {
                     </kbd>
                 </button>
 
+                {/* Legal */}
+                <div className="flex items-center justify-between px-1">
+                    <span
+                        className="text-muted-foreground"
+                        style={{ fontFamily: 'var(--font-ui)', fontSize: '0.75rem' }}
+                    >
+                        Legal
+                    </span>
+                    <div className="flex items-center gap-2">
+                        <Link
+                            href="/privacy"
+                            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                            style={{ fontFamily: 'var(--font-ui)', fontSize: '0.6875rem' }}
+                        >
+                            Privacy
+                        </Link>
+                        <Link
+                            href="/terms"
+                            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                            style={{ fontFamily: 'var(--font-ui)', fontSize: '0.6875rem' }}
+                        >
+                            Terms
+                        </Link>
+                    </div>
+                </div>
+
                 {/* Theme toggle */}
                 <div className="flex items-center justify-between px-1">
                     <span

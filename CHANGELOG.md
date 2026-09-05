@@ -2,6 +2,25 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.12.5] - 2026-09-05
+
+### Added
+- Cookie consent banner with localStorage persistence and Accept/Decline actions
+- Privacy Policy and Terms of Service pages at `/privacy` and `/terms`
+- Legal links added to sidebar footer and login page footer
+
+### Fixed
+- Replaced `z-index: 9999` on draggable UniversalFocusTimer with `z-index: 60` to avoid eclipsing modals/command palette
+- Removed exclamation-mark clichés from AI mood label and goal lifecycle celebration copy
+- Rewrote transactional email copy in active voice: deletion, recovery, and submission messages
+- Replaced cool green gradient on collaboration completion screen with warm sage semantic tokens
+- Replaced cliché Sun/Moon theme toggle with custom quill-nib SVG metaphor
+- Changed collaboration status badges from pill-shaped `rounded-full` to `rounded-lg`
+- Replaced profile avatar circle with slightly rotated rounded-square for differentiation
+- Removed generic "John Doe" placeholder from signup name input
+- Leaderboard no longer exposes raw email addresses; top-3 spotlight and table rows show name only
+- Fixed dynamic Tailwind class template literal in leaderboard scale transform by using inline style
+
 ## [1.12.4] - 2026-09-05
 
 ### Fixed

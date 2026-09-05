@@ -107,13 +107,11 @@ export default function LeaderboardPage() {
             {entries.slice(0, 3).map((entry, idx) => (
               <div
                 key={entry.id}
-                className={`bg-gradient-to-br ${getMedalColor(idx)} border-2 rounded-lg p-6 text-center transform md:scale-${
-                  idx === 0 ? '100' : idx === 1 ? '95' : '90'
-                } transition-all duration-300`}
+                className={`bg-gradient-to-br ${getMedalColor(idx)} border-2 rounded-lg p-6 text-center transition-all duration-300`}
+                style={{ transform: idx === 0 ? 'scale(1)' : idx === 1 ? 'scale(0.95)' : 'scale(0.9)' }}
               >
                 <div className="text-5xl mb-3">{getMedalIcon(idx)}</div>
                 <h3 className="text-2xl font-bold text-foreground">{entry.name}</h3>
-                <p className="text-sm text-muted-foreground mt-1">{entry.email}</p>
 
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <div className="bg-card/50 rounded p-2">
@@ -175,7 +173,6 @@ export default function LeaderboardPage() {
                     <td className="px-6 py-4">
                       <div>
                         <p className="font-semibold text-foreground">{entry.name}</p>
-                        <p className="text-sm text-muted-foreground">{entry.email}</p>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center">

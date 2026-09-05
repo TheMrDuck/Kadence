@@ -304,11 +304,11 @@ export default function CollaborationDetailPage() {
         )}
 
         {stage === 'completed' && collaboration.decision && (
-          <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-lg p-8">
+          <div className="bg-gradient-to-r from-sage/10 to-sage/5 border border-sage/20 rounded-lg p-8">
             <div className="text-center">
               <div className="text-6xl mb-4">🏆</div>
-              <h2 className="text-3xl font-bold text-green-900 mb-2">Collaboration Completed!</h2>
-              <p className="text-lg text-green-800 mb-6">
+              <h2 className="text-3xl font-bold text-foreground mb-2">Collaboration Completed</h2>
+              <p className="text-lg text-muted-foreground mb-6">
                 <span className="font-bold">{collaboration.decision.winnerName}</span> won this collaboration
               </p>
 

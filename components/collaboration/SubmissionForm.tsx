@@ -63,9 +63,9 @@ export default function SubmissionForm({
           <div className="text-green-700 text-lg">✓</div>
           <div>
             <h4 className="font-semibold text-green-900">Solution Submitted</h4>
-            <p className="text-sm text-green-700 mt-1">
-              Your implementation has been submitted. Waiting for your partner to submit theirs.
-            </p>
+              <p className="text-sm text-green-700 mt-1">
+                You submitted your implementation. Waiting for your partner to submit theirs.
+              </p>
           </div>
         </div>
       </div>

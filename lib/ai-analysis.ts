@@ -728,7 +728,7 @@ function analyzeMoodPatterns(moods: MoodEntry[]): Insight[] {
     let moodLabel: string
     let moodEmoji: string
     if (avgMood >= 4.5) {
-        moodLabel = 'Amazing!'
+        moodLabel = 'High mood'
         moodEmoji = '🌟'
     } else if (avgMood >= 3.5) {
         moodLabel = 'Good'

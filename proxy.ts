@@ -50,6 +50,8 @@ export async function proxy(request: NextRequest) {
         '/login',
         '/forgot-password',
         '/reset-password',
+        '/privacy',
+        '/terms',
         '/api/auth/login',
         '/api/auth/forgot-password',
         '/api/auth/validate-reset-token',

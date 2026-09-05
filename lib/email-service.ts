@@ -289,7 +289,7 @@ export async function sendAccountDeletionEmail(email: string, userName: string) 
     const textContent = [
         `Hi ${userName},`,
         '',
-        'Your account has been scheduled for deletion.',
+        'We scheduled your account for deletion.',
         'You have a 30-day recovery period during which you can restore your account.',
         '',
         'Days 1-29: You can recover your account anytime by logging in',
@@ -333,7 +333,7 @@ export async function sendAccountRecoveredEmail(email: string, userName: string)
     const textContent = [
         `Hi ${userName},`,
         '',
-        'Great! Your account has been successfully recovered.',
+        'Your account is restored.',
         'All your data, goals, and progress have been restored.',
         '',
         'You can now log in and access your account normally.',

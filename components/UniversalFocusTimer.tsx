@@ -155,7 +155,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
           position: 'fixed',
           left: `${position.x}%`,
           top: `${position.y}%`,
-          zIndex: isDragging ? 9999 : 50,
+          zIndex: isDragging ? 60 : 50,
           touchAction: 'none',
           userSelect: 'none',
         }}

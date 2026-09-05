@@ -373,7 +373,7 @@ export async function generateWeeklyAdaptationAdvice(userId: string): Promise<{
     // Check for completed goals
     if (report.completedGoals.length > 0) {
         return {
-            message: `🎉 Amazing! You've completed ${report.completedGoals.length} goal(s) this week!`,
+            message: `🎉 Week complete. You finished ${report.completedGoals.length} goal(s).`,
             type: 'celebration',
             action: 'Review your completed goals and celebrate your progress'
         }

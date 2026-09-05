@@ -15,6 +15,7 @@ import CommandPalette from '@/components/CommandPalette'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 import { FocusTimerProvider } from '@/hooks/useFocusTimer'
+import CookieConsent from '@/components/CookieConsent'
 
 /* ── V2 Font Stack — Field Notes Visual Language ── */
 const cormorant = Cormorant_Garamond({
@@ -130,6 +131,7 @@ export default function RootLayout({
                                 },
                             }}
                         />
+                        <CookieConsent />
                     </FocusTimerProvider>
 
                     {/* SVG Filter Definitions (sketch/wiggle effects) */}

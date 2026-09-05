@@ -8,9 +8,29 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.12.4'
+export const CURRENT_VERSION = '1.12.5'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.12.5',
+        date: '2026-09-05',
+        title: 'Redesign Fixes — Copy, Layout, Accessibility, Legal',
+        changes: [
+            { type: 'fixed', description: 'Replaced z-index 9999 on draggable UniversalFocusTimer with z-index 60 to avoid eclipsing modals/command palette' },
+            { type: 'fixed', description: 'Removed exclamation-mark clichés from AI mood label and goal lifecycle celebration copy' },
+            { type: 'fixed', description: 'Rewrote transactional email copy in active voice: deletion, recovery, and submission messages' },
+            { type: 'fixed', description: 'Replaced cool green gradient on collaboration completion screen with warm sage semantic tokens' },
+            { type: 'fixed', description: 'Replaced cliché Sun/Moon theme toggle with custom quill-nib SVG metaphor' },
+            { type: 'fixed', description: 'Changed collaboration status badges from pill-shaped rounded-full to rounded-lg' },
+            { type: 'fixed', description: 'Replaced profile avatar circle with slightly rotated rounded-square for differentiation' },
+            { type: 'fixed', description: 'Removed generic John Doe placeholder from signup name input' },
+            { type: 'fixed', description: 'Leaderboard no longer exposes raw email addresses; top-3 spotlight and table rows show name only' },
+            { type: 'fixed', description: 'Fixed dynamic Tailwind class template literal in leaderboard scale transform by using inline style' },
+            { type: 'added', description: 'Cookie consent banner with localStorage persistence and Accept/Decline actions' },
+            { type: 'added', description: 'Privacy Policy and Terms of Service pages at /privacy and /terms' },
+            { type: 'added', description: 'Legal links added to sidebar footer and login page footer' },
+        ],
+    },
     {
         version: '1.12.4',
         date: '2026-09-05',
