@@ -2,6 +2,11 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.12.6] - 2026-09-05
+
+### Fixed
+- Added `@types/web-push` devDependency to resolve TS7016 errors in push API routes
+
 ## [1.12.5] - 2026-09-05
 
 ### Added

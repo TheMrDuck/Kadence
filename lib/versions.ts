@@ -8,9 +8,17 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.12.5'
+export const CURRENT_VERSION = '1.12.6'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.12.6',
+        date: '2026-09-05',
+        title: 'TypeScript Fix — web-push declarations',
+        changes: [
+            { type: 'fixed', description: 'Added @types/web-push devDependency to resolve TS7016 errors in push API routes' },
+        ],
+    },
     {
         version: '1.12.5',
         date: '2026-09-05',
