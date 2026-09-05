@@ -2,6 +2,12 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.12.7] - 2026-09-05
+
+### Fixed
+- Removed hardcoded VAPID fallback keys and guarded `webpush.setVapidDetails` so build succeeds without env vars
+- Push API routes now return 503 when VAPID keys are not configured instead of crashing at module load
+
 ## [1.12.6] - 2026-09-05
 
 ### Fixed

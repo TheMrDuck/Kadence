@@ -8,9 +8,18 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.12.6'
+export const CURRENT_VERSION = '1.12.7'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.12.7',
+        date: '2026-09-05',
+        title: 'Build Fix — web-push VAPID initialization',
+        changes: [
+            { type: 'fixed', description: 'Removed hardcoded VAPID fallback keys and guarded webpush.setVapidDetails so build succeeds without env vars' },
+            { type: 'fixed', description: 'Push API routes now return 503 when VAPID keys are not configured instead of crashing at module load' },
+        ],
+    },
     {
         version: '1.12.6',
         date: '2026-09-05',
