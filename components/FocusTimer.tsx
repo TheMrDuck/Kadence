@@ -356,15 +356,14 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
       {/* Goal Selector */}
       <div className="w-full max-w-xs">
-        <label className="block text-sm font-medium text-muted-foreground mb-2">
+        <label className="block type-label text-muted-foreground mb-2">
           Focusing on:
         </label>
         <select
           value={selectedGoalId || ''}
           onChange={(e) => setSelectedGoalId(e.target.value || null)}
           disabled={timer.isActive}
-          className="w-full p-3 rounded-xl bg-secondary border border-border text-foreground
-            disabled:opacity-50 disabled:cursor-not-allowed"
+          className="journal-input w-full disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <option value="">General Focus</option>
           {goals.map((goal) => (
@@ -401,10 +400,10 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
           />
         </svg>
         <div className="absolute text-center">
-          <div className="text-5xl font-mono font-bold">
+          <div className="type-display">
             {formatTime(displaySeconds)}
           </div>
-          <div className="text-sm text-muted-foreground mt-1">
+          <div className="type-caption text-muted-foreground mt-1">
             {timer.isBreak ? '☕ Break Time' : '🍅 Focus Mode'}
           </div>
         </div>
@@ -412,14 +411,10 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
       {/* Controls */}
       <div className="flex flex-wrap gap-3 items-center">
-        <button
-          onClick={handleToggle}
-          className={`px-8 py-3 rounded-full text-lg font-bold transition-all ${
-            (timer.isActive && !timer.isPaused) || (timer.isBreak && timer.session && !timer.isPaused)
-              ? 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
-              : 'bg-primary hover:bg-primary/90 text-primary-foreground'
-          }`}
-        >
+      <button
+        onClick={handleToggle}
+        className={`btn ${(timer.isActive && !timer.isPaused) || (timer.isBreak && timer.session && !timer.isPaused) ? 'btn-danger' : 'btn-primary'}`}
+      >
           {timer.isBreak
             ? (timer.isPaused ? 'Resume Break' : timer.session ? 'Pause Break' : 'Start Break')
             : (timer.isActive && !timer.isPaused ? 'Pause' : timer.isPaused ? 'Resume' : 'Start Focus')
@@ -428,7 +423,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         {timer.isActive && !timer.isBreak && (
           <button
             onClick={handleStopAndSave}
-            className="px-6 py-3 rounded-full bg-ochre/20 text-ochre hover:bg-ochre/30 font-medium transition-all border border-ochre/30"
+            className="btn btn-danger"
           >
             ⏹ Stop & Save
           </button>
@@ -438,20 +433,20 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             onClick={() => {
               timer.reset()
             }}
-            className="px-6 py-3 rounded-full bg-verdigris/20 text-verdigris hover:bg-verdigris/30 font-medium transition-all border border-verdigris/30"
+            className="btn btn-primary"
           >
             ⏹ End Break
           </button>
         )}
         <button
           onClick={handleReset}
-          className="px-6 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium border border-border transition-all"
+          className="btn btn-secondary"
         >
           Reset
         </button>
         <button
           onClick={() => setShowSettings(!showSettings)}
-          className="px-4 py-3 rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium border border-border transition-all"
+          className="btn btn-icon"
           title="Settings"
         >
           ⚙️
@@ -467,11 +462,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
               onClick={() => {
                 setWorkDuration(mins)
               }}
-              className={`px-3 py-1 rounded-lg text-sm transition-colors
-                ${workDuration === mins
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-foreground hover:bg-secondary/80'
-                }`}
+              className={`btn ${workDuration === mins ? 'btn-primary' : 'btn-secondary'}`}
             >
               {mins}m
             </button>
@@ -487,12 +478,8 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             key={sound.id}
             onClick={() => handleAmbientSoundChange(sound.id)}
             title={sound.name}
-            className={`p-2 rounded-lg transition-colors
-              ${ambientSound === sound.id
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-secondary hover:bg-secondary/80'
-              }`}
-          >
+          className={`btn ${ambientSound === sound.id ? 'btn-primary' : 'btn-secondary'}`}
+        >
             {sound.icon}
           </button>
         ))}
@@ -500,7 +487,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
       {/* Break Activity Suggestion */}
       {timer.isBreak && (
-        <div className="bg-verdigris/10 border border-verdigris/30 rounded-xl p-4 text-center max-w-xs">
+        <div className="journal-card p-4 text-center max-w-xs">
           <p className="text-verdigris dark:text-verdigris font-medium">
             {getRandomBreakActivity().icon} {getRandomBreakActivity().activity}
           </p>
@@ -509,7 +496,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="bg-secondary/50 rounded-xl p-4 w-full max-w-xs space-y-4">
+        <div className="journal-card paper-grain p-4 w-full max-w-xs space-y-4">
           <h3 className="font-semibold">Timer Settings</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>

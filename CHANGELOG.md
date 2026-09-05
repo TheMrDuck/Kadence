@@ -2,6 +2,18 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.12.4] - 2026-09-05
+
+### Fixed
+- WeeklyPlanner buttons replaced with `btn btn-primary`; cards replaced with `journal-card`; empty state uses `journal-card organic-card`
+- WeeklyPlanner typography migrated to semantic type classes: `type-headline`, `type-caption`, `type-label`, `type-label-sm`
+- Undefined note variants removed: `note-blush`, `note-lavender`, `note-sky`, `note-cream`, `note-orange` replaced with `note-wheat`, `note-rose` in sticky notes and stats cards
+- TodaysFocus modal and completion banner migrated to `journal-card paper-grain` and `journal-card`
+- FocusTimer buttons migrated to `btn btn-primary`, `btn btn-danger`, `btn btn-secondary`, `btn btn-icon`; timer display uses `type-display`
+- FocusTimer activity card and settings panel migrated to `journal-card`
+- GoalCard hover state relies on `journal-card` CSS hover instead of generic shadow/translate utilities
+- SectionWrapper sticky color palette restricted to 3 defined variants: wheat, sage, rose
+
 ## [1.12.3] - 2026-09-05
 
 ### Added

@@ -79,9 +79,8 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
         <div
             className={`
                 journal-card border-l-2 ${typeConfig.accentBorder}
-                rounded-xl p-5 relative group
+                p-5 relative group
                 transition-all duration-200 ease-out
-                hover:shadow-lg hover:shadow-black/20 hover:-translate-y-0.5
                 ${statusConfig.opacity}
             `}
         >

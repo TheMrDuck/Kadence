@@ -10,7 +10,7 @@ interface SectionWrapperProps {
     children: ReactNode
     title?: string
     id?: string
-    variant?: 'default' | 'sticky-mint' | 'sticky-pink' | 'sticky-blue' | 'sticky-yellow' | 'sticky-peach' | 'pinned' | 'notebook'
+    variant?: 'default' | 'sticky-wheat' | 'sticky-sage' | 'sticky-rose' | 'pinned' | 'notebook'
 }
 
 // Smart alignment constants
@@ -358,23 +358,17 @@ const onPointerUp = (ev: PointerEvent) => {
 
     const variantClasses: Record<string, string> = {
         'default':       'journal-card paper-grain',
-        'sticky-mint':   'note-card note-sage',
-        'sticky-pink':   'note-card note-blush',
-        'sticky-blue':   'note-card note-sky',
-        'sticky-yellow': 'note-card note-wheat',
-        'sticky-peach':  'note-card note-lavender',
+        'sticky-wheat':  'note-card note-wheat',
+        'sticky-sage':   'note-card note-sage',
+        'sticky-rose':   'note-card note-rose',
         'pinned':        'pinned-card journal-card paper-grain',
         'notebook':      'journal-card ruled-page paper-grain',
     }
 
     const stickyColorClasses: Record<string, string> = {
         wheat:   'note-wheat',
-        cream:   'note-cream',
-        blush:   'note-blush',
-        sky:     'note-sky',
         sage:    'note-sage',
-        orange:  'note-orange',
-        lavender: 'note-lavender',
+        rose:    'note-rose',
     }
 
     const effectiveVariantClass = appearance.variant === 'sticky'
@@ -479,7 +473,7 @@ const onPointerUp = (ev: PointerEvent) => {
                 {/* ── Section header ── */}
                 {title && (
                     <div className="flex items-center justify-between pt-3 px-5">
-                        <h2 className="font-display text-[0.9375rem] font-normal italic text-foreground/85 tracking-tight leading-snug">
+                        <h2 className="font-display text-[0.9375rem] font-normal italic text-current opacity-[0.85] tracking-tight leading-snug">
                             {title}
                         </h2>
 

@@ -111,19 +111,19 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                 aria-label="Prayer times — canonical hours"
             >
                 <div className="flex flex-col h-full p-4">
-                    {/* Header */}
-                    <div className="flex items-center justify-between mb-6 pb-4 border-b border-border/40">
-                        <div>
-                            <p className="type-overline">Canonical Hours</p>
-                            <p className="type-display" style={{ fontSize: '1.5rem' }}>Prayer Times</p>
+                    {/* Header — compact for the 80px rail */}
+                    <div className="flex items-start justify-between mb-6 pb-4 border-b border-border/40">
+                        <div className="min-w-0">
+                            <p className="type-overline" style={{ fontSize: '0.5625rem' }}>Canonical Hours</p>
+                            <p className="type-display" style={{ fontSize: '0.9375rem', lineHeight: 1.2 }}>Prayer Times</p>
                         </div>
                         <button
                             onClick={handleRefresh}
                             disabled={refreshing}
-                            className="p-1 rounded text-muted-foreground/50 hover:text-foreground/80 transition-colors"
+                            className="p-1 -m-1 rounded text-muted-foreground/50 hover:text-foreground/80 transition-colors flex-shrink-0"
                             aria-label="Refresh prayer times"
                         >
-                            <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
+                            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
                         </button>
                     </div>
 

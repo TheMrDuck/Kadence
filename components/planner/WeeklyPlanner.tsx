@@ -577,12 +577,12 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+                    <h2 className="type-headline flex items-center gap-2">
                         <span className="text-3xl">📅</span>
                         Weekly Plan
                     </h2>
                     {plan && (
-                        <p className="text-muted-foreground text-sm mt-1">
+                        <p className="type-caption mt-1">
                             Week {plan.weekNumber} · {plan.plannedHours.toFixed(1)}h planned
                             {plan.isMinimumViable && (
                                 <span className="ml-2 text-ochre">(Minimum Viable)</span>
@@ -595,8 +595,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     onClick={() => setShowWizard(true)}
                     disabled={isGenerating || !canGeneratePlan}
                     title={!canGeneratePlan ? 'Cannot generate plans for past weeks' : undefined}
-                    className="bg-primary text-primary-foreground px-4 py-2 rounded-lg 
-                        hover:bg-primary/90 transition-colors font-medium flex items-center gap-2
+                    className="btn btn-primary flex items-center gap-2
                         disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {isGenerating ? '⏳ Generating...' : !canGeneratePlan ? '⏹ Past Week' : plan ? '🔄 Regenerate' : '✨ Generate Week'}
@@ -605,16 +604,16 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
             {/* Plan Explanation - How the algorithm works */}
             {plan && (
-                <div className="bg-secondary/30 rounded-xl border border-border/50 overflow-hidden">
+                <div className="journal-card">
                     <button
                         onClick={() => setShowExplanation(!showExplanation)}
                         className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-secondary/50 transition-colors"
                     >
                         <div className="flex items-center gap-2">
                             <span className="text-lg">🧠</span>
-                            <span className="text-sm font-medium text-foreground">How this plan was built</span>
+                            <span className="type-label text-foreground">How this plan was built</span>
                         </div>
-                        <span className="text-muted-foreground text-xs">{showExplanation ? '▲ Hide' : '▼ Show'}</span>
+                        <span className="type-label-sm text-muted-foreground">{showExplanation ? '▲ Hide' : '▼ Show'}</span>
                     </button>
                     {showExplanation && (
                         <div className="px-4 pb-4 space-y-3 text-sm">
@@ -728,23 +727,23 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                         <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{plan.days?.filter(b => b.isCompleted).length || 0}</p>
                         <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Tasks Done</p>
                     </div>
-                    <div className="note-card note-blush">
+                    <div className="note-card note-wheat">
                         <div className="text-2xl mb-1">⏱️</div>
-                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-blush-fg))' }}>{Math.round(completedMinutes / 60)}h</p>
-                        <p className="text-xs" style={{ color: 'hsl(var(--note-blush-fg) / 0.7)' }}>Time Spent</p>
+                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{Math.round(completedMinutes / 60)}h</p>
+                        <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Time Spent</p>
                     </div>
-                    <div className="note-card note-lavender">
+                    <div className="note-card note-rose">
                         <div className="text-2xl mb-1">🎯</div>
-                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-lavender-fg))' }}>{plan.plannedHours.toFixed(0)}h</p>
-                        <p className="text-xs" style={{ color: 'hsl(var(--note-lavender-fg) / 0.7)' }}>Planned</p>
+                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-rose-fg))' }}>{plan.plannedHours.toFixed(0)}h</p>
+                        <p className="text-xs" style={{ color: 'hsl(var(--note-rose-fg) / 0.7)' }}>Planned</p>
                     </div>
                 </div>
             )}
 
             {/* Semester Progress - Goals with Deadlines */}
             {goalsWithDeadlines.length > 0 && (
-                <div className="bg-secondary/30 rounded-xl border border-border/50 p-4">
-                    <h3 className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
+                <div className="journal-card p-4">
+                    <h3 className="type-label text-foreground mb-3 flex items-center gap-2">
                         <span className="text-lg">📚</span>
                         Semester Progress
                     </h3>
@@ -794,29 +793,28 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
             {/* No plan message */}
             {!plan && (
-                <div className="text-center py-16 bg-secondary/30 rounded-2xl border border-dashed border-border">
+                <div className="journal-card organic-card text-center py-16">
                     <p className="text-5xl mb-4">🗓️</p>
                     {!canGeneratePlan ? (
                         <>
-                            <h3 className="text-xl font-semibold text-foreground mb-2">
+                            <h3 className="type-title text-foreground mb-2">
                                 Past Week - No Plan
                             </h3>
-                            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                            <p className="type-caption text-muted-foreground mb-6 max-w-md mx-auto">
                                 No plan was generated for this week. You can only generate plans for current and future weeks.
                             </p>
                         </>
                     ) : (
                         <>
-                            <h3 className="text-xl font-semibold text-foreground mb-2">
+                            <h3 className="type-title text-foreground mb-2">
                                 No Plan for This Week
                             </h3>
-                            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                            <p className="type-caption text-muted-foreground mb-6 max-w-md mx-auto">
                                 Answer 3 quick questions and let the planner create your personalized week.
                             </p>
                             <button
                                 onClick={() => setShowWizard(true)}
-                                className="bg-primary text-primary-foreground px-6 py-3 rounded-xl 
-                                    font-semibold hover:bg-primary/90 transition-colors text-lg"
+                                className="btn btn-primary text-lg"
                             >
                                 ✨ Create My Week
                             </button>
@@ -1007,7 +1005,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                         {/* Completion status */}
                                         {blocks.length > 0 && (
                                             <div className="mt-1.5">
-                                                <span className={`text-[10px] font-medium ${
+                                                <span className={`type-label-sm ${
                                                     dayCompleted === blocks.length
                                                         ? 'text-verdigris'
                                                         : 'text-muted-foreground'

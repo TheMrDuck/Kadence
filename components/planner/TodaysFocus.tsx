@@ -301,10 +301,10 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             {blocks.length > 0 && (
                 <div className="mb-3">
                     <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs text-muted-foreground tabular-mono">
+                        <span className="type-mono-sm text-muted-foreground">
                             {completedCount}/{blocks.length} chapters
                         </span>
-                        <span className="text-xs text-muted-foreground tabular-mono">
+                        <span className="type-mono-sm text-muted-foreground">
                             {progress}%
                         </span>
                     </div>
@@ -482,9 +482,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             {/* All Done Message */}
             {blocks.length > 0 && completedCount === blocks.length && (
-                <div className="mt-4 text-center py-3 bg-primary/5 rounded-xl border border-primary/20">
-                    <p className="font-display text-foreground text-sm">All done for today.</p>
-                    <p className="text-muted-foreground text-xs mt-0.5">Rest and recharge.</p>
+                <div className="mt-4 text-center py-3 journal-card">
+                    <p className="font-display type-body text-foreground">All done for today.</p>
+                    <p className="type-caption text-muted-foreground mt-0.5">Rest and recharge.</p>
                 </div>
             )}
 
@@ -492,7 +492,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             {completingBlock && (
                 <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4" onClick={() => setCompletingBlock(null)}>
                     <div
-                        className="bg-card border border-border rounded-2xl p-5 w-full max-w-sm shadow-xl"
+                        className="journal-card paper-grain p-5 w-full max-w-sm shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h3 className="text-base font-medium text-foreground mb-1">How long did you spend?</h3>
