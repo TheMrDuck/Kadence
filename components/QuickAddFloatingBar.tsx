@@ -251,9 +251,9 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                             <button
                                                 key={type.value}
                                                 onClick={() => setGoalType(type.value)}
-                                                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                                                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                                                     goalType === type.value
-                                                        ? `${type.color} text-white shadow-sm`
+                                                        ? `${type.color} text-white shadow-resting`
                                                         : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                                                 }`}
                                                 style={{ minHeight: 36 }}

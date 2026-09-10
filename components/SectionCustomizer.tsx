@@ -122,9 +122,9 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                 <div className="flex gap-1.5 mb-4">
                     <button
                         onClick={() => handleVariantChange('card')}
-                        className={`flex-1 h-9 rounded-lg text-xs font-medium transition-all ${
+                        className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
                             current.variant === 'card'
-                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                ? 'bg-primary text-primary-foreground shadow-resting'
                                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
                         }`}
                     >
@@ -132,9 +132,9 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                     </button>
                     <button
                         onClick={() => handleVariantChange('sticky')}
-                        className={`flex-1 h-9 rounded-lg text-xs font-medium transition-all ${
+                        className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
                             current.variant === 'sticky'
-                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                ? 'bg-primary text-primary-foreground shadow-resting'
                                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
                         }`}
                     >
@@ -150,7 +150,7 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                                 <button
                                     key={c.value}
                                     onClick={() => handleColorChange(c.value)}
-                                    className={`w-7 h-7 rounded-full transition-all ${c.cssClass} ${
+                                    className={`w-7 h-7 rounded-full transition-[colors,transform] ${c.cssClass} ${
                                         current.color === c.value
                                             ? `ring-2 ${COLOR_ring[c.value]} ring-offset-2 ring-offset-card scale-110`
                                             : 'hover:scale-110'
@@ -173,9 +173,9 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                         <button
                             key={type}
                             onClick={() => handleAttachmentChange(type)}
-                            className={`flex-1 h-9 rounded-lg text-xs font-medium transition-all ${
+className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
                                 attachment.type === type
-                                    ? 'bg-primary text-primary-foreground shadow-sm'
+                                    ? 'bg-primary text-primary-foreground shadow-resting'
                                     : 'bg-muted text-muted-foreground hover:bg-muted/80'
                             }`}
                         >
@@ -192,7 +192,7 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                                 <button
                                     key={c.value}
                                     onClick={() => handleWashiColorChange(c.value)}
-                                    className={`w-7 h-7 rounded-full transition-all ${c.cssClass} ${
+                                    className={`w-7 h-7 rounded-full transition-[colors,transform] ${c.cssClass} ${
                                         attachment.washiColor === c.value
                                             ? 'ring-2 ring-primary ring-offset-2 ring-offset-card scale-110'
                                             : 'hover:scale-110'
@@ -213,7 +213,7 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                                 <button
                                     key={c.value}
                                     onClick={() => handlePinColorChange(c.value)}
-                                    className={`w-7 h-7 rounded-full transition-all ${c.cssClass} ${
+                                    className={`w-7 h-7 rounded-full transition-[colors,transform] ${c.cssClass} ${
                                         attachment.pinColor === c.value
                                             ? 'ring-2 ring-primary ring-offset-2 ring-offset-card scale-110'
                                             : 'hover:scale-110'

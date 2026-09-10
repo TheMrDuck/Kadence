@@ -80,7 +80,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
             className={`
                 journal-card border-l-2 ${typeConfig.accentBorder}
                 p-5 relative group
-                transition-all duration-200 ease-out
+                transition-[colors,shadow] duration-200 ease-out
                 ${statusConfig.opacity}
             `}
         >
@@ -173,7 +173,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
                             onClick={() => onEdit(goal)}
                             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
                                 bg-foreground/5 hover:bg-foreground/10 text-foreground/70 hover:text-foreground
-                                text-xs font-medium transition-all duration-150 active:scale-[0.97]"
+                                text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
                         >
                             <Pencil size={12} />
                             Edit
@@ -184,7 +184,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
                             onClick={() => onComplete(goal.id)}
                             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
                                 bg-verdigris/10 hover:bg-verdigris/20 text-verdigris
-                                text-xs font-medium transition-all duration-150 active:scale-[0.97]"
+                                text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
                         >
                             <CheckCircle2 size={12} />
                             Complete
@@ -195,7 +195,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
                             onClick={() => onArchive(goal.id)}
                             className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
                                 bg-foreground/5 hover:bg-foreground/10 text-muted-foreground
-                                text-xs font-medium transition-all duration-150 active:scale-[0.97]"
+                                text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
                         >
                             <Archive size={12} />
                         </button>
@@ -209,7 +209,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
                         onClick={() => onReactivate(goal.id)}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
                             bg-ochre/10 hover:bg-ochre/20 text-ochre
-                            text-xs font-medium transition-all duration-150 active:scale-[0.97]"
+                            text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
                     >
                         <RotateCcw size={12} />
                         Reactivate

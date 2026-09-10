@@ -73,7 +73,7 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
       onClick={onClose}
     >
       <div
-        className="bg-card text-card-foreground border border-border rounded-2xl shadow-xl p-5 w-full max-w-md max-h-[80vh] flex flex-col"
+        className="bg-card text-card-foreground border border-border rounded-2xl shadow-modal p-5 w-full max-w-md max-h-[80vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -144,7 +144,7 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
                       goalColor: item.dailyBlock?.goal?.category,
                     })
                   }
-                  className="w-full text-left p-3 rounded-xl hover:bg-muted/80 border border-transparent hover:border-border transition-all flex items-center justify-between group"
+                  className="w-full text-left p-3 rounded-xl hover:bg-muted/80 border border-transparent hover:border-border transition-colors flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon size={16} className={`${config.color} shrink-0`} />

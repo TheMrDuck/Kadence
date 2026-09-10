@@ -1,6 +1,7 @@
 'use client'
 
 import React, { Component, ReactNode } from 'react'
+import { AlertTriangle } from 'lucide-react'
 
 interface Props {
     children: ReactNode
@@ -33,9 +34,9 @@ export default class ErrorBoundary extends Component<Props, State> {
             }
 
             return (
-                <div className="bg-card rounded-xl p-6 border border-destructive/50 shadow-md">
+                <div className="bg-card rounded-xl p-6 border border-destructive/50 shadow-resting">
                     <div className="text-center">
-                        <span className="text-4xl mb-4 block">⚠️</span>
+                        <span className="text-4xl mb-4 block"><AlertTriangle size={24} /></span>
                         <h3 className="text-lg font-semibold text-foreground mb-2">
                             Something went wrong
                         </h3>

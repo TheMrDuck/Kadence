@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { Calendar, Brain, Clock, BookOpen, Target, FileText, Scale, Zap, Settings, CheckCircle, Sparkles, Trophy, Lock } from 'lucide-react'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, DragOverlay, DragStartEvent, DragOverEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { WeeklyPlanWithBlocks, DailyBlockWithGoal } from '@/types'
 import PlanningWizard from './PlanningWizard'
 import VelocityInsights from './VelocityInsights'
-import confetti from 'canvas-confetti'
+import { fireConfetti } from '@/lib/confetti'
 import { ChevronRight, ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -107,8 +108,8 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             onMouseEnter={() => {}}
             onMouseLeave={() => {}}
             onKeyDown={handleKeyDown}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-all ${isStatic ? 'cursor-default' : 'cursor-pointer'} focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
-                ${isDragging ? 'opacity-50 scale-105 shadow-lg ring-2 ring-primary z-50' : ''}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-[colors,transform] ${isStatic ? 'cursor-default' : 'cursor-pointer'} focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
+                ${isDragging ? 'opacity-50 scale-105 shadow-hover ring-2 ring-primary z-50' : ''}
                 ${block.isCompleted
                     ? 'bg-verdigris/15 text-verdigris border border-verdigris/20'
                     : block.blockType === 'PRIMARY'
@@ -118,7 +119,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             {...attributes}
         >
             {isStatic && (
-                <span className="text-muted-foreground/40 text-[10px]" title="Static — cannot be moved">🔒</span>
+                <span className="text-muted-foreground/40 text-[10px]" title="Static — cannot be moved"><Lock size={10} /></span>
             )}
             {!isStatic && (
             <button
@@ -439,7 +440,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             })
 
             // Celebration!
-            confetti({
+            fireConfetti({
                 particleCount: 50,
                 spread: 60,
                 origin: { y: 0.7 },
@@ -578,7 +579,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h2 className="type-headline flex items-center gap-2">
-                        <span className="text-3xl">📅</span>
+                        <span className="text-3xl"><Calendar size={24} /></span>
                         Weekly Plan
                     </h2>
                     {plan && (
@@ -598,7 +599,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     className="btn btn-primary flex items-center gap-2
                         disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    {isGenerating ? '⏳ Generating...' : !canGeneratePlan ? '⏹ Past Week' : plan ? '🔄 Regenerate' : '✨ Generate Week'}
+                    {isGenerating ? <span className="flex items-center gap-1"><Zap size={14} className="animate-spin" /> Generating...</span> : !canGeneratePlan ? 'Past Week' : plan ? <span className="flex items-center gap-1"><Zap size={14} /> Regenerate</span> : <span className="flex items-center gap-1"><Sparkles size={14} /> Generate Week</span>}
                 </button>
             </div>
 
@@ -610,7 +611,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                         className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-secondary/50 transition-colors"
                     >
                         <div className="flex items-center gap-2">
-                            <span className="text-lg">🧠</span>
+                            <span className="text-lg"><Brain size={18} /></span>
                             <span className="type-label text-foreground">How this plan was built</span>
                         </div>
                         <span className="type-label-sm text-muted-foreground">{showExplanation ? '▲ Hide' : '▼ Show'}</span>
@@ -622,7 +623,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                             {/* Time Budget */}
                             <div className="flex items-start gap-2">
-                                <span className="text-ochre mt-0.5">⏰</span>
+                                <span className="text-ochre mt-0.5"><Clock size={16} /></span>
                                 <div>
                                     <span className="font-medium text-foreground">Time Budget:</span>
                                     <span className="text-foreground/70 ml-1">{structuredExplanation?.timeBudget?.description || `${Math.round((plan.plannedHours || 0) * 60)} minutes planned across the week`}</span>
@@ -632,7 +633,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Schedule Awareness */}
                             {structuredExplanation?.scheduleAwareness?.hasClasses && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-primary mt-0.5">📚</span>
+                                    <span className="text-primary mt-0.5"><BookOpen size={16} /></span>
                                     <div>
                                         <span className="font-medium text-foreground">Schedule:</span>
                                         <span className="text-foreground/70 ml-1">{structuredExplanation.scheduleAwareness.description}</span>
@@ -642,7 +643,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                             {/* Task Priorities */}
                             <div className="flex items-start gap-2">
-                                <span className="text-primary mt-0.5">🎯</span>
+                                <span className="text-primary mt-0.5"><Target size={16} /></span>
                                 <div>
                                     <span className="font-medium text-foreground">Top Priority:</span>
                                     <span className="text-foreground/70 ml-1">{structuredExplanation?.taskPriorities?.topGoal || 'Tasks distributed across goals'}</span>
@@ -655,7 +656,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Exam Boosts */}
                             {(structuredExplanation?.taskPriorities?.examBoosts?.length || 0) > 0 && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-destructive mt-0.5">📝</span>
+                                    <span className="text-destructive mt-0.5"><FileText size={16} /></span>
                                     <div>
                                         <span className="font-medium text-foreground">Exam Boosts:</span>
                                         {structuredExplanation.taskPriorities.examBoosts.map((eb: any, i: number) => (
@@ -669,7 +670,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                             {/* Cognitive Balance */}
                             <div className="flex items-start gap-2">
-                                <span className="text-verdigris mt-0.5">⚖️</span>
+                                <span className="text-verdigris mt-0.5"><Scale size={16} /></span>
                                 <div>
                                     <span className="font-medium text-foreground">Balance:</span>
                                     <span className="text-foreground/70 ml-1">{structuredExplanation?.cognitiveBalance?.description || 'Balanced work and rest days'}</span>
@@ -682,7 +683,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Energy Shift */}
                             {structuredExplanation?.energyShift && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-ochre mt-0.5">⚡</span>
+                                    <span className="text-ochre mt-0.5"><Zap size={16} /></span>
                                     <div>
                                         <span className="font-medium text-foreground">Adjustment:</span>
                                         <span className="text-foreground/70 ml-1">{structuredExplanation.energyShift}</span>
@@ -693,7 +694,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Other Adjustments */}
                             {(structuredExplanation?.adjustments?.length || 0) > 0 && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-muted-foreground mt-0.5">🔧</span>
+                                    <span className="text-muted-foreground mt-0.5"><Settings size={16} /></span>
                                     <div>
                                         <span className="font-medium text-foreground">Other Adjustments:</span>
                                         {structuredExplanation.adjustments.map((adj: string, i: number) => (
@@ -718,22 +719,22 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {plan && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div className="note-card note-sage">
-                        <div className="text-2xl mb-1">⚡</div>
+                        <div className="text-2xl mb-1"><Zap size={24} /></div>
                         <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-sage-fg))' }}>{completionRate}%</p>
                         <p className="text-xs" style={{ color: 'hsl(var(--note-sage-fg) / 0.7)' }}>Completion Rate</p>
                     </div>
                     <div className="note-card note-wheat">
-                        <div className="text-2xl mb-1">✅</div>
+                        <div className="text-2xl mb-1"><CheckCircle size={24} /></div>
                         <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{plan.days?.filter(b => b.isCompleted).length || 0}</p>
                         <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Tasks Done</p>
                     </div>
                     <div className="note-card note-wheat">
-                        <div className="text-2xl mb-1">⏱️</div>
+                        <div className="text-2xl mb-1"><Clock size={24} /></div>
                         <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{Math.round(completedMinutes / 60)}h</p>
                         <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Time Spent</p>
                     </div>
                     <div className="note-card note-rose">
-                        <div className="text-2xl mb-1">🎯</div>
+                        <div className="text-2xl mb-1"><Target size={24} /></div>
                         <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-rose-fg))' }}>{plan.plannedHours.toFixed(0)}h</p>
                         <p className="text-xs" style={{ color: 'hsl(var(--note-rose-fg) / 0.7)' }}>Planned</p>
                     </div>
@@ -744,7 +745,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {goalsWithDeadlines.length > 0 && (
                 <div className="journal-card p-4">
                     <h3 className="type-label text-foreground mb-3 flex items-center gap-2">
-                        <span className="text-lg">📚</span>
+                        <span className="text-lg"><BookOpen size={18} /></span>
                         Semester Progress
                     </h3>
                     <div className="space-y-3">
@@ -775,7 +776,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                             </span>
                                             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                                                 <div
-                                                    className={`h-full rounded-full transition-all ${isBehind ? 'bg-ochre' : 'bg-verdigris'}`}
+                                                    className={`h-full rounded-full transition-[width] ${isBehind ? 'bg-ochre' : 'bg-verdigris'}`}
                                                     style={{ width: `${progress}%` }}
                                                 />
                                             </div>
@@ -794,7 +795,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {/* No plan message */}
             {!plan && (
                 <div className="journal-card organic-card text-center py-16">
-                    <p className="text-5xl mb-4">🗓️</p>
+                    <p className="text-5xl mb-4"><Calendar size={48} /></p>
                     {!canGeneratePlan ? (
                         <>
                             <h3 className="type-title text-foreground mb-2">
@@ -816,7 +817,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 onClick={() => setShowWizard(true)}
                                 className="btn btn-primary text-lg"
                             >
-                                ✨ Create My Week
+                                <span className="flex items-center gap-2"><Sparkles size={18} /> Create My Week</span>
                             </button>
                         </>
                     )}
@@ -886,7 +887,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             return (
                                 <div
                                     key={day}
-                                    className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${isToday
+                                    className={`flex items-start gap-3 p-3 rounded-xl border transition-[colors,shadow] ${isToday
                                             ? 'bg-primary/5 border-primary/40 ring-1 ring-primary/20'
                                             : isDropTarget
                                                 ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/10'
@@ -919,11 +920,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                             <div className="relative group/baro mt-1.5 inline-block">
                                                 <div className="w-2 h-5 rounded-full bg-[var(--barometer-bg)] border border-[var(--barometer-border)] relative overflow-hidden cursor-help mx-auto shadow-[inset_0_1px_2px_rgba(0,0,0,0.1)]">
                                                     <div
-                                                        className={`absolute bottom-0 left-0 right-0 rounded-b-full transition-all duration-700 ${barometerColor}`}
+                                                        className={`absolute bottom-0 left-0 right-0 rounded-b-full transition-[height] duration-700 ${barometerColor}`}
                                                         style={{ height: `${loadPercentage}%` }}
                                                     />
                                                 </div>
-                                                <div className="absolute left-full top-0 z-50 hidden group-hover/baro:block w-48 p-2.5 bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] border border-[var(--tooltip-border)] rounded-lg shadow-xl font-display text-xs leading-relaxed ml-2 border-l-3 border-l-[var(--tooltip-accent)]">
+                                                <div className="absolute left-full top-0 z-50 hidden group-hover/baro:block w-48 p-2.5 bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] border border-[var(--tooltip-border)] rounded-lg shadow-modal font-display text-xs leading-relaxed ml-2 border-l-3 border-l-[var(--tooltip-accent)]">
                                                     <div className="font-bold mb-1">Cognitive Load</div>
                                                     <div className="flex justify-between"><span>Load:</span><span className="font-mono">{cognitiveLoadSum} pts</span></div>
                                                     <div className="flex justify-between"><span>Capacity:</span><span className="font-mono">{maxCognitiveLoad} pts</span></div>
@@ -940,7 +941,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                             <div className="mb-2">
                                                 <div className="h-1 bg-muted rounded-full overflow-hidden">
                                                     <div
-                                                        className={`h-full rounded-full transition-all duration-500 ${
+                                                        className={`h-full rounded-full transition-[width] duration-500 ${
                                                             dayCompleted === blocks.length
                                                                 ? 'bg-verdigris'
                                                                 : dayCompleted > 0
@@ -962,7 +963,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                         className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs bg-muted/50 border border-dashed border-muted-foreground/30 opacity-70"
                                                         title={`${item.startTime} - ${item.endTime} (Fixed)`}
                                                     >
-                                                        <span className="text-muted-foreground" aria-hidden="true">🔒</span>
+                                                        <span className="text-muted-foreground" aria-hidden="true"><Lock size={10} /></span>
                                                         <span className="font-medium text-muted-foreground">{item.title}</span>
                                                         <span className="text-muted-foreground/60">{item.startTime}</span>
                                                     </div>
@@ -1011,7 +1012,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                         : 'text-muted-foreground'
                                                 }`}>
                                                     {dayCompleted === blocks.length
-                                                        ? '🎉 All done!'
+                                                        ? <span className="flex items-center gap-1"><Trophy size={12} /> All done!</span>
                                                         : `${dayCompleted}/${blocks.length} completed`
                                                     }
                                                 </span>
@@ -1053,7 +1054,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                         <div className="space-y-0.5">
                                                             {dayFocusSessions[selectedDayDetail].map((session: any) => (
                                                                 <div key={session.id} className="flex items-center gap-1.5 text-[10px] text-foreground">
-                                                                    <span className="text-verdigris">⏱</span>
+                                                                    <span className="text-verdigris"><Clock size={10} /></span>
                                                                     <span>{session.durationMinutes}min</span>
                                                                     {session.tag && (
                                                                         <span className="text-muted-foreground">— {session.tag}</span>
@@ -1079,7 +1080,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     </div>
                     <DragOverlay>
                         {activeBlock ? (
-                            <div className="p-2 rounded-lg text-sm bg-primary/20 border border-primary/40 shadow-lg opacity-90 cursor-grabbing">
+                            <div className="p-2 rounded-lg text-sm bg-primary/20 border border-primary/40 shadow-hover opacity-90 cursor-grabbing">
                                 <div className="flex items-center gap-1">
                                     <span className="text-xs" aria-hidden="true">⋮⋮</span>
                                     <p className="font-medium truncate text-xs">{activeBlock.goal?.name || 'Task'}</p>
@@ -1099,7 +1100,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {/* Time Prompt Modal */}
             {completingBlock && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50" onClick={() => setCompletingBlock(null)}>
-                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-modal" onClick={(e) => e.stopPropagation()}>
                         <h3 className="text-sm font-medium text-foreground mb-3">How long did you spend?</h3>
                         {(() => {
                             const block = plan?.days?.find(b => b.id === completingBlock)
@@ -1166,7 +1167,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {/* Skip Picker */}
             {skippingBlock && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50" onClick={() => setSkippingBlock(null)}>
-                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="bg-card border border-border rounded-xl p-4 w-80 shadow-modal" onClick={(e) => e.stopPropagation()}>
                         <h3 className="text-sm font-medium text-foreground mb-3">Why are you skipping?</h3>
                         {(() => {
                             const block = plan?.days?.find(b => b.id === skippingBlock)

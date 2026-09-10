@@ -1,7 +1,8 @@
 'use client'
 
-import { useRef, useEffect, useCallback } from 'react'
+import { useRef, useEffect, useCallback, useMemo } from 'react'
 import { useOrder } from './ReorderProvider'
+import { Move } from 'lucide-react'
 import EditingToolbar from './EditingToolbar'
 import SectionWrapper from './SectionWrapper'
 import HiddenSectionFilter from './HiddenSectionFilter'
@@ -35,6 +36,10 @@ export default function DashboardCanvas({
     const { isEditing, isDragging, positions, canvasHeight, setCanvasHeight, enterEditMode, animationsEnabled, hiddenSections, layoutReady } = useOrder()
     const canvasRef = useRef<HTMLDivElement>(null)
     const lastHeightRef = useRef<number>(0)
+
+    // Memoize initial data to avoid deep-clone on every render
+    const memoizedTodaysBlocks = useMemo(() => structuredClone(todaysBlocks), [todaysBlocks])
+    const memoizedTodos = useMemo(() => structuredClone(todos), [todos])
 
     // ── Analytical canvas height — no DOM feedback loop ──────────────────────────
     //
@@ -167,11 +172,13 @@ export default function DashboardCanvas({
             {!isEditing && (
                 <button
                     onClick={() => enterEditMode()}
-                    className="fixed bottom-6 right-4 z-50 flex items-center gap-1 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-lg border border-border min-h-[44px]"
-                    aria-label="Enter reorder mode to arrange sections"
+                    className="fixed bottom-6 right-4 z-50 flex items-center gap-1.5 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-fab border border-border min-h-[44px] group"
+                    aria-label="Enter edit mode to drag and rearrange dashboard sections"
+                    title="Edit layout: drag sections to rearrange, customize appearance, or hide them"
+                    data-onboarding="edit-mode"
                 >
-                    <span className="text-sm">✦</span>
-                    <span>Reorder</span>
+                    <Move size={14} className="group-hover:text-primary transition-colors" />
+                    <span>Edit Layout</span>
                 </button>
             )}
 
@@ -189,16 +196,16 @@ export default function DashboardCanvas({
                     width: '100%',
                 }}
             >
-                <HiddenSectionFilter id="todays-focus" title="Today's Focus">
-                    <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
+                <HiddenSectionFilter id="todays-focus" title="Today's Tasks">
+                    <SectionWrapper title="Today's Tasks" id="todays-focus" variant="pinned">
                         <div data-onboarding="today-focus">
-                            <TodaysFocus initialBlocks={JSON.parse(JSON.stringify(todaysBlocks))} />
+                            <TodaysFocus initialBlocks={memoizedTodaysBlocks} />
                         </div>
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
-                <HiddenSectionFilter id="smart-suggestions" title="Smart Suggestions">
-                    <SectionWrapper title="Smart Suggestions" id="smart-suggestions" variant="default">
+                <HiddenSectionFilter id="smart-suggestions" title="Insights">
+                    <SectionWrapper title="Insights" id="smart-suggestions" variant="default">
                         <RescheduleSuggestions />
                     </SectionWrapper>
                 </HiddenSectionFilter>
@@ -215,9 +222,9 @@ export default function DashboardCanvas({
                     </SectionWrapper>
                 </HiddenSectionFilter>
 
-                <HiddenSectionFilter id="todo" title="To-do">
-                    <SectionWrapper title="To-do" id="todo" variant="default">
-                        <TodoListSection initialData={JSON.parse(JSON.stringify(todos))} />
+                <HiddenSectionFilter id="todo" title="Tasks">
+                    <SectionWrapper title="Tasks" id="todo" variant="default">
+                        <TodoListSection initialData={memoizedTodos} />
                     </SectionWrapper>
                 </HiddenSectionFilter>
 

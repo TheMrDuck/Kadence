@@ -346,7 +346,7 @@ export default function AnalyticsDashboard() {
                         <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
                     </div>
                     <div className="flex justify-center">
-                        <div className="h-[250px] w-[250px]">
+                        <div className="w-full max-w-[250px] aspect-square">
                             <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                                 {focusTimeChartData.length > 0 ? (
                                     <ResponsiveContainer width="100%" height="100%">

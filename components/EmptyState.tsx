@@ -1,6 +1,7 @@
 'use client'
 
 import { ReactNode } from 'react'
+import { Inbox } from 'lucide-react'
 
 interface EmptyStateProps {
     icon?: string | ReactNode
@@ -14,7 +15,7 @@ interface EmptyStateProps {
 }
 
 export default function EmptyState({ 
-    icon = '📭', 
+    icon = <Inbox size={32} />, 
     title, 
     description, 
     action,

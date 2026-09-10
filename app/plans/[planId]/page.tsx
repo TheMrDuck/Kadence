@@ -219,7 +219,7 @@ export default function PlanDetailPage() {
 
       {/* Stats Section */}
       <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 animate-slide-up">
-        <div className="bg-card rounded-lg shadow border border-border p-6 hover:shadow-md transition-shadow">
+        <div className="bg-card rounded-lg shadow-resting border border-border p-6 hover:shadow-hover transition-shadow">
           <div className="text-muted-foreground text-sm font-medium mb-2">Total Time</div>
           <div className="text-2xl font-bold text-foreground">
             {plan.weeks.reduce((acc, w) => {
@@ -237,7 +237,7 @@ export default function PlanDetailPage() {
           </div>
         </div>
 
-        <div className="bg-card rounded-lg shadow border border-border p-6 hover:shadow-md transition-shadow">
+        <div className="bg-card rounded-lg shadow-resting border border-border p-6 hover:shadow-hover transition-shadow">
           <div className="text-muted-foreground text-sm font-medium mb-2">Tasks</div>
           <div className="text-2xl font-bold text-foreground">
             {plan.weeks.reduce((acc, w) => {
@@ -246,7 +246,7 @@ export default function PlanDetailPage() {
           </div>
         </div>
 
-        <div className="bg-card rounded-lg shadow border border-border p-6 hover:shadow-md transition-shadow">
+        <div className="bg-card rounded-lg shadow-resting border border-border p-6 hover:shadow-hover transition-shadow">
           <div className="text-muted-foreground text-sm font-medium mb-2">Skills to Learn</div>
           <div className="text-2xl font-bold text-foreground">
             {new Set(

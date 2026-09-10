@@ -1,15 +1,16 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { getRoleLabels, UserRole } from '@/lib/role-labels'
+import { Target, Compass, Timer, Sparkles, Keyboard, Pencil, Search } from 'lucide-react'
 
 interface OnboardingStep {
     target: string
     title: string
     content: string
     position: 'top' | 'bottom' | 'left' | 'right'
-    icon?: string
+    icon?: ReactNode
 }
 
 function getStepsForRole(role: UserRole): OnboardingStep[] {
@@ -20,35 +21,49 @@ function getStepsForRole(role: UserRole): OnboardingStep[] {
             title: `Today's ${labels.study}`,
             content: `Your daily tasks for achieving your ${labels.goals.toLowerCase()}. Complete them one by one to build momentum!`,
             position: 'bottom',
-            icon: '🎯',
+            icon: <Target size={24} />,
         },
         {
             target: '[data-onboarding="nav"]',
             title: 'Navigation',
             content: `Switch between Today, Week planning, ${labels.goals} management, and Stats. Use keyboard shortcuts for quick access!`,
             position: 'bottom',
-            icon: '🧭',
+            icon: <Compass size={24} />,
         },
         {
             target: '[data-onboarding="focus-timer"]',
             title: 'Focus Timer',
             content: 'Tap a block to start the Focus Timer — it learns your pace and adapts your plan. Skip a block? Tell us why and we\'ll adjust. The more you use the timer, the smarter your schedule gets.',
             position: 'bottom',
-            icon: '⏱️',
+            icon: <Timer size={24} />,
         },
         {
             target: '[data-onboarding="habits"]',
             title: 'Daily Habits',
             content: 'Build consistent habits with streak tracking. Complete them daily to maintain your streak!',
             position: 'top',
-            icon: '✨',
+            icon: <Sparkles size={24} />,
         },
         {
             target: '[data-onboarding="keyboard"]',
             title: 'Keyboard Shortcuts',
-            content: 'Press "?" anytime to see all available keyboard shortcuts. Navigate faster!',
+            content: 'Press "?" anytime to see all available keyboard shortcuts. Use Ctrl+T for tasks, Ctrl+H for habits, Ctrl+K to search!',
             position: 'left',
-            icon: '⌨️',
+            icon: <Keyboard size={24} />,
+        },
+        {
+            target: '[data-onboarding="edit-mode"]',
+            title: 'Customize Layout',
+            content: 'Click "Edit Layout" to drag and reposition sections, customize their appearance, or hide them. Press Cancel to undo changes!',
+            position: 'bottom',
+            icon: '✏️',
+        },
+        {
+            target: '[data-onboarding="command-palette"]',
+            title: 'Command Palette',
+            content: 'Press Ctrl+K or Alt+K to quickly search and navigate. Find tasks, habits, goals, and more!',
+            position: 'bottom',
+            icon: '🔍',
         },
     ]
 }
@@ -261,7 +276,7 @@ export default function OnboardingFlow() {
         return (
             <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
                 <div className="max-w-md w-full text-center animate-scale-in">
-                    <div className="text-6xl mb-6 animate-float">🎯</div>
+                    <div className="text-6xl mb-6 animate-float"><Target size={48} /></div>
                     <h1 className="text-3xl font-bold text-foreground mb-3">
                         Welcome to Kadence!
                     </h1>
@@ -272,8 +287,8 @@ export default function OnboardingFlow() {
                         <button
                             onClick={startOnboarding}
                             className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl 
-                                hover:bg-primary/90 transition-all duration-300 font-semibold text-lg
-                                hover:scale-105 shadow-lg shadow-primary/25"
+                                hover:bg-primary/90 transition-[colors,transform] duration-300 font-semibold text-lg
+                                hover:scale-105 shadow-hover shadow-primary/25"
                         >
                             Start Tour
                         </button>
@@ -308,7 +323,7 @@ export default function OnboardingFlow() {
                                 key={option.role}
                                 onClick={() => handleRoleSelect(option.role)}
                                 className="p-4 bg-card border border-border rounded-xl hover:border-primary/50 
-                                    hover:bg-primary/5 transition-all duration-200 text-left group"
+                                    hover:bg-primary/5 transition-colors duration-200 text-left group"
                             >
                                 <div className="text-2xl mb-2">{option.icon}</div>
                                 <div className="font-semibold text-foreground group-hover:text-primary transition-colors">{option.label}</div>
@@ -339,7 +354,7 @@ export default function OnboardingFlow() {
 
             <div
                 ref={tooltipRef}
-                className="fixed z-50 bg-card border border-border rounded-2xl p-5 shadow-2xl max-w-sm
+                className="fixed z-50 bg-card border border-border rounded-2xl p-5 shadow-modal max-w-sm
                     animate-scale-in"
                 style={{ top: tooltipPosition.top, left: tooltipPosition.left }}
             >
@@ -373,7 +388,7 @@ export default function OnboardingFlow() {
                             {steps.map((_, i) => (
                                 <div
                                     key={i}
-                                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                                    className={`w-2 h-2 rounded-full transition-[colors,width] duration-300 ${
                                         i === currentStep 
                                             ? 'bg-primary w-4' 
                                             : i < currentStep 
@@ -387,7 +402,7 @@ export default function OnboardingFlow() {
                         <button
                             onClick={handleNext}
                             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg 
-                                hover:bg-primary/90 transition-all duration-300 text-sm font-medium
+                                hover:bg-primary/90 transition-[colors,transform] duration-300 text-sm font-medium
                                 hover:scale-105"
                         >
                             {currentStep === steps.length - 1 ? 'Done!' : 'Next'}

@@ -232,7 +232,7 @@ export default function RescheduleSuggestions() {
                 {suggestions.map((suggestion, index) => (
                     <div
                         key={suggestionKey(suggestion)}
-                        className={`p-3 rounded-lg border transition-all ${
+                        className={`p-3 rounded-lg border transition-colors ${
                             suggestion.priority === 'high'
                                 ? 'bg-destructive/5 border-destructive/20'
                                 : suggestion.priority === 'medium'

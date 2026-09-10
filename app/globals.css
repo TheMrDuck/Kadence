@@ -23,8 +23,8 @@
     --ink-fg: 42 30% 97%;       /* on-ink */
 
     /* parchment — genuinely elevated surfaces only (nav rail, modals) */
-    --parchment: 30 26% 11%;    /* #221C14 */
-    --parchment-fg: 42 28% 88%;
+    --parchment: 30 20% 18%;    /* #342D24 — lifted for dark mode contrast */
+    --parchment-fg: 42 28% 92%;
 
     /* gold — THE accent: emphasis, active, current, primary actions */
     --gold: 38 56% 54%;         /* #C99B4C */
@@ -34,14 +34,14 @@
     --gold-fg: 30 21% 7%;
 
     /* sage — completion states ONLY */
-    --sage: 90 13% 55%;         /* #8A9A7E */
-    --sage-light: 90 15% 65%;
+    --sage: 90 20% 58%;         /* brightened for dark mode */
+    --sage-light: 90 18% 68%;
     --sage-pale: 90 12% 20%;
     --sage-fg: 90 20% 12%;
 
     /* rose-dust — mood/affect ONLY */
-    --rose-dust: 18 26% 57%;    /* #B08373 */
-    --rose-dust-light: 18 30% 68%;
+    --rose-dust: 18 30% 62%;    /* brightened for dark mode */
+    --rose-dust-light: 18 32% 72%;
     --rose-dust-pale: 18 15% 18%;
     --rose-dust-fg: 18 30% 12%;
 
@@ -57,19 +57,21 @@
     --secondary: var(--parchment);
     --secondary-foreground: var(--parchment-fg);
     --muted: var(--parchment);
-    --muted-foreground: 36 10% 62%;
+    --muted-foreground: 36 12% 72%;  /* lifted for readability on dark */
     --accent: var(--gold-pale);
     --accent-foreground: var(--gold);
     --destructive: var(--rose-dust);
     --destructive-foreground: var(--rose-dust-fg);
-    --border: 30 15% 22%;
-    --input: 30 15% 22%;
+
+    /* ── Layout ── */
+    --margin-rail-width: 80px;
+    --border: 30 15% 28%;  /* lifted for visibility on dark */
+    --input: 30 15% 28%;
     --ring: var(--gold);
 
     /* ── Layout ── */
     --radius: 0.625rem;
     --sidebar-width: 240px;
-    --margin-rail-width: 80px;
 
     /* Modal scrim — warm ink tint, not pure black */
     --scrim: 30 25% 6%;
@@ -81,6 +83,20 @@
     --note-sage-fg: 90 20% 12%;
     --note-rose: 18 26% 57%;
     --note-rose-fg: 18 30% 12%;
+
+    /* ── Paper Scale (legacy compat — scrollbars, book-fill) ── */
+    --paper-00: 30 20% 96%;
+    --paper-10: 30 18% 94%;
+    --paper-20: 30 15% 89%;
+    --paper-30: 30 12% 80%;
+    --paper-40: 30 10% 65%;
+    --paper-50: 30 8% 38%;
+
+    /* ── V2 Extended Palette (used by components) ── */
+    --sienna: 16 58% 43%;
+    --verdigris: 155 28% 52%;
+    --ochre: 38 56% 54%;
+    --madder: 357 52% 42%;
 
     /* ── Typography Scale ── */
     --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -163,7 +179,7 @@
     --secondary: 40 18% 89%;
     --secondary-foreground: 28 10% 42%;
     --muted: 40 18% 89%;
-    --muted-foreground: 35 10% 50%;
+    --muted-foreground: 35 10% 42%;
     --accent: 38 45% 91%;
     --accent-foreground: 38 56% 34%;
     --destructive: 18 26% 47%;      /* rose-dust (darker) */
@@ -246,7 +262,7 @@
     --secondary: var(--parchment);
     --secondary-foreground: var(--parchment-fg);
     --muted: var(--parchment);
-    --muted-foreground: 36 10% 62%;
+    --muted-foreground: 36 12% 72%;
     --accent: var(--gold-pale);
     --accent-foreground: var(--gold);
     --destructive: var(--rose-dust);
@@ -254,6 +270,20 @@
     --border: 30 15% 22%;
     --input: 30 15% 22%;
     --ring: var(--gold);
+
+    /* V2 extended palette — brightened for dark mode */
+    --sienna: 16 58% 50%;
+    --verdigris: 155 28% 58%;
+    --ochre: 38 56% 58%;
+    --madder: 357 52% 48%;
+
+    /* Paper scale — dark mode */
+    --paper-00: 30 15% 10%;
+    --paper-10: 30 12% 12%;
+    --paper-20: 30 10% 15%;
+    --paper-30: 30 8% 20%;
+    --paper-40: 30 6% 35%;
+    --paper-50: 30 5% 55%;
   }
 }
 
@@ -272,12 +302,12 @@ svg text {
   font-family: var(--font-ui), system-ui, sans-serif;
 }
 
-.dark .recharts-text,
-.dark .recharts-label,
-.dark .recharts-cartesian-axis-tick-value,
-.dark .recharts-legend-item-text,
-.dark .recharts-pie-label-text,
-.dark svg text {
+:root:not(.light) .recharts-text,
+:root:not(.light) .recharts-label,
+:root:not(.light) .recharts-cartesian-axis-tick-value,
+:root:not(.light) .recharts-legend-item-text,
+:root:not(.light) .recharts-pie-label-text,
+:root:not(.light) svg text {
   fill: hsl(var(--foreground)) !important;
 }
 
@@ -1224,25 +1254,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   }
 }
 
-/* When margin rail is present (Today page), use narrower left margin */
-.main-content--margin-rail {
-  min-height: 100dvh;
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-  /* Account for mobile horizontal prayer strip */
-  padding-top: 72px;
-}
-@media (min-width: 768px) {
-  .main-content--margin-rail {
-    margin-left: var(--margin-rail-width);
-    padding-bottom: 0;
-    padding-left: var(--sp-8);
-    padding-right: var(--sp-8);
-    padding-top: var(--sp-8);
-    /* Reset mobile padding-top on desktop */
-    padding-top: var(--sp-8);
-  }
-}
-
 /* Page inner container */
 .page-inner {
   max-width: 980px;
@@ -1857,16 +1868,8 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
    components don't break while being incrementally upgraded)
    ───────────────────────────────────────────────────────── */
 
-/* section-card → journal-card */
-.section-card {
-  background-color: hsl(var(--card));
-  border: 1px solid hsl(var(--border) / 0.55);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-resting);
-}
-
-/* dashboard-card → journal-card */
-.dashboard-card {
+/* section-card / dashboard-card → journal-card alias */
+.section-card, .dashboard-card {
   background-color: hsl(var(--card));
   border: 1px solid hsl(var(--border) / 0.55);
   border-radius: var(--r-md);
@@ -2044,7 +2047,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .glass-card { background: hsl(var(--card) / 0.4); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); border: 1px solid hsl(var(--border) / 0.3); }
 .glass-mobile { background: hsl(var(--card) / 0.85); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); border: 1px solid hsl(var(--border) / 0.3); }
 
-/* Page header (V1 compat) */
+/* Page header */
 .page-header-mobile { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3) 0; margin-bottom: var(--sp-4); }
 .page-header-left { display: flex; align-items: center; gap: var(--sp-2); }
 .page-header-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--r-md); background: hsl(var(--primary) / 0.1); border: 1px solid hsl(var(--primary) / 0.2); color: hsl(var(--primary)); }
@@ -2064,31 +2067,19 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .mobile-compact { font-size: 0.875rem; line-height: 1.4; }
 .mobile-compact-card { padding: var(--sp-3); border-radius: var(--r-lg); }
 
-/* Mobile compact input - used for consistent input styling on mobile */
+/* Mobile compact input - alias for field-input with mobile-friendly sizing */
 .mobile-compact-input {
-    font-family: var(--font-ui);
-    font-size: 0.875rem;
-    color: hsl(var(--foreground));
+    @apply field-input;
+    min-height: 44px;
     background: hsl(var(--muted));
     border: 1px solid hsl(var(--border));
     border-radius: var(--r-lg);
-    padding: var(--sp-2) var(--sp-3);
-    min-height: 44px;
-    transition: border-color 200ms ease, box-shadow 200ms ease;
-    outline: none;
-}
-.mobile-compact-input:focus {
-    border-color: hsl(var(--primary) / 0.5);
-    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
-}
-.mobile-compact-input::placeholder {
-    color: hsl(var(--muted-foreground));
 }
 
 /* Touch target */
 .touch-target { min-height: 44px; min-width: 44px; }
 
-/* Hover lift (V1 compat) */
+/* Hover lift */
 .hover-lift { transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1); }
 .hover-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
 
@@ -2149,11 +2140,11 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .banner-tab--rose    { background-color: hsl(var(--note-rose)); color: hsl(var(--note-rose-fg)); }
 .banner-tab--wheat   { background-color: hsl(var(--note-wheat)); color: hsl(var(--note-wheat-fg)); }
 
-/* Washi tape (V1 compat) */
+/* Washi tape */
 .washi-tape { position: relative; }
 .washi-tape::before { content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%) rotate(-1deg); width: 35%; height: 8px; background: repeating-linear-gradient(90deg, hsl(var(--primary) / 0.14) 0px, hsl(var(--primary) / 0.14) 6px, hsl(var(--primary) / 0.06) 6px, hsl(var(--primary) / 0.06) 12px); border-radius: 1px; z-index: 10; pointer-events: none; border: 1px solid hsl(var(--primary) / 0.06); }
 
-/* Paper grain (V1 compat) */
+/* Paper grain */
 .paper-grain { position: relative; }
 .paper-grain::before { content: ''; position: absolute; inset: 0; opacity: 0.04; pointer-events: none; z-index: 1; border-radius: inherit; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
@@ -2161,13 +2152,13 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .journal-paper-shadow { box-shadow: var(--shadow-resting); }
 .dark .journal-paper-shadow { box-shadow: var(--shadow-hover); }
 
-/* Journal card sketch (V1 compat) */
+/* Journal card sketch */
 .journal-card-sketch { border: 1.5px dashed hsl(var(--border) / 0.7); border-radius: var(--r-organic); transition: border-color 200ms ease, border-radius 280ms ease; overflow: hidden; }
 .journal-card-sketch:hover { border-color: hsl(var(--primary) / 0.5); border-radius: 225px 15px 255px 15px / 15px 255px 15px 225px; }
 .journal-card-sketch-sm { border: 1.5px dashed hsl(var(--border) / 0.7); border-radius: var(--r-organic-sm); transition: border-color 200ms ease, border-radius 250ms ease; }
 .journal-card-sketch-sm:hover { border-color: hsl(var(--primary) / 0.4); border-radius: 35px 10px 40px 10px / 10px 40px 10px 35px; }
 
-/* Journal input (V1 compat) */
+/* Journal input */
 .journal-input, .journal-select {
   background-color: transparent;
   border-radius: 0;
@@ -2187,7 +2178,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 /* Focus mode */
 .focus-mode { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; background: hsl(var(--background)); }
 
-/* Ink checkbox (V1 compat — different from our new class) */
+/* Ink checkbox */
 .ink-checkbox-fill { transform: scale(0); opacity: 0; transform-origin: center; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s; }
 .ink-checkbox-fill.active { transform: scale(1); opacity: 1; }
 
@@ -2306,6 +2297,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   --toast-fg: hsl(var(--note-wheat-fg));
   --toast-accent: hsl(var(--gold));
   --toast-tape: rgba(240, 230, 210, 0.55);
+  z-index: 9999;
 }
 
 [data-sonner-toaster] [data-sonner-toast] {
@@ -2760,5 +2752,11 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   .journal-canvas {
     padding-top: 0;
   }
+}
+
+/* ── Touch target enforcement for coarse pointers (mobile) ── */
+@media (pointer: coarse) {
+  .btn-sm { min-height: 44px; }
+  .btn-icon-sm { min-width: 44px; min-height: 44px; }
 }
 

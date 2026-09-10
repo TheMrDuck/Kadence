@@ -88,12 +88,12 @@ export default function WildflowerBloom() {
                     strokeLinecap="round"
                     strokeDasharray="60"
                     strokeDashoffset={stemStrokeDashoffset}
-                    className="transition-all duration-1000 ease-out"
+                    className="transition-transform duration-1000 ease-out"
                 />
 
                 {/* 3. Sprouts / Leaves */}
                 {progress >= 0.2 && (
-                    <g className="transition-all duration-700 ease-out" style={{ transformOrigin: '32px 50px' }}>
+                    <g className="transition-transform duration-700 ease-out" style={{ transformOrigin: '32px 50px' }}>
                         {/* Left Leaf */}
                         <path 
                             d="M31,52 Q21,48 24,42 Q28,45 31,50 Z" 
@@ -125,7 +125,7 @@ export default function WildflowerBloom() {
                 {/* 4. Sketched Wildflower Head / Petals */}
                 {progress >= 0.5 && (
                     <g 
-                        className="transition-all duration-1000 ease-out"
+className="transition-[stroke-dashoffset] duration-1000 ease-out"
                         style={{ 
                             transform: `translate(33px, 26px) scale(${bloomProgress}) rotate(${bloomProgress * 15}deg)`,
                             transformOrigin: '0px 0px'

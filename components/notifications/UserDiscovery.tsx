@@ -126,7 +126,7 @@ export function UserDiscovery() {
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <div className="bg-card border border-border rounded-lg shadow-sm">
+      <div className="bg-card border border-border rounded-lg shadow-resting">
         <div className="flex border-b border-border">
           <button
             onClick={() => setActiveTab("search")}

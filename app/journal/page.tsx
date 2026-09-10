@@ -36,7 +36,7 @@ export default async function JournalPage() {
           <Link
             key={page.id}
             href={`/journal/${page.id}`}
-            className="journal-card p-4 hover:shadow-md transition-shadow"
+            className="journal-card p-4 hover:shadow-hover transition-shadow"
           >
             <div className="flex items-center gap-2 mb-2">
               {page.type === 'daily' ? <Calendar size={16} /> : <FileText size={16} />}

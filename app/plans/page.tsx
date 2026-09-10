@@ -184,7 +184,7 @@ export default function PlansPage() {
 
         {/* Plans Grid */}
         {plans.length === 0 ? (
-          <div className="bg-card rounded-xl border border-border shadow-sm p-12 text-center">
+          <div className="bg-card rounded-xl border border-border shadow-resting p-12 text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary/20 mb-4">
               <BookOpen className="w-8 h-8 text-primary" />
             </div>
@@ -207,7 +207,7 @@ export default function PlansPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {plans.map((plan) => (
               <Link key={plan.id} href={`/plans/${plan.id}`}>
-                <div className="group bg-card rounded-xl border border-border shadow-sm hover:shadow-lg hover:border-primary/50 transition-all duration-300 h-full overflow-hidden cursor-pointer">
+                <div className="group bg-card rounded-xl border border-border shadow-resting hover:shadow-hover hover:border-primary/50 transition-[colors,shadow] duration-300 h-full overflow-hidden cursor-pointer">
                   {/* Header */}
                   <div className="bg-gradient-to-br from-primary/10 to-primary/5 border-b border-border p-6">
                     <div className="flex items-start gap-3">
@@ -256,7 +256,7 @@ export default function PlansPage() {
         {/* Import Modal */}
         {showImportModal && (
           <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4 animate-fade-in">
-            <div className="bg-card rounded-xl border border-border shadow-lg max-w-md w-full p-6 animate-scale-in">
+            <div className="bg-card rounded-xl border border-border shadow-modal max-w-md w-full p-6 animate-scale-in">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-foreground">Import Plan</h2>
                 <button

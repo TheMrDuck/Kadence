@@ -18,7 +18,7 @@ const NAV_ITEMS = [
     { label: 'Week', href: '/week', icon: <Calendar size={16} /> },
     { label: 'Goals', href: '/goals', icon: <Target size={16} /> },
     { label: 'Focus', href: '/focus', icon: <Clock size={16} /> },
-    { label: 'Stats', href: '/stats', icon: <BarChart3 size={16} /> },
+    { label: 'Analytics', href: '/stats', icon: <BarChart3 size={16} /> },
     { label: 'Settings', href: '/settings', icon: <Settings size={16} /> },
 ]
 
@@ -163,67 +163,62 @@ export default function CommandPalette() {
             }
         })
 
-        // Search goals
-        try {
-            const goalsRes = await fetch('/api/goals')
-            if (goalsRes.ok) {
-                const goals = await goalsRes.json()
-                const goalList = goals.goals || goals || []
-                goalList.forEach((goal: { id: string; name: string; type?: string }) => {
-                    if (goal.name?.toLowerCase().includes(q)) {
-                        matches.push({
-                            id: `goal-${goal.id}`,
-                            title: goal.name,
-                            subtitle: goal.type,
-                            icon: <Target size={16} />,
-                            action: () => { router.push('/goals'); setIsOpen(false) },
-                            category: 'Goals',
-                        })
-                    }
-                })
-            }
-        } catch {}
+        // Fetch all data in parallel
+        const [goalsRes, todosRes, habitsRes] = await Promise.all([
+            fetch('/api/goals').catch(() => null),
+            fetch('/api/todos').catch(() => null),
+            fetch('/api/habits').catch(() => null),
+        ])
 
-        // Search todos
-        try {
-            const todosRes = await fetch('/api/todos')
-            if (todosRes.ok) {
-                const todos = await todosRes.json()
-                const todoList = todos.todos || todos || []
-                todoList.forEach((todo: { id: string; title: string; completed?: boolean }) => {
-                    if (todo.title?.toLowerCase().includes(q)) {
-                        matches.push({
-                            id: `todo-${todo.id}`,
-                            title: todo.title,
-                            subtitle: todo.completed ? 'Completed' : 'Active',
-                            icon: <CheckSquare size={16} />,
-                            action: () => { router.push('/'); setIsOpen(false) },
-                            category: 'Tasks',
-                        })
-                    }
-                })
-            }
-        } catch {}
+        if (goalsRes?.ok) {
+            const goals = await goalsRes.json()
+            const goalList = goals.goals || goals || []
+            goalList.forEach((goal: { id: string; name: string; type?: string }) => {
+                if (goal.name?.toLowerCase().includes(q)) {
+                    matches.push({
+                        id: `goal-${goal.id}`,
+                        title: goal.name,
+                        subtitle: goal.type,
+                        icon: <Target size={16} />,
+                        action: () => { router.push('/goals'); setIsOpen(false) },
+                        category: 'Goals',
+                    })
+                }
+            })
+        }
 
-        // Search habits
-        try {
-            const habitsRes = await fetch('/api/habits')
-            if (habitsRes.ok) {
-                const habits = await habitsRes.json()
-                const habitList = habits.habits || habits || []
-                habitList.forEach((habit: { id: string; title: string }) => {
-                    if (habit.title?.toLowerCase().includes(q)) {
-                        matches.push({
-                            id: `habit-${habit.id}`,
-                            title: habit.title,
-                            icon: <Flame size={16} />,
-                            action: () => { router.push('/'); setIsOpen(false) },
-                            category: 'Habits',
-                        })
-                    }
-                })
-            }
-        } catch {}
+        if (todosRes?.ok) {
+            const todos = await todosRes.json()
+            const todoList = todos.todos || todos || []
+            todoList.forEach((todo: { id: string; title: string; completed?: boolean }) => {
+                if (todo.title?.toLowerCase().includes(q)) {
+                    matches.push({
+                        id: `todo-${todo.id}`,
+                        title: todo.title,
+                        subtitle: todo.completed ? 'Completed' : 'Active',
+                        icon: <CheckSquare size={16} />,
+                        action: () => { router.push('/'); setIsOpen(false) },
+                        category: 'Tasks',
+                    })
+                }
+            })
+        }
+
+        if (habitsRes?.ok) {
+            const habits = await habitsRes.json()
+            const habitList = habits.habits || habits || []
+            habitList.forEach((habit: { id: string; title: string }) => {
+                if (habit.title?.toLowerCase().includes(q)) {
+                    matches.push({
+                        id: `habit-${habit.id}`,
+                        title: habit.title,
+                        icon: <Flame size={16} />,
+                        action: () => { router.push('/'); setIsOpen(false) },
+                        category: 'Habits',
+                    })
+                }
+            })
+        }
 
         setResults(matches.slice(0, 8))
         setSelectedIndex(0)
@@ -271,9 +266,10 @@ export default function CommandPalette() {
         <div
             className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-scrim/50 backdrop-blur-sm animate-fade-in"
             onClick={() => setIsOpen(false)}
+            data-onboarding="command-palette"
         >
             <div
-                className="bg-card border border-border rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-scale-in"
+                className="bg-card border border-border rounded-2xl shadow-modal w-full max-w-lg overflow-hidden animate-scale-in"
                 onClick={e => e.stopPropagation()}
             >
                 {/* Search Input */}
@@ -289,6 +285,10 @@ export default function CommandPalette() {
                         onBlur={() => { (window as any).__commandPaletteInputFocused = false }}
                         placeholder="Search goals, tasks, habits..."
                         className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                        aria-label="Search goals, tasks, and habits"
+                        role="combobox"
+                        aria-expanded={results.length > 0}
+                        aria-controls="command-palette-results"
                     />
                     <kbd className="px-1.5 py-0.5 rounded border border-border/50 text-[10px] font-mono text-muted-foreground">
                         esc
@@ -297,11 +297,13 @@ export default function CommandPalette() {
 
                 {/* Results */}
                 {results.length > 0 && (
-                    <div ref={listRef} className="max-h-64 overflow-y-auto py-2">
+                    <div ref={listRef} id="command-palette-results" role="listbox" aria-label="Search results" className="max-h-64 overflow-y-auto py-2">
                         {results.map((result, index) => (
                             <button
                                 key={result.id}
                                 onClick={result.action}
+                                role="option"
+                                aria-selected={index === selectedIndex}
                                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                                     index === selectedIndex
                                         ? 'bg-primary/10 text-primary'

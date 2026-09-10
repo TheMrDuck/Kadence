@@ -108,23 +108,30 @@ export default function LoginPage() {
                 router.push('/')
                 router.refresh()
             } else {
-                setError(data.message || 'Authentication failed')
+                const msg = data.message || 'Incorrect email or password'
+                setError(msg)
                 if (data.field) {
-                    setFieldErrors({ [data.field]: data.message })
+                    setFieldErrors({ [data.field]: msg })
+                } else {
+                    setFieldErrors({ password: msg })
                 }
+                setPassword('')
+                setConfirmPassword('')
             }
         } catch {
-            setError('Something went wrong. Please try again.')
+            setError('Something went wrong. Check your connection and try again.')
+            setPassword('')
+            setConfirmPassword('')
         } finally {
             setLoading(false)
         }
     }
 
     const features = [
-        { icon: Target, label: 'Smart Goals', desc: 'Track progress with %s, artifacts & streaks' },
+        { icon: Target, label: 'Smart Goals', desc: 'Track progress with goals & streaks' },
         { icon: Zap, label: 'Focus Sessions', desc: 'Pomodoro timer with ambient sounds' },
-        { icon: CheckCircle2, label: 'Habits & Todos', desc: 'Build routines that stick' },
-        { icon: Moon, label: 'Daily Journal', desc: 'Reflect, plan, and stay mindful' },
+        { icon: CheckCircle2, label: 'Habits & Tasks', desc: 'Build routines that stick' },
+        { icon: Moon, label: 'Journal', desc: 'Reflect, plan, and stay mindful' },
     ]
 
     return (
@@ -135,14 +142,14 @@ export default function LoginPage() {
             </div>
 
             <div className="w-full max-w-md relative z-10">
-                <div className="bg-card border border-border rounded-2xl shadow-lg p-6 md:p-8 animate-fade-in">
+                <div className="journal-card paper-grain p-6 md:p-8 animate-fade-in">
                     {/* Header */}
                     <div className="text-center mb-6 md:mb-8">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 border border-primary/30 rounded-xl mb-3">
                             <Target size={24} className="text-primary" />
                         </div>
                         <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1">Kadence</h1>
-                        <p className="text-sm text-muted-foreground">Goals, focus, habits & journal — your personal productivity OS</p>
+                        <p className="text-sm text-muted-foreground">Goals, focus, habits & journal — your personal productivity companion</p>
                     </div>
 
                     {/* Feature Preview */}
@@ -161,12 +168,12 @@ export default function LoginPage() {
                     {/* Mode Tabs */}
                     <div className="flex gap-1 mb-6 md:mb-8 bg-muted/40 p-1 rounded-xl border border-border" role="tablist" aria-label="Authentication mode">
                         <button onClick={() => { setMode('login'); setError(''); setFieldErrors({}) }}
-                            className={`flex-1 py-2 md:py-2.5 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 text-xs md:text-sm ${mode === 'login' ? 'bg-primary text-primary-foreground shadow-md' : 'text-foreground hover:text-foreground'}`}
+                            className={`flex-1 py-2 md:py-2.5 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 text-xs md:text-sm ${mode === 'login' ? 'bg-primary text-primary-foreground shadow-resting' : 'text-foreground hover:text-foreground'}`}
                             role="tab" aria-selected={mode === 'login'}>
                             <LogIn size={14} /> Sign In
                         </button>
                         <button onClick={() => { setMode('signup'); setError(''); setFieldErrors({}) }}
-                            className={`flex-1 py-2 md:py-2.5 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 text-xs md:text-sm ${mode === 'signup' ? 'bg-primary text-primary-foreground shadow-md' : 'text-foreground hover:text-foreground'}`}
+                            className={`flex-1 py-2 md:py-2.5 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 text-xs md:text-sm ${mode === 'signup' ? 'bg-primary text-primary-foreground shadow-resting' : 'text-foreground hover:text-foreground'}`}
                             role="tab" aria-selected={mode === 'signup'}>
                             <UserPlus size={14} /> Get Started
                         </button>
@@ -195,8 +202,8 @@ export default function LoginPage() {
                                     onChange={(e) => { setName(e.target.value); validateField('name', e.target.value) }}
                                     onBlur={() => validateField('name', name)}
                                     placeholder="Your name"
-                                    className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-colors ${
-                                        fieldErrors.name ? 'border-destructive focus:ring-destructive' : 'border-border'
+                                    className={`field-input w-full text-sm px-3 py-2.5 ${
+                                        fieldErrors.name ? 'border-destructive focus:ring-destructive' : ''
                                     }`}
                                     aria-invalid={!!fieldErrors.name}
                                     aria-describedby={fieldErrors.name ? 'name-error' : undefined}
@@ -218,8 +225,8 @@ export default function LoginPage() {
                                 onChange={(e) => { setEmail(e.target.value); validateField('email', e.target.value) }}
                                 onBlur={() => validateField('email', email)}
                                 placeholder="you@example.com"
-                                className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-colors ${
-                                    fieldErrors.email ? 'border-destructive focus:ring-destructive' : 'border-border'
+                                className={`field-input w-full text-sm px-3 py-2.5 ${
+                                    fieldErrors.email ? 'border-destructive focus:ring-destructive' : ''
                                 }`}
                                 aria-invalid={!!fieldErrors.email}
                                 aria-describedby={fieldErrors.email ? 'email-error' : undefined}
@@ -231,7 +238,7 @@ export default function LoginPage() {
                                 <p id="email-error" className="text-sm text-destructive mt-1.5" role="alert">{fieldErrors.email}</p>
                             )}
                             {!fieldErrors.email && (
-                                <p className="text-sm text-muted-foreground mt-1.5">{mode === 'login' ? 'Enter your email to sign in' : 'Create a unique account'}</p>
+                                <p className="text-sm text-muted-foreground mt-1.5">{mode === 'login' ? 'Enter your email to sign in' : 'Create your account'}</p>
                             )}
                         </div>
 
@@ -245,8 +252,8 @@ export default function LoginPage() {
                                     onChange={(e) => { setPassword(e.target.value); validateField('password', e.target.value) }}
                                     onBlur={() => validateField('password', password)}
                                     placeholder="••••••••"
-                                    className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary pr-10 transition-colors ${
-                                        fieldErrors.password ? 'border-destructive focus:ring-destructive' : 'border-border'
+                                    className={`field-input w-full text-sm px-3 py-2.5 pr-10 ${
+                                        fieldErrors.password ? 'border-destructive focus:ring-destructive' : ''
                                     }`}
                                     aria-invalid={!!fieldErrors.password}
                                     aria-describedby={fieldErrors.password ? 'password-error' : 'password-hint'}
@@ -263,7 +270,7 @@ export default function LoginPage() {
                                 <p id="password-error" className="text-sm text-destructive mt-1.5" role="alert">{fieldErrors.password}</p>
                             )}
                             {!fieldErrors.password && mode === 'signup' && password && (
-                                <p id="password-hint" className="text-sm text-muted-foreground mt-1.5">Must be 8+ chars with upper, lower, number & special</p>
+                                <p id="password-hint" className="text-sm text-muted-foreground mt-1.5">Must be 8+ characters with uppercase, lowercase, number & symbol</p>
                             )}
                             {!fieldErrors.password && mode === 'login' && (
                                 <p className="text-sm text-muted-foreground mt-1.5">Enter your password to sign in</p>
@@ -280,8 +287,8 @@ export default function LoginPage() {
                                     onChange={(e) => { setConfirmPassword(e.target.value); validateField('confirmPassword', e.target.value) }}
                                     onBlur={() => validateField('confirmPassword', confirmPassword)}
                                     placeholder="••••••••"
-                                    className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-colors ${
-                                        fieldErrors.confirmPassword ? 'border-destructive focus:ring-destructive' : 'border-border'
+                                    className={`field-input w-full text-sm px-3 py-2.5 ${
+                                        fieldErrors.confirmPassword ? 'border-destructive focus:ring-destructive' : ''
                                     }`}
                                     aria-invalid={!!fieldErrors.confirmPassword}
                                     aria-describedby={fieldErrors.confirmPassword ? 'confirm-error' : undefined}
@@ -333,7 +340,7 @@ export default function LoginPage() {
                         )}
 
                         <button type="submit" disabled={loading}
-                            className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-xl transition-all active:scale-95 disabled:cursor-not-allowed shadow-lg text-sm flex items-center justify-center gap-2">
+                            className="btn btn-primary w-full py-3 text-sm font-bold transition-[colors,transform] active:scale-95 disabled:cursor-not-allowed shadow-hover flex items-center justify-center gap-2">
                             {loading ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" aria-hidden="true" />

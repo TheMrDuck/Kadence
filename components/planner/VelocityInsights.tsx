@@ -118,7 +118,7 @@ export default function VelocityInsights() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </button>
-                            <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 p-2 bg-popover text-popover-foreground text-xs rounded-lg shadow-lg border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none">
+                            <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 p-2 bg-popover text-popover-foreground text-xs rounded-lg shadow-hover border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-[opacity,visibility] duration-200 z-50 pointer-events-none">
                                 <p className="font-medium mb-1">Weekly Summary</p>
                                 <p className="text-muted-foreground">Your productivity stats for the current week. Completed blocks, skipped blocks, and time spent vs planned.</p>
                             </div>
@@ -214,7 +214,7 @@ export default function VelocityInsights() {
                                     <>
                                         <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-1">
                                             <div
-                                                className={`h-full rounded-full transition-all ${
+                                                className={`h-full rounded-full transition-[width] ${
                                                     v.velocityRatio < 0.8 ? 'bg-verdigris' :
                                                     v.velocityRatio > 1.2 ? 'bg-ochre' : 'bg-ochre/60'
                                                 }`}

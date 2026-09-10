@@ -258,9 +258,9 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                                 key={dayShort}
                                                 type="button"
                                                 onClick={() => toggleDay(dayShort)}
-                                                className={`w-11 h-11 rounded-full text-xs font-semibold transition-all duration-200 btn-press
+                                                className={`w-11 h-11 rounded-full text-xs font-semibold transition-[colors,transform] duration-200 btn-press
                                                     ${isSelected
-                                                        ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 scale-110'
+                                                        ? 'bg-primary text-primary-foreground shadow-hover shadow-primary/30 scale-110'
                                                         : 'bg-secondary/80 text-muted-foreground hover:bg-secondary hover:text-foreground hover:scale-105'
                                                     }`}
                                             >
@@ -298,7 +298,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                 )}
                                 <button
                                     type="submit"
-                                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50 transition-all sketchy btn-press"
+                                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50 transition-colors sketchy btn-press"
                                     disabled={loading || (!editingItem?.id && selectedDays.length === 0)}
                                 >
                                     {loading ? 'Saving...' : (editingItem?.id ? 'Update' : `Add Class${selectedDays.length > 1 ? ` (${selectedDays.length} days)` : ''}`)}
@@ -310,7 +310,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                     {/* List of Existing Items */}
                     <div className="space-y-2">
                         {Object.values(groupedItems).map(item => (
-                            <div key={item.id} className="flex items-center justify-between p-3 bg-card border journal-card-sketch-sm journal-paper-shadow paper-grain relative group transition-all duration-200">
+                            <div key={item.id} className="flex items-center justify-between p-3 bg-card border journal-card-sketch-sm journal-paper-shadow paper-grain relative group transition-[colors,shadow] duration-200">
                                 <div>
                                     <div className="font-semibold text-foreground">{item.title}</div>
                                     <div className="text-xs text-muted-foreground">

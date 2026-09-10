@@ -165,7 +165,7 @@ export default function JournalNoteElement({
     <div
       onDoubleClick={handleDoubleClick}
       dir="auto"
-      className="w-full h-full rounded-lg shadow-md p-3.5 flex flex-col transition-all relative group"
+      className="w-full h-full rounded-lg shadow-note p-3.5 flex flex-col transition-shadow relative group"
       style={{
         backgroundColor: noteStyle.bg,
         color: noteStyle.fg,
@@ -278,7 +278,7 @@ export default function JournalNoteElement({
                 key={type}
                 type="button"
                 onClick={() => handleAttachmentChange({ type, washiColor: attachment.washiColor, pinColor: attachment.pinColor })}
-                className={`p-1.5 rounded-full transition-all ${
+                className={`p-1.5 rounded-full transition-[colors,transform] ${
                   attachment.type === type
                     ? 'bg-white/30 dark:bg-black/30 scale-110 shadow-xs'
                     : 'hover:bg-black/10 dark:hover:bg-white/10'

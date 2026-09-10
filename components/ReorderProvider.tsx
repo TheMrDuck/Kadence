@@ -75,6 +75,7 @@ interface ReorderContextType {
     resetLayout: () => void
     enterEditMode: () => void
     exitEditMode: () => void
+    cancelEditMode: () => void
     order: string[]
     hiddenSections: Set<string>
     toggleSectionHidden: (id: string) => void
@@ -107,6 +108,7 @@ const ReorderContext = createContext<ReorderContextType>({
     resetLayout: () => {},
     enterEditMode: () => {},
     exitEditMode: () => {},
+    cancelEditMode: () => {},
     order: DEFAULT_ORDER,
     hiddenSections: new Set(),
     toggleSectionHidden: () => {},
@@ -150,6 +152,8 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
     const [animationsEnabled, setAnimationsEnabledState] = useState(true)
     // Section bounds for alignment — updated by each SectionWrapper after measurement
     const sectionBoundsRef = useRef<Map<string, SectionBounds>>(new Map())
+    // Snapshot of positions when entering edit mode (for cancel)
+    const preEditPositionsRef = useRef<Record<string, SectionPosition> | null>(null)
 
     useEffect(() => {
         setMounted(true)
@@ -248,12 +252,24 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
     }, [])
 
     const enterEditMode = useCallback(() => {
+        preEditPositionsRef.current = { ...positions }
         setIsEditing(true)
-    }, [])
+    }, [positions])
 
     const exitEditMode = useCallback(() => {
         setIsEditing(false)
         draftPositions = null
+        preEditPositionsRef.current = null
+    }, [])
+
+    const cancelEditMode = useCallback(() => {
+        if (preEditPositionsRef.current) {
+            setPositions(preEditPositionsRef.current)
+            localStorage.setItem(POSITIONS_KEY, JSON.stringify(preEditPositionsRef.current))
+        }
+        setIsEditing(false)
+        draftPositions = null
+        preEditPositionsRef.current = null
     }, [])
 
     // Update position during drag — does NOT write localStorage
@@ -362,6 +378,7 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             resetLayout,
             enterEditMode,
             exitEditMode,
+            cancelEditMode,
             order,
             hiddenSections,
             toggleSectionHidden,

@@ -1,9 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { TodoItem } from '@/types'
-import { GripVertical, Trash2 } from 'lucide-react'
+import { GripVertical, Trash2, Check, X } from 'lucide-react'
 
 interface SortableTodoItemProps {
     todo: TodoItem
@@ -12,6 +13,7 @@ interface SortableTodoItemProps {
 }
 
 export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemProps) {
+    const [pendingDelete, setPendingDelete] = useState(false)
     const {
         attributes,
         listeners,
@@ -49,10 +51,10 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                 <GripVertical size={14} />
             </div>
 
-            {/* Checkbox */}
+            {/* Checkbox — 44px touch target */}
             <button
                 onClick={() => onToggle(todo.id, todo.isCompleted)}
-                className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1"
+                className="flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-[colors,shadow] duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1"
                 aria-label={todo.isCompleted ? "Mark task incomplete" : "Mark task complete"}
             >
                 {/* Sketch Circle Border */}
@@ -61,7 +63,7 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                 </svg>
                 
                 {/* Ink Fill inside the circle */}
-                <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-all duration-300 absolute flex items-center justify-center ink-checkbox-fill ${todo.isCompleted ? 'active' : ''}`}>
+                <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-opacity duration-300 absolute flex items-center justify-center ink-checkbox-fill ${todo.isCompleted ? 'active' : ''}`}>
                     <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="text-primary-foreground">
                         <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="sketchy" />
                     </svg>
@@ -114,15 +116,32 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                 )}
             </div>
 
-            {/* Delete */}
-            <button
-                onClick={() => onDelete(todo.id)}
-                onPointerDown={(e) => e.stopPropagation()}
-                className="text-muted-foreground/20 hover:text-destructive transition-colors p-1 flex-shrink-0 opacity-0 group-hover:opacity-100"
-                title="Delete task"
-            >
-                <Trash2 size={14} />
-            </button>
+            {/* Delete — inline confirmation */}
+            {pendingDelete ? (
+                <span className="flex items-center gap-1 flex-shrink-0">
+                    <button
+                        onClick={(e) => { e.stopPropagation(); onDelete(todo.id) }}
+                        className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-destructive/10 transition-colors"
+                    >
+                        Yes
+                    </button>
+                    <button
+                        onClick={(e) => { e.stopPropagation(); setPendingDelete(false) }}
+                        className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-muted transition-colors"
+                    >
+                        No
+                    </button>
+                </span>
+            ) : (
+                <button
+                    onClick={(e) => { e.stopPropagation(); setPendingDelete(true) }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    className="text-muted-foreground/20 hover:text-destructive transition-colors p-1 flex-shrink-0 min-w-11 min-h-11 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                    title="Delete task"
+                >
+                    <Trash2 size={14} />
+                </button>
+            )}
         </div>
     )
 }

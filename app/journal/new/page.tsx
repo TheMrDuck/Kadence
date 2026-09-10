@@ -49,7 +49,7 @@ export default function NewJournalPage() {
         <ArrowLeft size={14} /> Back to Journal
       </Link>
 
-      <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm">
+      <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-resting">
         <h1 className="font-display font-semibold text-2xl text-foreground mb-1">New Journal Page</h1>
         <p className="text-xs text-muted-foreground mb-6">Create a freeform canvas or daily notebook page</p>
 
@@ -61,7 +61,7 @@ export default function NewJournalPage() {
               <button
                 type="button"
                 onClick={() => setType('freeform')}
-                className={`p-3 rounded-xl border flex flex-col items-center gap-2 transition-all ${
+                className={`p-3 rounded-xl border flex flex-col items-center gap-2 transition-[colors,shadow] ${
                   type === 'freeform'
                     ? 'border-primary bg-primary/10 text-primary shadow-xs'
                     : 'border-border bg-muted/30 text-muted-foreground hover:bg-muted/60'
@@ -74,7 +74,7 @@ export default function NewJournalPage() {
               <button
                 type="button"
                 onClick={() => setType('daily')}
-                className={`p-3 rounded-xl border flex flex-col items-center gap-2 transition-all ${
+                className={`p-3 rounded-xl border flex flex-col items-center gap-2 transition-[colors,shadow] ${
                   type === 'daily'
                     ? 'border-primary bg-primary/10 text-primary shadow-xs'
                     : 'border-border bg-muted/30 text-muted-foreground hover:bg-muted/60'
@@ -120,7 +120,7 @@ export default function NewJournalPage() {
           <button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full py-3 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 disabled:opacity-50 transition-all active:scale-98 shadow-sm text-sm"
+            className="w-full py-3 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 disabled:opacity-50 transition-[colors,transform] active:scale-98 shadow-resting text-sm"
           >
             {isCreating ? 'Creating Page...' : 'Create Page'}
           </button>

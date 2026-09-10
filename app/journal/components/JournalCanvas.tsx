@@ -1218,7 +1218,7 @@ export default function JournalCanvas({
                     {/* Rotate Handle */}
                     <div
                       onPointerDown={(e) => startRotate(e, element)}
-                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-card border-2 border-primary shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-115 transition-transform z-40"
+                      className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-card border-2 border-primary shadow-resting flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-115 transition-transform z-40"
                       title="Drag to rotate element"
                     >
                       <div className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -1269,7 +1269,7 @@ export default function JournalCanvas({
       </div>
 
       {/* Floating Zoom Controls & Percentage at bottom-right */}
-      <div className="fixed bottom-4 right-4 z-40 bg-card/90 dark:bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-lg p-1.5 flex items-center gap-1 text-xs">
+      <div className="fixed bottom-4 right-4 z-40 bg-card/90 dark:bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-hover p-1.5 flex items-center gap-1 text-xs">
         <button
           type="button"
           onClick={zoomOut}

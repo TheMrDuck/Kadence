@@ -145,7 +145,7 @@ export default function JournalPageSelector({
       <button
         type="button"
         onClick={() => setIsOpenMobile((prev) => !prev)}
-        className="md:hidden fixed top-3.5 left-3.5 z-40 p-2.5 rounded-xl bg-card/90 border border-border shadow-md text-foreground backdrop-blur-xs flex items-center justify-center"
+        className="md:hidden fixed top-3.5 left-3.5 z-40 p-2.5 rounded-xl bg-card/90 border border-border shadow-resting text-foreground backdrop-blur-xs flex items-center justify-center"
         aria-label="Toggle Pages Menu"
       >
         {isOpenMobile ? <PanelLeftClose size={18} /> : <PanelLeft size={18} />}
@@ -203,7 +203,7 @@ export default function JournalPageSelector({
               <button
                 type="button"
                 onClick={() => setNewType('freeform')}
-                className={`flex-1 py-1 rounded-md font-medium transition-all ${
+                className={`flex-1 py-1 rounded-md font-medium transition-colors ${
                   newType === 'freeform'
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -214,7 +214,7 @@ export default function JournalPageSelector({
               <button
                 type="button"
                 onClick={() => setNewType('daily')}
-                className={`flex-1 py-1 rounded-md font-medium transition-all ${
+                className={`flex-1 py-1 rounded-md font-medium transition-colors ${
                   newType === 'daily'
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -263,7 +263,7 @@ export default function JournalPageSelector({
             return (
               <div
                 key={page.id}
-                className={`group relative rounded-xl transition-all ${
+                className={`group relative rounded-xl transition-colors ${
                   isCurrent
                     ? 'bg-primary/10 border border-primary/25 shadow-xs'
                     : 'hover:bg-muted/60 border border-transparent'
@@ -384,7 +384,7 @@ export default function JournalPageSelector({
           onClick={() => setDeleteConfirmId(null)}
         >
           <div
-            className="bg-card text-card-foreground border border-border rounded-2xl shadow-xl p-5 w-full max-w-sm"
+            className="bg-card text-card-foreground border border-border rounded-2xl shadow-modal p-5 w-full max-w-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-display font-semibold text-base mb-2">Delete Journal Page?</h3>

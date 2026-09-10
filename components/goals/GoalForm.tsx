@@ -153,7 +153,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 <button
                                     type="button"
                                     onClick={() => setType('CORE')}
-                                    className={`p-4 rounded-xl border-2 text-left transition-all
+                                    className={`p-4 rounded-xl border-2 text-left transition-colors
                                         ${type === 'CORE'
                                             ? 'border-primary bg-primary/10'
                                             : 'border-border hover:border-border/80'
@@ -168,7 +168,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 <button
                                     type="button"
                                     onClick={() => setType('SATELLITE')}
-                                    className={`p-4 rounded-xl border-2 text-left transition-all
+                                    className={`p-4 rounded-xl border-2 text-left transition-colors
                                         ${type === 'SATELLITE'
                                             ? 'border-verdigris bg-verdigris/10'
                                             : 'border-border hover:border-border/80'
@@ -194,7 +194,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                         key={load}
                                         type="button"
                                         onClick={() => setCognitiveLoad(load)}
-                                        className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition-all
+                                        className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition-colors
                                             ${cognitiveLoad === load
                                                 ? load === 'LIGHT'
                                                     ? 'border-verdigris bg-verdigris/20 text-verdigris'
@@ -278,7 +278,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                         key={option.value}
                                         type="button"
                                         onClick={() => setProgressType(option.value as ProgressType)}
-                                        className={`py-2 px-4 rounded-lg border text-sm transition-all
+                                        className={`py-2 px-4 rounded-lg border text-sm transition-colors
                                             ${progressType === option.value
                                                 ? 'border-primary bg-primary/20 text-foreground'
                                                 : 'border-border text-muted-foreground hover:border-border/80'
@@ -311,7 +311,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 <button
                                     type="button"
                                     onClick={() => setIsDynamic(true)}
-                                    className={`p-3 rounded-xl border-2 text-left transition-all
+                                    className={`p-3 rounded-xl border-2 text-left transition-colors
                                         ${isDynamic
                                             ? 'border-primary bg-primary/10'
                                             : 'border-border hover:border-border/80'
@@ -326,7 +326,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 <button
                                     type="button"
                                     onClick={() => setIsDynamic(false)}
-                                    className={`p-3 rounded-xl border-2 text-left transition-all
+                                    className={`p-3 rounded-xl border-2 text-left transition-colors
                                         ${!isDynamic
                                             ? 'border-ochre bg-ochre/10'
                                             : 'border-border hover:border-border/80'
@@ -352,7 +352,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                         key={day}
                                         type="button"
                                         onClick={() => handleDayToggle(day)}
-                                        className={`py-1.5 px-3 rounded-lg border text-sm transition-all
+                                        className={`py-1.5 px-3 rounded-lg border text-sm transition-colors
                                             ${preferredDays.includes(day)
                                                 ? 'border-primary bg-primary/20 text-foreground'
                                                 : 'border-border text-muted-foreground hover:border-border/80'

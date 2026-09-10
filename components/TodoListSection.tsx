@@ -39,6 +39,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     const [newTodoRecurrenceDays, setNewTodoRecurrenceDays] = useState<string[]>([])
     const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all')
     const [showAdvanced, setShowAdvanced] = useState(false)
+    const [pendingBulkComplete, setPendingBulkComplete] = useState(false)
 
     // SWR for todos with cross-device sync
     const { data: swrData, error, isLoading, mutate } = useSWR(
@@ -143,6 +144,9 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     }
 
     const handleToggleTodo = async (todoId: string, isCompleted: boolean) => {
+        const todo = todos.find(t => t.id === todoId)
+        const wasCompleted = isCompleted
+
         try {
             const response = await fetch('/api/todos', {
                 method: 'PATCH',
@@ -159,6 +163,22 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 mutate(`/api/todos?filter=${filter}`)
                 if (typeof window !== 'undefined') {
                     window.dispatchEvent(new Event('streakRefresh'))
+                }
+                if (!wasCompleted) {
+                    toast.success(`Completed "${todo?.title || 'task'}"`, {
+                        action: {
+                            label: 'Undo',
+                            onClick: async () => {
+                                await fetch('/api/todos', {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ todoId, isCompleted: false }),
+                                })
+                                mutate(`/api/todos?filter=${filter}`)
+                            },
+                        },
+                        duration: 5000,
+                    })
                 }
             }
         } catch (error) {
@@ -224,7 +244,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
     if (loading && todos.length === 0) {
         return (
-            <div className="bg-card rounded-xl p-6 shadow-md border border-border animate-pulse">
+            <div className="bg-card rounded-xl p-6 shadow-resting border border-border animate-pulse">
                 <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
                 <div className="space-y-3">
                     <div className="h-16 bg-muted rounded"></div>
@@ -236,30 +256,6 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
     const activeTodos = todos.filter(t => !t.isCompleted)
     const completedTodos = todos.filter(t => t.isCompleted)
-
-    // NOTE: The UI displays counts based on the CURRENT `todos` state.
-    // If we are in 'active' filter mode, `todos` will only contain active items, so `completedTodos` length will be 0.
-    // This might be confusing for the counts on the buttons.
-    // Ideally, we fetch ALL and filter client side, OR we ask API for counts.
-    // Given the current simple implementation, `todos` holds the result of the query.
-    // Let's make sure the counts make sense. 
-    // Actually, looking at previous code: `activeTodos` and `completedTodos` were derived from `todos`.
-    // If `todos` only checks `filter`, then the counts on the buttons will be wrong when filtering (e.g. "All (0)" when active is selected).
-    // To fix this properly while refactoring: 
-    // Let's assume `initialData` is ALL todos. Then we can do client-side filtering which is Instant.
-
-    // UPDATED STRATEGY: 
-    // 1. Maintain `allTodos` state. 
-    // 2. Initialize with `initialData`.
-    // 3. Filter client-side for display.
-    // This makes interactions huge faster and avoids loading on tab switch.
-
-    // Oh wait, I cannot easily change the entire logic without verifying if `fetchTodos` was doing something specific.
-    // The previous `useEffect` fetched whenever `filter` changed.
-    // Let's try to upgrade this to Client-Side filtering if possible. 
-    // If I change to client-side filtering, I need to fetch 'all' always.
-
-    // Let's refactor to Client-Side Filtering for "Instant" feel.
 
     const displayTodos = filter === 'all'
         ? todos
@@ -296,7 +292,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             />
                             <button
                                 type="submit"
-                                className="px-4 py-2.5 bg-primary text-primary-foreground rounded-lg transition-all duration-200 hover:bg-primary/90 text-xs font-medium flex items-center gap-1.5 flex-shrink-0"
+                                className="px-4 py-2.5 bg-primary text-primary-foreground rounded-lg transition-colors duration-200 hover:bg-primary/90 text-xs font-medium flex items-center gap-1.5 flex-shrink-0"
                             >
                                 <Plus size={14} />
                                 Add
@@ -353,7 +349,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 <button
                                     type="button"
                                     onClick={() => setNewTodoRecurring(!newTodoRecurring)}
-                                    className={`p-2 rounded-lg transition-all ${
+                                    className={`p-2 rounded-lg transition-colors ${
                                         newTodoRecurring
                                             ? 'bg-primary/10 text-primary border border-primary/20'
                                             : 'bg-background/50 text-muted-foreground/40 border border-border/50 hover:text-muted-foreground'
@@ -373,7 +369,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         <Filter size={12} className="text-muted-foreground/40" />
                         <button
                             onClick={() => setFilter('all')}
-                            className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'all'
+                            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors tabular-mono ${filter === 'all'
                                 ? 'bg-primary/10 text-primary border border-primary/20'
                                 : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
                                 }`}
@@ -382,7 +378,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         </button>
                         <button
                             onClick={() => setFilter('active')}
-                            className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'active'
+                            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors tabular-mono ${filter === 'active'
                                 ? 'bg-primary/10 text-primary border border-primary/20'
                                 : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
                                 }`}
@@ -391,7 +387,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         </button>
                         <button
                             onClick={() => setFilter('completed')}
-                            className={`px-3 py-1 rounded-md text-xs font-medium transition-all tabular-mono ${filter === 'completed'
+                            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors tabular-mono ${filter === 'completed'
                                 ? 'bg-primary/10 text-primary border border-primary/20'
                                 : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
                                 }`}
@@ -400,12 +396,29 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         </button>
                     </div>
                     {todos.some(t => !t.isCompleted) && (
-                        <button
-                            onClick={handleBulkComplete}
-                            className="text-xs text-muted-foreground/60 hover:text-foreground px-3 py-1 rounded-md hover:bg-muted/50 transition-all"
-                        >
-                            Complete All
-                        </button>
+                        pendingBulkComplete ? (
+                            <span className="flex items-center gap-1">
+                                <button
+                                    onClick={() => { handleBulkComplete(); setPendingBulkComplete(false) }}
+                                    className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-destructive/10 transition-colors"
+                                >
+                                    Yes, complete {activeTodos.length}
+                                </button>
+                                <button
+                                    onClick={() => setPendingBulkComplete(false)}
+                                    className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-muted transition-colors"
+                                >
+                                    No
+                                </button>
+                            </span>
+                        ) : (
+                            <button
+                                onClick={() => setPendingBulkComplete(true)}
+                                className="text-xs text-muted-foreground/60 hover:text-foreground px-3 py-1 rounded-md hover:bg-muted/50 transition-colors"
+                            >
+                                Complete All
+                            </button>
+                        )
                     )}
                 </div>
 

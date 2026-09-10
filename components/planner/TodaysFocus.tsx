@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import { Check, Circle, Clock, SkipForward, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
 import EmptyState from '../EmptyState'
-import confetti from 'canvas-confetti'
+import { fireConfetti } from '@/lib/confetti'
 import { toast } from 'sonner'
 import { useAutoRefresh } from '@/hooks/useAutoRefresh'
 import { playSoundIfEnabled } from '@/lib/sounds'
@@ -134,7 +134,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             const updatedBlocks = blocks.map(b => b.id === blockId ? { ...b, isCompleted: true } : b)
             if (updatedBlocks.every(b => b.isCompleted) && blocks.length > 0) {
-                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
+                fireConfetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
                 toast.success('All chapters completed! Amazing day!', { duration: 5000 })
             }
         } catch (error) {
@@ -329,7 +329,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                         return (
                             <div
                                 key={block.id}
-                                className={`compact-card transition-all touch-item ${
+                                className={`compact-card transition-colors touch-item ${
                                     block.isCompleted
                                         ? 'bg-primary/5 border-primary/20'
                                         : block.blockType === 'PRIMARY'
@@ -439,7 +439,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                     key={sg.id}
                                                     onClick={() => handleSubGoalToggle(block.id, sg)}
                                                     disabled={completingSubGoal === sg.id || block.isCompleted}
-                                                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-all ${
+                                                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${
                                                         isDoneToday ? 'bg-primary/5 text-muted-foreground' : 'hover:bg-secondary/50 text-foreground'
                                                     } ${block.isCompleted ? 'opacity-50' : ''}`}
                                                 >
@@ -492,7 +492,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             {completingBlock && (
                 <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4" onClick={() => setCompletingBlock(null)}>
                     <div
-                        className="journal-card paper-grain p-5 w-full max-w-sm shadow-xl"
+                        className="journal-card paper-grain p-5 w-full max-w-sm shadow-modal"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h3 className="text-base font-medium text-foreground mb-1">How long did you spend?</h3>
@@ -568,7 +568,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             {skippingBlock && (
                 <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4" onClick={() => setSkippingBlock(null)}>
                     <div
-                        className="bg-card border border-border rounded-2xl p-5 w-full max-w-sm shadow-xl"
+                        className="bg-card border border-border rounded-2xl p-5 w-full max-w-sm shadow-modal"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h3 className="text-base font-medium text-foreground mb-1">Why are you skipping?</h3>

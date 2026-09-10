@@ -78,7 +78,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                 onClick={onClose}
             >
                 <div
-                    className="bg-card border border-border rounded-2xl p-5 shadow-2xl max-w-sm w-full animate-scale-in max-h-[80vh] overflow-y-auto"
+                    className="bg-card border border-border rounded-2xl p-5 shadow-modal max-w-sm w-full animate-scale-in max-h-[80vh] overflow-y-auto"
                     onClick={e => e.stopPropagation()}
                 >
                     {/* Header */}

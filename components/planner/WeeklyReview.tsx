@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { FileText, BarChart, Target, Clock, MessageSquare } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface WeeklyStats {
@@ -142,7 +143,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                 className="bg-secondary/50 text-foreground px-4 py-2 rounded-lg 
                     hover:bg-secondary transition-colors font-medium text-sm flex items-center gap-2"
             >
-                📝 Weekly Review
+                <span className="flex items-center gap-2"><FileText size={16} /> Weekly Review</span>
             </button>
 
             {/* Modal */}
@@ -152,13 +153,13 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                     onClick={() => setIsOpen(false)}
                 >
                     <div
-                        className="bg-background border border-border rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl"
+                        className="bg-background border border-border rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-modal"
                         onClick={e => e.stopPropagation()}
                     >
                         {/* Header */}
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                                📊 Weekly Review
+                                <span className="flex items-center gap-2"><BarChart size={20} /> Weekly Review</span>
                             </h2>
                             <button
                                 onClick={() => setIsOpen(false)}
@@ -201,7 +202,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                 {/* Goal Breakdown */}
                                 <div>
                                     <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                                        🎯 Goal Progress
+                                        <span className="flex items-center gap-2"><Target size={16} /> Goal Progress</span>
                                     </h3>
                                     <div className="space-y-2">
                                         {stats.goalBreakdown.map(goal => (
@@ -214,7 +215,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                                 </span>
                                                 <div className="w-24 bg-muted-foreground/20 rounded-full h-2">
                                                     <div
-                                                        className="bg-primary h-full rounded-full transition-all"
+                                                        className="bg-primary h-full rounded-full transition-[width]"
                                                         style={{ width: `${(goal.completed / goal.planned) * 100}%` }}
                                                     />
                                                 </div>
@@ -227,7 +228,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                 {stats.missedBlocks.length > 0 && (
                                     <div>
                                         <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                                            ⏳ Missed (Top 5)
+                                            <span className="flex items-center gap-2"><Clock size={16} /> Missed (Top 5)</span>
                                         </h3>
                                         <div className="space-y-1">
                                             {stats.missedBlocks.map((block, idx) => (
@@ -244,7 +245,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                 {/* Reflection Prompts */}
                                 <div className="border-t border-border pt-6">
                                     <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-                                        💭 Reflect
+                                         <span className="flex items-center gap-2"><MessageSquare size={16} /> Reflect</span>
                                     </h3>
                                     <div className="space-y-4">
                                         <div>

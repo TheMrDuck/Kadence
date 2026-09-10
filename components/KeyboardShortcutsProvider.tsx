@@ -19,7 +19,7 @@ export default function KeyboardShortcutsProvider({ children }: KeyboardShortcut
             <div className="fixed bottom-4 left-4 z-40 hidden sm:block">
                 <button
                     onClick={() => setShowHelp(true)}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-card/90 hover:bg-secondary border border-border text-muted-foreground hover:text-foreground shadow-sm backdrop-blur-md transition-all hover:scale-105"
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-card/90 hover:bg-secondary border border-border text-muted-foreground hover:text-foreground shadow-resting backdrop-blur-md transition-[colors,transform] hover:scale-105"
                     title="Keyboard shortcuts (Shift + ?)"
                     aria-label="Keyboard shortcuts"
                 >

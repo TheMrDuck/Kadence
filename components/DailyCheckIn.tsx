@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import confetti from 'canvas-confetti'
+import { fireConfetti } from '@/lib/confetti'
 import MoodSelector, { MOODS } from './MoodSelector'
 import MoodTrajectoryModal from './MoodTrajectoryModal'
 import { Flame, Sparkles } from 'lucide-react'
@@ -119,13 +119,13 @@ export default function DailyCheckIn() {
         if (!todayChecked) {
             const todayDateStr = getDateString(new Date())
             recordCheckIn(todayDateStr)
-            confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
+            fireConfetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } })
 
             const lastCelebration = localStorage.getItem('lastCheckInCelebration')
             if (!lastCelebration || lastCelebration !== todayDateStr) {
                 localStorage.setItem('lastCheckInCelebration', todayDateStr)
                 setTimeout(() => {
-                    confetti({ particleCount: 80, spread: 100, origin: { y: 0.6 } })
+                    fireConfetti({ particleCount: 80, spread: 100, origin: { y: 0.6 } })
                 }, 500)
             }
 
@@ -176,7 +176,7 @@ export default function DailyCheckIn() {
                         <button
                             key={day.date}
                             onClick={() => setSelectedDate(day.date)}
-                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] transition-all cursor-pointer hover:scale-105 active:scale-95
+                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] transition-[colors,transform] cursor-pointer hover:scale-105 active:scale-95
                                 ${day.checked
                                     ? 'bg-primary/15 text-primary border border-primary/20 hover:bg-primary/25'
                                     : day.isToday
@@ -224,7 +224,7 @@ export default function DailyCheckIn() {
                         onClick={() => setShowReward(false)}
                     >
                         <div
-                            className="bg-card border border-primary/30 journal-card-sketch journal-paper-shadow relative paper-grain max-h-[90vh] overflow-y-auto my-auto scrollbar-ink p-8 max-w-sm w-full text-center shadow-2xl"
+                            className="bg-card border border-primary/30 journal-card-sketch journal-paper-shadow relative paper-grain max-h-[90vh] overflow-y-auto my-auto scrollbar-ink p-8 max-w-sm w-full text-center shadow-modal"
                             onClick={e => e.stopPropagation()}
                         >
                             <div className="text-6xl mb-4 flex items-center justify-center">
@@ -240,7 +240,7 @@ export default function DailyCheckIn() {
                             </div>
                             <button
                                 onClick={() => setShowReward(false)}
-                                className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl font-medium text-sm hover:bg-primary/90 transition-all"
+                                className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl font-medium text-sm hover:bg-primary/90 transition-colors"
                             >
                                 Continue
                             </button>

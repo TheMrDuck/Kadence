@@ -92,7 +92,7 @@ function LivingJournalFlame({
                     d="M50,12 C55,28 72,44 72,62 C72,78 59,86 50,86 C41,86 28,78 28,62 C28,44 45,28 50,12 Z"
                     fill={outerColor}
                     opacity={isLearningActive ? "0.85" : "0.3"}
-                    className="origin-bottom transition-all duration-700"
+                    className="origin-bottom transition-opacity duration-700"
                     style={{ transformOrigin: '50px 86px' }}
                 />
                 {isCheckInActive && (
@@ -100,7 +100,7 @@ function LivingJournalFlame({
                         d="M50,30 C53,40 64,50 64,65 C64,75 56,79 50,79 C44,79 36,75 36,65 C36,50 47,40 50,30 Z"
                         fill={innerColor}
                         opacity="0.9"
-                        className="origin-bottom transition-all duration-500"
+                        className="origin-bottom transition-opacity duration-500"
                         style={{ transformOrigin: '50px 79px' }}
                     />
                 )}
@@ -108,7 +108,7 @@ function LivingJournalFlame({
                     <path
                         d="M50,46 C52,53 56,59 56,66 C56,71 53,73 50,73 C47,73 44,71 44,66 C44,59 48,53 50,46 Z"
                         fill="hsl(48 95% 76%)"
-                        className="origin-bottom transition-all duration-300"
+                        className="origin-bottom transition-opacity duration-300"
                         style={{ transformOrigin: '50px 73px' }}
                     />
                 )}
@@ -233,7 +233,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                     </div>
                     <div className="flex items-center justify-between mt-1">
                         <p className="text-nano text-foreground/60">
-                            {isComplete ? 'Complete' : todayProgress?.totalTasks ? `${displayPercentage}%` : 'No entries'}
+                            {isComplete ? 'Complete' : todayProgress?.totalTasks ? `${displayPercentage}%` : 'No tasks yet'}
                         </p>
                         {longestStreak > 0 && (
                             <p className="text-nano text-foreground/50 tabular-mono">Best: {longestStreak}d</p>
@@ -263,7 +263,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                         const rate = day.rate
                         let circleBg = 'bg-muted/10 border border-border/10 text-muted-foreground/30'
                         if (hasActivity) {
-                            if (rate >= 0.99) circleBg = 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                            if (rate >= 0.99) circleBg = 'bg-primary text-primary-foreground shadow-resting shadow-primary/20'
                             else if (rate >= 0.5) circleBg = 'bg-primary/50 text-primary-foreground border border-primary/20'
                             else if (rate > 0) circleBg = 'bg-primary/20 text-primary border border-primary/10'
                         }
@@ -273,7 +273,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                                     {day.dayName.charAt(0)}
                                 </span>
                                 <div
-                                    className={`relative w-6 h-6 rounded-full flex items-center justify-center text-nano font-bold transition-all ${circleBg} ${
+                                    className={`relative w-6 h-6 rounded-full flex items-center justify-center text-nano font-bold transition-colors ${circleBg} ${
                                         day.isToday ? 'ring-1.5 ring-primary/30 ring-offset-1 ring-offset-background' : ''
                                     }`}
                                     title={hasActivity ? `${day.tasksCompleted}/${day.totalTasks} (${Math.round(rate * 100)}%)` : 'No tasks'}

@@ -83,6 +83,17 @@ DESIGN.md
 test-*.png
 qa_*.png
 qa2_*.png
+*-page.png
+dashboard*.png
+login*.png
+signup*.png
+profile*.png
+focus*.png
+journal*.png
+goals*.png
+week*.png
+settings*.png
+changelog*.png
 
 # Playwright
 .playwright-cli/

@@ -84,7 +84,7 @@ Track my progress: ${generateShareUrl()}`
         <>
             <button
                 onClick={() => shareViaWebShare()}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-all duration-200 sketchy btn-press"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 sketchy btn-press"
             >
                 <span>📤</span>
                 Share Progress
@@ -121,7 +121,7 @@ Track my progress: ${generateShareUrl()}`
                         <div className="space-y-3">
                             <button
                                 onClick={copyToClipboard}
-                                className={`w-full py-3 px-4 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 sketchy btn-press ${
+                                className={`w-full py-3 px-4 rounded-xl font-medium transition-colors duration-200 flex items-center justify-center gap-2 sketchy btn-press ${
                                     copied
                                         ? 'bg-verdigris text-verdigris-foreground'
                                         : 'bg-primary text-primary-foreground hover:bg-primary/90'
@@ -135,7 +135,7 @@ Track my progress: ${generateShareUrl()}`
                                     onClick={() => {
                                         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 py-2 px-3 bg-[#1DA1F2]/20 text-[#1DA1F2] rounded-lg text-sm font-medium hover:bg-[#1DA1F2]/30 transition-all duration-200 sketchy btn-press"
+                                    className="flex-1 py-2 px-3 bg-[#1DA1F2]/20 text-[#1DA1F2] rounded-lg text-sm font-medium hover:bg-[#1DA1F2]/30 transition-colors duration-200 sketchy btn-press"
                                 >
                                     𝕏 Twitter
                                 </button>
@@ -143,7 +143,7 @@ Track my progress: ${generateShareUrl()}`
                                     onClick={() => {
                                         window.open(`https://wa.me/?text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 py-2 px-3 bg-[#25D366]/20 text-[#25D366] rounded-lg text-sm font-medium hover:bg-[#25D366]/30 transition-all duration-200 sketchy btn-press"
+                                    className="flex-1 py-2 px-3 bg-[#25D366]/20 text-[#25D366] rounded-lg text-sm font-medium hover:bg-[#25D366]/30 transition-colors duration-200 sketchy btn-press"
                                 >
                                     📱 WhatsApp
                                 </button>
@@ -151,7 +151,7 @@ Track my progress: ${generateShareUrl()}`
                                     onClick={() => {
                                         window.open(`https://t.me/share/url?url=${encodeURIComponent(generateShareUrl())}&text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 py-2 px-3 bg-[#0088cc]/20 text-[#0088cc] rounded-lg text-sm font-medium hover:bg-[#0088cc]/30 transition-all duration-200 sketchy btn-press"
+                                    className="flex-1 py-2 px-3 bg-[#0088cc]/20 text-[#0088cc] rounded-lg text-sm font-medium hover:bg-[#0088cc]/30 transition-colors duration-200 sketchy btn-press"
                                 >
                                     ✈️ Telegram
                                 </button>

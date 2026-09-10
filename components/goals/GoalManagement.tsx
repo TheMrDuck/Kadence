@@ -139,7 +139,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                             onClick={() => setTypeFilter(filter)}
                             className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors
                                 ${typeFilter === filter
-                                    ? 'bg-background text-foreground shadow-sm'
+                                    ? 'bg-background text-foreground shadow-resting'
                                     : 'text-muted-foreground hover:text-foreground'
                                 }`}
                         >
@@ -155,7 +155,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                             onClick={() => setStatusFilter(filter)}
                             className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors capitalize
                                 ${statusFilter === filter
-                                    ? 'bg-background text-foreground shadow-sm'
+                                    ? 'bg-background text-foreground shadow-resting'
                                     : 'text-muted-foreground hover:text-foreground'
                                 }`}
                         >

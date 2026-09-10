@@ -12,6 +12,10 @@ import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
 import { OfflineIndicator } from '@/hooks/useOfflineQueue'
 import QuickAddFloatingBar from '@/components/QuickAddFloatingBar'
 import CommandPalette from '@/components/CommandPalette'
+import KeyboardShortcuts from '@/components/KeyboardShortcuts'
+import SyncStatus from '@/components/SyncStatus'
+import UnsavedChangesWarning from '@/components/UnsavedChangesWarning'
+import FirstRunToast from '@/components/FirstRunToast'
 import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 import { FocusTimerProvider } from '@/hooks/useFocusTimer'
@@ -116,6 +120,10 @@ export default function RootLayout({
 
                         {/* Global overlays */}
                         <CommandPalette />
+                        <KeyboardShortcuts />
+                        <SyncStatus />
+                        <UnsavedChangesWarning />
+                        <FirstRunToast />
                         <FocusTimerWrapper />
                         <OnboardingFlow />
                         <ThemeInitializer />

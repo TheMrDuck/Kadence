@@ -55,7 +55,7 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
                 <button
                     type="submit"
                     disabled={isSubmitting || !title.trim()}
-                    className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {isSubmitting ? 'Adding...' : 'Add'}
                 </button>
@@ -125,7 +125,7 @@ export function FilterTabs({ filter, onFilterChange, counts }: FilterTabsProps) 
                 <button
                     key={tab.key}
                     onClick={() => onFilterChange(tab.key)}
-                    className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${filter === tab.key
+                    className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${filter === tab.key
                             ? 'bg-primary text-primary-foreground'
                             : 'bg-muted text-muted-foreground hover:bg-muted/80'
                         }`}

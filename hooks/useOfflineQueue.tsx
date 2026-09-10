@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useOnlineStatus } from '@/hooks/usePWA'
 import { toast } from 'sonner'
+import { WifiOff } from 'lucide-react'
 
 interface QueuedAction {
     id: string
@@ -206,7 +207,7 @@ export function OfflineIndicator() {
     if (!isOnline) {
         return (
             <div className="fixed top-0 left-0 right-0 bg-ochre/90 text-foreground py-2 px-4 text-center text-sm font-medium z-50" role="alert">
-                📡 You&apos;re offline. Changes will sync when connected.
+                <span className="flex items-center justify-center gap-2"><WifiOff size={16} /> You&apos;re offline. Changes will sync when connected.</span>
             </div>
         )
     }

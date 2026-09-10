@@ -42,14 +42,14 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         <div className="flex gap-0.5 bg-muted/30 rounded-lg p-0.5">
                             <button
                                 onClick={() => setView('day')}
-                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] font-medium transition-all tabular-mono
+                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] font-medium transition-colors tabular-mono
                                     ${view === 'day' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
                             >
                                 Today
                             </button>
                             <button
                                 onClick={() => setView('week')}
-                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] font-medium transition-all tabular-mono
+                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] font-medium transition-colors tabular-mono
                                     ${view === 'week' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
                             >
                                 Week
@@ -78,7 +78,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                             <EmptyState
                                 icon={<CalendarDays size={24} className="text-muted-foreground/30" />}
                                 title={`No ${classes.toLowerCase()} today`}
-                                description={`Enjoy your day off — ${today}`}
+                                description={`Nothing scheduled for ${today}`}
                                 action={{ label: 'Manage Schedule', onClick: () => setShowEditor(true) }}
                             />
                         </div>

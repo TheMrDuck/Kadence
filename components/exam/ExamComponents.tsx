@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { GraduationCap, FileText, HelpCircle, BarChart3, ClipboardList, Trash2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
 
@@ -115,13 +116,13 @@ export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
     }
 
     const getTypeBadge = (type: string) => {
-        const badges: Record<string, string> = {
-            final: '🎓',
-            midterm: '📝',
-            quiz: '❓',
-            project: '📊',
+        const badges: Record<string, React.ReactNode> = {
+            final: <GraduationCap size={16} />,
+            midterm: <FileText size={16} />,
+            quiz: <HelpCircle size={16} />,
+            project: <BarChart3 size={16} />,
         }
-        return badges[type] || '📋'
+        return badges[type] || <ClipboardList size={16} />
     }
 
     const examDate = new Date(exam.examDate)
@@ -173,7 +174,7 @@ export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
                     onClick={() => onDelete(exam.id)}
                     className="px-3 py-1.5 rounded text-sm bg-destructive/20 text-destructive hover:bg-destructive/30"
                 >
-                    🗑
+                    <Trash2 size={14} />
                 </button>
             </div>
         </div>

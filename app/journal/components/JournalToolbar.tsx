@@ -90,7 +90,7 @@ export default function JournalToolbar({
   return (
     <div className="fixed top-3.5 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] flex flex-col items-center gap-1.5 pointer-events-none">
       {/* Main Toolbar Floating Bar */}
-      <div className="pointer-events-auto bg-card/90 dark:bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-lg p-1.5 flex items-center gap-1 overflow-x-auto max-w-full no-scrollbar">
+      <div className="pointer-events-auto bg-card/90 dark:bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-hover p-1.5 flex items-center gap-1 overflow-x-auto max-w-full no-scrollbar">
         {/* Creation Tools */}
         <div className="flex items-center gap-0.5 shrink-0">
           {tools.map((t) => {
@@ -109,7 +109,7 @@ export default function JournalToolbar({
                       setShowPenMenu(false)
                     }
                   }}
-                  className={`relative p-2 rounded-xl transition-all flex items-center justify-center ${
+                  className={`relative p-2 rounded-xl transition-[colors,transform] flex items-center justify-center ${
                     isActive
                       ? 'bg-primary text-primary-foreground shadow-xs scale-105'
                       : 'hover:bg-muted text-muted-foreground hover:text-foreground'
@@ -176,7 +176,7 @@ export default function JournalToolbar({
               <button
                 type="button"
                 onClick={onLockToggle}
-                className={`p-2 rounded-xl transition-all ${
+                className={`p-2 rounded-xl transition-colors ${
                   isLocked
                     ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
                     : 'hover:bg-muted text-muted-foreground hover:text-foreground'
@@ -208,7 +208,7 @@ export default function JournalToolbar({
           data-testid="pen-palette-drawer"
           role="toolbar"
           aria-label="Pen color and stroke options"
-          className="pointer-events-auto bg-card/95 dark:bg-card/95 backdrop-blur-md border border-border/80 rounded-2xl shadow-md px-3 py-2 flex items-center gap-3 animate-fade-in"
+          className="pointer-events-auto bg-card/95 dark:bg-card/95 backdrop-blur-md border border-border/80 rounded-2xl shadow-resting px-3 py-2 flex items-center gap-3 animate-fade-in"
         >
           {/* Colors */}
           <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Ink colors">
@@ -219,7 +219,7 @@ export default function JournalToolbar({
                 data-testid={`pen-color-${ink.id}`}
                 data-color={ink.color}
                 onClick={() => onPenColorChange(ink.color)}
-                className={`w-6 h-6 rounded-full transition-all cursor-pointer ${
+                className={`w-6 h-6 rounded-full transition-[colors,transform] cursor-pointer ${
                   penColor === ink.color ? 'scale-125 ring-2 ring-primary ring-offset-2 ring-offset-background shadow-xs' : 'hover:scale-110 opacity-80 hover:opacity-100'
                 }`}
                 style={{ backgroundColor: ink.color }}
@@ -240,7 +240,7 @@ export default function JournalToolbar({
                 type="button"
                 data-testid={`pen-size-${size.id}`}
                 onClick={() => onPenWidthChange(size.width)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   penWidth === size.width
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'

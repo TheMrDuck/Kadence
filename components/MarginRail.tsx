@@ -162,7 +162,7 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                                         <Icon
                                             size={16}
                                             aria-hidden="true"
-                                            className={`flex-shrink-0 transition-all ${
+                                            className={`flex-shrink-0 transition-colors ${
                                                 isCurrent ? 'text-primary' : isPast ? 'text-sage' : 'text-muted-foreground/50'
                                             }`}
                                             style={{ opacity: isCurrent ? 1 : isPast ? 0.8 : 0.5 }}
@@ -236,7 +236,7 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                                     <Icon
                                         size={14}
                                         aria-hidden="true"
-                                        className={`transition-all ${
+                                        className={`transition-colors ${
                                             isCurrent ? 'text-primary' : isPast ? 'text-sage' : 'text-muted-foreground/50'
                                         }`}
                                         style={{ opacity: isCurrent ? 1 : isPast ? 0.8 : 0.5 }}

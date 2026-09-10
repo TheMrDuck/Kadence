@@ -107,7 +107,7 @@ export default function LeaderboardPage() {
             {entries.slice(0, 3).map((entry, idx) => (
               <div
                 key={entry.id}
-                className={`bg-gradient-to-br ${getMedalColor(idx)} border-2 rounded-lg p-6 text-center transition-all duration-300`}
+                className={`bg-gradient-to-br ${getMedalColor(idx)} border-2 rounded-lg p-6 text-center transition-[colors,shadow] duration-300`}
                 style={{ transform: idx === 0 ? 'scale(1)' : idx === 1 ? 'scale(0.95)' : 'scale(0.9)' }}
               >
                 <div className="text-5xl mb-3">{getMedalIcon(idx)}</div>
@@ -131,7 +131,7 @@ export default function LeaderboardPage() {
         )}
 
         {/* Full Leaderboard Table */}
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm animate-slide-up" style={{ animationDelay: '100ms' }}>
+        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-resting animate-slide-up" style={{ animationDelay: '100ms' }}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>

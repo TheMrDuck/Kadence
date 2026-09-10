@@ -149,7 +149,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                     <button
                                         onClick={() => handleToggleSubTask(subTask.id, subTask.isCompleted)}
                                         disabled={completingId === subTask.id}
-                                        className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1 disabled:opacity-50"
+                                        className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-[colors,shadow] duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1 disabled:opacity-50"
                                         aria-label={subTask.isCompleted ? "Mark subtask incomplete" : "Mark subtask complete"}
                                     >
                                         {/* Sketch Circle Border */}
@@ -158,7 +158,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                         </svg>
                                         
                                         {/* Ink Fill inside the circle */}
-                                        <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-all duration-300 absolute flex items-center justify-center ink-checkbox-fill ${subTask.isCompleted ? 'active' : ''}`}>
+                                        <div className={`w-3.5 h-3.5 rounded-full bg-primary/95 transition-opacity duration-300 absolute flex items-center justify-center ink-checkbox-fill ${subTask.isCompleted ? 'active' : ''}`}>
                                             <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="text-primary-foreground">
                                                 <path d="M1.5 4L3.5 6L6.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="sketchy" />
                                             </svg>
@@ -265,7 +265,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                     ) : (
                         <button
                             onClick={() => setIsAdding(true)}
-                            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/15 transition-all duration-200 sketchy btn-press border border-dashed border-primary/45 rounded-lg"
+                            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/15 transition-colors duration-200 sketchy btn-press border border-dashed border-primary/45 rounded-lg"
                         >
                             <Plus className="w-4 h-4" />
                             Add Subtask

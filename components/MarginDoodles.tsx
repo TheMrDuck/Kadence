@@ -15,7 +15,7 @@ export default function MarginDoodles() {
             <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10">
                 {/* Coffee Mug - Top Left */}
                 <div 
-                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Keep focused!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -29,7 +29,7 @@ export default function MarginDoodles() {
 
                 {/* Hourglass - Upper Right */}
                 <div 
-                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Time is ticking!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -51,7 +51,7 @@ export default function MarginDoodles() {
             <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10">
                 {/* Archer's Target - Top Left */}
                 <div 
-                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Aim high!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -66,7 +66,7 @@ export default function MarginDoodles() {
 
                 {/* Mountain Flag - Upper Right */}
                 <div 
-                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Reach the summit!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -86,7 +86,7 @@ export default function MarginDoodles() {
             <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10">
                 {/* Wobbly Gears - Top Left */}
                 <div 
-                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Tune up!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -101,7 +101,7 @@ export default function MarginDoodles() {
 
                 {/* Quill Pen - Upper Right */}
                 <div 
-                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Ink your schedule!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -120,7 +120,7 @@ export default function MarginDoodles() {
             <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10">
                 {/* Wobbly Calendar Grid - Top Left */}
                 <div 
-                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Plan your week!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -135,7 +135,7 @@ export default function MarginDoodles() {
 
                 {/* Sketched Pencil - Upper Right */}
                 <div 
-                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Sketch it out!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -154,7 +154,7 @@ export default function MarginDoodles() {
             <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10">
                 {/* Magnifying Glass - Top Left */}
                 <div 
-                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Analyze your data!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -166,7 +166,7 @@ export default function MarginDoodles() {
 
                 {/* Glowing Lightbulb - Upper Right */}
                 <div 
-                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                    className="absolute right-3 top-[220px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                     title="Bright insights!"
                 >
                     <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -185,7 +185,7 @@ export default function MarginDoodles() {
         <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-10">
             {/* 1. Pencil & Stars Doodle - Top Left */}
             <div 
-                className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                className="absolute left-2 top-[120px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                 title="Sharpen your mind!"
             >
                 <svg className="w-10 h-10 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -200,7 +200,7 @@ export default function MarginDoodles() {
 
             {/* 2. Coffee Mug - Mid Left */}
             <div 
-                className="absolute left-2 top-[380px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                className="absolute left-2 top-[380px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                 title="Time for a focus session!"
             >
                 <svg className="w-10 h-10 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -215,7 +215,7 @@ export default function MarginDoodles() {
 
             {/* 3. Stack of Books - Lower Right */}
             <div 
-                className="absolute right-3 top-[650px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                className="absolute right-3 top-[650px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                 title="Keep learning daily!"
             >
                 <svg className="w-12 h-12 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -229,7 +229,7 @@ export default function MarginDoodles() {
 
             {/* 4. Sketched Lightbulb - Bottom Left */}
             <div 
-                className="absolute left-3 top-[920px] hidden lg:block pointer-events-auto cursor-help transition-all duration-300 hover:scale-110"
+                className="absolute left-3 top-[920px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
                 title="Aha! An insight!"
             >
                 <svg className="w-10 h-10 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">

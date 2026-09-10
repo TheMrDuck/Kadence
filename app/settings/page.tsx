@@ -24,6 +24,7 @@ import {
     LogOut,
     Trash2,
     Check,
+    Loader2,
 } from 'lucide-react'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
 
@@ -443,7 +444,7 @@ export default function SettingsPage() {
                                                 >
                                                     <span className="flex items-center gap-2">
                                                         {pushSubscribing ? (
-                                                            <span className="animate-spin">⏳</span>
+                                                            <Loader2 size={14} className="animate-spin" />
                                                         ) : (
                                                             <Check size={14} className="text-verdigris" />
                                                         )}
@@ -464,9 +465,9 @@ export default function SettingsPage() {
                                                 >
                                                     <span className="flex items-center gap-2">
                                                         {pushSubscribing ? (
-                                                            <span className="animate-spin">⏳</span>
+                                                            <Loader2 size={14} className="animate-spin" />
                                                         ) : (
-                                                            <span>🔔</span>
+                                                            <Bell size={14} />
                                                         )}
                                                         <span>{pushSubscribing ? 'Subscribing...' : 'Subscribe'}</span>
                                                     </span>

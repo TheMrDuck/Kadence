@@ -424,7 +424,7 @@ const onPointerUp = (ev: PointerEvent) => {
                 onPointerDown={isEditing ? handlePointerDown : undefined}
                 className={`
                     ${effectiveVariantClass}
-                    transition-all duration-200
+                    transition-[colors,shadow,transform] duration-200
                     ${isDragging ? 'shadow-modal ring-2 ring-primary/30 scale-[1.02] origin-center' : ''}
                     ${isEditing ? 'section-editing' : 'animate-fade-in-up'}
                 `}
@@ -483,7 +483,7 @@ const onPointerUp = (ev: PointerEvent) => {
                                     onClick={() => toggleSectionHidden(sortId)}
                                     className="btn-icon-sm btn-ghost"
                                     data-no-drag
-                                    title={hiddenSections.has(sortId) ? 'Show section' : 'Hide section'}
+                                    title={hiddenSections.has(sortId) ? 'Show section (hidden)' : 'Hide section'}
                                     aria-label={hiddenSections.has(sortId) ? `Show ${title}` : `Hide ${title}`}
                                 >
                                     {hiddenSections.has(sortId)

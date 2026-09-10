@@ -20,7 +20,7 @@ export default function BottomNav() {
   const { hapticSelection } = useHaptics()
 
   return (
-    <nav className="bottom-nav md:hidden" role="navigation" aria-label="Main navigation">
+    <nav className="bottom-nav md:hidden" role="navigation" aria-label="Mobile navigation">
       {navItems.map((item) => {
         const isActive =
           pathname === item.href ||

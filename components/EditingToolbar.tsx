@@ -1,11 +1,11 @@
 'use client'
 
 import { useOrder } from './ReorderProvider'
-import { Lock, RotateCcw, Move } from 'lucide-react'
+import { Lock, RotateCcw, Move, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function EditingToolbar() {
-    const { isEditing, exitEditMode, resetLayout } = useOrder()
+    const { isEditing, exitEditMode, cancelEditMode, resetLayout } = useOrder()
 
     if (!isEditing) return null
 
@@ -35,6 +35,14 @@ export default function EditingToolbar() {
                     >
                         <RotateCcw size={12} />
                         Reset
+                    </button>
+                    <button
+                        onClick={cancelEditMode}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-muted/50 hover:bg-muted rounded-lg transition-colors min-h-[36px]"
+                        aria-label="Cancel editing and revert changes"
+                    >
+                        <X size={12} />
+                        Cancel
                     </button>
                     <button
                         onClick={exitEditMode}

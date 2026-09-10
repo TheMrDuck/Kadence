@@ -160,7 +160,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
           userSelect: 'none',
         }}
         onPointerDown={handlePointerDown}
-        className={`flex items-center gap-2 px-3 py-2 bg-card border border-border/50 rounded-full shadow-lg hover:shadow-xl transition-shadow min-h-[44px] ${isDragging ? 'scale-105 shadow-xl' : ''}`}
+        className={`flex items-center gap-2 px-3 py-2 bg-card border border-border/50 rounded-full shadow-hover hover:shadow-modal transition-shadow min-h-[44px] ${isDragging ? 'scale-105 shadow-modal' : ''}`}
       >
         <GripVertical size={12} className="text-muted-foreground/40 flex-shrink-0" />
         <Timer size={14} className={timer.isBreak ? 'text-verdigris' : 'text-primary'} />
@@ -188,10 +188,10 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         zIndex: isDragging ? 9999 : 50,
         touchAction: 'none',
         userSelect: 'none',
-        width: '256px',
+        width: 'min(256px, 85vw)',
       }}
       onPointerDown={handlePointerDown}
-      className={`bg-card border border-border/50 rounded-xl shadow-xl overflow-hidden transition-shadow ${isDragging ? 'shadow-2xl ring-2 ring-primary/20 scale-[1.02]' : ''}`}
+      className={`bg-card border border-border/50 rounded-xl shadow-modal overflow-hidden transition-shadow ${isDragging ? 'shadow-modal ring-2 ring-primary/20 scale-[1.02]' : ''}`}
     >
       {/* Header — drag handle */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-border/30 bg-muted/30 cursor-grab active:cursor-grabbing">
@@ -222,7 +222,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         </div>
         <div className="mt-2 h-1 bg-muted/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={Math.round(timer.progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Timer progress">
           <div
-            className={`h-full rounded-full transition-all duration-1000 ${timer.isBreak ? 'bg-verdigris' : 'ink-fill'}`}
+            className={`h-full rounded-full transition-[width] duration-1000 ${timer.isBreak ? 'bg-verdigris' : 'ink-fill'}`}
             style={{ width: `${timer.progress}%` }}
           />
         </div>

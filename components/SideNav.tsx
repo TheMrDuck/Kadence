@@ -33,7 +33,7 @@ export default function SideNav() {
     const [cmdHovered, setCmdHovered] = useState(false)
 
     return (
-        <aside className="sidebar" role="navigation" aria-label="Main navigation">
+        <aside className="sidebar" role="navigation" aria-label="Sidebar navigation">
             {/* Logo / Wordmark */}
             <div className="sidebar-logo">
                 <Link

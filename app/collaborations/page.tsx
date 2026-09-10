@@ -139,15 +139,15 @@ export default function CollaborationsPage() {
         {/* Stats */}
         {!error && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-resting hover:shadow-hover transition-shadow">
               <p className="text-sm text-muted-foreground font-medium">Active</p>
               <p className="text-3xl font-bold text-primary mt-1">{activeCollaborations.length}</p>
             </div>
-            <div className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-resting hover:shadow-hover transition-shadow">
               <p className="text-sm text-muted-foreground font-medium">Completed</p>
               <p className="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{completedCollaborations.length}</p>
             </div>
-            <div className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-resting hover:shadow-hover transition-shadow">
               <p className="text-sm text-muted-foreground font-medium">Total</p>
               <p className="text-3xl font-bold text-accent mt-1">{collaborations.length}</p>
             </div>
@@ -166,7 +166,7 @@ export default function CollaborationsPage() {
                 <Link
                   key={collab.id}
                   href={`/collaborations/${collab.id}`}
-                  className="block bg-card border border-border hover:border-primary/50 hover:shadow-lg rounded-lg p-6 transition-all group"
+                   className="block bg-card border border-border hover:border-primary/50 hover:shadow-hover rounded-lg p-6 transition-[colors,shadow] group"
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1 min-w-0">
@@ -220,7 +220,7 @@ export default function CollaborationsPage() {
                 <Link
                   key={collab.id}
                   href={`/collaborations/${collab.id}`}
-                  className="block bg-card border border-border hover:border-green-600/30 hover:shadow-md rounded-lg p-6 transition-all group opacity-80 hover:opacity-100"
+                   className="block bg-card border border-border hover:border-green-600/30 hover:shadow-hover rounded-lg p-6 transition-[colors,shadow] group opacity-80 hover:opacity-100"
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1 min-w-0">

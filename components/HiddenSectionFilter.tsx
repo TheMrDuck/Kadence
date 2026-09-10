@@ -25,7 +25,7 @@ export default function HiddenSectionFilter({ id, title, children }: HiddenSecti
     return (
         <div
             onClick={() => toggleSectionHidden(id)}
-            className="w-full p-4 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all text-left flex items-center gap-3 group cursor-pointer"
+            className="w-full p-4 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-colors text-left flex items-center gap-3 group cursor-pointer"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') toggleSectionHidden(id) }}

@@ -30,7 +30,7 @@ function InsightCard({ insight }: InsightCardProps) {
     }
 
     return (
-        <div className={`bg-gradient-to-r ${bgColors[insight.type]} to-transparent rounded-lg p-3 border ${borderColors[insight.type]} transition-all hover:scale-[1.01]`}>
+        <div className={`bg-gradient-to-r ${bgColors[insight.type]} to-transparent rounded-lg p-3 border ${borderColors[insight.type]} transition-transform hover:scale-[1.01]`}>
             <div className="flex items-start gap-3">
                 <span className="text-2xl">{insight.icon}</span>
                 <div className="flex-1 min-w-0">
@@ -166,7 +166,7 @@ function HealthScoreCard({ score }: HealthScoreCardProps) {
                 <div className="flex items-center gap-2">
                     <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
                         <div
-                            className={`h-full ${getScoreBg(score.score)} transition-all`}
+                            className={`h-full ${getScoreBg(score.score)} transition-[width]`}
                             style={{ width: `${score.score}%` }}
                         />
                     </div>
@@ -295,7 +295,7 @@ export default function AIInsights() {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                        className={`flex-1 px-3 py-2 text-xs rounded-md transition-all flex items-center justify-center gap-1.5 ${
+                        className={`flex-1 px-3 py-2 text-xs rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                             activeTab === tab.id
                                 ? 'bg-primary text-primary-foreground font-medium'
                                 : 'text-muted-foreground hover:text-foreground'

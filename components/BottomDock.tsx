@@ -55,7 +55,7 @@ export default function BottomDock() {
             <nav
                 className="bottom-dock md:hidden"
                 role="navigation"
-                aria-label="Main navigation"
+                aria-label="Bottom navigation"
             >
                 {/* Left nav items */}
                 {leftItems.map((item) => {

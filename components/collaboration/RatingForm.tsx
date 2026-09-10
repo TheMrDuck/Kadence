@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, Loader } from 'lucide-react';
+import { Send, Loader, Lightbulb } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface RatingFormProps {
@@ -173,7 +173,7 @@ export default function RatingForm({
 
         {/* Criteria Help */}
         <div className="bg-ochre/10 border border-ochre/30 rounded-lg p-4">
-          <p className="text-sm font-semibold text-ochre mb-2">💡 Scoring Guide:</p>
+          <p className="text-sm font-semibold text-ochre mb-2 flex items-center gap-2"><Lightbulb size={16} /> Scoring Guide:</p>
           <ul className="text-xs text-ochre space-y-1 list-disc list-inside">
             <li>1-3: Poor (barely works, hard to understand)</li>
             <li>4-6: Average (acceptable but could be better)</li>

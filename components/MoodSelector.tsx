@@ -119,7 +119,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                             key={mood.value}
                             onClick={() => handleMoodSelect(mood.value)}
                             disabled={isSubmitting}
-                            className={`text-2xl p-2 rounded-lg transition-all ${mood.color}
+                            className={`text-2xl p-2 rounded-lg transition-[colors,transform] ${mood.color}
                                 ${selectedMood === mood.value ? 'ring-2 ring-primary scale-110' : ''}
                                 disabled:opacity-50`}
                             title={mood.label}
@@ -152,7 +152,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                         key={mood.value}
                         onClick={() => handleMoodSelect(mood.value)}
                         disabled={isSubmitting}
-                        className={`flex flex-col items-center p-1.5 sm:p-2.5 md:p-3 journal-card-sketch-xs transition-all ${mood.color}
+                        className={`flex flex-col items-center p-1.5 sm:p-2.5 md:p-3 journal-card-sketch-xs transition-[colors,transform] ${mood.color}
                             ${selectedMood === mood.value ? 'ring-2 ring-primary scale-105' : ''}
                             disabled:opacity-50 disabled:cursor-not-allowed`}
                         aria-label={`Mood: ${mood.label}`}

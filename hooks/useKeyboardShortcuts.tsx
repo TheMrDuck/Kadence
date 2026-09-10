@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { Keyboard } from 'lucide-react'
 
 interface KeyboardShortcut {
     key: string
@@ -33,6 +34,9 @@ export function useKeyboardShortcuts(options: UseKeyboardShortcutsOptions = {}) 
             { key: 'f', description: 'Go to Focus', action: () => router.push('/focus'), alt: true },
             { key: 'n', description: 'New task', action: () => { const el = document.querySelector<HTMLInputElement>('input[aria-label="New task title"]'); el?.focus() }, alt: true },
             { key: 'h', description: 'New habit', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) }, alt: true },
+            { key: 't', description: 'Add task (Ctrl+T)', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd', { detail: { type: 'todo' } })) }, ctrl: true },
+            { key: 'h', description: 'Add habit (Ctrl+H)', action: () => { window.dispatchEvent(new CustomEvent('habitKeyboardAdd')) }, ctrl: true },
+            { key: 'n', description: 'New journal note (Ctrl+N)', action: () => { window.dispatchEvent(new CustomEvent('openJournalCreator')) }, ctrl: true },
             { key: '1-5', description: 'Quick mood rating', action: () => {} },
             { key: 'Escape', description: 'Close modals / Help', action: () => setShowHelp(false) },
         ]
@@ -256,12 +260,12 @@ export function KeyboardShortcutsHelp({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="shortcuts-modal-title"
-                className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-2xl animate-scale-in"
+                className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-modal animate-scale-in"
                 onClick={e => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between mb-6">
                     <h2 id="shortcuts-modal-title" className="text-xl font-bold text-foreground flex items-center gap-3">
-                        <span className="text-2xl" aria-hidden="true">⌨️</span>
+                        <span className="text-2xl" aria-hidden="true"><Keyboard size={24} /></span>
                         Keyboard Shortcuts
                     </h2>
                     <button
@@ -285,7 +289,7 @@ export function KeyboardShortcutsHelp({
                             <span className="text-muted-foreground">
                                 {shortcut.description}
                             </span>
-                            <kbd className="px-3 py-1.5 bg-secondary rounded-lg text-sm font-mono text-foreground border border-border shadow-sm">
+                            <kbd className="px-3 py-1.5 bg-secondary rounded-lg text-sm font-mono text-foreground border border-border shadow-resting">
                                 {shortcut.ctrl && (
                                     <span className="text-muted-foreground mr-1">Ctrl</span>
                                 )}

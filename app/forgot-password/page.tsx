@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
     if (success) {
         return (
             <div className="min-h-dvh bg-background text-foreground flex flex-col items-center justify-center p-4">
-                <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-lg p-6 md:p-8 animate-fade-in">
+                <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-hover p-6 md:p-8 animate-fade-in">
                     <div className="text-center">
                         <div className="inline-flex items-center justify-center w-14 h-14 bg-verdigris/20 rounded-full mb-3">
                             <CheckCircle className="w-7 h-7 text-green-500" />
@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
                 <button onClick={() => router.push('/login')} className="flex items-center gap-1.5 text-foreground hover:text-foreground mb-4 transition-colors">
                     <ArrowLeft size={14} /> <span className="text-sm font-medium">Back to Login</span>
                 </button>
-                <div className="bg-card border border-border rounded-2xl shadow-lg p-6 md:p-8 animate-fade-in">
+                <div className="bg-card border border-border rounded-2xl shadow-hover p-6 md:p-8 animate-fade-in">
                     <div className="text-center mb-6">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 border border-primary/30 rounded-xl mb-3">
                             <Mail className="w-5 h-5 text-primary" />
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
                             )}
                         </div>
                         <button type="submit" disabled={loading}
-                            className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-xl transition-all active:scale-95 disabled:cursor-not-allowed shadow-lg text-sm flex items-center justify-center gap-2">
+                            className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-xl transition-[colors,transform] active:scale-95 disabled:cursor-not-allowed shadow-hover text-sm flex items-center justify-center gap-2">
                             {loading ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" aria-hidden="true" />

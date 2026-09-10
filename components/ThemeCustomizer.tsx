@@ -205,7 +205,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                     <button
                         key={color.id}
                         onClick={() => handlePrimaryClick(color.id)}
-                        className={`w-7 h-7 rounded-full border-2 transition-all ${
+                        className={`w-7 h-7 rounded-full border-2 transition-[colors,transform] ${
                             selectedPrimary === color.id ? 'border-foreground scale-125' : 'border-transparent hover:scale-110'
                         }`}
                         style={{ backgroundColor: color.preview }}
@@ -230,7 +230,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                         <button
                             key={color.id}
                             onClick={() => handlePrimaryClick(color.id)}
-                            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
+                            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-colors ${
                                 selectedPrimary === color.id && !customEnabled
                                     ? 'bg-muted ring-2 ring-primary' 
                                     : 'bg-muted/50 hover:bg-muted'
@@ -238,7 +238,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                             title={color.name}
                         >
                             <div 
-                                className="w-7 h-7 rounded-full shadow-md"
+                                className="w-7 h-7 rounded-full shadow-resting"
                                 style={{ backgroundColor: color.preview }}
                             />
                             <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
@@ -255,7 +255,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                         <button
                             key={color.id}
                             onClick={() => handleSecondaryClick(color.id)}
-                            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
+                            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-colors ${
                                 selectedSecondary === color.id
                                     ? 'ring-2 ring-primary bg-muted' 
                                     : 'hover:bg-muted/50'
@@ -263,7 +263,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                             title={color.name}
                         >
                             <div 
-                                className="w-7 h-7 rounded-full shadow-md border border-border"
+                                className="w-7 h-7 rounded-full shadow-resting border border-border"
                                 style={{ backgroundColor: color.preview }} 
                             />
                             <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
@@ -325,7 +325,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
             <div className="border-t border-border pt-4">
                 <p className="text-sm text-muted-foreground mb-2 font-medium">Live Preview</p>
                 <div className="flex gap-2">
-                    <div className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold text-center shadow-md">
+                    <div className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold text-center shadow-resting">
                         Primary
                     </div>
                     <div className="flex-1 py-2.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold text-center border border-border">

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, Loader, AlertCircle } from 'lucide-react';
+import { Send, Loader, AlertCircle, Info } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface SubmissionFormProps {
@@ -123,7 +123,7 @@ export default function SubmissionForm({
         {/* Info Box */}
         <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
           <div className="flex gap-3 text-sm text-foreground">
-            <div className="mt-0.5">ℹ️</div>
+            <div className="mt-0.5"><Info size={16} /></div>
             <div>
               <p className="font-medium mb-1">Submission Tips:</p>
               <ul className="space-y-1 text-muted-foreground list-disc list-inside">

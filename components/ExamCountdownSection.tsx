@@ -257,7 +257,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
 
             {editingDeadline && (
                 <div className="fixed inset-0 bg-scrim/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-2xl animate-scale-up">
+                    <div className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-modal animate-scale-up">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="font-display text-base text-foreground">Edit {exam}</h3>
                             <button onClick={() => setEditingDeadline(null)} className="text-muted-foreground hover:text-foreground touch-target-sm" aria-label={`Close edit ${exam.toLowerCase()}`}><X size={16} /></button>

@@ -25,20 +25,25 @@ export default function CookieConsent() {
     if (!visible) return null
 
     return (
-        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm z-50 journal-card paper-grain p-4 shadow-lg border border-border/50">
-            <p className="type-caption text-foreground mb-3">
-                This app uses cookies for authentication and theme preferences.
+        <div
+            role="dialog"
+            aria-label="Cookie consent"
+            className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:w-80 z-50 journal-card paper-grain p-3 shadow-modal border border-border/50"
+        >
+            <p className="type-label-sm text-foreground/80 leading-snug">
+                Cookies for login & themes only. No tracking.
             </p>
-            <div className="flex gap-2">
+            <div className="flex gap-2 mt-2.5">
                 <button
                     onClick={accept}
-                    className="btn btn-primary flex-1"
+                    className="btn btn-primary btn-sm flex-1"
+                    autoFocus
                 >
-                    Accept
+                    OK
                 </button>
                 <button
                     onClick={decline}
-                    className="btn btn-secondary flex-1"
+                    className="btn btn-ghost btn-sm flex-1"
                 >
                     Decline
                 </button>

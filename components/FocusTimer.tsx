@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { Settings, Clock, VolumeX, CloudRain, Music, Leaf, Coffee, Footprints, Droplets, PersonStanding, Eye, Wind, Target, Satellite, Square } from 'lucide-react'
 import { toast } from 'sonner'
 import EmptyState from './EmptyState'
 import { useFocusTimer } from '@/hooks/useFocusTimer'
@@ -23,19 +24,19 @@ interface SessionHistory {
 }
 
 const AMBIENT_SOUNDS = [
-  { id: 'none', name: 'None', icon: '🔇' },
-  { id: 'rain', name: 'Rain', icon: '🌧️' },
-  { id: 'lofi', name: 'Lo-Fi', icon: '🎵' },
-  { id: 'nature', name: 'Nature', icon: '🌿' },
-  { id: 'cafe', name: 'Café', icon: '☕' },
+  { id: 'none', name: 'None', icon: <VolumeX size={16} /> },
+  { id: 'rain', name: 'Rain', icon: <CloudRain size={16} /> },
+  { id: 'lofi', name: 'Lo-Fi', icon: <Music size={16} /> },
+  { id: 'nature', name: 'Nature', icon: <Leaf size={16} /> },
+  { id: 'cafe', name: 'Café', icon: <Coffee size={16} /> },
 ]
 
 const BREAK_ACTIVITIES = [
-  { icon: '🚶', activity: 'Take a short walk' },
-  { icon: '💧', activity: 'Drink some water' },
-  { icon: '🧘', activity: 'Do some stretches' },
-  { icon: '👀', activity: 'Rest your eyes (20-20-20 rule)' },
-  { icon: '🌬️', activity: 'Deep breathing exercises' },
+  { icon: <Footprints size={16} />, activity: 'Take a short walk' },
+  { icon: <Droplets size={16} />, activity: 'Drink some water' },
+  { icon: <PersonStanding size={16} />, activity: 'Do some stretches' },
+  { icon: <Eye size={16} />, activity: 'Rest your eyes (20-20-20 rule)' },
+  { icon: <Wind size={16} />, activity: 'Deep breathing exercises' },
 ]
 
 interface FocusTimerProps {
@@ -368,7 +369,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
           <option value="">General Focus</option>
           {goals.map((goal) => (
             <option key={goal.id} value={goal.id}>
-              {goal.type === 'CORE' ? '🎯' : '🛰️'} {goal.name}
+              {goal.type === 'CORE' ? <Target size={14} /> : <Satellite size={14} />} {goal.name}
             </option>
           ))}
         </select>
@@ -396,7 +397,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             strokeDasharray={2 * Math.PI * 120}
             strokeDashoffset={2 * Math.PI * 120 * (1 - progress / 100)}
             strokeLinecap="round"
-            className={`transition-all duration-1000 ${timer.isBreak ? 'text-verdigris' : 'text-primary'}`}
+            className={`transition-colors duration-1000 ${timer.isBreak ? 'text-verdigris' : 'text-primary'}`}
           />
         </svg>
         <div className="absolute text-center">
@@ -404,7 +405,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             {formatTime(displaySeconds)}
           </div>
           <div className="type-caption text-muted-foreground mt-1">
-            {timer.isBreak ? '☕ Break Time' : '🍅 Focus Mode'}
+            {timer.isBreak ? <span className="flex items-center gap-1"><Coffee size={14} /> Break Time</span> : <span className="flex items-center gap-1"><Target size={14} /> Focus Mode</span>}
           </div>
         </div>
       </div>
@@ -425,7 +426,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             onClick={handleStopAndSave}
             className="btn btn-danger"
           >
-            ⏹ Stop & Save
+            <span className="flex items-center gap-1"><Square size={14} /> Stop & Save</span>
           </button>
         )}
         {timer.isBreak && timer.session && (
@@ -435,7 +436,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             }}
             className="btn btn-primary"
           >
-            ⏹ End Break
+            <span className="flex items-center gap-1"><Square size={14} /> End Break</span>
           </button>
         )}
         <button
@@ -449,7 +450,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
           className="btn btn-icon"
           title="Settings"
         >
-          ⚙️
+          <Settings size={20} />
         </button>
       </div>
 
@@ -548,7 +549,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
       ) : (
         <div className="w-full max-w-md">
           <EmptyState
-            icon={<span className="text-lg">⏱</span>}
+            icon={<Clock size={20} />}
             title="No sessions yet"
             description="Start a focus session to begin tracking your productivity."
           />
