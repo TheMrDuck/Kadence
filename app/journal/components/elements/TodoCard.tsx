@@ -18,7 +18,7 @@ export default function TodoCard({ element }: TodoCardProps) {
           <div className="w-6 h-6 rounded-md bg-verdigris/10 text-verdigris flex items-center justify-center">
             <CheckSquare size={14} />
           </div>
-          <span className="text-[11px] md:text-xs font-semibold text-verdigris uppercase tracking-wider">Todo</span>
+          <span className="text-[11px] md:text-xs font-semibold text-verdigris tracking-wide">Todo</span>
         </div>
       </div>
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">

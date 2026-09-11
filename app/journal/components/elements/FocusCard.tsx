@@ -26,7 +26,7 @@ export default function FocusCard({ element }: FocusCardProps) {
           <div className="w-6 h-6 rounded-md bg-gold/10 text-gold flex items-center justify-center">
             <Timer size={14} />
           </div>
-          <span className="text-[11px] md:text-xs font-semibold text-gold uppercase tracking-wider">
+          <span className="text-[11px] md:text-xs font-semibold text-gold tracking-wide">
             Focus Session
           </span>
         </div>

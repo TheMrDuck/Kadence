@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import useSWR from 'swr';
-import { Trophy, TrendingUp, Loader, AlertCircle, Medal, Award, Rocket } from 'lucide-react';
+import { Trophy, TrendingUp, Loader, AlertCircle, Medal, Award } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
@@ -273,7 +273,7 @@ export default function LeaderboardPage() {
             </li>
             <li className="pt-2">
               Rankings are updated after each collaboration completes. May your code be clean and
-              your solutions simple! <Rocket className="w-4 h-4 inline" />
+              your solutions simple! <TrendingUp className="w-4 h-4 inline" />
             </li>
           </ul>
         </div>

@@ -18,7 +18,7 @@ export default function GoalCard({ element }: GoalCardProps) {
           <div className="w-6 h-6 rounded-md bg-primary/10 text-primary flex items-center justify-center">
             <Target size={14} />
           </div>
-          <span className="text-[11px] md:text-xs font-semibold text-primary uppercase tracking-wider">Goal</span>
+          <span className="text-[11px] md:text-xs font-semibold text-primary tracking-wide">Goal</span>
         </div>
       </div>
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">

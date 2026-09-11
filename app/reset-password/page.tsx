@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Lock, Eye, EyeOff, ArrowLeft, CheckCircle, XCircle, Loader2, Shield } from 'lucide-react'
+import { Lock, Eye, EyeOff, ArrowLeft, CheckCircle, XCircle, Loader2, Fingerprint } from 'lucide-react'
 
 function ResetPasswordContent() {
     const router = useRouter()
@@ -193,7 +193,7 @@ function ResetPasswordContent() {
                         </button>
                     </form>
                     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-6 pt-4 border-t border-border">
-                        <Shield size={14} aria-hidden="true" />
+                        <Fingerprint size={14} aria-hidden="true" />
                         <span>Secure, encrypted process</span>
                     </div>
                 </div>

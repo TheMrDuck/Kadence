@@ -18,7 +18,7 @@ export default function HabitCard({ element }: HabitCardProps) {
           <div className="w-6 h-6 rounded-md bg-gold/10 text-gold flex items-center justify-center">
             <Flame size={14} />
           </div>
-          <span className="text-[11px] md:text-xs font-semibold text-gold uppercase tracking-wider">Habit</span>
+          <span className="text-[11px] md:text-xs font-semibold text-gold tracking-wide">Habit</span>
         </div>
       </div>
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">

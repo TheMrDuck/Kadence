@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
-import { Calendar, RefreshCw, Rocket, BookOpen, Timer } from 'lucide-react'
+import { Calendar, RefreshCw, Send, BookOpen, Timer } from 'lucide-react'
 import { generateComprehensiveICal, generateWeeklyBlocksICal, generateScheduleItemsICal, generateFocusSessionsICal, downloadICalFile, CalendarEvent } from '@/lib/ical-export'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
 
@@ -323,7 +323,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                         'Generating...'
                     ) : (
                         <>
-                            <Rocket size={16} />
+                            <Send size={16} />
                             Export Full Schedule
                         </>
                     )}

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { BarChart3, TrendingUp, Target, Zap, Loader, Sparkles, Brain, ArrowUpRight, ArrowDownRight, Minus, ArrowLeft, Trophy, Star, Rocket, AlertTriangle, Handshake } from 'lucide-react'
+import { BarChart3, TrendingUp, Target, Zap, Loader, Sparkles, Brain, ArrowUpRight, ArrowDownRight, Minus, ArrowLeft, Trophy, Star, AlertTriangle, Handshake } from 'lucide-react'
 import ParchmentWrapper from '@/components/ParchmentWrapper'
 import Link from 'next/link'
 
@@ -60,7 +60,7 @@ function generateInsights(analytics: UserAnalytics): AIInsight[] {
     if (analytics.recentPerformance.trend === 'improving') {
         insights.push({
             type: 'prediction',
-            icon: <Rocket className="w-5 h-5 text-verdigris" />,
+            icon: <TrendingUp className="w-5 h-5 text-verdigris" />,
             title: 'Upward Trajectory',
             description: 'Your recent submissions show improvement. Expect higher scores in upcoming collaborations.'
         })

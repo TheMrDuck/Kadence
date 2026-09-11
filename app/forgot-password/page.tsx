@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Mail, ArrowLeft, CheckCircle, Loader2, Shield } from 'lucide-react'
+import { Mail, ArrowLeft, CheckCircle, Loader2, Fingerprint } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
     const router = useRouter()
@@ -116,7 +116,7 @@ export default function ForgotPasswordPage() {
                         </button>
                     </form>
                     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-6 pt-4 border-t border-border">
-                        <Shield size={14} aria-hidden="true" />
+                        <Fingerprint size={14} aria-hidden="true" />
                         <span>Secure, encrypted process</span>
                     </div>
                 </div>
