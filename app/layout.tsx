@@ -5,8 +5,7 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import AppShell from '@/components/AppShell'
 import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
 import OnboardingFlow from '@/components/OnboardingFlow'
-import dynamic from 'next/dynamic'
-const PageTransition = dynamic(() => import('@/components/PageTransition'), { ssr: false })
+import ClientProviders from '@/components/ClientProviders'
 import ServiceWorkerRegistration from '@/hooks/usePWA'
 import { Toaster } from 'sonner'
 import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
@@ -112,9 +111,9 @@ export default function RootLayout({
                         {/* ── App Shell (Sidebar, Main Content, Bottom Dock, FAB) ── */}
                         <AppShell>
                             <KeyboardShortcutsProvider>
-                                <PageTransition>
+                                <ClientProviders>
                                     {children}
-                                </PageTransition>
+                                </ClientProviders>
                             </KeyboardShortcutsProvider>
                         </AppShell>
 
