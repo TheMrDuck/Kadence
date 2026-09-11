@@ -129,13 +129,13 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             }
 
             playSoundIfEnabled('complete')
-            toast.success('Block completed!')
+            toast.success('Block completed')
             window.dispatchEvent(new CustomEvent('blockCompleted'))
 
             const updatedBlocks = blocks.map(b => b.id === blockId ? { ...b, isCompleted: true } : b)
             if (updatedBlocks.every(b => b.isCompleted) && blocks.length > 0) {
                 fireConfetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
-                toast.success('All chapters completed! Amazing day!', { duration: 5000 })
+                toast.success('All chapters completed. Amazing day', { duration: 5000 })
             }
         } catch (error) {
             setBlocks(prev => prev.map(b => b.id === blockId ? { ...b, isCompleted: false } : b))
@@ -212,7 +212,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                     })
                     if (allSubDone && !block.isCompleted) {
                         await handleComplete(blockId)
-                        toast.success(`All ${block.goal.name} subtasks done!`)
+                        toast.success(`All ${block.goal.name} subtasks done`)
                     } else {
                         toast.success(`${subGoal.name} done`)
                     }

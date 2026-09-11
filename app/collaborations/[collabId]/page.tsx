@@ -94,17 +94,17 @@ export default function CollaborationDetailPage() {
   }, [collabId, fetchCollaboration]);
 
   const handleSubmissionSuccess = () => {
-    toast.success('Submission recorded!');
+    toast.success('Submission recorded');
     fetchCollaboration();
   };
 
   const handleRatingSuccess = () => {
-    toast.success('Rating submitted!');
+    toast.success('Rating submitted');
     fetchCollaboration();
   };
 
   const handleDecisionSuccess = () => {
-    toast.success('Winner recorded! Collaboration completed.');
+    toast.success('Winner recorded. Collaboration completed');
     fetchCollaboration();
   };
 

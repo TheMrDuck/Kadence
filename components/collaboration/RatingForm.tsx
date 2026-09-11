@@ -59,7 +59,7 @@ export default function RatingForm({
         throw new Error('Failed to submit rating');
       }
 
-      toast.success('Rating submitted successfully!');
+      toast.success('Rating submitted successfully');
       onRated?.();
     } catch (error) {
       toast.error('Failed to submit rating');

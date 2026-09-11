@@ -57,7 +57,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                 throw new Error('Failed to create subtask')
             }
 
-            toast.success('Subtask added!')
+            toast.success('Subtask added')
             setNewSubTaskName('')
             setNewSubTaskDesc('')
             setIsAdding(false)
@@ -86,7 +86,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                 throw new Error('Failed to update subtask')
             }
 
-            toast.success(!isCompleted ? 'Great work!' : 'Subtask unmarked')
+            toast.success(!isCompleted ? 'Great work' : 'Subtask unmarked')
             onSubTasksChange?.()
         } catch (error) {
             toast.error('Failed to update subtask')

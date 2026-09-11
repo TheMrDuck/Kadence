@@ -23,10 +23,10 @@ export default function FocusCard({ element }: FocusCardProps) {
     <div className="w-full h-full p-3.5 bg-card/90 dark:bg-card/80 backdrop-blur-xs rounded-xl border border-border/80 shadow-resting flex flex-col justify-between select-none overflow-hidden transition-shadow hover:shadow-hover">
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-1.5">
-          <div className="w-6 h-6 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+          <div className="w-6 h-6 rounded-md bg-gold/10 text-gold flex items-center justify-center">
             <Timer size={14} />
           </div>
-          <span className="text-[11px] md:text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+          <span className="text-[11px] md:text-xs font-semibold text-gold uppercase tracking-wider">
             Focus Session
           </span>
         </div>
@@ -41,7 +41,7 @@ export default function FocusCard({ element }: FocusCardProps) {
         </div>
       )}
       <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1.5 opacity-70">
-        <Clock size={11} className="text-blue-500/70" />
+        <Clock size={11} className="text-gold/70" />
         <span>{content.duration ? `${content.duration} min deep work` : 'Focus block'}</span>
       </div>
     </div>

@@ -31,7 +31,7 @@ export default function SubmissionComparison({
 }: SubmissionComparisonProps) {
   const copyToClipboard = (text: string, author: string) => {
     navigator.clipboard.writeText(text);
-    toast.success(`${author}'s code copied to clipboard!`);
+    toast.success(`${author}'s code copied to clipboard`);
   };
 
   const downloadAsText = (content: string, filename: string) => {

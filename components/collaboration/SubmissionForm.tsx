@@ -44,7 +44,7 @@ export default function SubmissionForm({
         throw new Error('Failed to submit solution');
       }
 
-      toast.success('Solution submitted successfully!');
+      toast.success('Solution submitted successfully');
       setArtifacts('');
       setNotes('');
       onSubmitted?.();

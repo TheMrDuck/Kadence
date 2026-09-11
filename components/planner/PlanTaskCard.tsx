@@ -55,7 +55,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
       }
 
       const result = await response.json();
-      toast.success(`Task converted to ${type === 'goal' ? 'Goal' : 'Todo'}!`);
+      toast.success(`Task converted to ${type === 'goal' ? 'Goal' : 'Todo'}`);
       setShowConversionModal(false);
       onConverted?.(task.id);
     } catch (error) {

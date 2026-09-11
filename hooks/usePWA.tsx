@@ -141,7 +141,7 @@ export function usePWA() {
             })
 
             setPushSubscription(subData)
-            toast.success('Push notifications subscribed!')
+            toast.success('Push notifications subscribed')
             return true
         } catch (error) {
             console.error('Push subscription failed:', error)
@@ -201,7 +201,7 @@ export async function enableNotifications(): Promise<boolean> {
     const permission = await Notification.requestPermission()
 
     if (permission === 'granted') {
-        toast.success('Notifications enabled!')
+        toast.success('Notifications enabled')
         return true
     } else {
         toast.error('Notification permission denied')

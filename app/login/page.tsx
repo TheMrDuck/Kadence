@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { LogIn, UserPlus, Eye, EyeOff, Loader2, Shield, Target, CheckCircle2, Zap, Moon } from 'lucide-react'
+import { LogIn, UserPlus, Eye, EyeOff, Loader2, Target, CheckCircle2, Zap, Moon } from 'lucide-react'
 
 export default function LoginPage() {
     const [mode, setMode] = useState<'login' | 'signup'>('login')

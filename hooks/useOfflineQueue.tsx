@@ -131,7 +131,7 @@ export function useOfflineQueue() {
         }
 
         if (processed > 0) {
-            toast.success(`${processed} queued action${processed > 1 ? 's' : ''} synced!`)
+            toast.success(`${processed} queued action${processed > 1 ? 's' : ''} synced`)
         }
 
         if (failedActions.length > 0) {

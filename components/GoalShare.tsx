@@ -87,7 +87,7 @@ Track my progress: ${generateShareUrl()}`
         try {
             await navigator.clipboard.writeText(generateShareText())
             setCopied(true)
-            toast.success('Copied to clipboard!')
+            toast.success('Copied to clipboard')
             setTimeout(() => setCopied(false), 2000)
         } catch (error) {
             toast.error('Failed to copy')

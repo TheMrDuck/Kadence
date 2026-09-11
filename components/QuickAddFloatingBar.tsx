@@ -75,7 +75,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             })
             const data = await response.json()
             if (data.success) {
-                toast.success('Goal created!')
+                toast.success('Goal created')
                 setGoalName('')
                 closeAll()
                 onAddGoal?.(goalName, goalType)
@@ -100,7 +100,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             })
             const data = await response.json()
             if (data.success) {
-                toast.success('Task added!')
+                toast.success('Task added')
                 setTodoText('')
                 closeAll()
                 onAddTodo?.(todoText)

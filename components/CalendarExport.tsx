@@ -114,7 +114,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             const scheduleItems = scheduleData.success ? (scheduleData.data || []) : []
 
             if (blocks.length === 0 && scheduleItems.length === 0) {
-                toast.error('No schedule data to export. Add some blocks or schedule items first!')
+                toast.error('No schedule data to export. Add some blocks or schedule items first')
                 setLoading(null)
                 return
             }
@@ -132,7 +132,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             link.click()
             URL.revokeObjectURL(url)
 
-            toast.success(`Exported ${allEvents.length} events!`)
+            toast.success(`Exported ${allEvents.length} events`)
         } catch (error) {
             console.error('Error exporting comprehensive calendar:', error)
             toast.error('Failed to export calendar')
@@ -161,7 +161,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                 const blocks = data.data
                 const events = generateWeeklyBlocksICal(blocks)
                 downloadICalFile(events, `weekly-${study.toLowerCase()}-blocks.ics`)
-                toast.success(`Exported ${blocks.length} ${study.toLowerCase()} blocks!`)
+                toast.success(`Exported ${blocks.length} ${study.toLowerCase()} blocks`)
             } else {
                 toast.error(`No ${study.toLowerCase()} blocks to export`)
             }
@@ -185,7 +185,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             if (data.success && data.data && data.data.length > 0) {
                 const events = generateScheduleItemsICal(data.data, icalCategory)
                 downloadICalFile(events, `${schedule.toLowerCase()}.ics`)
-                toast.success(`Exported ${data.data.length} ${className.toLowerCase()}s!`)
+                toast.success(`Exported ${data.data.length} ${className.toLowerCase()}s`)
             } else {
                 toast.error(`No ${schedule.toLowerCase()} to export`)
             }
@@ -221,7 +221,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                 link.click()
                 URL.revokeObjectURL(url)
 
-                toast.success(`${sessions.length} focus sessions exported!`)
+                toast.success(`${sessions.length} focus sessions exported`)
             } else {
                 toast.error('No focus sessions to export')
             }

@@ -128,7 +128,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
       return
     }
     await timer.complete()
-    toast.success('Session saved!')
+    toast.success('Session saved')
   }
 
   const handleReset = () => {

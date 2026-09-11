@@ -98,7 +98,7 @@ export default function PlansPage() {
         throw new Error(error.error || 'Failed to import plan');
       }
 
-      toast.success('8-Week Curriculum imported successfully!');
+      toast.success('8-Week Curriculum imported successfully');
       setShowImportModal(false);
       setImportMode(null);
       fetchPlans();
@@ -142,7 +142,7 @@ export default function PlansPage() {
         throw new Error(error.error || 'Failed to import plan');
       }
 
-      toast.success(`Plan "${planData.name}" imported successfully!`);
+      toast.success(`Plan "${planData.name}" imported successfully`);
       setShowImportModal(false);
       setImportMode(null);
       fetchPlans();

@@ -253,7 +253,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   // Handle timer completion
   useEffect(() => {
     if (timer.syncStatus === 'synced') {
-      toast.success('Focus session complete!')
+      toast.success('Focus session complete')
       playNotificationSound()
       // Refresh sessions
       fetchRecentSessions(10).then((data) => {
@@ -323,7 +323,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   // Complete work → start break
   useEffect(() => {
     if (timer.syncStatus === 'synced' && !timer.isBreak && !timer.isActive) {
-      toast.success('Time for a break!')
+      toast.success('Time for a break')
       timer.start(breakDuration, null, null, null, true)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

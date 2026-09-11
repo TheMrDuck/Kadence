@@ -133,7 +133,7 @@ export default function SettingsPage() {
                 localStorage.setItem('notificationSettings', JSON.stringify({
                     enabled: notificationsEnabled, dailyReminder, reminderTime, streakReminder,
                 }))
-                toast.success('Settings saved successfully!')
+                toast.success('Settings saved successfully')
             } else {
                 throw new Error('Failed to save')
             }
@@ -178,7 +178,7 @@ export default function SettingsPage() {
             a.click()
             document.body.removeChild(a)
             URL.revokeObjectURL(url)
-            toast.success('Data backup downloaded!')
+            toast.success('Data backup downloaded')
         } catch {
             toast.error('Failed to export data')
         } finally {
@@ -194,7 +194,7 @@ export default function SettingsPage() {
             try {
                 const data = JSON.parse(e.target?.result as string)
                 if (!data.version) throw new Error('Invalid backup file')
-                toast.success('Data imported! Refreshing page...')
+                toast.success('Data imported. Refreshing page...')
                 setTimeout(() => window.location.reload(), 1000)
             } catch {
                 toast.error('Failed to import backup file')

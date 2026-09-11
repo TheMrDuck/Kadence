@@ -139,7 +139,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                 }),
             })
             if (response.ok) {
-                toast.success('Reflection saved!')
+                toast.success('Reflection saved')
                 setIsOpen(false)
             } else {
                 toast.error('Failed to save reflection')

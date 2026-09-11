@@ -51,7 +51,7 @@ export default function DecisionForm({
         throw new Error('Failed to record decision');
       }
 
-      toast.success('Winner recorded! Collaboration completed.');
+      toast.success('Winner recorded. Collaboration completed');
       onDecisionMade?.();
     } catch (error) {
       toast.error('Failed to record decision');

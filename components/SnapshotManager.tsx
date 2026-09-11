@@ -46,7 +46,7 @@ export default function SnapshotManager() {
             })
             const data = await res.json()
             if (data.success) {
-                toast.success('Snapshot saved!')
+                toast.success('Snapshot saved')
                 setLabel('')
                 fetchSnapshots()
             } else {
@@ -71,7 +71,7 @@ export default function SnapshotManager() {
             })
             const data = await res.json()
             if (data.success) {
-                toast.success('Snapshot restored!')
+                toast.success('Snapshot restored')
                 window.location.reload()
             } else {
                 toast.error(data.error || 'Failed to restore snapshot')
