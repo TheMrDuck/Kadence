@@ -2,16 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Portal from './Portal'
-import { X, Frown, Meh, Smile, SmilePlus, Inbox, RefreshCw } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-
-const MOODS = [
-    { value: 1, label: 'Terrible', icon: Frown },
-    { value: 2, label: 'Bad', icon: Frown },
-    { value: 3, label: 'Okay', icon: Meh },
-    { value: 4, label: 'Good', icon: Smile },
-    { value: 5, label: 'Great', icon: SmilePlus },
-]
+import { X, Meh, SmilePlus, Inbox, RefreshCw } from 'lucide-react'
+import { MOODS } from './MoodSelector'
 
 interface MoodEntry {
     id: string

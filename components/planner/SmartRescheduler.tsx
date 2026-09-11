@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
-import { X } from 'lucide-react'
+import { X, Clock } from 'lucide-react'
 
 interface MissedBlock {
     id: string
@@ -143,9 +143,9 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
     }
 
     return (
-        <div className="bg-gradient-to-r from-ochre/5 to-ochre/10 rounded-xl p-4 border border-ochre/30">
+        <div className="bg-ochre/5 rounded-xl p-4 border border-ochre/30">
             <div className="flex items-center gap-2 mb-3">
-                <span className="text-xl">⏰</span>
+                <Clock size={18} className="text-ochre" />
                 <h3 className="font-semibold text-foreground">Missed Blocks</h3>
                 <span className="bg-ochre/20 text-ochre text-xs px-2 py-0.5 rounded-full">
                     {missedBlocks.length} to reschedule

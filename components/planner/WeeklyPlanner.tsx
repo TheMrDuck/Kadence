@@ -61,7 +61,7 @@ const DAY_COLORS: Record<string, string> = {
 const BLOCK_TYPE_STYLES: Record<string, { bg: string; border: string; icon: string }> = {
     PRIMARY: { bg: 'bg-primary/10', border: 'border-primary/30', icon: '' },
     SECONDARY: { bg: 'bg-secondary/50', border: 'border-border', icon: '' },
-    RECOVERY: { bg: 'bg-verdigris/10', border: 'border-green-500/30', icon: '' },
+    RECOVERY: { bg: 'bg-verdigris/10', border: 'border-verdigris/30', icon: '' },
 }
 
 interface SortableBlockProps {
@@ -444,7 +444,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 particleCount: 50,
                 spread: 60,
                 origin: { y: 0.7 },
-                colors: ['#c45a1f', '#d4a373', '#eab308'],
+                colors: ['hsl(var(--primary))', 'hsl(var(--sienna-light))', 'hsl(var(--gold))'],
             })
 
             // Use blocks API for proper completion

@@ -494,9 +494,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             {/* Time Prompt Modal */}
             {completingBlock && (
-                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4" onClick={() => setCompletingBlock(null)}>
+                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4 animate-fade-in" onClick={() => setCompletingBlock(null)} role="dialog" aria-modal="true" aria-label="Log time spent">
                     <div
-                        className="journal-card paper-grain p-5 w-full max-w-sm shadow-modal"
+                        className="journal-card paper-grain p-5 w-full max-w-sm shadow-modal animate-scale-in"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h3 className="text-base font-medium text-foreground mb-1">How long did you spend?</h3>
@@ -570,9 +570,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
 
             {/* Skip Picker */}
             {skippingBlock && (
-                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4" onClick={() => setSkippingBlock(null)}>
+                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 p-4 animate-fade-in" onClick={() => setSkippingBlock(null)} role="dialog" aria-modal="true" aria-label="Skip block">
                     <div
-                        className="bg-card border border-border rounded-2xl p-5 w-full max-w-sm shadow-modal"
+                        className="bg-card border border-border rounded-2xl p-5 w-full max-w-sm shadow-modal animate-scale-in"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h3 className="text-base font-medium text-foreground mb-1">Why are you skipping?</h3>

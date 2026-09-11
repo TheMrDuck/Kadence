@@ -171,11 +171,11 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Weekly review"
-                    className="fixed inset-0 bg-scrim/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                    className="fixed inset-0 bg-scrim/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
                     onClick={() => setIsOpen(false)}
                 >
                     <div
-                        className="bg-background border border-border rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-modal"
+                        className="bg-background border border-border rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-modal animate-scale-in"
                         onClick={e => e.stopPropagation()}
                     >
                         {/* Header */}

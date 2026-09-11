@@ -81,7 +81,7 @@ export default async function WeekPage({
         <div className="space-y-6 md:space-y-8">
             {/* ── Journal Page Header ── */}
             <div className="journal-page-header">
-                <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Weekly Spread</p>
+                <p className="type-overline mb-1">Weekly Spread</p>
                 <h1 className="journal-page-date">Week {weekNumber} · {year}</h1>
                 <p className="journal-page-entry-line">
                     Map out your week, review accomplishments, and structure your days.

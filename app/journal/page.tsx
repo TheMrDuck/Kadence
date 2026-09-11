@@ -23,7 +23,7 @@ export default async function JournalPage() {
     <div className="max-w-2xl mx-auto py-8 px-4">
       {/* Journal Page Header */}
       <div className="journal-page-header mb-8">
-        <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Chapter</p>
+        <p className="type-overline mb-1">Chapter</p>
         <h1 className="journal-page-date">Journal</h1>
         <p className="journal-page-entry-line">
           Your freehand pages — drawings, notes, and cards.

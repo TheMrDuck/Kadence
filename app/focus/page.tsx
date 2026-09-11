@@ -13,7 +13,7 @@ function FocusContent() {
         <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
             {/* ── Journal Page Header ── */}
             <div className="journal-page-header text-center">
-                <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Sanctuary</p>
+                <p className="type-overline mb-1">Sanctuary</p>
                 <h1 className="journal-page-date">Deep Focus Desk</h1>
                 <p className="journal-page-entry-line">
                     Eliminate distractions and immerse yourself in single-task work.

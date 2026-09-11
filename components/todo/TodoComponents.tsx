@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { AlertCircle } from 'lucide-react'
 
 interface TodoFormProps {
     onSubmit: (title: string, description: string, priority: string) => Promise<void>
@@ -94,7 +95,7 @@ interface ErrorStateProps {
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
     return (
         <div className="text-center py-8 px-4">
-            <div className="text-4xl mb-3">⚠️</div>
+            <div className="mb-3 flex justify-center"><AlertCircle className="text-destructive" size={32} /></div>
             <p className="text-destructive mb-4">{message}</p>
             {onRetry && (
                 <button

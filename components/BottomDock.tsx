@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useHaptics } from '@/hooks/useHaptics'
 import { useState } from 'react'
-import { cn } from '@/lib/utils'
 import {
     BookOpen,
     CalendarDays,

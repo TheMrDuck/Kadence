@@ -15,7 +15,7 @@ const MOODS = [
     { value: 1, label: 'Terrible', color: 'bg-destructive/20 hover:bg-destructive/40', icon: Frown },
     { value: 2, label: 'Bad', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Frown },
     { value: 3, label: 'Okay', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Meh },
-    { value: 4, label: 'Good', color: 'bg-lime-500/20 hover:bg-lime-500/40', icon: Smile },
+    { value: 4, label: 'Good', color: 'bg-verdigris/20 hover:bg-verdigris/40', icon: Smile },
     { value: 5, label: 'Great', color: 'bg-verdigris/20 hover:bg-verdigris/40', icon: SmilePlus },
 ]
 

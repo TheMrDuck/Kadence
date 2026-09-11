@@ -23,7 +23,7 @@ export default async function GoalsPage() {
         <>
             {/* ── Journal Page Header ── */}
             <div className="journal-page-header">
-                <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Chapter</p>
+                <p className="type-overline mb-1">Chapter</p>
                 <h1 className="journal-page-date">Goals & Milestones</h1>
                 <p className="journal-page-entry-line">
                     Your objectives, chapter by chapter.
@@ -42,22 +42,13 @@ export default async function GoalsPage() {
                 <div className="journal-section">
                     {/* Exam countdown + manager — always shown on Goals page */}
                     <div className="note-card note-rose">
-                        <div className="chapter-header" style={{ marginBottom: '0.75rem' }}>
+                        <div className="chapter-header mb-3">
                             <span className="chapter-number">§ Exams</span>
-                            <span className="chapter-title" style={{ fontSize: '1rem' }}>
+                            <span className="chapter-title text-base">
                                 Chapter Markers
                             </span>
                         </div>
-                        <p
-                            style={{
-                                fontFamily: 'var(--font-body)',
-                                fontSize: '0.875rem',
-                                fontStyle: 'italic',
-                                color: 'hsl(var(--muted-foreground))',
-                                marginBottom: '0.75rem',
-                                lineHeight: 1.6,
-                            }}
-                        >
+                        <p className="text-sm text-muted-foreground italic mb-3 leading-relaxed font-body">
                             Mark your upcoming exams so Kadence can surface countdowns as they approach.
                         </p>
                         <ExamCountdownSection

@@ -88,29 +88,10 @@ export default function SideNav() {
                     </div>
 
                     <div>
-                        <span
-                            className="block text-foreground"
-                            style={{
-                                fontFamily: 'var(--font-display)',
-                                fontSize: '1.1875rem',
-                                fontWeight: 400,
-                                fontStyle: 'italic',
-                                letterSpacing: '-0.01em',
-                                lineHeight: 1.2,
-                            }}
-                        >
+                        <span className="block text-foreground font-display text-lg italic tracking-tight leading-tight">
                             Kadence
                         </span>
-                        <span
-                            className="block text-muted-foreground"
-                            style={{
-                                fontFamily: 'var(--font-ui)',
-                                fontSize: '0.6rem',
-                                fontWeight: 600,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.12em',
-                            }}
-                        >
+                        <span className="block text-muted-foreground font-ui text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
                             Living Journal
                         </span>
                     </div>
@@ -173,8 +154,7 @@ export default function SideNav() {
             <div className="sidebar-footer">
                 {/* Command palette hint */}
                 <button
-                    className="flex items-center gap-2 w-full px-3 py-2.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
-                    style={{ fontFamily: 'var(--font-ui)', fontSize: '0.75rem' }}
+                    className="flex items-center gap-2 w-full px-3 py-2.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors font-ui text-xs"
                     aria-label="Open command palette (Alt+K)"
                     onMouseEnter={() => setCmdHovered(true)}
                     onMouseLeave={() => setCmdHovered(false)}
@@ -196,23 +176,20 @@ export default function SideNav() {
                 {/* Legal */}
                 <div className="flex items-center justify-between px-1">
                     <span
-                        className="text-muted-foreground"
-                        style={{ fontFamily: 'var(--font-ui)', fontSize: '0.75rem' }}
+                        className="text-muted-foreground font-ui text-xs"
                     >
                         Legal
                     </span>
                     <div className="flex items-center gap-2">
                         <Link
                             href="/privacy"
-                            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                            style={{ fontFamily: 'var(--font-ui)', fontSize: '0.6875rem' }}
+                            className="text-xs text-muted-foreground hover:text-foreground transition-colors font-ui"
                         >
                             Privacy
                         </Link>
                         <Link
                             href="/terms"
-                            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                            style={{ fontFamily: 'var(--font-ui)', fontSize: '0.6875rem' }}
+                            className="text-xs text-muted-foreground hover:text-foreground transition-colors font-ui"
                         >
                             Terms
                         </Link>
@@ -222,8 +199,7 @@ export default function SideNav() {
                 {/* Theme toggle */}
                 <div className="flex items-center justify-between px-1">
                     <span
-                        className="text-muted-foreground"
-                        style={{ fontFamily: 'var(--font-ui)', fontSize: '0.75rem' }}
+                        className="text-muted-foreground font-ui text-xs"
                     >
                         Appearance
                     </span>

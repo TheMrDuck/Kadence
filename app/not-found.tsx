@@ -9,7 +9,7 @@ export default function NotFound() {
     return (
         <main className="min-h-dvh bg-background text-foreground flex items-center justify-center px-6">
             <div className="max-w-md w-full text-center">
-                <p className="type-overline mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <p className="type-overline mb-2 text-muted-foreground">
                     Lost page
                 </p>
                 <h1 className="journal-page-date" aria-label="Error 404">

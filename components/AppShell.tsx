@@ -16,7 +16,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <>
             {!isAuthPage && <SideNav />}
             <div className="main-content">
-                <main id="main-content" className="page-inner" role="main" tabIndex={-1}>
+                <main id="main-content" className="page-inner" tabIndex={-1}>
                     {children}
                 </main>
             </div>

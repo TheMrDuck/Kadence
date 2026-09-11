@@ -131,8 +131,8 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
 
     return (
         <Portal>
-            <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label={goal ? 'Edit Goal' : 'New Goal'}>
-            <div ref={modalRef} className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden journal-card scrollbar-ink relative paper-grain">
+            <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label={goal ? 'Edit Goal' : 'New Goal'}>
+            <div ref={modalRef} className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden journal-card scrollbar-ink relative paper-grain animate-scale-in">
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold text-foreground">
