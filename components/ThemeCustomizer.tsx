@@ -86,6 +86,12 @@ function injectThemeStyle(
             rootRules.push(`--popover: ${h} ${s}% ${popoverL}% !important;`)
             rootRules.push(`--border: ${h} ${s}% ${borderL}% !important;`)
             rootRules.push(`--input: ${h} ${s}% ${inputL}% !important;`)
+
+            const fgL = cardL > 55 ? 12 : 95
+            rootRules.push(`--foreground: ${h} 15% ${fgL}% !important;`)
+            rootRules.push(`--card-foreground: ${h} 15% ${fgL}% !important;`)
+            rootRules.push(`--popover-foreground: ${h} 15% ${fgL}% !important;`)
+            rootRules.push(`--muted-foreground: ${h} 10% ${fgL > 50 ? fgL - 25 : fgL + 25}% !important;`)
         }
     }
     if (secondaryDark) {
@@ -107,6 +113,12 @@ function injectThemeStyle(
             darkRules.push(`--popover: ${h} ${s}% ${popoverL}% !important;`)
             darkRules.push(`--border: ${h} ${s}% ${borderL}% !important;`)
             darkRules.push(`--input: ${h} ${s}% ${inputL}% !important;`)
+
+            const fgL = cardL > 45 ? 10 : 93
+            darkRules.push(`--foreground: ${h} 12% ${fgL}% !important;`)
+            darkRules.push(`--card-foreground: ${h} 12% ${fgL}% !important;`)
+            darkRules.push(`--popover-foreground: ${h} 12% ${fgL}% !important;`)
+            darkRules.push(`--muted-foreground: ${h} 8% ${fgL > 50 ? fgL - 20 : fgL + 20}% !important;`)
         }
     }
 
