@@ -4,6 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import ClientOnly from './ClientOnly'
 import { useState, useEffect } from 'react'
 import ContributionGraph from './ContributionGraph'
+import { Timer, Target, Flame, Calendar, BarChart3, TrendingUp, FileText } from 'lucide-react'
 
 interface ActivityData {
     date: string
@@ -27,7 +28,7 @@ interface FocusSession {
     completedAt: string
 }
 
-const COLORS = ['#c45a1f', '#d4a373', '#8f9e8b', '#b05b4b', '#c38e70', '#eab308']
+const COLORS = ['hsl(var(--ochre))', 'hsl(var(--sienna-light, 30 50% 65%))', 'hsl(var(--sage))', 'hsl(var(--sienna))', 'hsl(var(--ochre) / 0.6)', 'hsl(var(--gold))']
 
 type TimeRange = '7d' | '30d' | '90d' | '6m' | '1y'
 
@@ -46,10 +47,8 @@ function RangeFilter({ value, onChange }: { value: TimeRange; onChange: (v: Time
                 <button
                     key={opt.value}
                     onClick={() => onChange(opt.value)}
-                    className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                        value === opt.value
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
+                    className={`btn btn-sm ${
+                        value === opt.value ? 'btn-primary' : 'btn-secondary'
                     }`}
                 >
                     {opt.label}
@@ -223,17 +222,17 @@ export default function AnalyticsDashboard() {
             {/* Top Stats Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="sticky-note sticky-note--mint p-4 text-center">
-                    <div className="text-3xl mb-1">⏱️</div>
+                    <div className="text-3xl mb-1 flex justify-center"><Timer size={32} /></div>
                     <p className="text-2xl font-bold text-verdigris">{totalFocusHours}h</p>
                     <p className="text-xs text-muted-foreground">Focus Time</p>
                 </div>
                 <div className="sticky-note sticky-note--blue p-4 text-center">
-                    <div className="text-3xl mb-1">🎯</div>
+                    <div className="text-3xl mb-1 flex justify-center"><Target size={32} /></div>
                     <p className="text-2xl font-bold text-primary">{goals.length}</p>
                     <p className="text-xs text-muted-foreground">Active Goals</p>
                 </div>
                 <div className="sticky-note sticky-note--pink p-4 text-center">
-                    <div className="text-3xl mb-1">🔥</div>
+                    <div className="text-3xl mb-1 flex justify-center"><Flame size={32} /></div>
                     <p className="text-2xl font-bold text-ochre">
                         {bestStreak}
                     </p>
@@ -243,14 +242,14 @@ export default function AnalyticsDashboard() {
 
             {/* Activity History - Full Width */}
             <div className="notebook-section journal-card rounded-xl p-6">
-                <h2 className="text-lg font-semibold mb-4">📅 Activity History</h2>
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2"><Calendar size={18} /> Activity History</h2>
                 <ContributionGraph data={activityHistory} />
             </div>
 
             {/* Week Comparison */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="notebook-section journal-card p-6 rounded-xl">
-                    <h2 className="text-lg font-semibold mb-4">📊 This Week vs Last Week</h2>
+                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2"><BarChart3 size={18} /> This Week vs Last Week</h2>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                             <ResponsiveContainer width="99%" height="100%" minWidth={0}>
@@ -272,7 +271,7 @@ export default function AnalyticsDashboard() {
                 {/* Best Productivity Days */}
                 <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-semibold">📈 Productivity by Day</h2>
+                        <h2 className="text-lg font-semibold flex items-center gap-2"><TrendingUp size={18} /> Productivity by Day</h2>
                         <RangeFilter value={dayRange} onChange={setDayRange} />
                     </div>
                     <div className="h-[250px] w-full">
@@ -303,13 +302,11 @@ export default function AnalyticsDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-semibold">🎯 Goal Sessions</h2>
+                        <h2 className="text-lg font-semibold flex items-center gap-2"><Target size={18} /> Goal Sessions</h2>
                         <button
                             onClick={() => setHideCompleted(!hideCompleted)}
-                            className={`text-xs px-2 py-1 rounded-full transition-colors ${
-                                hideCompleted
-                                    ? 'bg-primary/10 text-primary'
-                                    : 'bg-muted text-muted-foreground'
+                            className={`btn btn-sm ${
+                                hideCompleted ? 'btn-primary' : 'btn-secondary'
                             }`}
                         >
                             {hideCompleted ? 'Active only' : 'All goals'}
@@ -342,7 +339,7 @@ export default function AnalyticsDashboard() {
                 {/* Focus Time by Goal */}
                 <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-semibold">⏱️ Focus Time by Goal</h2>
+                        <h2 className="text-lg font-semibold flex items-center gap-2"><Timer size={18} /> Focus Time by Goal</h2>
                         <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
                     </div>
                     <div className="flex justify-center">
@@ -413,7 +410,7 @@ export default function AnalyticsDashboard() {
                                                     borderRadius: '8px',
                                                     border: '1px solid hsl(var(--border))',
                                                     color: 'hsl(var(--foreground))',
-                                                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                                                    boxShadow: 'var(--shadow-tooltip)',
                                                 }}
                                                 itemStyle={{ color: 'hsl(var(--foreground))' }}
                                                 labelStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600 }}
@@ -437,7 +434,7 @@ export default function AnalyticsDashboard() {
             {recentSessions.length > 0 && (
                 <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-semibold">📝 Recent Focus Sessions</h2>
+                        <h2 className="text-lg font-semibold flex items-center gap-2"><FileText size={18} /> Recent Focus Sessions</h2>
                         <RangeFilter value={recentRange} onChange={setRecentRange} />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

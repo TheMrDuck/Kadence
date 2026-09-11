@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, memo } from 'react'
 import { Check, Trash2, Sparkles } from 'lucide-react'
 import { fireConfetti } from '@/lib/confetti'
 import { toast } from 'sonner'
@@ -20,7 +20,7 @@ interface HabitSectionProps {
     isLoading?: boolean
 }
 
-export default function HabitSection({ initialHabits, isLoading = false }: HabitSectionProps) {
+const HabitSection = memo(function HabitSection({ initialHabits, isLoading = false }: HabitSectionProps) {
     const [habits, setHabits] = useState(initialHabits)
     const [isAdding, setIsAdding] = useState(false)
     const [newHabitTitle, setNewHabitTitle] = useState('')
@@ -236,13 +236,13 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                             <span className="flex items-center gap-1">
                                 <button
                                     onClick={() => { handleBulkComplete(); setPendingBulkComplete(false) }}
-                                    className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
+                                    className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
                                 >
                                     Yes, complete {habits.filter(h => !h.completed).length}
                                 </button>
                                 <button
                                     onClick={() => setPendingBulkComplete(false)}
-                                    className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                                    className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
                                 >
                                     No
                                 </button>
@@ -258,7 +258,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                     )}
                 </div>
                 {habits.length > 0 && (
-                    <span className="text-[10px] text-muted-foreground tabular-mono">
+                    <span className="text-[10px] md:text-sm text-muted-foreground tabular-mono">
                         {habits.filter(h => h.completed).length}/{habits.length} done
                     </span>
                 )}
@@ -278,7 +278,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                     />
                     <button
                         type="submit"
-                        className="h-10 px-4 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors"
+                        className="btn btn-primary btn-sm"
                     >
                         Save
                     </button>
@@ -333,13 +333,13 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
                                 <span className="flex items-center gap-1 flex-shrink-0">
                                     <button
                                         onClick={(e) => { e.stopPropagation(); handleDeleteConfirm(habit.id) }}
-                                        className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-destructive/10 transition-colors"
+                                        className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-destructive/10 transition-colors"
                                     >
                                         Yes
                                     </button>
                                     <button
                                         onClick={(e) => { e.stopPropagation(); handleDeleteCancel() }}
-                                        className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-muted transition-colors"
+                                        className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-muted transition-colors"
                                     >
                                         No
                                     </button>
@@ -371,5 +371,7 @@ export default function HabitSection({ initialHabits, isLoading = false }: Habit
             )}
         </div>
     )
-}
+})
+
+export default HabitSection
 

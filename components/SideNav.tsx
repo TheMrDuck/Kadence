@@ -173,7 +173,7 @@ export default function SideNav() {
             <div className="sidebar-footer">
                 {/* Command palette hint */}
                 <button
-                    className="flex items-center gap-2 w-full px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+                    className="flex items-center gap-2 w-full px-3 py-2.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
                     style={{ fontFamily: 'var(--font-ui)', fontSize: '0.75rem' }}
                     aria-label="Open command palette (Alt+K)"
                     onMouseEnter={() => setCmdHovered(true)}
@@ -186,7 +186,7 @@ export default function SideNav() {
                     <Command size={13} aria-hidden="true" />
                     <span className="flex-1 text-left">Search</span>
                     <kbd
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/50 text-[10px] font-mono"
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/50 text-[10px] md:text-sm font-mono"
                         style={{ opacity: cmdHovered ? 1 : 0.6, transition: 'opacity 150ms' }}
                     >
                         Alt K

@@ -292,7 +292,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             />
                             <button
                                 type="submit"
-                                className="px-4 py-2.5 bg-primary text-primary-foreground rounded-lg transition-colors duration-200 hover:bg-primary/90 text-xs font-medium flex items-center gap-1.5 flex-shrink-0"
+                                className="btn btn-primary btn-sm flex-shrink-0"
                             >
                                 <Plus size={14} />
                                 Add
@@ -303,7 +303,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         <button
                             type="button"
                             onClick={() => setShowAdvanced(!showAdvanced)}
-                            className="flex items-center gap-1 text-[11px] text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+                            className="flex items-center gap-1 text-[11px] md:text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors"
                         >
                             <ChevronRight size={12} className={`transition-transform ${showAdvanced ? 'rotate-90' : ''}`} />
                             More options
@@ -312,7 +312,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         {/* Advanced fields — progressive disclosure */}
                         {showAdvanced && (
                             <div className="flex flex-wrap gap-2 items-center animate-fade-in">
-                                <div className="relative flex-1 min-w-[140px]">
+                                <div className="relative flex-1 min-w-[120px]">
                                     <AlignLeft size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
                                     <input
                                         type="text"
@@ -355,6 +355,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                             : 'bg-background/50 text-muted-foreground/40 border border-border/50 hover:text-muted-foreground'
                                     }`}
                                     title="Recurring task"
+                                    aria-label="Recurring task"
                                 >
                                     <Repeat size={14} />
                                 </button>
@@ -400,13 +401,13 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                             <span className="flex items-center gap-1">
                                 <button
                                     onClick={() => { handleBulkComplete(); setPendingBulkComplete(false) }}
-                                    className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-destructive/10 transition-colors"
+                                    className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-destructive/10 transition-colors"
                                 >
                                     Yes, complete {activeTodos.length}
                                 </button>
                                 <button
                                     onClick={() => setPendingBulkComplete(false)}
-                                    className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-muted transition-colors"
+                                    className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-muted transition-colors"
                                 >
                                     No
                                 </button>

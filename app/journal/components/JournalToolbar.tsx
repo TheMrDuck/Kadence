@@ -219,7 +219,7 @@ export default function JournalToolbar({
                 data-testid={`pen-color-${ink.id}`}
                 data-color={ink.color}
                 onClick={() => onPenColorChange(ink.color)}
-                className={`w-6 h-6 rounded-full transition-[colors,transform] cursor-pointer ${
+                className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-6 h-6 rounded-full transition-[colors,transform] cursor-pointer ${
                   penColor === ink.color ? 'scale-125 ring-2 ring-primary ring-offset-2 ring-offset-background shadow-xs' : 'hover:scale-110 opacity-80 hover:opacity-100'
                 }`}
                 style={{ backgroundColor: ink.color }}

@@ -205,11 +205,12 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                     <button
                         key={color.id}
                         onClick={() => handlePrimaryClick(color.id)}
-                        className={`w-7 h-7 rounded-full border-2 transition-[colors,transform] ${
+                        className={`w-11 h-11 rounded-full border-2 transition-[colors,transform] ${
                             selectedPrimary === color.id ? 'border-foreground scale-125' : 'border-transparent hover:scale-110'
                         }`}
                         style={{ backgroundColor: color.preview }}
                         title={color.name}
+                        aria-label={color.name}
                     />
                 ))}
             </div>
@@ -236,12 +237,13 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                                     : 'bg-muted/50 hover:bg-muted'
                             }`}
                             title={color.name}
+                            aria-label={color.name}
                         >
                             <div 
                                 className="w-7 h-7 rounded-full shadow-resting"
                                 style={{ backgroundColor: color.preview }}
                             />
-                            <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
+                            <span className="text-[10px] md:text-sm text-muted-foreground leading-tight">{color.name}</span>
                         </button>
                     ))}
                 </div>
@@ -261,12 +263,13 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                                     : 'hover:bg-muted/50'
                             }`}
                             title={color.name}
+                            aria-label={color.name}
                         >
                             <div 
                                 className="w-7 h-7 rounded-full shadow-resting border border-border"
                                 style={{ backgroundColor: color.preview }} 
                             />
-                            <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
+                            <span className="text-[10px] md:text-sm text-muted-foreground leading-tight">{color.name}</span>
                         </button>
                     ))}
                 </div>
@@ -305,6 +308,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                             max="360"
                             value={customHue}
                             onChange={(e) => handleCustomHueChange(parseInt(e.target.value))}
+                            aria-label="Custom hue"
                             className="w-full h-3 rounded-full appearance-none cursor-pointer"
                             style={{
                                 background: `linear-gradient(to right, 

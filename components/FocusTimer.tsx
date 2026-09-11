@@ -365,6 +365,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
           onChange={(e) => setSelectedGoalId(e.target.value || null)}
           disabled={timer.isActive}
           className="journal-input w-full disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label="Focus goal"
         >
           <option value="">General Focus</option>
           {goals.map((goal) => (
@@ -449,6 +450,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
           onClick={() => setShowSettings(!showSettings)}
           className="btn btn-icon"
           title="Settings"
+          aria-label="Settings"
         >
           <Settings size={20} />
         </button>
@@ -479,6 +481,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             key={sound.id}
             onClick={() => handleAmbientSoundChange(sound.id)}
             title={sound.name}
+            aria-label={sound.name}
           className={`btn ${ambientSound === sound.id ? 'btn-primary' : 'btn-secondary'}`}
         >
             {sound.icon}
@@ -501,8 +504,9 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
           <h3 className="font-semibold">Timer Settings</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-muted-foreground">Work (min)</label>
+              <label htmlFor="work-duration" className="text-xs text-muted-foreground">Work (min)</label>
               <input
+                id="work-duration"
                 type="number"
                 value={workDuration}
                 onChange={(e) => setWorkDuration(Number(e.target.value))}
@@ -512,8 +516,9 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
               />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground">Break (min)</label>
+              <label htmlFor="break-duration" className="text-xs text-muted-foreground">Break (min)</label>
               <input
+                id="break-duration"
                 type="number"
                 value={breakDuration}
                 onChange={(e) => setBreakDuration(Number(e.target.value))}

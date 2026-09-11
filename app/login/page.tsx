@@ -305,7 +305,7 @@ export default function LoginPage() {
                         {mode === 'signup' && password && (
                             <div className="bg-muted/30 rounded-xl p-3 border border-border" role="region" aria-label="Password requirements">
                                 <p className="text-sm font-semibold text-foreground mb-2">Password must have:</p>
-                                <div className="grid grid-cols-2 gap-1.5 text-sm">
+                                <div className="grid grid-cols-2 gap-1.5 text-sm" role="list">
                                     {[
                                         { key: 'length', label: '8+ characters' },
                                         { key: 'uppercase', label: 'Uppercase letter' },

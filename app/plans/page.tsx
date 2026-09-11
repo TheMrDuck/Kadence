@@ -21,6 +21,38 @@ export default function PlansPage() {
   const [importMode, setImportMode] = useState<'file' | 'preset' | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const importModalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const modal = importModalRef.current
+    if (!modal || !showImportModal) return
+
+    const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    focusable?.focus()
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowImportModal(false);
+        setImportMode(null);
+        return
+      }
+      if (e.key === 'Tab') {
+        const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [showImportModal])
 
   useEffect(() => {
     fetchPlans();
@@ -174,7 +206,7 @@ export default function PlansPage() {
             </div>
             <button
               onClick={() => setShowImportModal(true)}
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium transition-colors whitespace-nowrap"
+              className="btn btn-primary"
             >
               <Plus className="w-5 h-5" />
               Import Plan
@@ -197,7 +229,7 @@ export default function PlansPage() {
                 setShowImportModal(true);
                 setImportMode('preset');
               }}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-semibold transition-colors"
+              className="btn btn-primary"
             >
               <Upload className="w-5 h-5" />
               Import 8-Week Curriculum
@@ -255,8 +287,8 @@ export default function PlansPage() {
 
         {/* Import Modal */}
         {showImportModal && (
-          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4 animate-fade-in">
-            <div className="bg-card rounded-xl border border-border shadow-modal max-w-md w-full p-6 animate-scale-in">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Import Plan">
+            <div ref={importModalRef} className="bg-card rounded-xl border border-border shadow-modal max-w-md w-full p-6 animate-scale-in">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-foreground">Import Plan</h2>
                 <button
@@ -265,6 +297,7 @@ export default function PlansPage() {
                     setImportMode(null);
                   }}
                   className="p-1 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
+                  aria-label="Close"
                 >
                   <X className="w-6 h-6" />
                 </button>
@@ -276,8 +309,9 @@ export default function PlansPage() {
                     onClick={() => setImportMode('preset')}
                     className="w-full text-left px-4 py-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors group"
                   >
-                    <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
-                      📚 8-Week Master Curriculum
+                    <div className="font-semibold text-foreground group-hover:text-primary transition-colors flex items-center gap-2">
+                      <BookOpen className="w-5 h-5" />
+                      8-Week Master Curriculum
                     </div>
                     <div className="text-sm text-muted-foreground mt-1">
                       Import the preset 8-week development blueprint (280+ tasks)
@@ -288,8 +322,9 @@ export default function PlansPage() {
                     onClick={() => setImportMode('file')}
                     className="w-full text-left px-4 py-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors group"
                   >
-                    <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
-                      📤 Upload Custom Plan
+                    <div className="font-semibold text-foreground group-hover:text-primary transition-colors flex items-center gap-2">
+                      <Upload className="w-5 h-5" />
+                      Upload Custom Plan
                     </div>
                     <div className="text-sm text-muted-foreground mt-1">
                       Upload your own structured learning plan (JSON format)
@@ -307,7 +342,7 @@ export default function PlansPage() {
                   <button
                     onClick={handleImportPreset}
                     disabled={importing}
-                    className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-semibold transition-colors"
+                    className="btn btn-primary w-full"
                   >
                     {importing ? (
                       <>
@@ -325,7 +360,7 @@ export default function PlansPage() {
                   <button
                     onClick={() => setImportMode(null)}
                     disabled={importing}
-                    className="w-full px-4 py-2 text-foreground hover:bg-secondary/50 rounded-lg font-medium transition-colors disabled:opacity-50"
+                    className="btn btn-secondary w-full"
                   >
                     Back
                   </button>

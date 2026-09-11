@@ -83,7 +83,7 @@ export default function WildflowerBloom() {
                 <path 
                     d="M32,70 Q30,50 33,26" 
                     fill="none" 
-                    stroke="rgba(101, 163, 13, 0.65)" /* Sage organic green */
+                    stroke="hsl(var(--sage) / 0.65)" /* Sage organic green */
                     strokeWidth="2" 
                     strokeLinecap="round"
                     strokeDasharray="60"
@@ -97,8 +97,8 @@ export default function WildflowerBloom() {
                         {/* Left Leaf */}
                         <path 
                             d="M31,52 Q21,48 24,42 Q28,45 31,50 Z" 
-                            fill="rgba(101, 163, 13, 0.45)"
-                            stroke="rgba(101, 163, 13, 0.65)"
+                            fill="hsl(var(--sage) / 0.45)"
+                            stroke="hsl(var(--sage) / 0.65)"
                             strokeWidth="1.2"
                             className="sketchy transition-transform duration-1000"
                             style={{ 
@@ -109,8 +109,8 @@ export default function WildflowerBloom() {
                         {/* Right Leaf */}
                         <path 
                             d="M32,44 Q42,42 40,36 Q35,39 32,42 Z" 
-                            fill="rgba(101, 163, 13, 0.45)"
-                            stroke="rgba(101, 163, 13, 0.65)"
+                            fill="hsl(var(--sage) / 0.45)"
+                            stroke="hsl(var(--sage) / 0.65)"
                             strokeWidth="1.2"
                             className="sketchy transition-transform duration-1000"
                             style={{ 
@@ -149,7 +149,7 @@ className="transition-[stroke-dashoffset] duration-1000 ease-out"
             </svg>
             
             {/* Small Handwritten-Style Title */}
-            <span className="text-[10px] font-display italic text-muted-foreground/50 mt-1 select-none pointer-events-none">
+            <span className="text-[10px] md:text-sm font-display italic text-muted-foreground/50 mt-1 select-none pointer-events-none">
                 {isFullyBloomed ? 'fully bloomed' : `growing (${Math.round(progress * 100)}%)`}
             </span>
         </div>

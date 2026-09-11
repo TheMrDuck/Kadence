@@ -173,13 +173,13 @@ export default function PlanDetailPage() {
                 <button
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="px-3 py-2 text-sm text-destructive font-medium rounded-lg hover:bg-destructive/10 transition disabled:opacity-50"
+                  className="btn btn-danger btn-sm"
                 >
                   Confirm delete
                 </button>
                 <button
                   onClick={() => setPendingDelete(false)}
-                  className="px-3 py-2 text-sm text-muted-foreground font-medium rounded-lg hover:bg-muted transition"
+                  className="btn btn-ghost btn-sm"
                 >
                   Cancel
                 </button>
@@ -188,7 +188,7 @@ export default function PlanDetailPage() {
               <button
                 onClick={() => setPendingDelete(true)}
                 disabled={deleting}
-                className="flex items-center gap-2 px-4 py-2 bg-destructive hover:bg-destructive/90 disabled:bg-muted disabled:text-muted-foreground text-destructive-foreground rounded-lg font-medium transition-colors"
+                className="btn btn-danger"
               >
                 {deleting ? (
                   <>

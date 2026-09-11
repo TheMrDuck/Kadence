@@ -118,7 +118,7 @@ export default function CollaborationsPage() {
           </div>
           <Link
             href="/plans"
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium transition-colors whitespace-nowrap"
+            className="btn btn-primary"
           >
             <Plus className="w-5 h-5" />
             New Collaboration
@@ -265,7 +265,7 @@ export default function CollaborationsPage() {
             </p>
             <Link
               href="/plans"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-semibold transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-5 h-5" />
               Import Plan & Start

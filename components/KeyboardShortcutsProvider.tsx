@@ -23,8 +23,8 @@ export default function KeyboardShortcutsProvider({ children }: KeyboardShortcut
                     title="Keyboard shortcuts (Shift + ?)"
                     aria-label="Keyboard shortcuts"
                 >
-                    <span className="text-[11px] font-medium">Shortcuts</span>
-                    <kbd className="px-1.5 py-0.5 bg-secondary text-[10px] font-mono rounded border border-border text-foreground">
+                    <span className="text-[11px] md:text-xs font-medium">Shortcuts</span>
+                    <kbd className="px-1.5 py-0.5 bg-secondary text-[10px] md:text-sm font-mono rounded border border-border text-foreground">
                         Shift + ?
                     </kbd>
                 </button>

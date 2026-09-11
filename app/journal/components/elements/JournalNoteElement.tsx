@@ -171,7 +171,7 @@ export default function JournalNoteElement({
         color: noteStyle.fg,
         border: `1px solid ${noteStyle.border}`,
         boxShadow: isSelected
-          ? '0 6px 16px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.08)'
+          ? 'var(--shadow-note-selected)'
           : 'var(--shadow-note)',
         overflow: attachment.type !== 'none' ? 'visible' : 'hidden',
       }}
@@ -189,7 +189,7 @@ export default function JournalNoteElement({
             width: '80px',
             height: '14px',
             borderRadius: '1px',
-            boxShadow: '0 1px 4px rgba(0, 0, 0, 0.15)',
+            boxShadow: 'var(--shadow-washi)',
             zIndex: 20,
             pointerEvents: 'none',
             backdropFilter: 'blur(3px)',
@@ -208,7 +208,7 @@ export default function JournalNoteElement({
             width: '16px',
             height: '16px',
             borderRadius: '50%',
-            boxShadow: '0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6)',
+            boxShadow: 'var(--shadow-pin)',
             zIndex: 40,
             pointerEvents: 'none',
           }}
@@ -224,6 +224,7 @@ export default function JournalNoteElement({
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           placeholder="Sticky note..."
+          aria-label="Note content"
           className="w-full h-full bg-transparent border-none outline-none resize-none font-body leading-relaxed select-text placeholder:opacity-40"
           style={{
             color: noteStyle.fg,
@@ -257,7 +258,7 @@ export default function JournalNoteElement({
                 key={colorKey}
                 type="button"
                 onClick={() => handleColorChange(colorKey)}
-                className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-3.5 h-3.5 rounded-full border transition-transform ${
                   content.color === colorKey ? 'scale-125 border-white shadow-xs' : 'border-black/20 hover:scale-110'
                 }`}
                 style={{ backgroundColor: NOTE_COLOR_STYLES[colorKey].bg }}
@@ -309,7 +310,7 @@ export default function JournalNoteElement({
                     key={washiColor}
                     type="button"
                     onClick={() => handleAttachmentChange({ ...attachment, washiColor })}
-                    className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                    className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-3.5 h-3.5 rounded-full border transition-transform ${
                       attachment.washiColor === washiColor ? 'scale-125 border-white shadow-xs' : 'border-black/20 hover:scale-110'
                     }`}
                     style={{ backgroundColor: `var(--washi-${washiColor}, ${getWashiColor(washiColor)})` }}
@@ -333,7 +334,7 @@ export default function JournalNoteElement({
                     key={pinColor}
                     type="button"
                     onClick={() => handleAttachmentChange({ ...attachment, pinColor })}
-                    className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                    className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-3.5 h-3.5 rounded-full border transition-transform ${
                       attachment.pinColor === pinColor ? 'scale-125 border-white shadow-xs' : 'border-black/20 hover:scale-110'
                     }`}
                     style={{ background: `var(--pin-${pinColor}, ${getPinColor(pinColor)})` }}

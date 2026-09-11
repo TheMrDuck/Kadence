@@ -118,11 +118,12 @@ export default function SnapshotManager() {
                     onChange={(e) => setLabel(e.target.value)}
                     placeholder="Snapshot label (optional)"
                     className="flex-1 input-standard"
+                    aria-label="Snapshot label"
                 />
                 <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition disabled:opacity-50"
+                    className="btn btn-primary btn-sm"
                 >
                     {saving ? 'Saving...' : 'Save Snapshot'}
                 </button>
@@ -157,13 +158,13 @@ export default function SnapshotManager() {
                                         <button
                                             onClick={() => pendingAction.type === 'restore' ? handleRestore(snapshot.id) : handleDelete(snapshot.id)}
                                             disabled={saving}
-                                            className="px-2 py-1 text-[10px] text-destructive font-medium rounded hover:bg-destructive/10 transition disabled:opacity-50"
+                                            className="px-2 py-1 text-[10px] md:text-sm text-destructive font-medium rounded hover:bg-destructive/10 transition disabled:opacity-50"
                                         >
                                             Confirm
                                         </button>
                                         <button
                                             onClick={() => setPendingAction(null)}
-                                            className="px-2 py-1 text-[10px] text-muted-foreground font-medium rounded hover:bg-muted transition"
+                                            className="px-2 py-1 text-[10px] md:text-sm text-muted-foreground font-medium rounded hover:bg-muted transition"
                                         >
                                             Cancel
                                         </button>

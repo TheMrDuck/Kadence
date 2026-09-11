@@ -2,6 +2,11 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
+import {
+    Droplets, Flower2, PenLine, Target, Timer, Languages,
+    BookOpen, Dumbbell, Footprints, Moon, Smartphone, BarChart3,
+    CookingPot, Phone, Search, Calendar, CalendarClock, Clock, type LucideIcon
+} from 'lucide-react'
 
 interface HabitTemplate {
     id: string
@@ -14,6 +19,12 @@ interface HabitTemplate {
     suggestedTime?: string
 }
 
+const ICON_MAP: Record<string, LucideIcon> = {
+    Droplets, Flower2, PenLine, Target, Timer, Languages,
+    BookOpen, Dumbbell, Footprints, Moon, Smartphone, BarChart3,
+    CookingPot, Phone, Search, Calendar, CalendarClock, Clock,
+}
+
 const HABIT_TEMPLATES: HabitTemplate[] = [
     // Morning Routine
     {
@@ -21,7 +32,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Morning Water',
         description: 'Drink a glass of water first thing in the morning',
         category: 'Health',
-        icon: '💧',
+        icon: 'Droplets',
         frequency: 'daily',
         suggestedTime: '6:00 AM',
     },
@@ -30,7 +41,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Morning Stretch',
         description: '5-10 minutes of stretching to wake up your body',
         category: 'Health',
-        icon: '🧘',
+        icon: 'Flower2',
         frequency: 'daily',
         suggestedTime: '6:30 AM',
     },
@@ -39,7 +50,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Morning Meditation',
         description: '10 minutes of mindfulness meditation',
         category: 'Wellness',
-        icon: '🧘‍♂️',
+        icon: 'Flower2',
         frequency: 'daily',
         suggestedTime: '7:00 AM',
     },
@@ -48,7 +59,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Morning Journal',
         description: 'Write 3 things you\'re grateful for',
         category: 'Wellness',
-        icon: '📝',
+        icon: 'PenLine',
         frequency: 'daily',
         suggestedTime: '7:30 AM',
     },
@@ -59,7 +70,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Deep Work Session',
         description: '2-hour focused work session with no distractions',
         category: 'Learning',
-        icon: '🎯',
+        icon: 'Target',
         frequency: 'daily',
         suggestedTime: '9:00 AM',
     },
@@ -68,7 +79,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Pomodoro Practice',
         description: '4 pomodoro sessions (25 min work, 5 min break)',
         category: 'Learning',
-        icon: '🍅',
+        icon: 'Timer',
         frequency: 'daily',
         suggestedTime: '10:00 AM',
     },
@@ -77,7 +88,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Language Study',
         description: 'Practice vocabulary, grammar, or conversation',
         category: 'Learning',
-        icon: '🗣️',
+        icon: 'Languages',
         frequency: 'daily',
         suggestedTime: '8:00 PM',
     },
@@ -86,7 +97,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Daily Reading',
         description: 'Read for at least 30 minutes',
         category: 'Learning',
-        icon: '📚',
+        icon: 'BookOpen',
         frequency: 'daily',
         suggestedTime: '9:00 PM',
     },
@@ -97,7 +108,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Exercise',
         description: '30 minutes of physical activity',
         category: 'Health',
-        icon: '🏃',
+        icon: 'Dumbbell',
         frequency: 'daily',
         suggestedTime: '5:00 PM',
     },
@@ -106,7 +117,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Daily Walk',
         description: 'Take a 20-minute walk outside',
         category: 'Health',
-        icon: '🚶',
+        icon: 'Footprints',
         frequency: 'daily',
         suggestedTime: '12:00 PM',
     },
@@ -115,7 +126,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Early to Bed',
         description: 'Be in bed by 10:30 PM for 8 hours of sleep',
         category: 'Health',
-        icon: '😴',
+        icon: 'Moon',
         frequency: 'daily',
         suggestedTime: '10:30 PM',
     },
@@ -124,7 +135,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Phone-Free Hour',
         description: 'No phone use for 1 hour before bed',
         category: 'Health',
-        icon: '📵',
+        icon: 'Smartphone',
         frequency: 'daily',
         suggestedTime: '9:30 PM',
     },
@@ -135,7 +146,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Weekly Review',
         description: 'Review your week and plan for the next week',
         category: 'Productivity',
-        icon: '📊',
+        icon: 'BarChart3',
         frequency: 'weekly',
         days: ['Sunday'],
     },
@@ -144,7 +155,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Meal Prep',
         description: 'Prepare meals for the week ahead',
         category: 'Health',
-        icon: '🍳',
+        icon: 'CookingPot',
         frequency: 'weekly',
         days: ['Sunday'],
     },
@@ -153,7 +164,7 @@ const HABIT_TEMPLATES: HabitTemplate[] = [
         name: 'Call a Friend',
         description: 'Have a meaningful conversation with a friend or family',
         category: 'Social',
-        icon: '📞',
+        icon: 'Phone',
         frequency: 'weekly',
         days: ['Saturday'],
     },
@@ -212,12 +223,13 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
                 <input
                     type="text"
                     placeholder="Search templates..."
+                    aria-label="Search habits"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 journal-input text-sm"
                 />
                 <span className="absolute left-3 bottom-2 text-muted-foreground">
-                    🔍
+                    <Search size={14} />
                 </span>
             </div>
 
@@ -256,7 +268,7 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
                         className="bg-card journal-card-sketch journal-paper-shadow p-4 transition-colors group paper-grain relative overflow-hidden"
                     >
                         <div className="flex items-start gap-3 mb-2">
-                            <span className="text-2xl">{template.icon}</span>
+                            <span className="text-2xl">{(() => { const Icon = ICON_MAP[template.icon]; return Icon ? <Icon size={24} /> : null; })()}</span>
                             <div className="flex-1 min-w-0">
                                 <h4 className="font-semibold text-sm">{template.name}</h4>
                                 <p className="text-xs text-muted-foreground line-clamp-2">
@@ -267,12 +279,12 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
 
                         <div className="flex items-center justify-between mt-3">
                             <div className="flex items-center gap-2">
-                                <span className="text-[10px] px-2 py-0.5 bg-secondary rounded-full text-muted-foreground">
-                                    {template.frequency === 'daily' ? '📅 Daily' : '📆 Weekly'}
+                                <span className="text-[10px] md:text-sm px-2 py-0.5 bg-secondary rounded-full text-muted-foreground flex items-center gap-1">
+                                    {template.frequency === 'daily' ? <><Calendar size={14} /> Daily</> : <><CalendarClock size={14} /> Weekly</>}
                                 </span>
                                 {template.suggestedTime && (
-                                    <span className="text-[10px] text-muted-foreground">
-                                        🕐 {template.suggestedTime}
+                                    <span className="text-[10px] md:text-sm text-muted-foreground flex items-center gap-1">
+                                        <Clock size={14} /> {template.suggestedTime}
                                     </span>
                                 )}
                             </div>
@@ -289,7 +301,7 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
 
             {filteredTemplates.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground">
-                    <span className="text-4xl mb-2 block">🔍</span>
+                    <span className="text-4xl mb-2 block flex justify-center"><Search size={48} /></span>
                     <p className="text-sm">No templates found</p>
                 </div>
             )}

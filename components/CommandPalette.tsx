@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, memo } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, ArrowRight, Target, CheckSquare, Flame, Calendar, BarChart3, Clock, Settings, Home } from 'lucide-react'
 
@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') {
     (window as any).__commandPaletteInputFocused = false
 }
 
-export default function CommandPalette() {
+const CommandPalette = memo(function CommandPalette() {
     const [isOpen, setIsOpen] = useState(false)
     const [query, setQuery] = useState('')
     const [results, setResults] = useState<SearchResult[]>([])
@@ -290,7 +290,7 @@ export default function CommandPalette() {
                         aria-expanded={results.length > 0}
                         aria-controls="command-palette-results"
                     />
-                    <kbd className="px-1.5 py-0.5 rounded border border-border/50 text-[10px] font-mono text-muted-foreground">
+                    <kbd className="px-1.5 py-0.5 rounded border border-border/50 text-[10px] md:text-sm font-mono text-muted-foreground">
                         esc
                     </kbd>
                 </div>
@@ -319,7 +319,7 @@ export default function CommandPalette() {
                                         <div className="text-xs text-muted-foreground truncate">{result.subtitle}</div>
                                     )}
                                 </div>
-                                <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wide">
+                                <span className="text-[10px] md:text-sm text-muted-foreground/60 uppercase tracking-wide">
                                     {result.category}
                                 </span>
                                 <ArrowRight size={14} className="flex-shrink-0 opacity-40" />
@@ -338,7 +338,7 @@ export default function CommandPalette() {
                 {/* Quick actions when empty */}
                 {!query && (
                     <div className="py-3 px-4">
-                        <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wide mb-2">Quick Actions</div>
+                        <div className="text-[10px] md:text-sm text-muted-foreground/60 uppercase tracking-wide mb-2">Quick Actions</div>
                         <div className="space-y-1">
                             {NAV_ITEMS.slice(0, 5).map(item => (
                                 <button
@@ -356,7 +356,7 @@ export default function CommandPalette() {
                 )}
 
                 {/* Footer */}
-                <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[10px] text-muted-foreground/50">
+                <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[10px] md:text-sm text-muted-foreground/50">
                     <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">↑↓</kbd> navigate</span>
                     <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">↵</kbd> select</span>
                     <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">esc</kbd> close</span>
@@ -364,4 +364,6 @@ export default function CommandPalette() {
             </div>
         </div>
     )
-}
+})
+
+export default CommandPalette

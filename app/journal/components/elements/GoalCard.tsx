@@ -18,13 +18,13 @@ export default function GoalCard({ element }: GoalCardProps) {
           <div className="w-6 h-6 rounded-md bg-primary/10 text-primary flex items-center justify-center">
             <Target size={14} />
           </div>
-          <span className="text-[11px] font-semibold text-primary uppercase tracking-wider">Goal</span>
+          <span className="text-[11px] md:text-xs font-semibold text-primary uppercase tracking-wider">Goal</span>
         </div>
       </div>
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
         {name}
       </div>
-      <div className="mt-2 text-[10px] text-muted-foreground flex items-center gap-1 opacity-70">
+      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1 opacity-70">
         <CheckCircle2 size={11} className="text-primary/70" />
         <span>Connected to Goals</span>
       </div>

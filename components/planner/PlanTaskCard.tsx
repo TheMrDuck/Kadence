@@ -135,7 +135,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
           )}
 
           {converting && (
-            <button disabled className="flex-shrink-0 px-3 py-2 bg-muted text-muted-foreground rounded-lg text-sm font-medium cursor-not-allowed">
+            <button disabled className="flex-shrink-0 px-3 py-2 bg-muted text-muted-foreground rounded-lg text-sm font-medium cursor-not-allowed" aria-label="Converting task">
               <Loader className="w-4 h-4 animate-spin inline" />
             </button>
           )}
@@ -162,7 +162,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
 
               <div className="space-y-2">
                 <label className="flex items-center gap-3 p-3 border border-border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors">
-                  <input type="radio" name="type" value="goal" className="w-4 h-4" />
+                  <input type="radio" name="type" value="goal" className="w-4 h-4" aria-label="Goal type" />
                   <div>
                     <p className="font-medium text-foreground">Goal</p>
                     <p className="text-xs text-muted-foreground">Tracked with cognitive load, streaks, and weekly planning</p>
@@ -170,7 +170,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
                 </label>
 
                 <label className="flex items-center gap-3 p-3 border border-border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors">
-                  <input type="radio" name="type" value="todo" className="w-4 h-4" />
+                  <input type="radio" name="type" value="todo" className="w-4 h-4" aria-label="Todo type" />
                   <div>
                     <p className="font-medium text-foreground">Todo</p>
                     <p className="text-xs text-muted-foreground">Simple checklist item with optional due date</p>
@@ -183,7 +183,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowConversionModal(false)}
-                className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-lg font-medium transition-colors"
+                className="btn btn-ghost btn-sm"
               >
                 Cancel
               </button>

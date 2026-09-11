@@ -22,6 +22,7 @@ export default function DailyCheckIn() {
     const [loading, setLoading] = useState(true)
 
     const fetchedRef = useRef(false)
+    const modalRef = useRef<HTMLDivElement>(null)
 
     const getDateString = useCallback((date: Date) => date.toISOString().split('T')[0], [])
 
@@ -145,6 +146,24 @@ export default function DailyCheckIn() {
         }
     })
 
+    useEffect(() => {
+        const modal = modalRef.current
+        if (!modal) return
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') { setShowReward(false); return }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0], last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+            }
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [showReward])
+
     if (loading) {
         return (
             <div className="journal-card p-4 animate-pulse">
@@ -176,7 +195,7 @@ export default function DailyCheckIn() {
                         <button
                             key={day.date}
                             onClick={() => setSelectedDate(day.date)}
-                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] transition-[colors,transform] cursor-pointer hover:scale-105 active:scale-95
+                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] md:text-sm transition-[colors,transform] cursor-pointer hover:scale-105 active:scale-95
                                 ${day.checked
                                     ? 'bg-primary/15 text-primary border border-primary/20 hover:bg-primary/25'
                                     : day.isToday
@@ -207,7 +226,7 @@ export default function DailyCheckIn() {
                             </span>
                             <button
                                 onClick={() => setTodayMood(null)}
-                                className="text-xs text-muted-foreground/40 hover:text-foreground transition-colors py-1"
+                                className="text-xs text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm"
                                 aria-label="Change mood"
                             >
                                 Change
@@ -220,6 +239,10 @@ export default function DailyCheckIn() {
             {showReward && (
                 <Portal>
                     <div
+                        ref={modalRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Daily check-in reward"
                         className="fixed inset-0 bg-scrim/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto py-6"
                         onClick={() => setShowReward(false)}
                     >
@@ -240,7 +263,7 @@ export default function DailyCheckIn() {
                             </div>
                             <button
                                 onClick={() => setShowReward(false)}
-                                className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl font-medium text-sm hover:bg-primary/90 transition-colors"
+                                className="btn btn-primary w-full"
                             >
                                 Continue
                             </button>

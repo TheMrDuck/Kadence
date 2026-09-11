@@ -273,7 +273,7 @@ export function KeyboardShortcutsHelp({
                         onClick={onClose}
                         aria-label="Close keyboard shortcuts modal"
                         title="Close (Escape)"
-                        className="w-8 h-8 rounded-lg bg-secondary hover:bg-secondary/80 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                        className="w-11 h-11 rounded-lg bg-secondary hover:bg-secondary/80 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                     >
                         ✕
                     </button>

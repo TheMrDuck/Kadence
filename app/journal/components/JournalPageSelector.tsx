@@ -235,18 +235,19 @@ export default function JournalPageSelector({
                 if (e.key === 'Enter') handleCreate()
                 if (e.key === 'Escape') setIsCreating(false)
               }}
+              aria-label="Page title"
             />
 
             <div className="flex gap-2">
               <button
                 onClick={handleCreate}
-                className="flex-1 py-1.5 text-xs font-semibold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-xs"
+                className="btn btn-primary btn-sm flex-1"
               >
                 Create
               </button>
               <button
                 onClick={() => setIsCreating(false)}
-                className="flex-1 py-1.5 text-xs font-semibold bg-muted hover:bg-muted/80 text-muted-foreground rounded-lg transition-colors"
+                className="btn btn-secondary btn-sm flex-1"
               >
                 Cancel
               </button>
@@ -281,6 +282,7 @@ export default function JournalPageSelector({
                         if (e.key === 'Enter') handleRename(page.id)
                         if (e.key === 'Escape') setEditingPageId(null)
                       }}
+                      aria-label="Edit page title"
                     />
                     <button
                       onClick={() => handleRename(page.id)}
@@ -318,7 +320,7 @@ export default function JournalPageSelector({
                           {page.title || 'Untitled Page'}
                         </span>
                       </div>
-                      <div className="text-[10px] text-muted-foreground pl-5">
+                      <div className="text-[10px] md:text-sm text-muted-foreground pl-5">
                         {page._count.elements} elements
                       </div>
                     </Link>
@@ -371,9 +373,9 @@ export default function JournalPageSelector({
         </div>
 
         {/* Footer info */}
-        <div className="pt-3 border-t border-border/60 text-[11px] text-muted-foreground flex items-center justify-between">
+        <div className="pt-3 border-t border-border/60 text-[11px] md:text-xs text-muted-foreground flex items-center justify-between">
           <span>Field Notes Journal</span>
-          <span className="text-[10px] opacity-70">Shift+L: Lock</span>
+          <span className="text-[10px] md:text-sm opacity-70">Shift+L: Lock</span>
         </div>
       </aside>
 
@@ -394,13 +396,13 @@ export default function JournalPageSelector({
             <div className="flex gap-2">
               <button
                 onClick={() => handleDelete(deleteConfirmId)}
-                className="flex-1 py-2 text-xs font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl transition-colors shadow-xs"
+                className="btn btn-danger btn-sm flex-1"
               >
                 Delete Page
               </button>
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className="flex-1 py-2 text-xs font-semibold bg-muted hover:bg-muted/80 text-muted-foreground rounded-xl transition-colors"
+                className="btn btn-secondary btn-sm flex-1"
               >
                 Cancel
               </button>

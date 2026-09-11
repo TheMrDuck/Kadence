@@ -5,23 +5,23 @@ import { useOrder, StickyColor, SectionAppearance, AttachmentType, WashiColor, P
 import Portal from './Portal'
 
 const NOTE_COLORS: Array<{ value: StickyColor; label: string; cssClass: string }> = [
-    { value: 'wheat',   label: 'Yellow',  cssClass: 'bg-[hsl(48,85%,86%)]' },
-    { value: 'cream',   label: 'Cream',   cssClass: 'bg-[hsl(45,60%,91%)]' },
-    { value: 'blush',   label: 'Pink',    cssClass: 'bg-[hsl(350,70%,90%)]' },
-    { value: 'sky',     label: 'Blue',    cssClass: 'bg-[hsl(205,65%,88%)]' },
-    { value: 'sage',    label: 'Green',   cssClass: 'bg-[hsl(145,42%,87%)]' },
-    { value: 'orange',  label: 'Orange',  cssClass: 'bg-[hsl(25,75%,87%)]' },
-    { value: 'lavender', label: 'Purple', cssClass: 'bg-[hsl(270,55%,89%)]' },
+    { value: 'wheat',   label: 'Yellow',  cssClass: 'bg-[hsl(var(--note-wheat-bg))]' },
+    { value: 'cream',   label: 'Cream',   cssClass: 'bg-[hsl(var(--note-cream-bg))]' },
+    { value: 'blush',   label: 'Pink',    cssClass: 'bg-[hsl(var(--note-blush-bg))]' },
+    { value: 'sky',     label: 'Blue',    cssClass: 'bg-[hsl(var(--note-sky-bg))]' },
+    { value: 'sage',    label: 'Green',   cssClass: 'bg-[hsl(var(--note-sage-bg))]' },
+    { value: 'orange',  label: 'Orange',  cssClass: 'bg-[hsl(var(--note-orange-bg))]' },
+    { value: 'lavender', label: 'Purple', cssClass: 'bg-[hsl(var(--note-lavender-bg))]' },
 ]
 
 const COLOR_ring: Record<StickyColor, string> = {
-    wheat:   'ring-[hsl(48,85%,60%)]',
-    cream:   'ring-[hsl(45,60%,65%)]',
-    blush:   'ring-[hsl(350,70%,65%)]',
-    sky:     'ring-[hsl(205,65%,60%)]',
-    sage:    'ring-[hsl(145,42%,55%)]',
-    orange:  'ring-[hsl(25,75%,60%)]',
-    lavender: 'ring-[hsl(270,55%,60%)]',
+    wheat:   'ring-[hsl(var(--note-wheat-ring))]',
+    cream:   'ring-[hsl(var(--note-cream-ring))]',
+    blush:   'ring-[hsl(var(--note-blush-ring))]',
+    sky:     'ring-[hsl(var(--note-sky-ring))]',
+    sage:    'ring-[hsl(var(--note-sage-ring))]',
+    orange:  'ring-[hsl(var(--note-orange-ring))]',
+    lavender: 'ring-[hsl(var(--note-lavender-ring))]',
 }
 
 const WASHI_COLORS: Array<{ value: WashiColor; label: string; cssClass: string }> = [
@@ -73,6 +73,24 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
         return () => document.removeEventListener('mousedown', handleClickOutside, true)
     }, [handleClickOutside])
 
+    useEffect(() => {
+        const modal = panelRef.current
+        if (!modal) return
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') { onClose(); return }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0], last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+            }
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [onClose])
+
     const handleVariantChange = (variant: 'card' | 'sticky') => {
         const update: SectionAppearance = { variant }
         if (variant === 'sticky') {
@@ -103,39 +121,38 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
         setSectionAttachment(sectionId, { ...attachment, type: 'pin', pinColor })
     }
 
+    const panelStyle: React.CSSProperties = triggerRef.current
+        ? (() => {
+              const rect = triggerRef.current.getBoundingClientRect()
+              return { top: rect.bottom + 8, right: window.innerWidth - rect.right }
+          })()
+        : { top: 100, right: 100 }
+
     return (
         <Portal>
             <div
                 ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Section customizer"
                 className="fixed z-[200] bg-card border border-border rounded-xl shadow-modal p-4 w-56 animate-fade-in"
-                style={{
-                    top: triggerRef.current
-                        ? triggerRef.current.getBoundingClientRect().bottom + 8
-                        : 100,
-                    right: triggerRef.current
-                        ? window.innerWidth - triggerRef.current.getBoundingClientRect().right
-                        : 100,
-                }}
+                style={panelStyle}
             >
                 {/* ── Style ── */}
                 <p className="text-xs font-medium text-muted-foreground/60 uppercase tracking-wider mb-2.5">Style</p>
                 <div className="flex gap-1.5 mb-4">
                     <button
                         onClick={() => handleVariantChange('card')}
-                        className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
-                            current.variant === 'card'
-                                ? 'bg-primary text-primary-foreground shadow-resting'
-                                : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                        className={`flex-1 btn btn-sm ${
+                            current.variant === 'card' ? 'btn-primary' : 'btn-secondary'
                         }`}
                     >
                         Card
                     </button>
                     <button
                         onClick={() => handleVariantChange('sticky')}
-                        className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
-                            current.variant === 'sticky'
-                                ? 'bg-primary text-primary-foreground shadow-resting'
-                                : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                        className={`flex-1 btn btn-sm ${
+                            current.variant === 'sticky' ? 'btn-primary' : 'btn-secondary'
                         }`}
                     >
                         Sticky
@@ -150,7 +167,7 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                                 <button
                                     key={c.value}
                                     onClick={() => handleColorChange(c.value)}
-                                    className={`w-7 h-7 rounded-full transition-[colors,transform] ${c.cssClass} ${
+                                    className={`w-11 h-11 rounded-full transition-[colors,transform] ${c.cssClass} ${
                                         current.color === c.value
                                             ? `ring-2 ${COLOR_ring[c.value]} ring-offset-2 ring-offset-card scale-110`
                                             : 'hover:scale-110'
@@ -173,10 +190,8 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                         <button
                             key={type}
                             onClick={() => handleAttachmentChange(type)}
-className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
-                                attachment.type === type
-                                    ? 'bg-primary text-primary-foreground shadow-resting'
-                                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
+className={`flex-1 btn btn-sm ${
+                                attachment.type === type ? 'btn-primary' : 'btn-secondary'
                             }`}
                         >
                             {type === 'none' ? 'None' : type === 'washi' ? 'Tape' : 'Pin'}
@@ -192,7 +207,7 @@ className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
                                 <button
                                     key={c.value}
                                     onClick={() => handleWashiColorChange(c.value)}
-                                    className={`w-7 h-7 rounded-full transition-[colors,transform] ${c.cssClass} ${
+                                    className={`w-11 h-11 rounded-full transition-[colors,transform] ${c.cssClass} ${
                                         attachment.washiColor === c.value
                                             ? 'ring-2 ring-primary ring-offset-2 ring-offset-card scale-110'
                                             : 'hover:scale-110'
@@ -213,7 +228,7 @@ className={`flex-1 h-9 rounded-lg text-xs font-medium transition-colors ${
                                 <button
                                     key={c.value}
                                     onClick={() => handlePinColorChange(c.value)}
-                                    className={`w-7 h-7 rounded-full transition-[colors,transform] ${c.cssClass} ${
+                                    className={`w-11 h-11 rounded-full transition-[colors,transform] ${c.cssClass} ${
                                         attachment.pinColor === c.value
                                             ? 'ring-2 ring-primary ring-offset-2 ring-offset-card scale-110'
                                             : 'hover:scale-110'

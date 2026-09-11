@@ -18,13 +18,13 @@ export default function TodoCard({ element }: TodoCardProps) {
           <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
             <CheckSquare size={14} />
           </div>
-          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Todo</span>
+          <span className="text-[11px] md:text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Todo</span>
         </div>
       </div>
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
         {name}
       </div>
-      <div className="mt-2 text-[10px] text-muted-foreground flex items-center gap-1 opacity-70">
+      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1 opacity-70">
         <ListTodo size={11} className="text-emerald-500/70" />
         <span>Action Item</span>
       </div>

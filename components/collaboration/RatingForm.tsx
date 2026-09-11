@@ -86,10 +86,11 @@ export default function RatingForm({
           {/* Readability */}
           <div>
             <div className="flex justify-between items-center mb-3">
-              <label className="text-sm font-semibold text-foreground">Readability</label>
+              <label htmlFor="readability" className="text-sm font-semibold text-foreground">Readability</label>
               <span className="text-2xl font-bold text-primary">{scores.readability}</span>
             </div>
             <input
+              id="readability"
               type="range"
               min="1"
               max="10"
@@ -106,10 +107,11 @@ export default function RatingForm({
           {/* Robustness */}
           <div>
             <div className="flex justify-between items-center mb-3">
-              <label className="text-sm font-semibold text-foreground">Robustness</label>
+              <label htmlFor="robustness" className="text-sm font-semibold text-foreground">Robustness</label>
               <span className="text-2xl font-bold text-green-600">{scores.robustness}</span>
             </div>
             <input
+              id="robustness"
               type="range"
               min="1"
               max="10"
@@ -126,10 +128,11 @@ export default function RatingForm({
           {/* Simplicity */}
           <div>
             <div className="flex justify-between items-center mb-3">
-              <label className="text-sm font-semibold text-foreground">Simplicity</label>
+              <label htmlFor="simplicity" className="text-sm font-semibold text-foreground">Simplicity</label>
               <span className="text-2xl font-bold text-primary">{scores.simplicity}</span>
             </div>
             <input
+              id="simplicity"
               type="range"
               min="1"
               max="10"
@@ -148,10 +151,8 @@ export default function RatingForm({
         <div className="bg-gradient-to-r from-primary/5 to-primary/10 border border-border rounded-lg p-4">
           <div className="text-center">
             <p className="text-sm text-muted-foreground mb-1">Average Score</p>
-            <div className="text-4xl font-bold">
-              <span className="bg-gradient-to-r from-primary to-ochre bg-clip-text text-transparent">
+            <div className="text-4xl font-bold text-primary">
                 {avgScore}/10
-              </span>
             </div>
           </div>
         </div>
@@ -187,7 +188,7 @@ export default function RatingForm({
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/80 disabled:bg-muted text-primary-foreground rounded-lg font-semibold transition-colors"
+            className="btn btn-primary"
           >
             {submitting ? (
               <>

@@ -106,6 +106,7 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 bg-muted/60 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             autoFocus
+            aria-label="Search"
           />
         </div>
 
@@ -153,12 +154,12 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
                     </span>
                   </div>
                   {item.category && (
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
+                    <span className="text-[11px] md:text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
                       {item.category}
                     </span>
                   )}
                   {item.dailyBlock?.goal?.name && (
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary shrink-0">
+                    <span className="text-[11px] md:text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary shrink-0">
                       {item.dailyBlock.goal.name}
                     </span>
                   )}

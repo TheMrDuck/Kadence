@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { DeadlineWithCountdown } from '@/types'
 import EmptyState from './EmptyState'
 import { GridSkeleton } from './Skeleton'
@@ -35,7 +35,39 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     const [editType, setEditType] = useState<'mid' | 'final'>('mid')
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
+    const modalRef = useRef<HTMLDivElement>(null)
+
     const { exam, exams: examsLabel } = useRoleLabels()
+
+    useEffect(() => {
+        const modal = modalRef.current
+        if (!modal) return
+
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setEditingDeadline(null)
+                return
+            }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0]
+                const last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault()
+                    last.focus()
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault()
+                    first.focus()
+                }
+            }
+        }
+
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [editingDeadline])
 
     useEffect(() => { fetchDeadlines() }, [])
 
@@ -150,7 +182,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     return (
         <div>
             <div className="flex justify-between items-center mb-3">
-                <span className="text-[10px] text-foreground/60 tabular-mono uppercase tracking-wider">
+                <span className="text-[10px] md:text-sm text-foreground/60 tabular-mono uppercase tracking-wider">
                     Upcoming {examsLabel}
                 </span>
                 <button
@@ -169,26 +201,29 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                         placeholder="Name"
+                        aria-label={`${exam} name`}
                         className="w-full px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
                         required
                     />
                     <div className="grid grid-cols-2 gap-2">
                         <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)}
+                            aria-label={`${exam} date`}
                             className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" required />
                         <input type="time" value={newTime} onChange={(e) => setNewTime(e.target.value)}
+                            aria-label={`${exam} time`}
                             className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" />
                     </div>
                     <div className="flex gap-3 text-xs">
                         <label className="flex items-center gap-1.5 cursor-pointer text-foreground/70">
-                            <input type="radio" name="deadlineType" value="mid" checked={newType === 'mid'} onChange={() => setNewType('mid')} />
+                            <input type="radio" name="deadlineType" value="mid" checked={newType === 'mid'} onChange={() => setNewType('mid')} aria-label="Mid deadline" />
                             Mid
                         </label>
                         <label className="flex items-center gap-1.5 cursor-pointer text-foreground/70">
-                            <input type="radio" name="deadlineType" value="final" checked={newType === 'final'} onChange={() => setNewType('final')} />
+                            <input type="radio" name="deadlineType" value="final" checked={newType === 'final'} onChange={() => setNewType('final')} aria-label="Final deadline" />
                             Final
                         </label>
                     </div>
-                    <button type="submit" className="w-full py-2 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90 transition-colors">
+                    <button type="submit" className="btn btn-primary btn-sm w-full">
                         Add {exam}
                     </button>
                 </form>
@@ -222,12 +257,12 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                             <span className={`text-xs break-words whitespace-pre-wrap ${deadline.isCompleted ? 'line-through text-muted-foreground/50' : 'text-foreground/80'}`}>
                                                 {deadline.name}
                                             </span>
-                                            <span className={`text-[10px] tabular-mono flex-shrink-0 ${deadline.deadlineType === 'final' ? 'text-destructive/70' : 'text-ochre/70'}`}>
+                                            <span className={`text-[10px] md:text-sm tabular-mono flex-shrink-0 ${deadline.deadlineType === 'final' ? 'text-destructive/70' : 'text-ochre/70'}`}>
                                                 {deadline.deadlineType === 'final' ? 'final' : 'mid'}
                                             </span>
                                         </div>
                                     </div>
-                                    <p className="text-[10px] text-muted-foreground/40 tabular-mono mt-0.5 ml-5">
+                                    <p className="text-[10px] md:text-sm text-muted-foreground/40 tabular-mono mt-0.5 ml-5">
                                         {new Date(deadline.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                         {!deadline.isCompleted && (
                                             <span className="ml-2 text-foreground/60">{deadline.daysUntil}d left</span>
@@ -240,8 +275,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                     </button>
                                     {pendingDeleteId === deadline.id ? (
                                         <span className="flex items-center gap-1">
-                                            <button onClick={() => handleDeleteDeadline(deadline.id)} className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
-                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
+                                            <button onClick={() => handleDeleteDeadline(deadline.id)} className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
+                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
                                         </span>
                                     ) : (
                                         <button onClick={() => setPendingDeleteId(deadline.id)} className="text-muted-foreground/20 hover:text-destructive transition-colors touch-target-sm" aria-label={`Delete ${deadline.name}`}>
@@ -256,32 +291,35 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             )}
 
             {editingDeadline && (
-                <div className="fixed inset-0 bg-scrim/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-modal animate-scale-up">
+                <div className="fixed inset-0 bg-scrim/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label={`Edit ${exam}`}>
+                    <div ref={modalRef} className="bg-card border border-border rounded-lg p-5 w-full max-w-sm shadow-modal animate-scale-up">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="font-display text-base text-foreground">Edit {exam}</h3>
                             <button onClick={() => setEditingDeadline(null)} className="text-muted-foreground hover:text-foreground touch-target-sm" aria-label={`Close edit ${exam.toLowerCase()}`}><X size={16} /></button>
                         </div>
                         <form onSubmit={handleEditDeadline} className="space-y-3">
                             <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)}
+                                aria-label={`${exam} name`}
                                 className="w-full px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" required />
                             <div className="grid grid-cols-2 gap-2">
                                 <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)}
+                                    aria-label={`${exam} date`}
                                     className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" required />
                                 <input type="time" value={editTime} onChange={(e) => setEditTime(e.target.value)}
+                                    aria-label={`${exam} time`}
                                     className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" />
                             </div>
                             <div className="flex gap-3 text-xs">
                                 <label className="flex items-center gap-1.5 cursor-pointer text-foreground">
-                                    <input type="radio" name="editDeadlineType" value="mid" checked={editType === 'mid'} onChange={() => setEditType('mid')} /> Mid
+                                    <input type="radio" name="editDeadlineType" value="mid" checked={editType === 'mid'} onChange={() => setEditType('mid')} aria-label="Mid deadline" /> Mid
                                 </label>
                                 <label className="flex items-center gap-1.5 cursor-pointer text-foreground">
-                                    <input type="radio" name="editDeadlineType" value="final" checked={editType === 'final'} onChange={() => setEditType('final')} /> Final
+                                    <input type="radio" name="editDeadlineType" value="final" checked={editType === 'final'} onChange={() => setEditType('final')} aria-label="Final deadline" /> Final
                                 </label>
                             </div>
                             <div className="flex gap-2 pt-1">
-                                <button type="button" onClick={() => setEditingDeadline(null)} className="flex-1 py-1.5 bg-secondary/50 rounded-md text-sm text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
-                                <button type="submit" disabled={loading} className="flex-1 py-1.5 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90 transition-colors disabled:opacity-50">{loading ? 'Saving...' : 'Save'}</button>
+                                <button type="button" onClick={() => setEditingDeadline(null)} className="btn btn-secondary btn-sm flex-1">Cancel</button>
+                                <button type="submit" disabled={loading} className="btn btn-primary btn-sm flex-1">{loading ? 'Saving...' : 'Save'}</button>
                             </div>
                         </form>
                     </div>

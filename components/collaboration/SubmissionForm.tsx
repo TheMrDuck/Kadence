@@ -141,7 +141,7 @@ export default function SubmissionForm({
           <button
             type="submit"
             disabled={submitting || !artifacts.trim()}
-            className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/80 disabled:bg-muted text-primary-foreground rounded-lg font-semibold transition-colors"
+            className="btn btn-primary"
           >
             {submitting ? (
               <>

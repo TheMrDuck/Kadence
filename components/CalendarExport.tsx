@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
+import { Calendar, RefreshCw, Rocket, BookOpen, Timer } from 'lucide-react'
 import { generateComprehensiveICal, generateWeeklyBlocksICal, generateScheduleItemsICal, generateFocusSessionsICal, downloadICalFile, CalendarEvent } from '@/lib/ical-export'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
 
@@ -266,9 +267,9 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                 <button
                     onClick={exportComprehensive}
                     disabled={loading === 'comprehensive'}
-                    className="px-3 py-1.5 text-xs bg-secondary rounded-lg hover:bg-secondary/80 transition-colors disabled:opacity-50"
+                    className="btn btn-secondary btn-sm"
                 >
-                    {loading === 'comprehensive' ? '...' : '📅 Export Full'}
+                    {loading === 'comprehensive' ? '...' : <span className="inline-flex items-center gap-1"><Calendar size={14} /> Export Full</span>}
                 </button>
             </div>
         )
@@ -280,14 +281,14 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
         <>
             <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-lg flex items-center gap-2">
-                    <span>📅</span> Calendar Export
+                    <Calendar size={18} /> Calendar Export
                 </h3>
                 <button
                     onClick={refreshData}
                     disabled={loading === 'refresh'}
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
                 >
-                    🔄 {loading === 'refresh' ? 'Syncing...' : 'Sync'}
+                    <RefreshCw size={14} className={loading === 'refresh' ? 'animate-spin' : ''} /> {loading === 'refresh' ? 'Syncing...' : 'Sync'}
                 </button>
             </div>
 
@@ -295,15 +296,15 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.studyBlocks}</p>
-                    <p className="text-[10px] text-muted-foreground">{study} Blocks</p>
+                    <p className="text-[10px] md:text-sm text-muted-foreground">{study} Blocks</p>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.scheduleItems}</p>
-                    <p className="text-[10px] text-muted-foreground">{className}s/Week</p>
+                    <p className="text-[10px] md:text-sm text-muted-foreground">{className}s/Week</p>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.focusSessions}</p>
-                    <p className="text-[10px] text-muted-foreground">Focus Sessions</p>
+                    <p className="text-[10px] md:text-sm text-muted-foreground">Focus Sessions</p>
                 </div>
             </div>
 
@@ -316,13 +317,13 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                 <button
                     onClick={exportComprehensive}
                     disabled={loading === 'comprehensive'}
-                    className="w-full py-3 px-4 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="btn btn-primary w-full"
                 >
                     {loading === 'comprehensive' ? (
                         'Generating...'
                     ) : (
                         <>
-                            <span>🚀</span>
+                            <Rocket size={16} />
                             Export Full Schedule
                         </>
                     )}
@@ -332,30 +333,30 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                     <button
                         onClick={exportWeeklyBlocks}
                         disabled={loading === 'blocks'}
-                        className="py-2 px-3 bg-secondary text-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors disabled:opacity-50"
+                        className="btn btn-secondary btn-sm flex-1"
                     >
-                        {loading === 'blocks' ? '...' : `📚 ${study} Blocks`}
+                        {loading === 'blocks' ? '...' : <span className="inline-flex items-center gap-1"><BookOpen size={14} /> {study} Blocks</span>}
                     </button>
 
                     <button
                         onClick={exportUniversitySchedule}
                         disabled={loading === 'university'}
-                        className="py-2 px-3 bg-secondary text-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors disabled:opacity-50"
+                        className="btn btn-secondary btn-sm flex-1"
                     >
-                        {loading === 'university' ? '...' : `📅 ${schedule}`}
+                        {loading === 'university' ? '...' : <span className="inline-flex items-center gap-1"><Calendar size={14} /> {schedule}</span>}
                     </button>
                 </div>
 
                 <button
                     onClick={exportFocusSessions}
                     disabled={loading === 'sessions'}
-                    className="w-full py-2 px-4 bg-secondary text-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="btn btn-secondary w-full"
                 >
                     {loading === 'sessions' ? (
                         'Generating...'
                     ) : (
                         <>
-                            <span>🍅</span>
+                            <Timer size={16} />
                             Export Focus Sessions
                         </>
                     )}
@@ -363,7 +364,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             </div>
 
             {lastSync && (
-                <p className="text-[10px] text-muted-foreground mt-3 text-center">
+                <p className="text-[10px] md:text-sm text-muted-foreground mt-3 text-center">
                     Last synced: {lastSync.toLocaleTimeString()}
                 </p>
             )}

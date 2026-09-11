@@ -5,7 +5,8 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import AppShell from '@/components/AppShell'
 import KeyboardShortcutsProvider from '@/components/KeyboardShortcutsProvider'
 import OnboardingFlow from '@/components/OnboardingFlow'
-import PageTransition from '@/components/PageTransition'
+import dynamic from 'next/dynamic'
+const PageTransition = dynamic(() => import('@/components/PageTransition'), { ssr: false })
 import ServiceWorkerRegistration from '@/hooks/usePWA'
 import { Toaster } from 'sonner'
 import { AccessibilityAnnouncer, SkipLink } from '@/hooks/useAccessibility'
@@ -61,7 +62,6 @@ export const viewport: Viewport = {
     initialScale: 1,
     maximumScale: 5,
     userScalable: true,
-    themeColor: '#17130F',
 }
 
 export const metadata: Metadata = {

@@ -191,13 +191,13 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                         <span className="flex items-center gap-1">
                                             <button
                                                 onClick={() => handleDeleteSubTask(subTask.id)}
-                                                className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
+                                                className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
                                             >
                                                 Yes
                                             </button>
                                             <button
                                                 onClick={() => setPendingDeleteId(null)}
-                                                className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                                                className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
                                             >
                                                 No
                                             </button>
@@ -207,6 +207,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                             onClick={() => setPendingDeleteId(subTask.id)}
                                             className="opacity-0 group-hover/item:opacity-100 transition-opacity p-1 text-destructive hover:bg-destructive/10 rounded transition-colors"
                                             title="Delete subtask"
+                                            aria-label="Delete subtask"
                                         >
                                             <Trash2 className="w-4 h-4" />
                                         </button>
@@ -245,7 +246,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                 <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="flex-1 px-3 py-1.5 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50 sketchy btn-press"
+                                    className="btn btn-primary btn-sm flex-1 sketchy btn-press"
                                 >
                                     {isLoading ? 'Adding...' : 'Add'}
                                 </button>
@@ -256,7 +257,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                         setNewSubTaskName('')
                                         setNewSubTaskDesc('')
                                     }}
-                                    className="flex-1 px-3 py-1.5 text-sm font-medium bg-muted text-muted-foreground hover:bg-muted/80 rounded-lg transition-colors sketchy btn-press"
+                                    className="btn btn-secondary btn-sm flex-1 sketchy btn-press"
                                 >
                                     Cancel
                                 </button>

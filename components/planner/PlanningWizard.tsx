@@ -154,16 +154,14 @@ export default function PlanningWizard({ onGenerate, onCancel, isGenerating }: P
                 {step > 1 ? (
                     <button
                         onClick={() => setStep(step - 1)}
-                        className="flex-1 py-3 rounded-lg bg-secondary text-foreground 
-                            font-medium hover:bg-secondary/80 transition-colors"
+                        className="btn btn-secondary flex-1"
                     >
                         ← Back
                     </button>
                 ) : (
                     <button
                         onClick={onCancel}
-                        className="flex-1 py-3 rounded-lg bg-secondary text-foreground 
-                            font-medium hover:bg-secondary/80 transition-colors"
+                        className="btn btn-secondary flex-1"
                     >
                         Cancel
                     </button>
@@ -171,8 +169,7 @@ export default function PlanningWizard({ onGenerate, onCancel, isGenerating }: P
                 <button
                     onClick={handleNext}
                     disabled={isGenerating}
-                    className="flex-1 py-3 rounded-lg bg-primary text-primary-foreground 
-                        font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                    className="btn btn-primary flex-1"
                 >
                     {isGenerating
                         ? <span className="flex items-center justify-center gap-2"><Loader2 size={16} className="animate-spin" /> Generating...</span>

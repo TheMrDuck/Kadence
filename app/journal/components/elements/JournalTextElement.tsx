@@ -109,6 +109,7 @@ export default function JournalTextElement({
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           placeholder="Write your thoughts..."
+          aria-label="Text element content"
           className="w-full h-full bg-transparent border-none outline-none resize-none font-body leading-relaxed text-foreground placeholder:text-muted-foreground/50"
           style={{
             fontSize: `${content.fontSize || 16}px`,

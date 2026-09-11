@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, memo } from 'react'
 import { toast } from 'sonner'
+import { Frown, Meh, Smile, SmilePlus } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 interface MoodSelectorProps {
     onMoodSelected?: (mood: number) => void
@@ -10,14 +12,14 @@ interface MoodSelectorProps {
 }
 
 const MOODS = [
-    { value: 1, emoji: '😫', label: 'Terrible', color: 'bg-destructive/20 hover:bg-destructive/40' },
-    { value: 2, emoji: '😔', label: 'Bad', color: 'bg-ochre/20 hover:bg-ochre/40' },
-    { value: 3, emoji: '😐', label: 'Okay', color: 'bg-ochre/20 hover:bg-ochre/40' },
-    { value: 4, emoji: '😊', label: 'Good', color: 'bg-lime-500/20 hover:bg-lime-500/40' },
-    { value: 5, emoji: '🤩', label: 'Great', color: 'bg-verdigris/20 hover:bg-verdigris/40' },
+    { value: 1, emoji: '😫', label: 'Terrible', color: 'bg-destructive/20 hover:bg-destructive/40', icon: Frown },
+    { value: 2, emoji: '😔', label: 'Bad', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Frown },
+    { value: 3, emoji: '😐', label: 'Okay', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Meh },
+    { value: 4, emoji: '😊', label: 'Good', color: 'bg-lime-500/20 hover:bg-lime-500/40', icon: Smile },
+    { value: 5, emoji: '🤩', label: 'Great', color: 'bg-verdigris/20 hover:bg-verdigris/40', icon: SmilePlus },
 ]
 
-export default function MoodSelector({ onMoodSelected, initialMood, compact = false }: MoodSelectorProps) {
+const MoodSelector = memo(function MoodSelector({ onMoodSelected, initialMood, compact = false }: MoodSelectorProps) {
     const [selectedMood, setSelectedMood] = useState<number | null>(initialMood || null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [todayEntries, setTodayEntries] = useState<number[]>([])
@@ -106,7 +108,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                     <div className="flex items-center gap-2 text-sm text-muted-foreground/70">
                         {todayEntries.map((mood, i) => (
                             <span key={i} className="flex items-center gap-1">
-                                <span className="text-lg">{MOODS[mood - 1].emoji}</span>
+                                {(() => { const Icon = MOODS[mood - 1].icon; return <Icon size={18} />; })()}
                                 <span className="sr-only">{MOODS[mood - 1].label}</span>
                             </span>
                         ))}
@@ -126,7 +128,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                             aria-label={`Mood: ${mood.label}`}
                             aria-pressed={selectedMood === mood.value}
                         >
-                            {mood.emoji}
+                            {(() => { const Icon = mood.icon; return <Icon size={24} />; })()}
                         </button>
                     ))}
                 </div>
@@ -140,7 +142,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                 <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground/70 py-2">
                     {todayEntries.map((mood, i) => (
                         <span key={i} className="flex items-center gap-1.5">
-                            <span className="text-xl">{MOODS[mood - 1].emoji}</span>
+                            {(() => { const Icon = MOODS[mood - 1].icon; return <Icon size={20} />; })()}
                             <span>{MOODS[mood - 1].label}</span>
                         </span>
                     ))}
@@ -158,8 +160,8 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
                         aria-label={`Mood: ${mood.label}`}
                         aria-pressed={selectedMood === mood.value}
                     >
-                        <span className="text-xl sm:text-2xl md:text-3xl">{mood.emoji}</span>
-                        <span className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate w-full text-center">{mood.label}</span>
+                        {(() => { const Icon = mood.icon; return <Icon size={28} className="sm:w-8 sm:h-8 md:w-9 md:h-9" />; })()}
+                        <span className="text-[10px] md:text-sm text-muted-foreground mt-1 truncate w-full text-center">{mood.label}</span>
                     </button>
                 ))}
             </div>
@@ -170,6 +172,7 @@ export default function MoodSelector({ onMoodSelected, initialMood, compact = fa
             )}
         </div>
     )
-}
+})
 
+export default MoodSelector
 export { MOODS }

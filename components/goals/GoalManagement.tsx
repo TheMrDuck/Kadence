@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { Target, Satellite, Inbox } from 'lucide-react'
 import { Goal, GoalWithSubGoals } from '@/types'
 import GoalCard from './GoalCard'
 import GoalForm from './GoalForm'
@@ -113,7 +114,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                        <span className="text-3xl">🎯</span>
+                        <Target size={28} />
                         Goals
                     </h2>
                     <p className="text-muted-foreground text-sm mt-1">
@@ -123,8 +124,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
 
                 <button
                     onClick={() => setIsAddingGoal(true)}
-                    className="bg-primary text-primary-foreground px-4 py-2 rounded-lg 
-                        hover:bg-primary/90 transition-colors font-medium flex items-center gap-2"
+                    className="btn btn-primary btn-sm"
                 >
                     <span>+</span> Add Goal
                 </button>
@@ -143,7 +143,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                                     : 'text-muted-foreground hover:text-foreground'
                                 }`}
                         >
-                            {filter === 'all' ? 'All' : filter === 'core' ? '🎯 Core' : '🛰️ Satellite'}
+                            {filter === 'all' ? 'All' : filter === 'core' ? <span className="inline-flex items-center gap-1"><Target size={14} /> Core</span> : <span className="inline-flex items-center gap-1"><Satellite size={14} /> Satellite</span>}
                         </button>
                     ))}
                 </div>
@@ -177,7 +177,7 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
             {/* Goals Grid */}
             {filteredGoals.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
-                    <p className="text-4xl mb-4">📭</p>
+                    <Inbox size={48} className="mx-auto mb-4 text-muted-foreground/50" />
                     <p>No goals found with current filters</p>
                 </div>
             ) : (

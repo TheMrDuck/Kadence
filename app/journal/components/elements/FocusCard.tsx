@@ -26,7 +26,7 @@ export default function FocusCard({ element }: FocusCardProps) {
           <div className="w-6 h-6 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
             <Timer size={14} />
           </div>
-          <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+          <span className="text-[11px] md:text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
             Focus Session
           </span>
         </div>
@@ -35,12 +35,12 @@ export default function FocusCard({ element }: FocusCardProps) {
         {name}
       </div>
       {content.goalName && (
-        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] md:text-sm text-muted-foreground">
           <Target size={10} className={content.goalColor ? `text-[${content.goalColor}]` : 'text-primary'} />
           <span className="truncate max-w-[120px]">{content.goalName}</span>
         </div>
       )}
-      <div className="mt-2 text-[10px] text-muted-foreground flex items-center gap-1.5 opacity-70">
+      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1.5 opacity-70">
         <Clock size={11} className="text-blue-500/70" />
         <span>{content.duration ? `${content.duration} min deep work` : 'Focus block'}</span>
       </div>

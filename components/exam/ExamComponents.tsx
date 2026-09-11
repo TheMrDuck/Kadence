@@ -50,6 +50,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 className="input-standard"
                 disabled={isSubmitting}
                 autoFocus
+                aria-label="Exam name"
             />
             <input
                 type="datetime-local"
@@ -57,12 +58,14 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 onChange={(e) => setDate(e.target.value)}
                 className="input-standard"
                 disabled={isSubmitting}
+                aria-label="Exam date"
             />
             <select
                 value={examType}
                 onChange={(e) => setExamType(e.target.value)}
                 className="input-standard"
                 disabled={isSubmitting}
+                aria-label="Exam type"
             >
                 <option value="final">Final</option>
                 <option value="midterm">Midterm</option>
@@ -73,7 +76,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 <button
                     type="button"
                     onClick={() => setShowForm(false)}
-                    className="flex-1 py-2 bg-muted text-muted-foreground rounded-lg"
+                    className="btn btn-secondary btn-sm flex-1"
                     disabled={isSubmitting}
                 >
                     Cancel
@@ -81,7 +84,7 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 <button
                     type="submit"
                     disabled={isSubmitting || !name.trim() || !date}
-                    className="flex-1 py-2 bg-primary text-primary-foreground rounded-lg font-semibold disabled:opacity-50"
+                    className="btn btn-primary btn-sm flex-1"
                 >
                     {isSubmitting ? 'Adding...' : `Add ${exam}`}
                 </button>
@@ -173,6 +176,7 @@ export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
                 <button
                     onClick={() => onDelete(exam.id)}
                     className="px-3 py-1.5 rounded text-sm bg-destructive/20 text-destructive hover:bg-destructive/30"
+                    aria-label="Delete exam"
                 >
                     <Trash2 size={14} />
                 </button>

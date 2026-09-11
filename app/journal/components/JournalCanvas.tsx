@@ -1192,6 +1192,7 @@ export default function JournalCanvas({
                     <img
                       src={`/api/journal/images/${element.content.filename}`}
                       alt={'alt' in element.content ? String(element.content.alt) : 'Journal image'}
+                      loading="lazy"
                       className="w-full h-full object-cover pointer-events-none select-none"
                     />
                   </div>

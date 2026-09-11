@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { ScheduleItem } from '@/types'
 import { toast } from 'sonner'
 import { X, Pencil, Trash2 } from 'lucide-react'
@@ -58,6 +58,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
     const [localItems, setLocalItems] = useState<ScheduleItem[]>(items)
     const [loaded, setLoaded] = useState(false)
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
+    const modalRef = useRef<HTMLDivElement>(null)
 
     // Fetch fresh data on mount so we never show stale props
     useEffect(() => {
@@ -73,6 +74,24 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             .finally(() => { if (!cancelled) setLoaded(true) })
         return () => { cancelled = true }
     }, [])
+
+    useEffect(() => {
+        const modal = modalRef.current
+        if (!modal) return
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') { onClose(); return }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0], last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+            }
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [onClose])
     const [editingItem, setEditingItem] = useState<Partial<ScheduleItem> | null>(null)
     const [selectedDays, setSelectedDays] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
@@ -209,7 +228,13 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
     }, {} as Record<string, ScheduleItem & { days: string[] }>)
 
     return (
-        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 animate-fade-in p-4 overflow-y-auto py-6">
+        <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Schedule editor"
+            className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 animate-fade-in p-4 overflow-y-auto py-6"
+        >
             <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh] overflow-hidden my-auto">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
                     <h2 className="font-display text-xl text-foreground">Manage Schedule</h2>
@@ -231,6 +256,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     value={editingItem?.title || ''}
                                     onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
                                     required
+                                    aria-label="Class title"
                                 />
                                 <select
                                     className="journal-select"
@@ -291,14 +317,14 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     <button
                                         type="button"
                                         onClick={() => { setEditingItem(null); setSelectedDays([]) }}
-                                        className="px-4 py-2 text-muted-foreground hover:text-foreground rounded-lg btn-press"
+                                        className="btn btn-ghost btn-sm"
                                     >
                                         Cancel
                                     </button>
                                 )}
                                 <button
                                     type="submit"
-                                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50 transition-colors sketchy btn-press"
+                                    className="btn btn-primary sketchy btn-press"
                                     disabled={loading || (!editingItem?.id && selectedDays.length === 0)}
                                 >
                                     {loading ? 'Saving...' : (editingItem?.id ? 'Update' : `Add Class${selectedDays.length > 1 ? ` (${selectedDays.length} days)` : ''}`)}
@@ -330,8 +356,8 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     </button>
                                     {pendingDeleteId === item.id ? (
                                         <span className="flex items-center gap-1">
-                                            <button onClick={() => handleDelete(item.id)} className="text-[10px] text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
-                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
+                                            <button onClick={() => handleDelete(item.id)} className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
+                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
                                         </span>
                                     ) : (
                                         <button

@@ -133,9 +133,9 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
                             />
                         </div>
                         <div className="flex items-center justify-between">
-                            <span className="text-[10px] text-muted-foreground">6 AM</span>
-                            <span className="text-[10px] text-muted-foreground">{timePercentage}% of day</span>
-                            <span className="text-[10px] text-muted-foreground">11 PM</span>
+                            <span className="text-[10px] md:text-sm text-muted-foreground">6 AM</span>
+                            <span className="text-[10px] md:text-sm text-muted-foreground">{timePercentage}% of day</span>
+                            <span className="text-[10px] md:text-sm text-muted-foreground">11 PM</span>
                         </div>
                     </div>
                 </div>

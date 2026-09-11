@@ -3,7 +3,7 @@
 import { Goal, GoalType, CognitiveLoad, GoalStatus, SubGoal } from '@/types'
 import GoalShare from '../GoalShare'
 import SubTasksSection from './SubTasksSection'
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import { Target, Satellite, Clock, Calendar, Pencil, CheckCircle2, Archive, RotateCcw } from 'lucide-react'
 
 interface GoalCardProps {
@@ -55,7 +55,7 @@ const STATUS_CONFIG: Record<GoalStatus, { opacity: string; label: string }> = {
     ARCHIVED: { opacity: 'opacity-30', label: 'Archived' },
 }
 
-export default function GoalCard({ goal, onComplete, onArchive, onReactivate, onEdit, showActions = true, onSubTasksChange }: GoalCardProps) {
+const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactivate, onEdit, showActions = true, onSubTasksChange }: GoalCardProps) {
     const typeConfig = TYPE_CONFIG[goal.type]
     const loadConfig = LOAD_CONFIG[goal.cognitiveLoad]
     const statusConfig = STATUS_CONFIG[goal.status]
@@ -103,7 +103,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
                         <p className={`font-bold text-xl leading-none tabular-nums ${typeConfig.accentText}`}>
                             {goal.totalSessionsCompleted}
                         </p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wider">
+                        <p className="text-[10px] md:text-sm text-muted-foreground mt-0.5 uppercase tracking-wider">
                             sessions
                         </p>
                     </div>
@@ -118,20 +118,20 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
 
             {/* Badges */}
             <div className="flex flex-wrap gap-1.5 mb-4">
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full ${typeConfig.badgeBg} ${typeConfig.badgeText}`}>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] md:text-sm font-semibold uppercase tracking-wider rounded-full ${typeConfig.badgeBg} ${typeConfig.badgeText}`}>
                     {goal.type}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-foreground/5 text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] md:text-sm font-medium rounded-full bg-foreground/5 text-muted-foreground">
                     <span className={`w-1.5 h-1.5 rounded-full ${loadConfig.dot}`} />
                     {loadConfig.label}
                 </span>
                 {goal.status !== 'ACTIVE' && (
-                    <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-foreground/5 text-muted-foreground">
+                    <span className="px-2 py-0.5 text-[10px] md:text-sm font-medium rounded-full bg-foreground/5 text-muted-foreground">
                         {statusConfig.label}
                     </span>
                 )}
                 {goal.deadline && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-ochre/10 text-ochre">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] md:text-sm font-medium rounded-full bg-ochre/10 text-ochre">
                         <Calendar size={9} />
                         {new Date(goal.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                     </span>
@@ -196,6 +196,7 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
                             className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
                                 bg-foreground/5 hover:bg-foreground/10 text-muted-foreground
                                 text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
+                            aria-label="Archive goal"
                         >
                             <Archive size={12} />
                         </button>
@@ -218,4 +219,6 @@ export default function GoalCard({ goal, onComplete, onArchive, onReactivate, on
             )}
         </div>
     )
-}
+})
+
+export default GoalCard

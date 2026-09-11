@@ -3,6 +3,10 @@
 import { useState, useEffect } from 'react'
 import { analyzeProductivity, FocusSession, Goal, DailyCheckIn, MoodEntry, AnalysisResult } from '@/lib/ai-analysis'
 import { toast } from 'sonner'
+import {
+    Target, AlertTriangle, Flame, Moon, BarChart3, Calendar, Link, Zap,
+    Leaf, Lightbulb, Heart, RefreshCw, Bot, Sparkles, type LucideIcon
+} from 'lucide-react'
 
 interface InsightCardProps {
     insight: {
@@ -32,11 +36,11 @@ function InsightCard({ insight }: InsightCardProps) {
     return (
         <div className={`bg-gradient-to-r ${bgColors[insight.type]} to-transparent rounded-lg p-3 border ${borderColors[insight.type]} transition-transform hover:scale-[1.01]`}>
             <div className="flex items-start gap-3">
-                <span className="text-2xl">{insight.icon}</span>
+                <span className="text-2xl">{(() => { const IconMap: Record<string, LucideIcon> = { pattern: Sparkles, warning: AlertTriangle, achievement: Target, trend: BarChart3 }; const Icon = IconMap[insight.type]; return Icon ? <Icon size={24} /> : null; })()}</span>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                         <p className="font-semibold text-sm">{insight.title}</p>
-                        <span className="text-[10px] px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
+                        <span className="text-[10px] md:text-sm px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
                             {Math.round(insight.confidence * 100)}% confidence
                         </span>
                     </div>
@@ -67,12 +71,12 @@ function PredictionCard({ prediction, onAction }: PredictionCardProps) {
         completion: { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/30' },
     }
 
-    const icons: Record<string, string> = {
-        success: '🎯',
-        failure: '⚠️',
-        'streak-loss': '🔥',
-        burnout: '😴',
-        completion: '📊',
+    const iconMap: Record<string, LucideIcon> = {
+        success: Target,
+        failure: AlertTriangle,
+        'streak-loss': Flame,
+        burnout: Moon,
+        completion: BarChart3,
     }
 
     const color = colors[prediction.type] || colors.completion
@@ -82,7 +86,7 @@ function PredictionCard({ prediction, onAction }: PredictionCardProps) {
         <div className={`${color.bg} rounded-lg p-3 border ${color.border}`}>
             <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
-                    <span className="text-xl">{icons[prediction.type]}</span>
+                    <span className="text-xl">{(() => { const Icon = iconMap[prediction.type]; return Icon ? <Icon size={20} /> : null; })()}</span>
                     <div>
                         <p className={`font-semibold text-sm ${color.text}`}>{prediction.target}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">{prediction.description}</p>
@@ -90,7 +94,7 @@ function PredictionCard({ prediction, onAction }: PredictionCardProps) {
                 </div>
                 <div className="text-right shrink-0">
                     <span className={`text-lg font-bold ${color.text}`}>{probabilityPercent}%</span>
-                    <p className="text-[10px] text-muted-foreground">{prediction.timeframe}</p>
+                    <p className="text-[10px] md:text-sm text-muted-foreground">{prediction.timeframe}</p>
                 </div>
             </div>
             {onAction && (
@@ -116,18 +120,18 @@ interface SuggestionCardProps {
 }
 
 function SuggestionCard({ suggestion }: SuggestionCardProps) {
-    const icons: Record<string, string> = {
-        scheduling: '📅',
-        habit: '🔗',
-        energy: '⚡',
-        recovery: '🌿',
-        focus: '🎯',
+    const iconMap: Record<string, LucideIcon> = {
+        scheduling: Calendar,
+        habit: Link,
+        energy: Zap,
+        recovery: Leaf,
+        focus: Target,
     }
 
     return (
         <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
             <div className="flex items-start gap-2">
-                <span className="text-xl">{icons[suggestion.category] || '💡'}</span>
+                <span className="text-xl">{(() => { const Icon = iconMap[suggestion.category] || Lightbulb; return <Icon size={20} />; })()}</span>
                 <div className="flex-1">
                     <p className="font-semibold text-sm text-primary">{suggestion.title}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{suggestion.description}</p>
@@ -250,9 +254,9 @@ export default function AIInsights() {
     }
 
     const tabs = [
-        { id: 'insights', label: '💡 Insights', count: analysis?.insights.length || 0 },
-        { id: 'predictions', label: '🔮 Predictions', count: analysis?.predictions.length || 0 },
-        { id: 'health', label: '❤️ Health', count: analysis?.healthScores.length || 0 },
+        { id: 'insights', label: 'Insights', icon: Lightbulb, count: analysis?.insights.length || 0 },
+        { id: 'predictions', label: 'Predictions', icon: Sparkles, count: analysis?.predictions.length || 0 },
+        { id: 'health', label: 'Health', icon: Heart, count: analysis?.healthScores.length || 0 },
     ]
 
     if (loading) {
@@ -260,7 +264,7 @@ export default function AIInsights() {
             <div className="glass-card rounded-xl border border-border p-6">
                 <div className="flex items-center justify-center py-12">
                     <div className="text-center">
-                        <div className="text-4xl mb-4 animate-pulse">🤖</div>
+                        <div className="text-4xl mb-4 animate-pulse flex justify-center"><Bot size={48} /></div>
                         <p className="text-muted-foreground animate-pulse">{loadingMessage}</p>
                         <div className="mt-4 flex justify-center gap-1">
                             <span className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
@@ -277,7 +281,7 @@ export default function AIInsights() {
         <div className="glass-card rounded-xl border border-border p-6">
             <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold flex items-center gap-2">
-                    <span className="text-2xl">🤖</span>
+                    <span className="text-2xl"><Bot size={24} /></span>
                     AI Insights
                 </h2>
 
@@ -285,7 +289,7 @@ export default function AIInsights() {
                     onClick={analyzeData}
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
                 >
-                    🔄 Refresh
+                    <RefreshCw size={14} /> Refresh
                 </button>
             </div>
 
@@ -301,9 +305,9 @@ export default function AIInsights() {
                                 : 'text-muted-foreground hover:text-foreground'
                         }`}
                     >
-                        <span>{tab.label}</span>
+                        <span className="flex items-center gap-1"><tab.icon size={14} /> {tab.label}</span>
                         {tab.count > 0 && (
-                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] md:text-sm ${
                                 activeTab === tab.id ? 'bg-primary-foreground/20' : 'bg-muted'
                             }`}>
                                 {tab.count}
@@ -340,7 +344,7 @@ export default function AIInsights() {
                         </div>
                     ) : (
                         <div className="text-center py-8 text-muted-foreground">
-                            <p className="text-3xl mb-2">📊</p>
+                            <p className="text-3xl mb-2 flex justify-center"><BarChart3 size={32} /></p>
                             <p className="text-sm">Not enough data yet</p>
                             <p className="text-xs mt-1">Complete more tasks to unlock insights</p>
                         </div>
@@ -361,7 +365,7 @@ export default function AIInsights() {
                         ))
                     ) : (
                         <div className="text-center py-8 text-muted-foreground">
-                            <p className="text-3xl mb-2">🔮</p>
+                            <p className="text-3xl mb-2 flex justify-center"><Sparkles size={32} /></p>
                             <p className="text-sm">No predictions yet</p>
                             <p className="text-xs mt-1">Keep building habits to see predictions</p>
                         </div>
@@ -378,7 +382,7 @@ export default function AIInsights() {
                         ))
                     ) : (
                         <div className="text-center py-8 text-muted-foreground">
-                            <p className="text-3xl mb-2">❤️</p>
+                            <p className="text-3xl mb-2 flex justify-center"><Heart size={32} /></p>
                             <p className="text-sm">No goal health data</p>
                             <p className="text-xs mt-1">Add active goals to see health scores</p>
                         </div>
@@ -389,7 +393,7 @@ export default function AIInsights() {
             {/* Data Info */}
             {analysis && (
                 <div className="mt-4 pt-4 border-t border-border">
-                    <p className="text-[10px] text-muted-foreground text-center">
+                    <p className="text-[10px] md:text-sm text-muted-foreground text-center">
                         Based on {analysis.insights.length} insights, {analysis.predictions.length} predictions, {analysis.healthScores.length} goal health scores
                     </p>
                 </div>

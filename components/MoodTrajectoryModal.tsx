@@ -1,15 +1,16 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Portal from './Portal'
-import { X } from 'lucide-react'
+import { X, Frown, Meh, Smile, SmilePlus, Inbox, RefreshCw } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 const MOODS = [
-    { value: 1, emoji: '😫', label: 'Terrible' },
-    { value: 2, emoji: '😔', label: 'Bad' },
-    { value: 3, emoji: '😐', label: 'Okay' },
-    { value: 4, emoji: '😊', label: 'Good' },
-    { value: 5, emoji: '🤩', label: 'Great' },
+    { value: 1, emoji: '😫', label: 'Terrible', icon: Frown },
+    { value: 2, emoji: '😔', label: 'Bad', icon: Frown },
+    { value: 3, emoji: '😐', label: 'Okay', icon: Meh },
+    { value: 4, emoji: '😊', label: 'Good', icon: Smile },
+    { value: 5, emoji: '🤩', label: 'Great', icon: SmilePlus },
 ]
 
 interface MoodEntry {
@@ -43,6 +44,37 @@ function getTimeOfDayLabel(timeOfDay?: string | null): string {
 export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryModalProps) {
     const [entries, setEntries] = useState<MoodEntry[]>([])
     const [loading, setLoading] = useState(true)
+    const modalRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        const modal = modalRef.current
+        if (!modal) return
+
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                onClose()
+                return
+            }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0]
+                const last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault()
+                    last.focus()
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault()
+                    first.focus()
+                }
+            }
+        }
+
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [onClose])
 
     useEffect(() => {
         const fetchTrajectory = async () => {
@@ -76,8 +108,12 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
             <div
                 className="fixed inset-0 bg-scrim/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
                 onClick={onClose}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Mood trajectory for ${formatDate(date)}`}
             >
                 <div
+                    ref={modalRef}
                     className="bg-card border border-border rounded-2xl p-5 shadow-modal max-w-sm w-full animate-scale-in max-h-[80vh] overflow-y-auto"
                     onClick={e => e.stopPropagation()}
                 >
@@ -102,7 +138,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                         <div className="text-center py-8 text-muted-foreground text-sm">Loading...</div>
                     ) : entries.length === 0 ? (
                         <div className="text-center py-8">
-                            <span className="text-3xl">📭</span>
+                            <Inbox size={48} className="mx-auto mb-2 text-muted-foreground/50" />
                             <p className="text-sm text-muted-foreground mt-2">No mood entries for this day</p>
                         </div>
                     ) : (
@@ -110,12 +146,12 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                             {/* Mood journey visualization */}
                             {entries.length >= 2 && (
                                 <div className="mb-4 p-3 bg-muted/30 rounded-xl">
-                                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2 font-medium">Mood Journey</p>
+                                    <p className="text-[10px] md:text-sm text-muted-foreground uppercase tracking-wider mb-2 font-medium">Mood Journey</p>
                                     <div className="flex items-center gap-1">
                                         {entries.map((entry, i) => (
                                             <div key={entry.id} className="flex items-center">
                                                 <span className="text-lg" title={`${MOODS[entry.mood - 1].label} at ${formatTime(entry.createdAt)}`}>
-                                                    {MOODS[entry.mood - 1].emoji}
+                                                    {(() => { const Icon = MOODS[entry.mood - 1].icon; return <Icon size={20} />; })()}
                                                 </span>
                                                 {i < entries.length - 1 && (
                                                     <span className="text-muted-foreground/40 text-xs mx-0.5">→</span>
@@ -123,9 +159,9 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                                             </div>
                                         ))}
                                     </div>
-                                    <p className="text-[10px] text-muted-foreground mt-2">
+                                    <p className="text-[10px] md:text-sm text-muted-foreground mt-2">
                                         {moodMax - moodMin >= 2
-                                            ? '🔄 Volatile day — mood shifted significantly'
+                                            ? <span className="inline-flex items-center gap-1"><RefreshCw size={10} /> Volatile day — mood shifted significantly</span>
                                             : moodMax - moodMin === 1
                                                 ? '↔️ Mild fluctuation'
                                                 : '→ Consistent mood'}
@@ -141,12 +177,12 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                                         i === 0 ? 'bg-primary/5 border border-primary/10' : 'hover:bg-muted/30'
                                     }`}
                                 >
-                                    <span className="text-2xl shrink-0">{MOODS[entry.mood - 1].emoji}</span>
+                                    <span className="text-2xl shrink-0">{(() => { const Icon = MOODS[entry.mood - 1].icon; return <Icon size={28} />; })()}</span>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
                                             <span className="text-sm font-medium">{MOODS[entry.mood - 1].label}</span>
                                             {entry.timeOfDay && (
-                                                <span className="text-[10px] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
+                                                <span className="text-[10px] md:text-sm text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
                                                     {getTimeOfDayLabel(entry.timeOfDay)}
                                                 </span>
                                             )}
@@ -155,7 +191,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                                             <p className="text-xs text-muted-foreground mt-0.5 truncate">{entry.note}</p>
                                         )}
                                     </div>
-                                    <span className="text-[10px] text-muted-foreground shrink-0 tabular-mono">
+                                    <span className="text-[10px] md:text-sm text-muted-foreground shrink-0 tabular-mono">
                                         {formatTime(entry.createdAt)}
                                     </span>
                                 </div>

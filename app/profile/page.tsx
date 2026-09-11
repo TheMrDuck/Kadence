@@ -11,6 +11,9 @@ import {
   History,
   LogOut,
   RefreshCw,
+  Star,
+  Users,
+  Settings,
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -66,7 +69,7 @@ class ProfileErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 </p>
                 <button
                   onClick={() => (window.location.href = '/login')}
-                  className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90"
+                  className="btn btn-primary"
                 >
                   Go to Login
                 </button>
@@ -87,7 +90,7 @@ class ProfileErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </p>
               <button
                 onClick={() => window.location.reload()}
-                className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center gap-2 mx-auto"
+                className="btn btn-primary"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh Page
@@ -220,7 +223,7 @@ function ProfileContent() {
               <p className="text-destructive/80 mt-1">{error || 'Profile not found'}</p>
               <button
                 onClick={() => window.location.reload()}
-                className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
+                className="btn btn-primary btn-sm mt-4"
               >
                 Retry
               </button>
@@ -279,7 +282,7 @@ function ProfileContent() {
 
               <Link
                 href="/collaborations"
-                className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-colors"
+                className="btn btn-primary"
               >
                 <History className="w-5 h-5" />
                 My Collaborations
@@ -328,7 +331,7 @@ function ProfileContent() {
                   {avgScore.toFixed(1)}/10
                 </p>
               </div>
-              <div className="text-4xl">⭐</div>
+              <Star className="w-8 h-8 text-ochre" />
             </div>
           </div>
         </div>
@@ -339,7 +342,7 @@ function ProfileContent() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {stats.total > 0 && (
               <div className="bg-primary/10 border border-primary/30 rounded-xl p-6">
-                <div className="text-3xl mb-2">👥</div>
+                <div className="mb-2 text-primary"><Users className="w-8 h-8" /></div>
                 <h3 className="font-bold text-primary">Active Participant</h3>
                 <p className="text-sm text-primary/80 mt-1">
                   Joined {stats.total} collaboration{stats.total !== 1 ? 's' : ''}
@@ -349,7 +352,7 @@ function ProfileContent() {
 
             {stats.wins >= 3 && (
               <div className="bg-verdigris/10 border border-verdigris/30 rounded-xl p-6">
-                <div className="text-3xl mb-2">🏆</div>
+                <div className="mb-2 text-verdigris"><Trophy className="w-8 h-8" /></div>
                 <h3 className="font-bold text-verdigris">Champion</h3>
                 <p className="text-sm text-verdigris/80 mt-1">
                   Won {stats.wins} collaborations
@@ -359,7 +362,7 @@ function ProfileContent() {
 
             {avgScore >= 7 && (
               <div className="bg-ochre/10 border border-ochre/30 rounded-xl p-6">
-                <div className="text-3xl mb-2">⭐</div>
+                <div className="mb-2 text-ochre"><Star className="w-8 h-8" /></div>
                 <h3 className="font-bold text-ochre">High Scorer</h3>
                 <p className="text-sm text-ochre/80 mt-1">
                   Average score: {avgScore.toFixed(1)}/10
@@ -376,13 +379,13 @@ function ProfileContent() {
               <button
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="btn btn-danger flex-1"
               >
                 Confirm logout
               </button>
               <button
                 onClick={() => setPendingLogout(false)}
-                className="px-6 py-3 bg-secondary hover:bg-secondary/80 text-foreground rounded-xl font-semibold transition-colors flex items-center justify-center"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
@@ -391,7 +394,7 @@ function ProfileContent() {
             <button
               onClick={() => setPendingLogout(true)}
               disabled={isLoggingOut}
-              className="flex-1 px-6 py-3 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="btn btn-danger flex-1"
             >
               <LogOut className="w-5 h-5" />
               {isLoggingOut ? 'Logging out...' : 'Logout'}
@@ -399,9 +402,10 @@ function ProfileContent() {
           )}
           <Link
             href="/settings"
-            className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold transition-colors text-center flex items-center justify-center gap-2"
+            className="btn btn-primary flex-1"
           >
-            ⚙️ Settings
+            <Settings className="w-5 h-5" />
+            Settings
           </Link>
         </div>
       </div>

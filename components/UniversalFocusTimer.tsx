@@ -165,8 +165,8 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         <GripVertical size={12} className="text-muted-foreground/40 flex-shrink-0" />
         <Timer size={14} className={timer.isBreak ? 'text-verdigris' : 'text-primary'} />
         <span className="text-xs tabular-mono font-medium">{displayTime}</span>
-        {timer.isBreak && <span className="text-[10px] text-verdigris/70">break</span>}
-        {syncLabel && <span className="text-[10px]">{syncLabel}</span>}
+        {timer.isBreak && <span className="text-[10px] md:text-sm text-verdigris/70">break</span>}
+        {syncLabel && <span className="text-[10px] md:text-sm">{syncLabel}</span>}
         <button
           onClick={(e) => { e.stopPropagation(); setIsMinimized(false) }}
           className="touch-target-sm text-muted-foreground/40 hover:text-foreground transition-colors ml-1"
@@ -203,7 +203,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
           </span>
         </div>
         <div className="flex items-center gap-1">
-          {syncLabel && <span className="text-[10px] mr-1">{syncLabel}</span>}
+          {syncLabel && <span className="text-[10px] md:text-sm mr-1">{syncLabel}</span>}
           <button
             onClick={(e) => { e.stopPropagation(); setIsMinimized(true) }}
             className="touch-target-sm text-muted-foreground/40 hover:text-foreground transition-colors"
@@ -233,7 +233,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         {timer.isPaused ? (
           <button
             onClick={(e) => { e.stopPropagation(); timer.resume() }}
-            className="flex items-center gap-1.5 px-3 py-2 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors"
+            className="btn btn-primary btn-sm"
             aria-label="Resume timer"
           >
             <Play size={12} />
@@ -242,7 +242,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         ) : (
           <button
             onClick={(e) => { e.stopPropagation(); timer.pause() }}
-            className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium hover:bg-muted transition-colors"
+            className="btn btn-secondary btn-sm"
             aria-label="Pause timer"
           >
             <Pause size={12} />
@@ -251,7 +251,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         )}
         <button
           onClick={(e) => { e.stopPropagation(); handleReset() }}
-          className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          className="btn btn-ghost btn-sm"
           aria-label="Reset timer"
         >
           <RotateCcw size={12} />

@@ -88,10 +88,11 @@ export default function NewJournalPage() {
 
           {/* Title Input */}
           <div>
-            <label className="block text-xs font-semibold text-foreground mb-1.5">
+            <label htmlFor="entry-title" className="block text-xs font-semibold text-foreground mb-1.5">
               Title (optional)
             </label>
             <input
+              id="entry-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -107,8 +108,9 @@ export default function NewJournalPage() {
           {/* Date Picker if Daily */}
           {type === 'daily' && (
             <div>
-              <label className="block text-xs font-semibold text-foreground mb-1.5">Entry Date</label>
+              <label htmlFor="entry-date" className="block text-xs font-semibold text-foreground mb-1.5">Entry Date</label>
               <input
+                id="entry-date"
                 type="date"
                 value={pageDate}
                 onChange={(e) => setPageDate(e.target.value)}
@@ -120,7 +122,7 @@ export default function NewJournalPage() {
           <button
             onClick={handleCreate}
             disabled={isCreating}
-            className="w-full py-3 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 disabled:opacity-50 transition-[colors,transform] active:scale-98 shadow-resting text-sm"
+            className="btn btn-primary btn-sm w-full"
           >
             {isCreating ? 'Creating Page...' : 'Create Page'}
           </button>

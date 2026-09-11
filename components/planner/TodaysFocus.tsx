@@ -344,8 +344,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         <button
                                             onClick={() => handleUndo(block.id)}
                                             disabled={completing === block.id}
-                                            className="flex-shrink-0 w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary"
+                                            className="flex-shrink-0 w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center text-primary"
                                             title="Undo completion"
+                                            aria-label="Undo completion"
                                         >
                                             {completing === block.id ? (
                                                 <Loader2 size={14} className="animate-spin" />
@@ -357,8 +358,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         <button
                                             onClick={() => openTimePrompt(block.id)}
                                             disabled={completing === block.id}
-                                            className="flex-shrink-0 w-8 h-8 rounded-lg border-2 border-muted-foreground/20 flex items-center justify-center text-muted-foreground/40 hover:border-primary hover:text-primary transition-colors"
+                                            className="flex-shrink-0 w-11 h-11 rounded-lg border-2 border-muted-foreground/20 flex items-center justify-center text-muted-foreground/40 hover:border-primary hover:text-primary transition-colors"
                                             title="Mark as complete"
+                                            aria-label="Mark as complete"
                                         >
                                             {completing === block.id ? (
                                                 <Loader2 size={14} className="animate-spin" />
@@ -384,13 +386,13 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         <div className="flex items-center gap-2 mt-0.5">
                                             <span className="text-xs text-muted-foreground tabular-mono">{block.plannedMinutes}m</span>
                                             {block.blockType === 'PRIMARY' && (
-                                                <span className="text-[10px] font-medium text-primary">primary</span>
+                                                <span className="text-[10px] md:text-sm font-medium text-primary">primary</span>
                                             )}
                                             {block.goal?.cognitiveLoad === 'HEAVY' && (
-                                                <span className="text-[10px] font-medium text-ochre">heavy</span>
+                                                <span className="text-[10px] md:text-sm font-medium text-ochre">heavy</span>
                                             )}
                                             {hasSubGoals && (
-                                                <span className={`text-[10px] tabular-mono ${subDoneToday === subGoals.length ? 'text-verdigris' : 'text-muted-foreground'}`}>
+                                                <span className={`text-[10px] md:text-sm tabular-mono ${subDoneToday === subGoals.length ? 'text-verdigris' : 'text-muted-foreground'}`}>
                                                     {subDoneToday}/{subGoals.length}
                                                 </span>
                                             )}
@@ -402,7 +404,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         {!block.isCompleted && block.goal && (
                                             <Link
                                                 href={`/focus?goalId=${block.goalId}&blockId=${block.id}`}
-                                                className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-primary transition-colors"
+                                                className="flex-shrink-0 w-11 h-11 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-primary transition-colors"
                                                 title="Start focus session"
                                             >
                                                 <Clock size={13} />
@@ -411,8 +413,9 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         {!block.isCompleted && !block.isSkipped && (
                                             <button
                                                 onClick={() => setSkippingBlock(block.id)}
-                                                className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/30 hover:text-ochre transition-colors"
+                                                className="flex-shrink-0 w-11 h-11 rounded-lg flex items-center justify-center text-muted-foreground/30 hover:text-ochre transition-colors"
                                                 title="Skip chapter"
+                                                aria-label="Skip chapter"
                                             >
                                                 <SkipForward size={12} />
                                             </button>
@@ -420,7 +423,8 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         {hasSubGoals && (
                                             <button
                                                 onClick={() => toggleExpand(block.id)}
-                                                className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/40"
+                                                className="flex-shrink-0 w-11 h-11 rounded-lg flex items-center justify-center text-muted-foreground/40"
+                                                aria-label="Toggle details"
                                             >
                                                 {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                                             </button>
@@ -452,7 +456,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                     </span>
                                                     <span className={`flex-1 text-left ${isDoneToday ? 'line-through' : ''}`}>{sg.name}</span>
                                                     {sg.currentStreak > 0 && (
-                                                        <span className="text-ochre text-[10px] tabular-mono">{sg.currentStreak}</span>
+                                                        <span className="text-ochre text-[10px] md:text-sm tabular-mono">{sg.currentStreak}</span>
                                                     )}
                                                 </button>
                                             )
@@ -555,7 +559,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                             <button
                                 onClick={confirmComplete}
                                 disabled={showCustomTime && (!customMinutes || isNaN(parseInt(customMinutes)) || parseInt(customMinutes) <= 0 || parseInt(customMinutes) > 480)}
-                                className="px-4 py-2 rounded-xl text-sm font-medium bg-verdigris text-white hover:bg-verdigris/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                className="px-4 py-2 rounded-xl text-sm font-medium bg-verdigris text-verdigris-foreground hover:bg-verdigris/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 Done
                             </button>
@@ -623,7 +627,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                     <button
                                         onClick={() => handleSkip(skippingBlock, `other: ${customSkipReason || 'Unspecified'}`)}
                                         disabled={!customSkipReason.trim()}
-                                        className="px-4 py-2 rounded-xl text-sm font-medium bg-ochre text-white hover:bg-ochre/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                        className="px-4 py-2 rounded-xl text-sm font-medium bg-ochre text-ochre-foreground hover:bg-ochre/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                     >
                                         Skip
                                     </button>

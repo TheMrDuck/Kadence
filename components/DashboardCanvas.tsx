@@ -12,7 +12,8 @@ import MoodSelector from './MoodSelector'
 import ScheduleSection from './ScheduleSection'
 import TodoListSection from './TodoListSection'
 import HabitSection from './HabitSection'
-import { DailyStreakCard } from './DailyStreakCard'
+import dynamic from 'next/dynamic'
+const DailyStreakCard = dynamic(() => import('./DailyStreakCard').then(mod => ({ default: mod.DailyStreakCard })), { ssr: false })
 import PrayerTimesSection from './PrayerTimesSection'
 import ExamCountdownSection from './ExamCountdownSection'
 

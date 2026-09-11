@@ -18,13 +18,13 @@ export default function HabitCard({ element }: HabitCardProps) {
           <div className="w-6 h-6 rounded-md bg-orange-500/10 text-orange-500 flex items-center justify-center">
             <Flame size={14} />
           </div>
-          <span className="text-[11px] font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wider">Habit</span>
+          <span className="text-[11px] md:text-xs font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wider">Habit</span>
         </div>
       </div>
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
         {name}
       </div>
-      <div className="mt-2 text-[10px] text-muted-foreground flex items-center gap-1 opacity-70">
+      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1 opacity-70">
         <Sparkles size={11} className="text-orange-500/70" />
         <span>Daily Routine</span>
       </div>

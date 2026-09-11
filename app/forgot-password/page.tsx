@@ -59,7 +59,7 @@ export default function ForgotPasswordPage() {
                         <h1 className="text-xl md:text-2xl font-bold text-foreground mb-2">Check Your Email</h1>
                         <p className="text-sm text-muted-foreground mb-3">If an account exists with that email, we&apos;ve sent a password reset link.</p>
                         <p className="text-sm text-muted-foreground mb-5">The link expires in 1 hour. Check spam if you don&apos;t see it.</p>
-                        <button onClick={() => router.push('/login')} className="px-5 py-2 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 text-sm">Back to Login</button>
+                        <button onClick={() => router.push('/login')} className="btn btn-primary btn-sm">Back to Login</button>
                     </div>
                 </div>
             </div>
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
                             )}
                         </div>
                         <button type="submit" disabled={loading}
-                            className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-xl transition-[colors,transform] active:scale-95 disabled:cursor-not-allowed shadow-hover text-sm flex items-center justify-center gap-2">
+                            className="btn btn-primary btn-sm w-full">
                             {loading ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" aria-hidden="true" />

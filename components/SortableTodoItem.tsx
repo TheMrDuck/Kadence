@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { TodoItem } from '@/types'
@@ -12,7 +12,7 @@ interface SortableTodoItemProps {
     onDelete: (id: string) => void
 }
 
-export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemProps) {
+export const SortableTodoItem = memo(function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemProps) {
     const [pendingDelete, setPendingDelete] = useState(false)
     const {
         attributes,
@@ -81,11 +81,11 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                         </span>
                         <span className={`ink-strike-line ${todo.isCompleted ? 'active' : ''}`} />
                     </span>
-                    <span className={`text-[10px] tabular-mono ${priorityColors[todo.priority as keyof typeof priorityColors] || 'text-muted-foreground'}`}>
+                    <span className={`text-[10px] md:text-sm tabular-mono ${priorityColors[todo.priority as keyof typeof priorityColors] || 'text-muted-foreground'}`}>
                         {todo.priority}
                     </span>
                     {todo.isRecurring && (
-                        <span className="text-[10px] text-muted-foreground tabular-mono">
+                        <span className="text-[10px] md:text-sm text-muted-foreground tabular-mono">
                             {todo.recurrenceType}
                         </span>
                     )}
@@ -121,13 +121,13 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                 <span className="flex items-center gap-1 flex-shrink-0">
                     <button
                         onClick={(e) => { e.stopPropagation(); onDelete(todo.id) }}
-                        className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-destructive/10 transition-colors"
+                        className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-destructive/10 transition-colors"
                     >
                         Yes
                     </button>
                     <button
                         onClick={(e) => { e.stopPropagation(); setPendingDelete(false) }}
-                        className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[36px] rounded hover:bg-muted transition-colors"
+                        className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-muted transition-colors"
                     >
                         No
                     </button>
@@ -138,10 +138,11 @@ export function SortableTodoItem({ todo, onToggle, onDelete }: SortableTodoItemP
                     onPointerDown={(e) => e.stopPropagation()}
                     className="text-muted-foreground/20 hover:text-destructive transition-colors p-1 flex-shrink-0 min-w-11 min-h-11 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                     title="Delete task"
+                    aria-label="Delete task"
                 >
                     <Trash2 size={14} />
                 </button>
             )}
         </div>
     )
-}
+})

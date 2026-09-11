@@ -71,7 +71,7 @@ function ResetPasswordContent() {
                         </div>
                         <h1 className="text-xl font-bold mb-2">{token ? 'Link Expired' : 'Invalid Link'}</h1>
                         <p className="text-sm text-muted-foreground mb-5">This password reset link is invalid or has expired.</p>
-                        <button onClick={() => router.push('/login')} className="px-5 py-2 bg-primary text-primary-foreground rounded-xl font-semibold text-sm">Back to Login</button>
+                        <button onClick={() => router.push('/login')} className="btn btn-primary btn-sm">Back to Login</button>
                     </div>
                 </div>
             </div>
@@ -160,7 +160,7 @@ function ResetPasswordContent() {
                         </div>
                         <div className="bg-muted/30 rounded-xl p-3 border border-border" role="region" aria-label="Password requirements">
                             <p className="text-sm font-semibold text-foreground mb-2">Password must have:</p>
-                            <div className="grid grid-cols-2 gap-1.5 text-sm">
+                            <div className="grid grid-cols-2 gap-1.5 text-sm" role="list">
                                 {[
                                     { key: 'length', label: '8+ characters' },
                                     { key: 'uppercase', label: 'Uppercase letter' },
@@ -183,7 +183,7 @@ function ResetPasswordContent() {
                             </div>
                         </div>
                         <button type="submit" disabled={loading || !allRequirementsMet || password !== confirmPassword}
-                            className="w-full py-3 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-bold rounded-xl transition-[colors,transform] active:scale-95 disabled:cursor-not-allowed shadow-hover text-sm flex items-center justify-center gap-2">
+                            className="btn btn-primary btn-sm w-full">
                             {loading ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" aria-hidden="true" />

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, memo } from 'react'
 import { MOODS } from './MoodSelector'
 import { Smile } from 'lucide-react'
 
@@ -16,7 +16,7 @@ interface MoodHistoryProps {
     days?: number
 }
 
-export default function MoodHistory({ days = 30 }: MoodHistoryProps) {
+const MoodHistory = memo(function MoodHistory({ days = 30 }: MoodHistoryProps) {
     const [entries, setEntries] = useState<MoodEntry[]>([])
     const [averageMood, setAverageMood] = useState(0)
     const [loading, setLoading] = useState(true)
@@ -48,7 +48,7 @@ export default function MoodHistory({ days = 30 }: MoodHistoryProps) {
                 <div className="flex items-center gap-2 mb-3">
                     <Smile size={14} className="text-muted-foreground/40" />
                     <span className="text-sm tabular-mono text-foreground/80">{averageMood.toFixed(1)}</span>
-                    <span className="text-[10px] text-muted-foreground/50">avg</span>
+                    <span className="text-[10px] md:text-sm text-muted-foreground/50">avg</span>
                 </div>
             )}
 
@@ -63,12 +63,12 @@ export default function MoodHistory({ days = 30 }: MoodHistoryProps) {
                             <div key={entry.id} className="flex items-center justify-between py-1.5 border-b border-border/20 last:border-0">
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm">{moodData.emoji}</span>
-                                    <span className="text-[10px] text-muted-foreground/50 tabular-mono">
+                                    <span className="text-[10px] md:text-sm text-muted-foreground/50 tabular-mono">
                                         {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                     </span>
                                 </div>
                                 {entry.energyLevel && (
-                                    <span className="text-[10px] text-muted-foreground/40 tabular-mono">{entry.energyLevel}</span>
+                                    <span className="text-[10px] md:text-sm text-muted-foreground/40 tabular-mono">{entry.energyLevel}</span>
                                 )}
                             </div>
                         )
@@ -77,4 +77,6 @@ export default function MoodHistory({ days = 30 }: MoodHistoryProps) {
             )}
         </div>
     )
-}
+})
+
+export default MoodHistory

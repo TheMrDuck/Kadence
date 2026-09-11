@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import useSWR from 'swr';
-import { Trophy, TrendingUp, Loader, AlertCircle, Medal, Award } from 'lucide-react';
+import { Trophy, TrendingUp, Loader, AlertCircle, Medal, Award, Rocket } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
@@ -34,10 +34,10 @@ export default function LeaderboardPage() {
   const entries: LeaderboardEntry[] = data?.data || [];
 
   const getMedalIcon = (rank: number) => {
-    if (rank === 0) return '🥇';
-    if (rank === 1) return '🥈';
-    if (rank === 2) return '🥉';
-    return `#${rank + 1}`;
+    if (rank === 0) return <Trophy className="w-12 h-12 text-primary" />;
+    if (rank === 1) return <Medal className="w-10 h-10 text-secondary" />;
+    if (rank === 2) return <Award className="w-8 h-8 text-accent" />;
+    return null;
   };
 
   const getMedalColor = (rank: number) => {
@@ -110,7 +110,7 @@ export default function LeaderboardPage() {
                 className={`bg-gradient-to-br ${getMedalColor(idx)} border-2 rounded-lg p-6 text-center transition-[colors,shadow] duration-300`}
                 style={{ transform: idx === 0 ? 'scale(1)' : idx === 1 ? 'scale(0.95)' : 'scale(0.9)' }}
               >
-                <div className="text-5xl mb-3">{getMedalIcon(idx)}</div>
+                <div className="mb-3 flex justify-center">{getMedalIcon(idx)}</div>
                 <h3 className="text-2xl font-bold text-foreground">{entry.name}</h3>
 
                 <div className="mt-4 grid grid-cols-2 gap-2">
@@ -130,8 +130,56 @@ export default function LeaderboardPage() {
           </div>
         )}
 
-        {/* Full Leaderboard Table */}
-        <div className="bg-card border border-border rounded-lg overflow-hidden shadow-resting animate-slide-up" style={{ animationDelay: '100ms' }}>
+        {/* Full Leaderboard - Mobile Cards */}
+        <div className="md:hidden space-y-3 animate-slide-up" style={{ animationDelay: '100ms' }}>
+          {entries.map((entry, idx) => (
+            <div
+              key={entry.id}
+              className={`bg-gradient-to-br ${getMedalColor(idx)} border rounded-lg p-4`}
+            >
+              <div className="flex items-center gap-3 mb-3">
+                {idx < 3 ? (
+                  <span className="flex items-center">{getMedalIcon(idx)}</span>
+                ) : (
+                  <span className="text-sm font-bold text-muted-foreground w-8 text-center">
+                    #{idx + 1}
+                  </span>
+                )}
+                <p className="font-semibold text-foreground">{entry.name}</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="bg-card/50 rounded p-2">
+                  <p className="text-xs text-muted-foreground">Wins</p>
+                  <div className="flex items-center justify-center gap-1">
+                    <Trophy className="w-3 h-3 text-primary" />
+                    <span className="font-bold text-primary">{entry.wins}</span>
+                  </div>
+                </div>
+                <div className="bg-card/50 rounded p-2">
+                  <p className="text-xs text-muted-foreground">Collabs</p>
+                  <span className="font-medium text-foreground">{entry.collaborations}</span>
+                </div>
+                <div className="bg-card/50 rounded p-2">
+                  <p className="text-xs text-muted-foreground">Win Rate</p>
+                  <div className="flex items-center justify-center gap-1">
+                    <TrendingUp className="w-3 h-3 text-accent" />
+                    <span className="font-bold text-accent">{entry.winRate}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+          {entries.length === 0 && (
+            <div className="bg-card border border-border rounded-lg p-12 text-center">
+              <Trophy className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-bold text-foreground mb-2">No Entries Yet</h3>
+              <p className="text-muted-foreground">Start collaborating to see the leaderboard!</p>
+            </div>
+          )}
+        </div>
+
+        {/* Full Leaderboard Table - Desktop */}
+        <div className="hidden md:block bg-card border border-border rounded-lg overflow-hidden shadow-resting animate-slide-up" style={{ animationDelay: '100ms' }}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -162,7 +210,7 @@ export default function LeaderboardPage() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         {idx < 3 ? (
-                          <span className="text-2xl">{getMedalIcon(idx)}</span>
+                          <span className="flex items-center">{getMedalIcon(idx)}</span>
                         ) : (
                           <span className="text-sm font-bold text-muted-foreground w-8 text-center">
                             #{idx + 1}
@@ -225,7 +273,7 @@ export default function LeaderboardPage() {
             </li>
             <li className="pt-2">
               Rankings are updated after each collaboration completes. May your code be clean and
-              your solutions simple! 🚀
+              your solutions simple! <Rocket className="w-4 h-4 inline" />
             </li>
           </ul>
         </div>

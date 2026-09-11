@@ -209,7 +209,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                         style={{
                             display: 'inline-block',
                             transform: isOpen ? 'rotate(45deg)' : 'rotate(0deg)',
-                            transition: 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                            transition: 'transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
                         }}
                     >
                         <Plus size={22} />
@@ -243,6 +243,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                     className="mobile-compact-input w-full bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary"
                                     onKeyDown={(e) => e.key === 'Enter' && handleAddGoal()}
                                     autoFocus
+                                    aria-label="Goal name"
                                 />
                                 <div className="flex flex-wrap gap-1.5">
                                     {goalTypes.map(type => {
@@ -253,7 +254,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                                 onClick={() => setGoalType(type.value)}
                                                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                                                     goalType === type.value
-                                                        ? `${type.color} text-white shadow-resting`
+                                                        ? `${type.color} text-primary-foreground shadow-resting`
                                                         : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                                                 }`}
                                                 style={{ minHeight: 36 }}
@@ -267,7 +268,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                 <button
                                     onClick={handleAddGoal}
                                     disabled={isSubmitting || !goalName.trim()}
-                                    className="w-full h-11 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                    className="btn btn-primary w-full"
                                 >
                                     {isSubmitting ? 'Creating...' : `Create ${goal}`}
                                 </button>
@@ -294,11 +295,12 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                     className="mobile-compact-input w-full bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary"
                                     onKeyDown={(e) => e.key === 'Enter' && handleAddTodo()}
                                     autoFocus
+                                    aria-label="Todo text"
                                 />
                                 <button
                                     onClick={handleAddTodo}
                                     disabled={isSubmitting || !todoText.trim()}
-                                    className="w-full h-11 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                    className="btn btn-primary w-full"
                                 >
                                     {isSubmitting ? 'Adding...' : 'Add Task'}
                                 </button>

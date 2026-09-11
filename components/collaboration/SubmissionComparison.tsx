@@ -121,7 +121,7 @@ export default function SubmissionComparison({
         <div className="mt-3 p-3 bg-gradient-to-r from-primary/5 to-ochre/10 rounded-lg">
           <div className="text-center">
             <p className="text-xs text-muted-foreground">Average Score</p>
-            <p className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-ochre">
+            <p className="text-xl font-bold text-primary">
               {avg}/10
             </p>
           </div>

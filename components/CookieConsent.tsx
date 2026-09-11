@@ -28,10 +28,10 @@ export default function CookieConsent() {
         <div
             role="dialog"
             aria-label="Cookie consent"
-            className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:w-80 z-50 journal-card paper-grain p-3 shadow-modal border border-border/50"
+            className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 journal-card paper-grain p-3 shadow-modal border border-border/50"
         >
-            <p className="type-label-sm text-foreground/80 leading-snug">
-                Cookies for login & themes only. No tracking.
+            <p className="type-label-sm text-foreground/80 leading-snug break-words">
+                Cookies for login &amp; themes only. No tracking.
             </p>
             <div className="flex gap-2 mt-2.5">
                 <button

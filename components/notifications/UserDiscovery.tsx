@@ -169,6 +169,7 @@ export function UserDiscovery() {
                 <input
                   type="text"
                   placeholder="Search by name or email..."
+                  aria-label="Search users"
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -199,6 +200,7 @@ export function UserDiscovery() {
                     <button
                       onClick={() => sendFriendRequest(user.id)}
                       className="p-2 text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                      aria-label="Send friend request"
                     >
                       <UserPlus size={18} />
                     </button>
@@ -257,13 +259,13 @@ export function UserDiscovery() {
                       <div className="flex gap-2">
                         <button
                           onClick={() => acceptRequest(req.id)}
-                          className="px-3 py-1 bg-primary text-primary-foreground rounded hover:bg-primary/90 text-sm font-medium transition-colors"
+                          className="btn btn-primary btn-sm"
                         >
                           Accept
                         </button>
                         <button
                           onClick={() => rejectRequest(req.id)}
-                          className="px-3 py-1 bg-muted text-muted-foreground rounded hover:bg-muted/80 text-sm font-medium transition-colors"
+                          className="btn btn-secondary btn-sm"
                         >
                           Decline
                         </button>

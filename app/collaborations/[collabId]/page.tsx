@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Loader, AlertCircle, Calendar, Users } from 'lucide-react';
+import { ArrowLeft, Loader, AlertCircle, Calendar, Users, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -306,7 +306,7 @@ export default function CollaborationDetailPage() {
         {stage === 'completed' && collaboration.decision && (
           <div className="bg-gradient-to-r from-sage/10 to-sage/5 border border-sage/20 rounded-lg p-8">
             <div className="text-center">
-              <div className="text-6xl mb-4">🏆</div>
+              <Trophy className="w-16 h-16 text-primary mx-auto mb-4" />
               <h2 className="text-3xl font-bold text-foreground mb-2">Collaboration Completed</h2>
               <p className="text-lg text-muted-foreground mb-6">
                 <span className="font-bold">{collaboration.decision.winnerName}</span> won this collaboration

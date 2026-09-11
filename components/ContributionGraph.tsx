@@ -24,11 +24,10 @@ export default function ContributionGraph({ data }: ContributionGraphProps) {
         { date: format(endDate, 'yyyy-MM-dd'), count: 0, level: 0 as const }
     ]
 
-    // Theme using our app colors (assuming Tailwind CSS variables)
-    // We'll hardcode some harmonious colors for now that match the "blue" theme
+    // Theme using our app's semantic color tokens
     const theme = {
-        light: ['#f5f0e8', '#e8cdb0', '#d4a373', '#c45a1f', '#8b3a0f'],
-        dark: ['#2b2720', '#8b3a0f', '#c45a1f', '#d4a373', '#e8cdb0'],
+        light: ['hsl(var(--parchment))', 'hsl(var(--ochre) / 0.3)', 'hsl(var(--ochre) / 0.5)', 'hsl(var(--ochre))', 'hsl(var(--sienna))'],
+        dark: ['hsl(var(--parchment))', 'hsl(var(--sienna))', 'hsl(var(--ochre))', 'hsl(var(--ochre) / 0.7)', 'hsl(var(--ochre) / 0.4)'],
     }
 
     return (

@@ -57,10 +57,10 @@ function LivingJournalFlame({
 
     const checkInColorMap = {
         0: 'transparent',
-        1: 'hsl(44 85% 60%)',
-        2: 'hsl(44 75% 55%)',
-        3: 'hsl(44 65% 48%)',
-        4: 'hsl(44 60% 42%)',
+        1: 'hsl(var(--ochre) / 0.6)',
+        2: 'hsl(var(--ochre) / 0.75)',
+        3: 'hsl(var(--ochre))',
+        4: 'hsl(var(--sienna))',
     }
 
     const outerColor = learningColorMap[learningLevel as keyof typeof learningColorMap] || learningColorMap[0]
@@ -107,16 +107,16 @@ function LivingJournalFlame({
                 {hasHarmony && (
                     <path
                         d="M50,46 C52,53 56,59 56,66 C56,71 53,73 50,73 C47,73 44,71 44,66 C44,59 48,53 50,46 Z"
-                        fill="hsl(48 95% 76%)"
+                        fill="hsl(var(--ochre))"
                         className="origin-bottom transition-opacity duration-300"
                         style={{ transformOrigin: '50px 73px' }}
                     />
                 )}
                 {hasHarmony && (
                     <>
-                        <circle cx="24" cy="46" r="2" fill="hsl(44 85% 60%)" className="animate-pulse" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
+                        <circle cx="24" cy="46" r="2" fill="hsl(var(--sienna))" className="animate-pulse" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
                         <circle cx="76" cy="50" r="1.5" fill="hsl(var(--sienna-light))" className="animate-pulse" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
-                        <circle cx="50" cy="20" r="1" fill="hsl(48 95% 76%)" className="animate-pulse" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
+                        <circle cx="50" cy="20" r="1" fill="hsl(var(--ochre))" className="animate-pulse" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
                     </>
                 )}
             </svg>

@@ -281,7 +281,7 @@ export default function SettingsPage() {
                     {/* Schedule & Focus Defaults */}
                     <div className="journal-card p-6 paper-grain">
                         <div className="chapter-header mb-5">
-                            <span className="chapter-number">§ 01</span>
+
                             <span className="chapter-title flex items-center gap-2">
                                 <Clock size={18} className="text-primary" />
                                 Schedule & Focus Timer
@@ -291,7 +291,7 @@ export default function SettingsPage() {
                         <div className="space-y-6">
                             {/* Focus Timer */}
                             <div>
-                                <label className="type-overline block mb-2">Pomodoro Intervals</label>
+                                <label className="type-overline block mb-2" htmlFor="pomodoro-work">Pomodoro Intervals</label>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <span className="type-caption block mb-1">Focus Duration (min)</span>
@@ -300,6 +300,7 @@ export default function SettingsPage() {
                                             value={pomodoroWork}
                                             onChange={(e) => setPomodoroWork(Number(e.target.value))}
                                             className="field-input"
+                                            aria-label="Focus duration in minutes"
                                             min={1}
                                             max={120}
                                         />
@@ -311,6 +312,7 @@ export default function SettingsPage() {
                                             value={pomodoroBreak}
                                             onChange={(e) => setPomodoroBreak(Number(e.target.value))}
                                             className="field-input"
+                                            aria-label="Break duration in minutes"
                                             min={1}
                                             max={30}
                                         />
@@ -320,8 +322,9 @@ export default function SettingsPage() {
 
                             {/* User Role */}
                             <div>
-                                <label className="type-overline block mb-2">Persona / Profile Role</label>
+                                <label className="type-overline block mb-2" htmlFor="role-select">Persona / Profile Role</label>
                                 <select
+                                    id="role-select"
                                     value={role}
                                     onChange={(e) => setRole(e.target.value)}
                                     className="field-input"
@@ -358,7 +361,7 @@ export default function SettingsPage() {
                     {/* Appearance & Themes */}
                     <div className="journal-card p-6 paper-grain">
                         <div className="chapter-header mb-5">
-                            <span className="chapter-number">§ 02</span>
+
                             <span className="chapter-title flex items-center gap-2">
                                 <Palette size={18} className="text-primary" />
                                 Appearance & Themes
@@ -372,16 +375,18 @@ export default function SettingsPage() {
                             <div className="rule-line" />
                             <div className="flex items-center justify-between py-2">
                                 <span className="type-label">Section Animations</span>
-                                <button
-                                    type="button"
-                                    role="switch"
-                                    aria-checked={animationsEnabled}
-                                    aria-label="Enable section animations"
-                                    onClick={() => setAnimationsEnabled(!animationsEnabled)}
-                                    className={`relative w-11 h-6 rounded-full transition-colors ${animationsEnabled ? 'bg-primary' : 'bg-muted'}`}
-                                >
-                                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${animationsEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                </button>
+                                <span className="touch-target-sm">
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={animationsEnabled}
+                                        aria-label="Enable section animations"
+                                        onClick={() => setAnimationsEnabled(!animationsEnabled)}
+                                        className={`relative w-11 h-6 rounded-full transition-colors ${animationsEnabled ? 'bg-primary' : 'bg-muted'}`}
+                                    >
+                                        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-transform ${animationsEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                                    </button>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -394,7 +399,7 @@ export default function SettingsPage() {
                     {/* Notifications & Export */}
                     <div className="journal-card p-6 paper-grain">
                         <div className="chapter-header mb-5">
-                            <span className="chapter-number">§ 03</span>
+
                             <span className="chapter-title flex items-center gap-2">
                                 <Bell size={18} className="text-primary" />
                                 Notifications & Sync
@@ -416,16 +421,18 @@ export default function SettingsPage() {
                                     <div className="space-y-4">
                                         <div className="flex items-center justify-between py-2">
                                             <span className="type-label">Push Notifications</span>
-                                            <button
-                                                type="button"
-                                                role="switch"
-                                                aria-checked={notificationsEnabled}
-                                                aria-label="Enable push notifications"
-                                                onClick={() => setNotificationsEnabled(!notificationsEnabled)}
-                                                className={`relative w-11 h-6 rounded-full transition-colors ${notificationsEnabled ? 'bg-primary' : 'bg-muted'}`}
-                                            >
-                                                <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${notificationsEnabled ? 'translate-x-5' : ''}`} />
-                                            </button>
+                                            <span className="touch-target-sm">
+                                                <button
+                                                    type="button"
+                                                    role="switch"
+                                                    aria-checked={notificationsEnabled}
+                                                    aria-label="Enable push notifications"
+                                                    onClick={() => setNotificationsEnabled(!notificationsEnabled)}
+                                                    className={`relative w-11 h-6 rounded-full transition-colors ${notificationsEnabled ? 'bg-primary' : 'bg-muted'}`}
+                                                >
+                                                    <span className={`absolute top-1 left-1 w-4 h-4 bg-card rounded-full transition-transform ${notificationsEnabled ? 'translate-x-5' : ''}`} />
+                                                </button>
+                                            </span>
                                         </div>
 
                                         <div className="flex items-center justify-between py-2">
@@ -486,7 +493,7 @@ export default function SettingsPage() {
                     {/* Data Backup & Restore */}
                     <div className="journal-card p-6 paper-grain">
                         <div className="chapter-header mb-5">
-                            <span className="chapter-number">§ 04</span>
+
                             <span className="chapter-title flex items-center gap-2">
                                 <Download size={18} className="text-primary" />
                                 Data & Backups
@@ -521,7 +528,7 @@ export default function SettingsPage() {
                     {/* Security & Account */}
                     <div className="journal-card p-6 paper-grain">
                         <div className="chapter-header mb-5">
-                            <span className="chapter-number">§ 05</span>
+
                             <span className="chapter-title flex items-center gap-2">
                                 <Shield size={18} className="text-primary" />
                                 Account & Security

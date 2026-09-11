@@ -53,13 +53,13 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
         <div className="flex items-center gap-2">
             <button
                 onClick={goToPreviousWeek}
-                className="min-h-[44px] px-3 py-1.5 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition-colors"
+                className="btn btn-secondary btn-sm"
                 title="Previous week"
             >
                 ← Prev
             </button>
 
-            <div className="text-center min-w-[180px]">
+            <div className="text-center min-w-[140px]">
                 <span className="text-sm font-medium">
                     Week {weekNumber}, {year}
                 </span>
@@ -70,7 +70,7 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
 
             <button
                 onClick={goToNextWeek}
-                className="min-h-[44px] px-3 py-1.5 bg-secondary hover:bg-secondary/80 rounded-lg text-sm transition-colors"
+                className="btn btn-secondary btn-sm"
                 title="Next week"
             >
                 Next →

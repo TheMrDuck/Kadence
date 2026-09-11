@@ -120,7 +120,7 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                         <button
                             onClick={handleRefresh}
                             disabled={refreshing}
-                            className="p-1 -m-1 rounded text-muted-foreground/50 hover:text-foreground/80 transition-colors flex-shrink-0"
+                            className="touch-target-sm rounded text-muted-foreground/50 hover:text-foreground/80 transition-colors flex-shrink-0"
                             aria-label="Refresh prayer times"
                         >
                             <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
@@ -194,7 +194,7 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                     {/* Footnote */}
                     {mounted && prayerTimes?.lastUpdated && (
                         <div className="mt-4 pt-4 border-t border-border/40">
-                            <p className="type-caption text-[10px] text-center">
+                            <p className="type-caption text-[10px] md:text-sm text-center">
                                 Updated {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', {
                                     month: 'short',
                                     day: 'numeric',
@@ -212,7 +212,7 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                     backgroundColor: 'hsl(var(--parchment) / 0.95)',
                     backdropFilter: 'blur(12px) saturate(180%)',
                     borderBottom: '1px solid hsl(var(--border) / 0.4)',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                    boxShadow: 'var(--shadow-mobile-nav)',
                 }}
                 role="navigation"
                 aria-label="Prayer times"

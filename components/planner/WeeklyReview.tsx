@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { FileText, BarChart, Target, Clock, MessageSquare } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -35,6 +35,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
         couldImprove: '',
         nextWeekFocus: '',
     })
+    const modalRef = useRef<HTMLDivElement>(null)
 
     const fetchStats = useCallback(async () => {
         if (!weeklyPlanId) return
@@ -106,6 +107,24 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
         }
     }, [isOpen, weeklyPlanId, fetchStats])
 
+    useEffect(() => {
+        const modal = modalRef.current
+        if (!modal) return
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') { setIsOpen(false); return }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0], last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+            }
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [isOpen])
+
     const handleSaveReflection = async () => {
         if (!weeklyPlanId) return
         try {
@@ -140,8 +159,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
             {/* Review Button */}
             <button
                 onClick={() => setIsOpen(true)}
-                className="bg-secondary/50 text-foreground px-4 py-2 rounded-lg 
-                    hover:bg-secondary transition-colors font-medium text-sm flex items-center gap-2"
+                className="btn btn-secondary btn-sm"
             >
                 <span className="flex items-center gap-2"><FileText size={16} /> Weekly Review</span>
             </button>
@@ -149,6 +167,10 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
             {/* Modal */}
             {isOpen && (
                 <div
+                    ref={modalRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Weekly review"
                     className="fixed inset-0 bg-scrim/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
                     onClick={() => setIsOpen(false)}
                 >
@@ -164,6 +186,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                             <button
                                 onClick={() => setIsOpen(false)}
                                 className="text-muted-foreground hover:text-foreground text-xl"
+                                aria-label="Close"
                             >
                                 ✕
                             </button>
@@ -249,10 +272,11 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                     </h3>
                                     <div className="space-y-4">
                                         <div>
-                                            <label className="text-sm text-muted-foreground block mb-1">
+                                            <label htmlFor="went-well" className="text-sm text-muted-foreground block mb-1">
                                                 What went well this week?
                                             </label>
                                             <textarea
+                                                id="went-well"
                                                 value={reflection.wentWell}
                                                 onChange={e => setReflection(prev => ({ ...prev, wentWell: e.target.value }))}
                                                 className="w-full bg-secondary/50 border border-border rounded-lg p-3 text-foreground text-sm resize-none"
@@ -261,10 +285,11 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-sm text-muted-foreground block mb-1">
+                                            <label htmlFor="could-improve" className="text-sm text-muted-foreground block mb-1">
                                                 What could be improved?
                                             </label>
                                             <textarea
+                                                id="could-improve"
                                                 value={reflection.couldImprove}
                                                 onChange={e => setReflection(prev => ({ ...prev, couldImprove: e.target.value }))}
                                                 className="w-full bg-secondary/50 border border-border rounded-lg p-3 text-foreground text-sm resize-none"
@@ -273,10 +298,11 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-sm text-muted-foreground block mb-1">
+                                            <label htmlFor="next-week-focus" className="text-sm text-muted-foreground block mb-1">
                                                 Focus for next week?
                                             </label>
                                             <textarea
+                                                id="next-week-focus"
                                                 value={reflection.nextWeekFocus}
                                                 onChange={e => setReflection(prev => ({ ...prev, nextWeekFocus: e.target.value }))}
                                                 className="w-full bg-secondary/50 border border-border rounded-lg p-3 text-foreground text-sm resize-none"
@@ -291,14 +317,13 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                 <div className="flex justify-end gap-3">
                                     <button
                                         onClick={() => setIsOpen(false)}
-                                        className="px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
+                                        className="btn btn-ghost btn-sm"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         onClick={handleSaveReflection}
-                                        className="bg-primary text-primary-foreground px-4 py-2 rounded-lg 
-                                            hover:bg-primary/90 transition-colors font-medium"
+                                        className="btn btn-primary btn-sm"
                                     >
                                         Save Reflection
                                     </button>

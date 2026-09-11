@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
+import { Target, Satellite, Sprout, Zap, Flame, CheckCircle, BarChart3, FileText, RefreshCw, Calendar } from 'lucide-react'
 import { Goal, GoalType, CognitiveLoad, ProgressType } from '@/types'
 import Portal from '../Portal'
 
@@ -28,6 +29,37 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
     const [isDynamic, setIsDynamic] = useState<boolean>(goal?.isDynamic ?? true)
     const [deadline, setDeadline] = useState<string>(goal?.deadline ? new Date(goal.deadline).toISOString().split('T')[0] : '')
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const modalRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        const modal = modalRef.current
+        if (!modal) return
+
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                onClose()
+                return
+            }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0]
+                const last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault()
+                    last.focus()
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault()
+                    first.focus()
+                }
+            }
+        }
+
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [onClose])
 
     const handleDayToggle = (day: string) => {
         setPreferredDays(prev =>
@@ -99,8 +131,8 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
 
     return (
         <Portal>
-            <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden journal-paper-shadow scrollbar-ink relative paper-grain">
+            <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label={goal ? 'Edit Goal' : 'New Goal'}>
+            <div ref={modalRef} className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden journal-paper-shadow scrollbar-ink relative paper-grain">
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold text-foreground">
@@ -109,6 +141,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                         <button
                             onClick={onClose}
                             className="text-muted-foreground hover:text-foreground p-2"
+                            aria-label="Close"
                         >
                             ✕
                         </button>
@@ -117,10 +150,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                     <form onSubmit={handleSubmit} className="space-y-5">
                         {/* Name */}
                         <div>
-                            <label className="block text-sm font-medium text-foreground mb-1.5">
+                            <label htmlFor="goal-name" className="block text-sm font-medium text-foreground mb-1.5">
                                 Goal Name *
                             </label>
                             <input
+                                id="goal-name"
                                 type="text"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
@@ -132,10 +166,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
 
                         {/* Description */}
                         <div>
-                            <label className="block text-sm font-medium text-foreground mb-1.5">
+                            <label htmlFor="goal-description" className="block text-sm font-medium text-foreground mb-1.5">
                                 Description
                             </label>
                             <textarea
+                                id="goal-description"
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 placeholder="Brief description of the goal..."
@@ -159,7 +194,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
-                                    <span className="text-2xl block mb-1">🎯</span>
+                                    <Target size={28} className="block mb-1 text-primary" />
                                     <span className="font-semibold text-foreground">Core</span>
                                     <p className="text-xs text-muted-foreground mt-1">
                                         Primary focus, high priority
@@ -174,7 +209,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
-                                    <span className="text-2xl block mb-1">🛰️</span>
+                                    <Satellite size={28} className="block mb-1 text-verdigris" />
                                     <span className="font-semibold text-foreground">Satellite</span>
                                     <p className="text-xs text-muted-foreground mt-1">
                                         Supporting goal, flexible
@@ -204,7 +239,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                                 : 'border-border text-muted-foreground hover:border-border/80'
                                             }`}
                                     >
-                                        {load === 'LIGHT' ? '🌱 Light' : load === 'MEDIUM' ? '⚡ Medium' : '🔥 Heavy'}
+                                        {load === 'LIGHT' ? <span className="inline-flex items-center gap-1"><Sprout size={14} /> Light</span> : load === 'MEDIUM' ? <span className="inline-flex items-center gap-1"><Zap size={14} /> Medium</span> : <span className="inline-flex items-center gap-1"><Flame size={14} /> Heavy</span>}
                                     </button>
                                 ))}
                             </div>
@@ -213,10 +248,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                         {/* Category & Time */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="goal-category" className="block text-sm font-medium text-foreground mb-1.5">
                                     Category
                                 </label>
                                 <select
+                                    id="goal-category"
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
                                     className="journal-select w-full"
@@ -228,10 +264,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="goal-est-time" className="block text-sm font-medium text-foreground mb-1.5">
                                     Est. Time (min)
                                 </label>
                                 <input
+                                    id="goal-est-time"
                                     type="number"
                                     value={estimatedMinutes}
                                     onChange={(e) => setEstimatedMinutes(Number(e.target.value))}
@@ -246,10 +283,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                         {/* Total Modules (for course goals) */}
                         {(progressType === 'PERCENTAGE' || category === 'Technical') && (
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="goal-total-modules" className="block text-sm font-medium text-foreground mb-1.5">
                                     Total Modules/Courses
                                 </label>
                                 <input
+                                    id="goal-total-modules"
                                     type="number"
                                     value={totalModules}
                                     onChange={(e) => setTotalModules(Number(e.target.value))}
@@ -270,9 +308,9 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                             </label>
                             <div className="flex gap-2 flex-wrap">
                                 {[
-                                    { value: 'COMPLETION', label: '✓ Completion' },
-                                    { value: 'PERCENTAGE', label: '📊 Percentage' },
-                                    { value: 'ARTIFACTS', label: '📝 Count' },
+                                    { value: 'COMPLETION', label: <span className="inline-flex items-center gap-1"><CheckCircle size={14} /> Completion</span> },
+                                    { value: 'PERCENTAGE', label: <span className="inline-flex items-center gap-1"><BarChart3 size={14} /> Percentage</span> },
+                                    { value: 'ARTIFACTS', label: <span className="inline-flex items-center gap-1"><FileText size={14} /> Count</span> },
                                 ].map(option => (
                                     <button
                                         key={option.value}
@@ -297,6 +335,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                         onChange={(e) => setTargetValue(Number(e.target.value))}
                                         placeholder={progressType === 'PERCENTAGE' ? '100' : 'Target count'}
                                         className="journal-input w-full"
+                                        aria-label="Target value"
                                     />
                                 </div>
                             )}
@@ -317,7 +356,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
-                                    <span className="text-xl block mb-1">🔄</span>
+                                    <RefreshCw size={20} className="block mb-1 text-primary" />
                                     <span className="font-semibold text-foreground">Dynamic</span>
                                     <p className="text-xs text-muted-foreground mt-1">
                                         Distribute across available days
@@ -332,7 +371,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                             : 'border-border hover:border-border/80'
                                         }`}
                                 >
-                                    <span className="text-xl block mb-1">📅</span>
+                                    <Calendar size={20} className="block mb-1 text-ochre" />
                                     <span className="font-semibold text-foreground">Static</span>
                                     <p className="text-xs text-muted-foreground mt-1">
                                         Stick to specific days only
@@ -371,10 +410,11 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
 
                         {/* Deadline (optional) */}
                         <div>
-                            <label className="block text-sm font-medium text-foreground mb-1.5">
+                            <label htmlFor="goal-deadline" className="block text-sm font-medium text-foreground mb-1.5">
                                 Deadline (Optional)
                             </label>
                             <input
+                                id="goal-deadline"
                                 type="date"
                                 value={deadline}
                                 onChange={(e) => setDeadline(e.target.value)}
@@ -391,16 +431,14 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="flex-1 py-3 rounded-lg bg-secondary text-foreground 
-                                    font-medium hover:bg-secondary/80 transition-colors"
+                                className="btn btn-secondary flex-1"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSubmitting || !name.trim()}
-                                className="flex-1 py-3 rounded-lg bg-primary text-primary-foreground 
-                                    font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                className="btn btn-primary flex-1"
                             >
                                 {isSubmitting ? 'Saving...' : goal ? 'Update Goal' : 'Create Goal'}
                             </button>

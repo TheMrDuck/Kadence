@@ -130,7 +130,7 @@ export default function PrayerTimesSection({ initialData, isLoading = false }: P
             {/* Footnote with refresh */}
             {mounted && prayerTimes?.lastUpdated && (
                 <div className="flex items-center justify-between mt-1">
-                    <p className="type-caption text-[10px]">
+                    <p className="type-caption text-[10px] md:text-sm">
                         Updated {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', {
                             month: 'short',
                             day: 'numeric',

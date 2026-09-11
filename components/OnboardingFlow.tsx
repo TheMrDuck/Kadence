@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback, ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { getRoleLabels, UserRole } from '@/lib/role-labels'
-import { Target, Compass, Timer, Sparkles, Keyboard, Pencil, Search } from 'lucide-react'
+import { Target, Compass, Timer, Sparkles, Keyboard, Pencil, Search, BookOpen, Briefcase, Palette, Sprout } from 'lucide-react'
 
 interface OnboardingStep {
     target: string
@@ -56,14 +56,14 @@ function getStepsForRole(role: UserRole): OnboardingStep[] {
             title: 'Customize Layout',
             content: 'Click "Edit Layout" to drag and reposition sections, customize their appearance, or hide them. Press Cancel to undo changes!',
             position: 'bottom',
-            icon: '✏️',
+            icon: <Pencil size={24} />,
         },
         {
             target: '[data-onboarding="command-palette"]',
             title: 'Command Palette',
             content: 'Press Ctrl+K or Alt+K to quickly search and navigate. Find tasks, habits, goals, and more!',
             position: 'bottom',
-            icon: '🔍',
+            icon: <Search size={24} />,
         },
     ]
 }
@@ -85,6 +85,7 @@ export default function OnboardingFlow() {
     const [mounted, setMounted] = useState(false)
     const [selectedRole, setSelectedRole] = useState<UserRole>('STUDENT')
     const tooltipRef = useRef<HTMLDivElement>(null)
+    const modalRef = useRef<HTMLDivElement>(null)
 
     // Hydration safety: only render client-side after mount
     useEffect(() => {
@@ -234,6 +235,28 @@ export default function OnboardingFlow() {
         }
     }, [isActive, currentStep, positionTooltip, isPageReady])
 
+    useEffect(() => {
+        const modal = modalRef.current
+        if (!modal) return
+        const focusable = modal.querySelector<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        focusable?.focus()
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                if (showWelcome) setShowWelcome(false)
+                else if (showRoleSelection) handleRoleSelect('STUDENT')
+                return
+            }
+            if (e.key === 'Tab') {
+                const focusables = modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                const first = focusables[0], last = focusables[focusables.length - 1]
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+            }
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [showWelcome, showRoleSelection])
+
     const clearHighlight = (step: OnboardingStep) => {
         const target = document.querySelector(step.target)
         target?.classList.remove('ring-2', 'ring-primary', 'ring-offset-4', 'ring-offset-background', 'z-50', 'relative', 'rounded-xl')
@@ -274,7 +297,13 @@ export default function OnboardingFlow() {
 
     if (showWelcome) {
         return (
-            <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+            <div
+                ref={modalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Welcome to Kadence"
+                className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+            >
                 <div className="max-w-md w-full text-center animate-scale-in">
                     <div className="text-6xl mb-6 animate-float"><Target size={48} /></div>
                     <h1 className="text-3xl font-bold text-foreground mb-3">
@@ -286,9 +315,7 @@ export default function OnboardingFlow() {
                     <div className="flex flex-col gap-3">
                         <button
                             onClick={startOnboarding}
-                            className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-xl 
-                                hover:bg-primary/90 transition-[colors,transform] duration-300 font-semibold text-lg
-                                hover:scale-105 shadow-hover shadow-primary/25"
+                            className="btn btn-primary btn-lg w-full"
                         >
                             Start Tour
                         </button>
@@ -306,7 +333,13 @@ export default function OnboardingFlow() {
 
     if (showRoleSelection) {
         return (
-            <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+            <div
+                ref={modalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Select your role"
+                className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+            >
                 <div className="max-w-lg w-full animate-scale-in">
                     <div className="text-center mb-8">
                         <h2 className="text-2xl font-bold text-foreground mb-2">What describes you best?</h2>
@@ -314,10 +347,10 @@ export default function OnboardingFlow() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         {[
-                            { role: 'STUDENT', icon: '📚', label: 'Student', desc: 'Courses, exams, study sessions' },
-                            { role: 'PROFESSIONAL', icon: '💼', label: 'Professional', desc: 'Projects, meetings, deadlines' },
-                            { role: 'FREELANCER', icon: '🎨', label: 'Freelancer', desc: 'Client work, deliverables' },
-                            { role: 'HOBBYIST', icon: '🌱', label: 'Hobbyist', desc: 'Passion projects, practice' },
+                            { role: 'STUDENT', icon: <BookOpen size={24} />, label: 'Student', desc: 'Courses, exams, study sessions' },
+                            { role: 'PROFESSIONAL', icon: <Briefcase size={24} />, label: 'Professional', desc: 'Projects, meetings, deadlines' },
+                            { role: 'FREELANCER', icon: <Palette size={24} />, label: 'Freelancer', desc: 'Client work, deliverables' },
+                            { role: 'HOBBYIST', icon: <Sprout size={24} />, label: 'Hobbyist', desc: 'Passion projects, practice' },
                         ].map((option) => (
                             <button
                                 key={option.role}
@@ -325,7 +358,7 @@ export default function OnboardingFlow() {
                                 className="p-4 bg-card border border-border rounded-xl hover:border-primary/50 
                                     hover:bg-primary/5 transition-colors duration-200 text-left group"
                             >
-                                <div className="text-2xl mb-2">{option.icon}</div>
+                                <div className="mb-2 text-primary">{option.icon}</div>
                                 <div className="font-semibold text-foreground group-hover:text-primary transition-colors">{option.label}</div>
                                 <div className="text-xs text-muted-foreground mt-1">{option.desc}</div>
                             </button>
@@ -401,9 +434,7 @@ export default function OnboardingFlow() {
                         
                         <button
                             onClick={handleNext}
-                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg 
-                                hover:bg-primary/90 transition-[colors,transform] duration-300 text-sm font-medium
-                                hover:scale-105"
+                            className="btn btn-primary btn-sm"
                         >
                             {currentStep === steps.length - 1 ? 'Done!' : 'Next'}
                         </button>

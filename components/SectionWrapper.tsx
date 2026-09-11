@@ -15,7 +15,7 @@ interface SectionWrapperProps {
 
 // Smart alignment constants
 const SNAP_THRESHOLD = 1.5 // % — soft snap when within this distance
-const GUIDE_COLOR = 'rgba(180, 120, 60, 0.35)'
+const GUIDE_COLOR = 'hsl(var(--guide-color))'
 
 interface AlignmentGuide {
     type: 'vertical' | 'horizontal'
@@ -502,12 +502,13 @@ const onPointerUp = (ev: PointerEvent) => {
                                     <Palette size={13} />
                                 </button>
                                 <span
-                                    className="btn-icon-sm btn-ghost cursor-grab inline-flex items-center justify-center w-8 h-8 rounded-sm"
+                                    className="btn-icon-sm btn-ghost cursor-grab inline-flex items-center justify-center w-11 h-11 rounded-sm"
                                     data-no-drag
                                     title="Drag to reposition"
                                     role="button"
                                     aria-label={`Drag ${title} to reposition`}
                                     tabIndex={0}
+                                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); } }}
                                 >
                                     <Move size={13} />
                                 </span>

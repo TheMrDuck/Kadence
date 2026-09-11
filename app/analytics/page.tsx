@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { BarChart3, TrendingUp, Target, Zap, Loader, Sparkles, Brain, ArrowUpRight, ArrowDownRight, Minus, ArrowLeft } from 'lucide-react'
+import { BarChart3, TrendingUp, Target, Zap, Loader, Sparkles, Brain, ArrowUpRight, ArrowDownRight, Minus, ArrowLeft, Trophy, Star, Rocket, AlertTriangle, Handshake } from 'lucide-react'
 import ParchmentWrapper from '@/components/ParchmentWrapper'
 import Link from 'next/link'
 
@@ -23,7 +23,7 @@ interface UserAnalytics {
 
 interface AIInsight {
     type: 'strength' | 'improvement' | 'prediction'
-    icon: string
+    icon: React.ReactNode
     title: string
     description: string
 }
@@ -34,14 +34,14 @@ function generateInsights(analytics: UserAnalytics): AIInsight[] {
     if (analytics.winRate >= 70) {
         insights.push({
             type: 'strength',
-            icon: '🏆',
+            icon: <Trophy className="w-5 h-5 text-primary" />,
             title: 'Strong Collaboration Record',
             description: `Your ${analytics.winRate.toFixed(0)}% win rate puts you in the top tier. Keep maintaining this consistency.`
         })
     } else if (analytics.winRate >= 40) {
         insights.push({
             type: 'improvement',
-            icon: '📈',
+            icon: <TrendingUp className="w-5 h-5 text-secondary" />,
             title: 'Room for Growth',
             description: `At ${analytics.winRate.toFixed(0)}% win rate, focus on submission quality to climb the leaderboard.`
         })
@@ -51,7 +51,7 @@ function generateInsights(analytics: UserAnalytics): AIInsight[] {
     if (avgScore >= 80) {
         insights.push({
             type: 'strength',
-            icon: '⭐',
+            icon: <Star className="w-5 h-5 text-ochre" />,
             title: 'High Quality Submissions',
             description: `Average score of ${avgScore.toFixed(1)} shows consistent high-quality work.`
         })
@@ -60,14 +60,14 @@ function generateInsights(analytics: UserAnalytics): AIInsight[] {
     if (analytics.recentPerformance.trend === 'improving') {
         insights.push({
             type: 'prediction',
-            icon: '🚀',
+            icon: <Rocket className="w-5 h-5 text-verdigris" />,
             title: 'Upward Trajectory',
             description: 'Your recent submissions show improvement. Expect higher scores in upcoming collaborations.'
         })
     } else if (analytics.recentPerformance.trend === 'declining') {
         insights.push({
             type: 'improvement',
-            icon: '⚠️',
+            icon: <AlertTriangle className="w-5 h-5 text-ochre" />,
             title: 'Attention Needed',
             description: 'Recent performance has dipped. Review feedback from last submissions to identify areas for improvement.'
         })
@@ -76,7 +76,7 @@ function generateInsights(analytics: UserAnalytics): AIInsight[] {
     if (analytics.totalCollaborations === 0) {
         insights.push({
             type: 'prediction',
-            icon: '🤝',
+            icon: <Handshake className="w-5 h-5 text-primary" />,
             title: 'Start Collaborating',
             description: 'You haven\'t started any collaborations yet. Join a plan to begin earning wins and building your reputation.'
         })
@@ -167,14 +167,14 @@ export default function AnalyticsDashboard() {
                 <div className="stat-tile">
                     <span className="stat-tile-label">Win Rate</span>
                     <span className="stat-tile-value text-primary">{analytics.winRate.toFixed(1)}%</span>
-                    <span className="text-[10px] text-muted-foreground tabular-mono">{analytics.wins}W · {analytics.losses}L</span>
+                    <span className="text-[10px] md:text-sm text-muted-foreground tabular-mono">{analytics.wins}W · {analytics.losses}L</span>
                 </div>
                 <div className="stat-tile">
                     <span className="stat-tile-label">Avg Time</span>
                     <span className="stat-tile-value">{analytics.averageTimeToSubmit.toFixed(1)}h</span>
                 </div>
                 <div className="journal-card p-4">
-                    <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mb-1">Trend</p>
+                    <p className="text-[10px] md:text-sm text-muted-foreground/50 uppercase tracking-wider mb-1">Trend</p>
                     <div className="flex items-center gap-1.5">
                         {analytics.recentPerformance.trend === 'improving' && <ArrowUpRight size={16} className="text-verdigris" />}
                         {analytics.recentPerformance.trend === 'declining' && <ArrowDownRight size={16} className="text-destructive" />}
@@ -222,7 +222,7 @@ export default function AnalyticsDashboard() {
                     <div className="space-y-3">
                         {insights.map((insight, i) => (
                             <div key={i} className="flex gap-3 p-3 bg-muted/20 rounded-lg border border-border/30">
-                                <span className="text-lg flex-shrink-0 mt-0.5">{insight.icon}</span>
+                                <span className="flex-shrink-0 mt-0.5">{insight.icon}</span>
                                 <div>
                                     <p className="text-sm font-medium text-foreground/80">{insight.title}</p>
                                     <p className="text-xs text-muted-foreground/60 mt-0.5">{insight.description}</p>

@@ -32,6 +32,7 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
                 onChange={(e) => setTitle(e.target.value)}
                 className="input-standard"
                 disabled={isSubmitting}
+                aria-label="Task name"
             />
             <input
                 type="text"
@@ -40,6 +41,7 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
                 onChange={(e) => setDescription(e.target.value)}
                 className="input-standard text-sm"
                 disabled={isSubmitting}
+                aria-label="Task description"
             />
             <div className="flex gap-2">
                 <select
@@ -47,6 +49,7 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
                     onChange={(e) => setPriority(e.target.value)}
                     className="input-standard"
                     disabled={isSubmitting}
+                    aria-label="Priority"
                 >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -55,7 +58,7 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
                 <button
                     type="submit"
                     disabled={isSubmitting || !title.trim()}
-                    className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="btn btn-primary btn-sm flex-1"
                 >
                     {isSubmitting ? 'Adding...' : 'Add'}
                 </button>
@@ -96,7 +99,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
             {onRetry && (
                 <button
                     onClick={onRetry}
-                    className="px-4 py-2 bg-primary/20 text-primary rounded-lg hover:bg-primary/30 transition-colors"
+                    className="btn btn-primary btn-sm"
                 >
                     Try Again
                 </button>
