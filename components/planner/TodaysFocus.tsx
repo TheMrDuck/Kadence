@@ -477,7 +477,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 </div>
             ) : (
                 <EmptyState
-                    icon="📅"
+                    icon="calendar"
                     title="No plan for today"
                     description="Create a weekly plan to get started."
                     action={{ label: 'Go to Week', onClick: () => window.location.href = '/week' }}

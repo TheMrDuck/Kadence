@@ -220,7 +220,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
     const content = (
         <>
             <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
-                <span>🎨</span> Theme Customizer
+                Theme Customizer
             </h3>
 
             {/* Primary Colors */}

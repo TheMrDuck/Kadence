@@ -59,9 +59,9 @@ const DAY_COLORS: Record<string, string> = {
 }
 
 const BLOCK_TYPE_STYLES: Record<string, { bg: string; border: string; icon: string }> = {
-    PRIMARY: { bg: 'bg-primary/10', border: 'border-primary/30', icon: '⭐' },
-    SECONDARY: { bg: 'bg-secondary/50', border: 'border-border', icon: '📌' },
-    RECOVERY: { bg: 'bg-verdigris/10', border: 'border-green-500/30', icon: '🌿' },
+    PRIMARY: { bg: 'bg-primary/10', border: 'border-primary/30', icon: '' },
+    SECONDARY: { bg: 'bg-secondary/50', border: 'border-border', icon: '' },
+    RECOVERY: { bg: 'bg-verdigris/10', border: 'border-green-500/30', icon: '' },
 }
 
 interface SortableBlockProps {
@@ -978,7 +978,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                             <div className="flex flex-wrap gap-1.5 min-h-[32px]">
                                                 {blocks.length === 0 && scheduleByDay[day]?.length === 0 ? (
                                                     <div className="text-verdigris text-xs py-1">
-                                                        <span>🌿</span> Rest day
+                                                        <span>Rest day</span>
                                                     </div>
                                                 ) : blocks.length === 0 ? (
                                                     <div className="text-xs text-muted-foreground py-1">No tasks</div>
@@ -1031,10 +1031,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-xs text-muted-foreground">Mood:</span>
                                                         <span className="text-sm">
-                                                            {dayMoods[selectedDayDetail][0].mood === 5 ? '🤩' :
-                                                             dayMoods[selectedDayDetail][0].mood === 4 ? '😊' :
-                                                             dayMoods[selectedDayDetail][0].mood === 3 ? '😐' :
-                                                             dayMoods[selectedDayDetail][0].mood === 2 ? '😔' : '😫'}
+                                                             {dayMoods[selectedDayDetail][0].mood === 5 ? 'Great' :
+                                                              dayMoods[selectedDayDetail][0].mood === 4 ? 'Good' :
+                                                              dayMoods[selectedDayDetail][0].mood === 3 ? 'Okay' :
+                                                              dayMoods[selectedDayDetail][0].mood === 2 ? 'Bad' : 'Terrible'}
                                                         </span>
                                                         <span className="text-[10px] md:text-sm text-muted-foreground">
                                                             {dayMoods[selectedDayDetail][0].timeOfDay}

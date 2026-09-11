@@ -337,7 +337,16 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
   const displaySeconds = Math.ceil(timer.remainingMs / 1000)
   const progress = timer.progress
-  const getRandomBreakActivity = () => BREAK_ACTIVITIES[Math.floor(Math.random() * BREAK_ACTIVITIES.length)]
+  const [breakActivity, setBreakActivity] = useState<{ icon: React.ReactNode; activity: string } | null>(null)
+
+  // Pick a random break activity once when break starts
+  useEffect(() => {
+    if (timer.isBreak && !breakActivity) {
+      setBreakActivity(BREAK_ACTIVITIES[Math.floor(Math.random() * BREAK_ACTIVITIES.length)])
+    } else if (!timer.isBreak && breakActivity) {
+      setBreakActivity(null)
+    }
+  }, [timer.isBreak, breakActivity])
 
   // Sync status indicator
   const syncIndicator = timer.syncStatus === 'syncing'
@@ -490,10 +499,10 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
       </div>
 
       {/* Break Activity Suggestion */}
-      {timer.isBreak && (
+      {timer.isBreak && breakActivity && (
         <div className="journal-card p-4 text-center max-w-xs">
           <p className="text-verdigris dark:text-verdigris font-medium">
-            {getRandomBreakActivity().icon} {getRandomBreakActivity().activity}
+            {breakActivity.icon} {breakActivity.activity}
           </p>
         </div>
       )}

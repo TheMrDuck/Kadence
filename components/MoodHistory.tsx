@@ -62,7 +62,7 @@ const MoodHistory = memo(function MoodHistory({ days = 30 }: MoodHistoryProps) {
                         return (
                             <div key={entry.id} className="flex items-center justify-between py-1.5 border-b border-border/20 last:border-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-sm">{moodData.emoji}</span>
+                                    <span className="text-sm">{(() => { const Icon = moodData.icon; return <Icon size={16} />; })()}</span>
                                     <span className="text-[10px] md:text-sm text-muted-foreground/50 tabular-mono">
                                         {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                     </span>

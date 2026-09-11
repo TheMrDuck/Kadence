@@ -104,7 +104,7 @@ export default function SnapshotManager() {
     return (
         <div className="space-y-4">
             <h2 className="text-lg md:text-xl font-semibold flex items-center gap-2">
-                💾 Snapshots
+                Snapshots
             </h2>
             <p className="text-sm text-muted-foreground">
                 Save your goals and progress to restore later

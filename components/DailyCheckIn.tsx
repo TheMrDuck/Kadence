@@ -221,7 +221,7 @@ export default function DailyCheckIn() {
                     ) : (
                         <div className="flex items-center justify-between">
                             <span className="text-xs text-muted-foreground/60 flex items-center gap-2">
-                                <span className="text-sm">{MOODS[todayMood - 1].emoji}</span>
+                                <span className="text-sm">{(() => { const Icon = MOODS[todayMood - 1].icon; return <Icon size={16} />; })()}</span>
                                 <span>{MOODS[todayMood - 1].label}</span>
                             </span>
                             <button

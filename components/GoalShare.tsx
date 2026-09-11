@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
-import { Send, Copy, Smartphone } from 'lucide-react'
+import { Send, Copy, Smartphone, X } from 'lucide-react'
 
 interface Goal {
     id: string
@@ -140,10 +140,10 @@ Track my progress: ${generateShareUrl()}`
                             <h3 className="font-bold text-lg">Share Goal Progress</h3>
                             <button
                                 onClick={() => setShowShareModal(false)}
-                                className="text-muted-foreground hover:text-foreground touch-target-sm font-semibold"
+                                className="btn btn-icon btn-ghost"
                                 aria-label="Close"
                             >
-                                ✕
+                                <X size={18} />
                             </button>
                         </div>
 

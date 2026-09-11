@@ -65,7 +65,7 @@ export default function ThemeScheduler({ embedded = false }: { embedded?: boolea
     const content = (
         <>
             <h2 className="text-xl font-semibold flex items-center gap-2">
-                🌗 Auto Theme
+                Auto Theme
             </h2>
 
             <div className="flex items-center justify-between">
@@ -94,7 +94,7 @@ export default function ThemeScheduler({ embedded = false }: { embedded?: boolea
                 <div className="grid grid-cols-2 gap-4 pt-2">
                     <div>
                         <label htmlFor="light-mode-time" className="block text-xs text-muted-foreground mb-1">
-                            ☀️ Light mode at
+                            Light mode at
                         </label>
                         <select
                             id="light-mode-time"
@@ -111,7 +111,7 @@ export default function ThemeScheduler({ embedded = false }: { embedded?: boolea
                     </div>
                     <div>
                         <label htmlFor="dark-mode-time" className="block text-xs text-muted-foreground mb-1">
-                            🌙 Dark mode at
+                            Dark mode at
                         </label>
                         <select
                             id="dark-mode-time"

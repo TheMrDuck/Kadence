@@ -255,13 +255,13 @@ export default function AnalyticsDashboard() {
                             <ResponsiveContainer width="99%" height="100%" minWidth={0}>
                                 <BarChart data={weekComparison}>
                                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                                    <XAxis dataKey="name" fontSize={12} stroke="#888888" />
-                                    <YAxis fontSize={12} stroke="#888888" />
+                                    <XAxis dataKey="name" fontSize={12} stroke="hsl(var(--muted-foreground))" />
+                                    <YAxis fontSize={12} stroke="hsl(var(--muted-foreground))" />
                                     <Tooltip
                                         contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                     />
-                                    <Bar dataKey="thisWeek" fill="#c45a1f" name="This Week" radius={[4, 4, 0, 0]} />
-                                    <Bar dataKey="lastWeek" fill="#94a3b8" name="Last Week" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="thisWeek" fill="hsl(var(--primary))" name="This Week" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="lastWeek" fill="hsl(var(--muted-foreground) / 0.4)" name="Last Week" radius={[4, 4, 0, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </ClientOnly>
@@ -279,17 +279,17 @@ export default function AnalyticsDashboard() {
                             <ResponsiveContainer width="99%" height="100%" minWidth={0}>
                                 <LineChart data={bestDayData}>
                                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                                    <XAxis dataKey="day" fontSize={12} stroke="#888888" />
-                                    <YAxis fontSize={12} stroke="#888888" />
+                                    <XAxis dataKey="day" fontSize={12} stroke="hsl(var(--muted-foreground))" />
+                                    <YAxis fontSize={12} stroke="hsl(var(--muted-foreground))" />
                                     <Tooltip
                                         contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                     />
                                     <Line
                                         type="monotone"
                                         dataKey="productivity"
-                                        stroke="#10b981"
+                                        stroke="hsl(var(--sage))"
                                         strokeWidth={3}
-                                        dot={{ fill: '#10b981', strokeWidth: 2 }}
+                                        dot={{ fill: 'hsl(var(--sage))', strokeWidth: 2 }}
                                     />
                                 </LineChart>
                             </ResponsiveContainer>
@@ -318,13 +318,13 @@ export default function AnalyticsDashboard() {
                                 <ResponsiveContainer width="99%" height="100%" minWidth={0}>
                                     <BarChart data={goalStats} layout="vertical">
                                         <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                                        <XAxis type="number" fontSize={12} stroke="#888888" />
-                                        <YAxis dataKey="name" type="category" fontSize={10} stroke="#888888" width={80} />
+                                        <XAxis type="number" fontSize={12} stroke="hsl(var(--muted-foreground))" />
+                                        <YAxis dataKey="name" type="category" fontSize={10} stroke="hsl(var(--muted-foreground))" width={80} />
                                         <Tooltip
                                             contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                             formatter={(value, name, props) => [value, `${props.payload.fullName} Sessions`]}
                                         />
-                                        <Bar dataKey="sessions" fill="#f59e0b" radius={[0, 4, 4, 0]} />
+                                        <Bar dataKey="sessions" fill="hsl(var(--gold))" radius={[0, 4, 4, 0]} />
                                     </BarChart>
                                 </ResponsiveContainer>
                             ) : (

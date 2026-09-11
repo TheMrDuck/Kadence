@@ -111,7 +111,7 @@ export default function PrayerTimesSection({ initialData, isLoading = false }: P
                                 <Icon
                                     size={13}
                                     aria-hidden="true"
-                                    style={{ opacity: isCurrent ? 1 : 0.5 }}
+                                    style={{ opacity: isCurrent ? 1 : 0.65 }}
                                 />
                                 <span className="prayer-name">{prayer.name}</span>
                                 {isCurrent && (
@@ -130,7 +130,7 @@ export default function PrayerTimesSection({ initialData, isLoading = false }: P
             {/* Footnote with refresh */}
             {mounted && prayerTimes?.lastUpdated && (
                 <div className="flex items-center justify-between mt-1">
-                    <p className="type-caption text-[10px] md:text-sm">
+                    <p className="type-caption text-[10px] md:text-sm text-foreground/60">
                         Updated {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', {
                             month: 'short',
                             day: 'numeric',
@@ -139,7 +139,7 @@ export default function PrayerTimesSection({ initialData, isLoading = false }: P
                     <button
                         onClick={handleRefresh}
                         disabled={refreshing}
-                        className="p-0.5 rounded text-muted-foreground/40 hover:text-foreground/70 transition-colors disabled:opacity-50"
+                        className="p-0.5 rounded text-foreground/50 hover:text-foreground/80 transition-colors disabled:opacity-50"
                         aria-label="Refresh prayer times"
                         title="Refresh prayer times"
                     >

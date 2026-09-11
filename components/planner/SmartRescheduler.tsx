@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
+import { X } from 'lucide-react'
 
 interface MissedBlock {
     id: string
@@ -189,10 +190,10 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
                                 <button
                                     onClick={() => handleDismiss(block)}
                                     disabled={rescheduling === block.id}
-                                    className="text-muted-foreground hover:text-foreground px-1 text-sm"
+                                    className="btn btn-icon btn-ghost"
                                     title="Dismiss"
                                 >
-                                    ✕
+                                    <X size={14} />
                                 </button>
                             </div>
                         </div>

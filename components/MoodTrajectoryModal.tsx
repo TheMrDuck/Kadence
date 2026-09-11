@@ -6,11 +6,11 @@ import { X, Frown, Meh, Smile, SmilePlus, Inbox, RefreshCw } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const MOODS = [
-    { value: 1, emoji: '😫', label: 'Terrible', icon: Frown },
-    { value: 2, emoji: '😔', label: 'Bad', icon: Frown },
-    { value: 3, emoji: '😐', label: 'Okay', icon: Meh },
-    { value: 4, emoji: '😊', label: 'Good', icon: Smile },
-    { value: 5, emoji: '🤩', label: 'Great', icon: SmilePlus },
+    { value: 1, label: 'Terrible', icon: Frown },
+    { value: 2, label: 'Bad', icon: Frown },
+    { value: 3, label: 'Okay', icon: Meh },
+    { value: 4, label: 'Good', icon: Smile },
+    { value: 5, label: 'Great', icon: SmilePlus },
 ]
 
 interface MoodEntry {

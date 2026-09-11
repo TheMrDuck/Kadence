@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
-import { Target, Satellite, Sprout, Zap, Flame, CheckCircle, BarChart3, FileText, RefreshCw, Calendar } from 'lucide-react'
+import { Target, Satellite, Sprout, Zap, Flame, CheckCircle, BarChart3, FileText, RefreshCw, Calendar, X } from 'lucide-react'
 import { Goal, GoalType, CognitiveLoad, ProgressType } from '@/types'
 import Portal from '../Portal'
 
@@ -132,7 +132,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
     return (
         <Portal>
             <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label={goal ? 'Edit Goal' : 'New Goal'}>
-            <div ref={modalRef} className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden journal-paper-shadow scrollbar-ink relative paper-grain">
+            <div ref={modalRef} className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden journal-card scrollbar-ink relative paper-grain">
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold text-foreground">
@@ -140,10 +140,10 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                         </h2>
                         <button
                             onClick={onClose}
-                            className="text-muted-foreground hover:text-foreground p-2"
+                            className="btn btn-icon btn-ghost"
                             aria-label="Close"
                         >
-                            ✕
+                            <X size={18} />
                         </button>
                     </div>
 

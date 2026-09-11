@@ -205,10 +205,10 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                 <div className="flex-shrink-0 flex flex-col items-center">
                     <LivingJournalFlame learningStreak={currentStreak} checkInStreak={checkInStreak} />
                     <div className="text-center mt-0.5">
-                        <span className={`font-display text-xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-foreground/70'}`}>
+                        <span className={`font-display text-xl font-bold tracking-tight tabular-mono leading-none ${currentStreak > 0 ? 'text-primary' : 'text-foreground'}`}>
                             {currentStreak}
                         </span>
-                        <p className="text-nano text-foreground/60 font-medium uppercase tracking-wider leading-none">
+                        <p className="text-nano text-foreground/70 font-medium uppercase tracking-wider leading-none">
                             {currentStreak === 1 ? 'day' : 'days'}
                         </p>
                     </div>
@@ -218,8 +218,8 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-baseline justify-between mb-1">
-                        <span className="text-micro text-muted-foreground">Today</span>
-                        <span className="text-micro tabular-mono text-foreground/80">
+                        <span className="text-micro text-foreground/70">Today</span>
+                        <span className="text-micro tabular-mono text-foreground/90">
                             {todayProgress?.tasksCompleted || 0}/{todayProgress?.totalTasks || 0}
                         </span>
                     </div>
@@ -232,11 +232,11 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                         />
                     </div>
                     <div className="flex items-center justify-between mt-1">
-                        <p className="text-nano text-foreground/60">
+                        <p className="text-nano text-foreground/70">
                             {isComplete ? 'Complete' : todayProgress?.totalTasks ? `${displayPercentage}%` : 'No tasks yet'}
                         </p>
                         {longestStreak > 0 && (
-                            <p className="text-nano text-foreground/50 tabular-mono">Best: {longestStreak}d</p>
+                            <p className="text-nano text-foreground/60 tabular-mono">Best: {longestStreak}d</p>
                         )}
                     </div>
                 </div>
@@ -269,7 +269,7 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
                         }
                         return (
                             <div key={day.date} className="flex flex-col items-center gap-0.5">
-                                <span className="text-nano text-foreground/50 font-medium uppercase leading-none">
+                                <span className="text-nano text-foreground/60 font-medium uppercase leading-none">
                                     {day.dayName.charAt(0)}
                                 </span>
                                 <div

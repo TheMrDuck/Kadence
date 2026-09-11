@@ -136,10 +136,6 @@ export default function LoginPage() {
 
     return (
         <div className="min-h-dvh bg-background text-foreground transition-colors duration-300 flex flex-col items-center justify-center p-4">
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
-                <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/10 rounded-full blur-3xl" />
-            </div>
 
             <div className="w-full max-w-md relative z-10">
                 <div className="journal-card paper-grain p-6 md:p-8 animate-fade-in">
@@ -148,7 +144,7 @@ export default function LoginPage() {
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 border border-primary/30 rounded-xl mb-3">
                             <Target size={24} className="text-primary" />
                         </div>
-                        <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1">Kadence</h1>
+                        <h1 className="text-2xl md:text-3xl font-semibold text-foreground mb-1">Kadence</h1>
                         <p className="text-sm text-muted-foreground">Goals, focus, habits & journal — your personal productivity companion</p>
                     </div>
 

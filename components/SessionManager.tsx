@@ -82,10 +82,10 @@ export default function SessionManager() {
 
   const getDeviceIcon = (device: string) => {
     const lower = device.toLowerCase()
-    if (lower.includes('chrome') || lower.includes('edge') || lower.includes('firefox') || lower.includes('safari')) return '🌐'
-    if (lower.includes('mobile') || lower.includes('iphone') || lower.includes('android')) return '📱'
-    if (lower.includes('postman') || lower.includes('curl')) return '🔧'
-    return '💻'
+    if (lower.includes('chrome') || lower.includes('edge') || lower.includes('firefox') || lower.includes('safari')) return 'browser'
+    if (lower.includes('mobile') || lower.includes('iphone') || lower.includes('android')) return 'mobile'
+    if (lower.includes('postman') || lower.includes('curl')) return 'api'
+    return 'desktop'
   }
 
   if (loading) {

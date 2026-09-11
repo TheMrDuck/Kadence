@@ -243,7 +243,6 @@ export default function AIInsights() {
             setLoadingMessage('Generating insights...')
 
             setAnalysis(result)
-            toast.success('Analysis complete!')
 
         } catch (error) {
             console.error('Failed to analyze data:', error)

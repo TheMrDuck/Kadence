@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { FileText, BarChart, Target, Clock, MessageSquare } from 'lucide-react'
+import { FileText, BarChart, Target, Clock, MessageSquare, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface WeeklyStats {
@@ -185,10 +185,10 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                             </h2>
                             <button
                                 onClick={() => setIsOpen(false)}
-                                className="text-muted-foreground hover:text-foreground text-xl"
+                                className="btn btn-icon btn-ghost"
                                 aria-label="Close"
                             >
-                                ✕
+                                <X size={18} />
                             </button>
                         </div>
 

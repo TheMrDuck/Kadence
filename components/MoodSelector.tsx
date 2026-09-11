@@ -12,11 +12,11 @@ interface MoodSelectorProps {
 }
 
 const MOODS = [
-    { value: 1, emoji: '😫', label: 'Terrible', color: 'bg-destructive/20 hover:bg-destructive/40', icon: Frown },
-    { value: 2, emoji: '😔', label: 'Bad', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Frown },
-    { value: 3, emoji: '😐', label: 'Okay', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Meh },
-    { value: 4, emoji: '😊', label: 'Good', color: 'bg-lime-500/20 hover:bg-lime-500/40', icon: Smile },
-    { value: 5, emoji: '🤩', label: 'Great', color: 'bg-verdigris/20 hover:bg-verdigris/40', icon: SmilePlus },
+    { value: 1, label: 'Terrible', color: 'bg-destructive/20 hover:bg-destructive/40', icon: Frown },
+    { value: 2, label: 'Bad', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Frown },
+    { value: 3, label: 'Okay', color: 'bg-ochre/20 hover:bg-ochre/40', icon: Meh },
+    { value: 4, label: 'Good', color: 'bg-lime-500/20 hover:bg-lime-500/40', icon: Smile },
+    { value: 5, label: 'Great', color: 'bg-verdigris/20 hover:bg-verdigris/40', icon: SmilePlus },
 ]
 
 const MoodSelector = memo(function MoodSelector({ onMoodSelected, initialMood, compact = false }: MoodSelectorProps) {
@@ -62,7 +62,7 @@ const MoodSelector = memo(function MoodSelector({ onMoodSelected, initialMood, c
             }
 
             setTodayEntries(prev => [...prev, mood])
-            toast.success(`Mood saved: ${MOODS[mood - 1].emoji} ${MOODS[mood - 1].label}`, {
+            toast.success(`Mood saved: ${MOODS[mood - 1].label}`, {
                 action: {
                     label: 'Undo',
                     onClick: async () => {
