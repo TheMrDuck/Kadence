@@ -8,9 +8,107 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.12.7'
+export const CURRENT_VERSION = '1.20.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.20.0',
+        date: '2026-09-12',
+        title: 'Copy Audit — Remove AI Tells',
+        changes: [
+            { type: 'fixed', description: 'Removed all em-dashes from visible text (22 occurrences) — replaced with periods, commas, or restructured sentences' },
+            { type: 'fixed', description: 'Cleaned up corporate phrasing: "Authentication required. Please log in." became "Please log in first."' },
+            { type: 'fixed', description: 'Removed exclamation marks from routine toasts (habit created, theme applied, rescheduled)' },
+            { type: 'fixed', description: 'Shortened over-explained placeholder text in collaboration forms' },
+            { type: 'fixed', description: 'Fixed missing useState import in DashboardCanvas.tsx' },
+        ],
+    },
+    {
+        version: '1.19.0',
+        date: '2026-09-12',
+        title: 'Focus Rings, Inline Styles, Animation Quality',
+        changes: [
+            { type: 'fixed', description: 'Standardized all focus ring patterns to focus-visible:ring-2 across 21 files' },
+            { type: 'fixed', description: 'Converted 15 static inline styles to Tailwind utilities (DailyStreakCard, AIInsights, QuickAddFloatingBar, DayArc, MarginRail, SectionWrapper, Leaderboard)' },
+            { type: 'changed', description: 'Animation quality pass: tap feedback 500ms to 150ms, hover 500ms to 200ms, color switch 1000ms to 300ms' },
+            { type: 'fixed', description: 'CSS arc-draw animation reduced from 1100ms to 700ms with signature easing' },
+            { type: 'fixed', description: 'SectionWrapper drag transition uses project signature cubic-bezier instead of generic ease' },
+        ],
+    },
+    {
+        version: '1.18.0',
+        date: '2026-09-12',
+        title: 'Design Audit — Sentence Case, Unique Icons, System Theme',
+        changes: [
+            { type: 'changed', description: 'Removed uppercase from type-overline, stat labels, and journal card labels — sentence case with micro tracking' },
+            { type: 'changed', description: 'Bumped heading weights for screen presence (h1/h2/h3 from 400 to 500)' },
+            { type: 'changed', description: 'Squared off stat-chip from pill radius to design system small radius' },
+            { type: 'changed', description: 'ThemeToggle now cycles dark, light, and system with monitor icon for OS preference' },
+            { type: 'fixed', description: 'Replaced cliche icons: Rocket to Send (CalendarExport), TrendingUp (analytics, leaderboard), Shield to Fingerprint (auth pages)' },
+        ],
+    },
+    {
+        version: '1.17.0',
+        date: '2026-09-12',
+        title: 'Design Polish — Text-Wrap, Toast Confidence, Warm Shadows',
+        changes: [
+            { type: 'changed', description: 'Added text-wrap: balance to headings and display type for better line breaking' },
+            { type: 'changed', description: 'Removed exclamation marks from 72+ toast messages across 20 files' },
+            { type: 'changed', description: 'Tinted dark mode shadow tokens with warm rgba(40,25,10) instead of pure black' },
+            { type: 'fixed', description: 'Journal element cards (TodoCard, HabitCard, FocusCard) migrated from emerald/orange/blue to sage/gold warm palette' },
+            { type: 'fixed', description: 'Replaced window.confirm in EditingToolbar with inline state-driven confirmation UI' },
+        ],
+    },
+    {
+        version: '1.16.0',
+        date: '2026-09-12',
+        title: 'Multi-Skill Audit — Accessibility, Animations, Token Consistency',
+        changes: [
+            { type: 'fixed', description: 'Added role="dialog" and aria-modal to 4 modals for screen reader support' },
+            { type: 'fixed', description: 'Added animate-fade-in and animate-scale-in to 4 modals for entrance animations' },
+            { type: 'fixed', description: 'Migrated remaining hardcoded colors: bg-lime-500 to bg-verdigris, border-green-500 to border-verdigris' },
+            { type: 'fixed', description: 'MoodTrajectoryModal imports MOODS from MoodSelector to eliminate duplication' },
+            { type: 'fixed', description: 'SideNav 6 inline style blocks converted to Tailwind utilities' },
+            { type: 'fixed', description: 'Removed redundant role="main" and unused cn imports' },
+        ],
+    },
+    {
+        version: '1.15.0',
+        date: '2026-09-12',
+        title: 'Emoji Purge, Anti-UI-Slop Audit, Close Button Consistency',
+        changes: [
+            { type: 'changed', description: 'Removed all emojis from codebase (30+ instances), replaced with Lucide icons' },
+            { type: 'fixed', description: 'FocusTimer break activity bug fixed' },
+            { type: 'fixed', description: 'GoalForm, login page, CookieConsent, DailyStreakCard, PrayerTimesSection fixes' },
+            { type: 'fixed', description: 'Raw close buttons (X) in GoalShare, ScheduleEditor, SmartRescheduler, WeeklyReview replaced with Lucide X' },
+            { type: 'fixed', description: 'AnalyticsDashboard chart colors migrated from hex to CSS variables' },
+            { type: 'fixed', description: 'Duplicate AIInsights toast removed' },
+        ],
+    },
+    {
+        version: '1.14.0',
+        date: '2026-09-12',
+        title: 'Comprehensive Audit — A11y, Touch Targets, Responsive, Theming',
+        changes: [
+            { type: 'fixed', description: '58 buttons migrated to design system' },
+            { type: 'fixed', description: '100+ emoji replaced with Lucide icons' },
+            { type: 'fixed', description: '22 inputs given aria-labels for screen reader access' },
+            { type: 'fixed', description: '16 touch targets fixed to meet 44px minimum' },
+            { type: 'fixed', description: 'All elastic easing replaced with project signature cubic-bezier' },
+            { type: 'fixed', description: '22 hex CSS variables converted to HSL format' },
+            { type: 'fixed', description: '6 React.memo additions and 2 lazy loads for performance' },
+        ],
+    },
+    {
+        version: '1.13.0',
+        date: '2026-09-12',
+        title: 'Design System Fixes, Next.js 16 Compat, Theme Customizer',
+        changes: [
+            { type: 'fixed', description: 'ThemeCustomizer now sets foreground colors when overriding card backgrounds' },
+            { type: 'fixed', description: 'Extracted PageTransition dynamic import to client component for Next.js 16 compatibility' },
+            { type: 'fixed', description: 'Redesign fixes across copy, layout, accessibility, and theme toggle' },
+        ],
+    },
     {
         version: '1.12.7',
         date: '2026-09-05',
