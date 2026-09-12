@@ -16,6 +16,7 @@ import {
     Plus,
     Command,
     PenTool,
+    Keyboard,
 } from 'lucide-react'
 
 const navItems = [
@@ -154,7 +155,7 @@ export default function SideNav() {
             <div className="sidebar-footer">
                 {/* Command palette hint */}
                 <button
-                    className="flex items-center gap-2 w-full px-3 py-2.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors font-ui text-xs"
+                    className="flex items-center gap-2 w-full px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors font-ui text-xs"
                     aria-label="Open command palette (Alt+K)"
                     onMouseEnter={() => setCmdHovered(true)}
                     onMouseLeave={() => setCmdHovered(false)}
@@ -170,6 +171,21 @@ export default function SideNav() {
                         style={{ opacity: cmdHovered ? 1 : 0.6, transition: 'opacity 150ms' }}
                     >
                         Alt K
+                    </kbd>
+                </button>
+
+                {/* Keyboard shortcuts trigger */}
+                <button
+                    className="flex items-center gap-2 w-full px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors font-ui text-xs"
+                    aria-label="Open keyboard shortcuts (Shift + ?)"
+                    onClick={() => {
+                        window.dispatchEvent(new CustomEvent('openKeyboardShortcuts'))
+                    }}
+                >
+                    <Keyboard size={13} aria-hidden="true" />
+                    <span className="flex-1 text-left">Shortcuts</span>
+                    <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/50 text-[10px] font-mono opacity-60">
+                        Shift ?
                     </kbd>
                 </button>
 

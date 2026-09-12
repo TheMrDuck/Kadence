@@ -194,7 +194,8 @@ export default function DashboardCanvas({
             {/* ── FREE-FORM CANVAS — always rendered, positions persist across edit/view modes ── */}
             <div
                 ref={canvasRef}
-                className={`journal-canvas ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
+                className={`journal-canvas ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
+                data-editing={isEditing ? 'true' : undefined}
                 style={{
                     position: 'relative',
                     // Use explicit `height` on desktop or in edit mode so percentage positioning works.

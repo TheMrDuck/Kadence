@@ -1649,10 +1649,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
    ───────────────────────────────────────────────────────── */
 
 .prayer-panel {
-  background: hsl(var(--note-wheat));
+  background: hsl(var(--card));
   border-radius: var(--r-md);
   padding: var(--sp-4) var(--sp-5);
-  border: 1px solid hsl(var(--note-wheat-fg) / 0.12);
+  border: 1px solid hsl(var(--border) / 0.6);
 }
 .prayer-panel-header {
   display: flex;
@@ -1664,7 +1664,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   font-family: var(--font-display);
   font-size: 0.9375rem;
   font-weight: 500;
-  color: hsl(var(--note-wheat-fg));
+  color: hsl(var(--foreground));
   font-style: italic;
 }
 .prayer-row {
@@ -1864,9 +1864,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   to   { opacity: 1; transform: translateX(0); }
 }
 @keyframes bounce-in {
-  0%   { transform: scale(0.3); opacity: 0; }
-  50%  { transform: scale(1.04); }
-  70%  { transform: scale(0.96); }
+  0%   { transform: scale(0.92); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
 
@@ -1930,7 +1928,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   .animate-fade-in     { animation: fade-in 300ms ease forwards; }
   .animate-scale-in    { animation: scale-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
   .animate-slide-up    { animation: slide-up 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  .animate-bounce-in   { animation: bounce-in 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .animate-achievement { animation: achievement-burst 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .animate-ink-draw    { animation: ink-draw 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards; transform-origin: left; }
   .animate-arc-draw    { animation: arc-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -2060,14 +2057,15 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   position: absolute;
   left: 0;
   top: 50%;
-  width: 0;
+  width: 100%;
   height: 2px;
   background-color: hsl(var(--muted-foreground) / 0.45);
-  transform: translateY(-50%) rotate(-0.8deg);
+  transform: translateY(-50%) rotate(-0.8deg) scaleX(0);
+  transform-origin: left center;
   pointer-events: none;
-  transition: width 320ms ease-out;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ink-strike-line.active { width: 100%; }
+.ink-strike-line.active { transform: translateY(-50%) rotate(-0.8deg) scaleX(1); }
 
 /* Old progress */
 .progress-bar         { @apply progress-track; }
@@ -2575,7 +2573,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .journal-canvas {
   position: relative;
   width: 100%;
-  transition: min-height 300ms ease;
 }
 
 /* Only target actual journal sections, not all children */
@@ -2763,8 +2760,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Canvas grid overlay hint (visible in edit mode) */
-.journal-canvas::before {
+/* Canvas grid overlay hint (visible in edit mode only) */
+.journal-canvas.editing::before,
+.journal-canvas[data-editing="true"]::before {
   content: '';
   position: absolute;
   inset: 0;

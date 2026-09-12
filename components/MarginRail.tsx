@@ -110,25 +110,25 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                 role="complementary"
                 aria-label="Prayer times, canonical hours"
             >
-                <div className="flex flex-col h-full p-4">
+                <div className="flex flex-col h-full px-2 py-4">
                     {/* Header — compact for the 80px rail */}
-                    <div className="flex items-start justify-between mb-6 pb-4 border-b border-border/40">
+                    <div className="flex items-center justify-between mb-4 pb-2 border-b border-border/40">
                         <div className="min-w-0">
-                            <p className="type-overline text-[0.5625rem]">Canonical Hours</p>
-                            <p className="type-display text-[0.9375rem] leading-[1.2]">Prayer Times</p>
+                            <p className="type-overline text-[0.5625rem] truncate">Hours</p>
+                            <p className="type-display text-[0.8125rem] leading-tight truncate">Prayers</p>
                         </div>
                         <button
                             onClick={handleRefresh}
                             disabled={refreshing}
-                            className="touch-target-sm rounded text-muted-foreground/50 hover:text-foreground/80 transition-colors flex-shrink-0"
+                            className="p-1 rounded text-muted-foreground/50 hover:text-foreground/80 transition-colors flex-shrink-0"
                             aria-label="Refresh prayer times"
                         >
-                            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
+                            <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
                         </button>
                     </div>
 
                     {/* Prayer spine — vertical list */}
-                    <nav className="flex-1 flex flex-col" role="list" aria-label="Today's canonical hours">
+                    <nav className="flex-1 flex flex-col gap-1.5" role="list" aria-label="Today's canonical hours">
                         {prayers.map((prayer, index) => {
                             const isCurrent = currentPrayer === prayer.key
                             const isPast = currentPrayer && prayers.slice(0, prayers.indexOf(prayer)).some(p => p.key === currentPrayer)
@@ -137,55 +137,40 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                             return (
                                 <div
                                     key={prayer.key}
-                                    className={`flex flex-col items-start gap-1.5 py-3 px-2 relative transition-colors ${
-                                        isCurrent ? 'bg-primary/5 rounded-md' : ''
+                                    className={`flex flex-col items-center justify-center py-2 px-1 rounded-md relative transition-colors ${
+                                        isCurrent ? 'bg-primary/10' : ''
                                     }`}
                                     data-current={isCurrent}
                                     role="listitem"
-                                    style={{
-                                        borderLeft: isCurrent ? '3px solid hsl(var(--primary))' : '3px solid transparent',
-                                    }}
                                 >
-                                    {/* Connecting line between prayers (the spine) */}
-                                    {index < prayers.length - 1 && (
-                                        <div
-                                            className="absolute left-[14px] top-0 bottom-0 w-0.5 pointer-events-none"
-                                            style={{
-                                                background: isPast || isCurrent
-                                                    ? 'hsl(var(--primary) / 0.3)'
-                                                    : 'hsl(var(--border) / 0.2)',
-                                            }}
-                                        />
-                                    )}
-
-                                    <div className="flex items-center gap-2 relative z-10 w-full">
-                                        <Icon
-                                            size={16}
-                                            aria-hidden="true"
-                                            className={`flex-shrink-0 transition-colors ${
-                                                isCurrent ? 'text-primary' : isPast ? 'text-sage' : 'text-muted-foreground/50'
-                                            }`}
-                                            style={{ opacity: isCurrent ? 1 : isPast ? 0.8 : 0.5 }}
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                            <p className={`type-label-sm font-medium truncate ${
-                                                isCurrent ? 'text-primary' : isPast ? 'text-sage' : 'text-foreground'
+                                    <div className="flex flex-col items-center text-center relative z-10 w-full gap-0.5">
+                                        <div className="flex items-center justify-center gap-1 w-full">
+                                            <Icon
+                                                size={13}
+                                                aria-hidden="true"
+                                                className={`flex-shrink-0 transition-colors ${
+                                                    isCurrent ? 'text-primary' : isPast ? 'text-sage' : 'text-muted-foreground/60'
+                                                }`}
+                                                style={{ opacity: isCurrent ? 1 : isPast ? 0.85 : 0.6 }}
+                                            />
+                                            <span className={`text-[11px] font-medium truncate leading-tight ${
+                                                isCurrent ? 'text-primary font-semibold' : isPast ? 'text-sage' : 'text-foreground'
                                             }`}>
                                                 {prayer.name}
-                                            </p>
-                                            <p className={`type-mono-sm ${
-                                                isCurrent ? 'text-primary' : isPast ? 'text-sage' : 'text-muted-foreground'
-                                            }`}>
-                                                {prayer.time}
-                                            </p>
+                                            </span>
                                         </div>
-                                        {isCurrent && (
-                                            <span
-                                                className="w-2 h-2 rounded-full bg-primary flex-shrink-0 animate-pulse"
-                                                aria-label="Current prayer"
-                                            />
-                                        )}
+                                        <span className={`text-[10px] font-mono leading-tight ${
+                                            isCurrent ? 'text-primary font-bold' : isPast ? 'text-sage' : 'text-muted-foreground'
+                                        }`}>
+                                            {prayer.time}
+                                        </span>
                                     </div>
+                                    {isCurrent && (
+                                        <span
+                                            className="absolute right-1 top-1 w-1.5 h-1.5 rounded-full bg-primary animate-pulse"
+                                            aria-label="Current prayer"
+                                        />
+                                    )}
                                 </div>
                             )
                         })}

@@ -54,7 +54,7 @@ function ResetPasswordContent() {
         return (
             <div className="min-h-dvh bg-background flex items-center justify-center p-4">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-3" />
+                    <Loader2 className="animate-spin text-primary h-10 w-10 mx-auto mb-3" />
                     <p className="text-sm text-muted-foreground">Validating reset link...</p>
                 </div>
             </div>
@@ -207,7 +207,7 @@ export default function ResetPasswordPage() {
         <Suspense fallback={
             <div className="min-h-dvh bg-background flex items-center justify-center p-4">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mx-auto mb-3" />
+                    <Loader2 className="animate-spin text-primary h-10 w-10 mx-auto mb-3" />
                     <p className="text-sm text-muted-foreground">Loading...</p>
                 </div>
             </div>

@@ -300,7 +300,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.scheduleItems}</p>
-                    <p className="text-[10px] md:text-sm text-muted-foreground">{className}s/Week</p>
+                    <p className="text-[10px] md:text-sm text-muted-foreground">{classes}/Week</p>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.focusSessions}</p>
