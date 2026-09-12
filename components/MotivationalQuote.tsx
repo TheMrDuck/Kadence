@@ -48,7 +48,7 @@ export default function MotivationalQuote() {
                 &ldquo;{quote.text}&rdquo;
             </p>
             <footer className="text-xs text-muted-foreground mt-1.5">
-                — {quote.author}
+                - {quote.author}
             </footer>
         </blockquote>
     )

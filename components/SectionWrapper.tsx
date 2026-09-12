@@ -44,8 +44,15 @@ export default function SectionWrapper({ children, title, id, variant = 'default
 
     const appearance = getSectionAppearance(sortId)
     const attachment = getSectionAttachment(sortId)
+    const [isMobile, setIsMobile] = useState(false)
 
-    useEffect(() => { setMounted(true) }, [])
+    useEffect(() => {
+        setMounted(true)
+        const checkMobile = () => setIsMobile(window.innerWidth < 768)
+        checkMobile()
+        window.addEventListener('resize', checkMobile)
+        return () => window.removeEventListener('resize', checkMobile)
+    }, [])
 
     // ── Attachment animation orchestration ──
     // Orchestrates enter/exit animations when attachment type or color changes.
@@ -366,9 +373,14 @@ const onPointerUp = (ev: PointerEvent) => {
     }
 
     const stickyColorClasses: Record<string, string> = {
-        wheat:   'note-wheat',
-        sage:    'note-sage',
-        rose:    'note-rose',
+        wheat:    'note-wheat',
+        cream:    'note-cream',
+        blush:    'note-blush',
+        sky:      'note-sky',
+        sage:     'note-sage',
+        orange:   'note-orange',
+        lavender: 'note-lavender',
+        rose:     'note-rose',
     }
 
     const effectiveVariantClass = appearance.variant === 'sticky'
@@ -378,18 +390,27 @@ const onPointerUp = (ev: PointerEvent) => {
     // Allow overflow for attachments (washi tape, pin) positioned outside the card bounds
     const hasAttachment = attachment.type !== 'none'
 
-    // Always use percentage-based absolute positioning (positions are persisted)
-    const sectionStyle: React.CSSProperties = {
+    // Responsive positioning: on mobile (<768px) and not editing, flow naturally in a single column
+    // In edit mode or on desktop (>=768px), use percentage-based free-form positioning
+    const isFreeForm = !isMobile || isEditing
+
+    const sectionStyle: React.CSSProperties = isFreeForm ? {
         position: 'absolute',
         left: `${pos.x}%`,
         top: `${pos.y}%`,
-        width: 'min(46%, 420px)',
+        width: isMobile ? 'calc(100% - 1rem)' : 'min(46%, 420px)',
         zIndex: isDragging ? dragZIndex : 1,
         cursor: isEditing ? (isDragging ? 'grabbing' : 'grab') : 'default',
         touchAction: isEditing ? 'none' : 'auto',
         userSelect: isEditing ? 'none' : 'auto',
         transition: isDragging ? 'none' : 'box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
         // Allow attachments to render outside card bounds (they use negative top positioning)
+        overflow: hasAttachment ? 'visible' : 'hidden',
+    } : {
+        position: 'relative',
+        width: '100%',
+        marginBottom: '1.25rem',
+        zIndex: 1,
         overflow: hasAttachment ? 'visible' : 'hidden',
     }
 

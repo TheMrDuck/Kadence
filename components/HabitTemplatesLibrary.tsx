@@ -203,7 +203,7 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
             const data = await response.json()
 
             if (data.success) {
-                toast.success(`Habit "${template.name}" created!`, {
+                toast.success(`Habit "${template.name}" created`, {
                     description: template.description,
                 })
                 onTemplateSelect?.(template)

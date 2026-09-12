@@ -230,7 +230,7 @@ export default function MarginDoodles() {
             {/* 4. Sketched Lightbulb - Bottom Left */}
             <div 
                 className="absolute left-3 top-[920px] hidden lg:block pointer-events-auto cursor-help transition-transform duration-300 hover:scale-110"
-                title="Aha! An insight!"
+                title="New insight"
             >
                 <svg className="w-10 h-10 text-primary/45 sketchy-hover" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
                     <path d="M12 18 C12 11, 28 11, 28 18 C28 22, 25 24, 24 27 H16 C15 24, 12 22, 12 18 Z" />

@@ -108,7 +108,7 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                     boxShadow: 'var(--shadow-sidebar)',
                 }}
                 role="complementary"
-                aria-label="Prayer times — canonical hours"
+                aria-label="Prayer times, canonical hours"
             >
                 <div className="flex flex-col h-full p-4">
                     {/* Header — compact for the 80px rail */}

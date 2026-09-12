@@ -119,7 +119,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             {...attributes}
         >
             {isStatic && (
-                <span className="text-muted-foreground/40 text-[10px] md:text-sm" title="Static — cannot be moved"><Lock size={10} /></span>
+                <span className="text-muted-foreground/40 text-[10px] md:text-sm" title="Static. Cannot be moved."><Lock size={10} /></span>
             )}
             {!isStatic && (
             <button
@@ -647,7 +647,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                     <span className="font-medium text-foreground">Top Priority:</span>
                                     <span className="text-foreground/70 ml-1">{structuredExplanation?.taskPriorities?.topGoal || 'Tasks distributed across goals'}</span>
                                     {structuredExplanation?.taskPriorities?.reason && (
-                                        <span className="text-foreground/50 ml-1">— {structuredExplanation.taskPriorities.reason}</span>
+                                        <span className="text-foreground/50 ml-1">. {structuredExplanation.taskPriorities.reason}</span>
                                     )}
                                 </div>
                             </div>
@@ -1056,7 +1056,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                                     <span className="text-verdigris"><Clock size={10} /></span>
                                                                     <span>{session.durationMinutes}min</span>
                                                                     {session.tag && (
-                                                                        <span className="text-muted-foreground">— {session.tag}</span>
+                                                                        <span className="text-muted-foreground">, {session.tag}</span>
                                                                     )}
                                                                 </div>
                                                             ))}
@@ -1104,7 +1104,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                         {(() => {
                             const block = plan?.days?.find(b => b.id === completingBlock)
                             return block ? (
-                                <p className="text-xs text-muted-foreground mb-3">{block.goal?.name || 'Task'} — planned {block.plannedMinutes} min</p>
+                                <p className="text-xs text-muted-foreground mb-3">{block.goal?.name || 'Task'}. Planned: {block.plannedMinutes} min</p>
                             ) : null
                         })()}
                         <div className="flex flex-wrap gap-2 mb-3">

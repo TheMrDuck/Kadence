@@ -97,12 +97,12 @@ export default function JournalPageHeader({
     const entryLine = loading
         ? 'Loading today\'s plan…'
         : totalBlocks === 0
-        ? 'No tasks planned yet — add a focus block to begin.'
+        ? 'No tasks planned yet. Add a focus block to begin.'
         : completedBlocks === 0
         ? `${totalBlocks} chapter${totalBlocks !== 1 ? 's' : ''} waiting to be written.`
         : completedBlocks === totalBlocks
         ? `All ${totalBlocks} chapters written. Today's story is complete.`
-        : `${completedBlocks} of ${totalBlocks} chapters written — ${totalBlocks - completedBlocks} remaining.`
+        : `${completedBlocks} of ${totalBlocks} chapters written. ${totalBlocks - completedBlocks} remaining.`
 
     return (
         <header className="journal-page-header" role="banner">
@@ -218,7 +218,7 @@ function ProgressRing({
                 <span
                     className="font-display text-[1.125rem] font-light leading-none tracking-tight text-foreground -rotate-90"
                 >
-                    {loading ? '–' : `${percentage}`}
+                    {loading ? '-' : `${percentage}`}
                 </span>
                 <span
                     className="font-ui text-[0.5rem] font-semibold uppercase tracking-widest text-muted-foreground -rotate-90"

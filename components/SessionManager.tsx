@@ -48,7 +48,7 @@ export default function SessionManager() {
       if (data.success) {
         setSessions(prev => prev.filter(s => s.id !== sessionId))
         if (data.isCurrentSession) {
-          toast.success('Current session revoked. Redirecting to login...')
+          toast.success('Session ended. Redirecting...')
           setTimeout(() => { window.location.href = '/login' }, 1000)
         } else {
           toast.success('Session revoked')

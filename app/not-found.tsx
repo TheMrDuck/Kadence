@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-    title: 'Page not found — Kadence',
+    title: 'Page not found - Kadence',
 }
 
 export default function NotFound() {
@@ -16,7 +16,7 @@ export default function NotFound() {
                     404
                 </h1>
                 <p className="journal-page-entry-line mt-2">
-                    This page was never written — or it was torn out long ago.
+                    This page was never written, or it was torn out long ago.
                 </p>
 
                 <div className="rule-line my-8" aria-hidden="true" />

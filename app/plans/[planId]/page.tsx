@@ -96,7 +96,7 @@ export default function PlanDetailPage() {
   const handleExport = async () => {
     try {
       // For now, just show a notification that export is available
-      toast.success('Export feature coming soon');
+      toast.success('Export coming soon');
     } catch (error) {
       toast.error('Failed to export plan');
     }

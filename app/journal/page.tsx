@@ -26,7 +26,7 @@ export default async function JournalPage() {
         <p className="type-overline mb-1">Chapter</p>
         <h1 className="journal-page-date">Journal</h1>
         <p className="journal-page-entry-line">
-          Your freehand pages — drawings, notes, and cards.
+          Your freehand pages. Drawings, notes, and cards.
         </p>
       </div>
 

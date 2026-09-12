@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect, useCallback, useMemo } from 'react'
+import { useRef, useEffect, useCallback, useMemo, useState } from 'react'
 import { useOrder } from './ReorderProvider'
 import { Move } from 'lucide-react'
 import EditingToolbar from './EditingToolbar'
@@ -37,6 +37,14 @@ export default function DashboardCanvas({
     const { isEditing, isDragging, positions, canvasHeight, setCanvasHeight, enterEditMode, animationsEnabled, hiddenSections, layoutReady } = useOrder()
     const canvasRef = useRef<HTMLDivElement>(null)
     const lastHeightRef = useRef<number>(0)
+    const [isMobile, setIsMobile] = useState(false)
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768)
+        checkMobile()
+        window.addEventListener('resize', checkMobile)
+        return () => window.removeEventListener('resize', checkMobile)
+    }, [])
 
     // Memoize initial data to avoid deep-clone on every render
     const memoizedTodaysBlocks = useMemo(() => structuredClone(todaysBlocks), [todaysBlocks])
@@ -189,12 +197,12 @@ export default function DashboardCanvas({
                 className={`journal-canvas ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
                 style={{
                     position: 'relative',
-                    // Use explicit `height` (not minHeight) so `top: X%` on abs-positioned
-                    // children resolves correctly. Per CSS spec, percentage `top` resolves
-                    // against the containing block's height — `minHeight` alone does not
-                    // establish that context; only an explicit `height` does.
-                    height: canvasHeight ? `${canvasHeight}px` : '60vh',
+                    // Use explicit `height` on desktop or in edit mode so percentage positioning works.
+                    // On mobile in view mode, use auto height for natural flow.
+                    height: (!isMobile || isEditing) ? (canvasHeight ? `${canvasHeight}px` : '60vh') : 'auto',
+                    minHeight: (!isMobile || isEditing) ? '600px' : 'auto',
                     width: '100%',
+                    paddingBottom: isMobile && !isEditing ? '5rem' : undefined,
                 }}
             >
                 <HiddenSectionFilter id="todays-focus" title="Today's Tasks">

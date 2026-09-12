@@ -44,7 +44,7 @@ export default function SubmissionForm({
         throw new Error('Failed to submit solution');
       }
 
-      toast.success('Solution submitted successfully');
+      toast.success('Solution submitted');
       setArtifacts('');
       setNotes('');
       onSubmitted?.();
@@ -115,7 +115,7 @@ export default function SubmissionForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             disabled={submitting}
-            placeholder="Describe your implementation approach, any challenges you faced, and key decisions you made..."
+            placeholder="Your approach and key decisions..."
             className="w-full h-32 px-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
           />
         </div>

@@ -59,7 +59,7 @@ export default function RatingForm({
         throw new Error('Failed to submit rating');
       }
 
-      toast.success('Rating submitted successfully');
+      toast.success('Rating submitted');
       onRated?.();
     } catch (error) {
       toast.error('Failed to submit rating');
@@ -167,7 +167,7 @@ export default function RatingForm({
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             disabled={submitting}
-            placeholder="Share specific feedback: what was done well, what could be improved, any suggestions..."
+            placeholder="What went well, what could improve..."
             className="w-full h-32 px-4 py-3 border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
           />
         </div>

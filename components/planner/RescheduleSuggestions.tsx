@@ -101,7 +101,7 @@ export default function RescheduleSuggestions() {
                 })
                 const result = await res.json()
                 if (result.success) {
-                    toast.success(`"${suggestion.goalName}" is now dynamic — the planner will find the best days for it.`)
+                    toast.success(`"${suggestion.goalName}" is now dynamic. The planner will find the best days for it.`)
                     setSuggestions(prev => prev.filter(s => s.goalId !== suggestion.goalId || s.type !== suggestion.type))
                 } else {
                     toast.error(result.error || 'Failed to update goal')
@@ -197,7 +197,7 @@ export default function RescheduleSuggestions() {
     if (suggestions.length === 0) {
         return (
             <p className="px-5 pb-4 text-sm text-muted-foreground">
-                Nothing to adjust — your week looks balanced.
+                Nothing to adjust. Your week looks balanced.
             </p>
         )
     }

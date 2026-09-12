@@ -158,7 +158,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 type="text"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                placeholder="e.g., AWS Solutions Architect"
+                                placeholder="e.g., Learn Spanish"
                                 className="journal-input w-full"
                                 required
                             />
@@ -292,7 +292,7 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                     value={totalModules}
                                     onChange={(e) => setTotalModules(Number(e.target.value))}
                                     min={0}
-                                    placeholder="0 = manual entry"
+                                    placeholder="Leave 0 for manual tracking"
                                     className="journal-input w-full"
                                 />
                                 <p className="text-xs text-muted-foreground mt-1">

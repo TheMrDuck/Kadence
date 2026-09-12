@@ -31,7 +31,7 @@ export default function EditingToolbar() {
                     <Move size={14} className="text-primary" />
                     <span className="text-sm font-medium text-foreground">Editing Layout</span>
                     <span className="text-xs text-muted-foreground hidden sm:inline">
-                        — drag sections to reposition
+                        , drag sections to reposition
                     </span>
                 </div>
                 <div className="flex items-center gap-2">

@@ -153,7 +153,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                                     </div>
                                     <p className="text-[10px] md:text-sm text-muted-foreground mt-2">
                                         {moodMax - moodMin >= 2
-                                            ? <span className="inline-flex items-center gap-1"><RefreshCw size={10} /> Volatile day — mood shifted significantly</span>
+                                            ? <span className="inline-flex items-center gap-1"><RefreshCw size={10} /> Volatile day. Mood shifted significantly.</span>
                                             : moodMax - moodMin === 1
                                                 ? '↔️ Mild fluctuation'
                                                 : '→ Consistent mood'}

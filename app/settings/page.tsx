@@ -194,7 +194,7 @@ export default function SettingsPage() {
             try {
                 const data = JSON.parse(e.target?.result as string)
                 if (!data.version) throw new Error('Invalid backup file')
-                toast.success('Data imported. Refreshing page...')
+                toast.success('Data imported. Refreshing...')
                 setTimeout(() => window.location.reload(), 1000)
             } catch {
                 toast.error('Failed to import backup file')

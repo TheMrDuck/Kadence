@@ -656,10 +656,38 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
       box-shadow 200ms ease;
     overflow: visible !important;
     margin-top: 10px;
+    /* Enforce dark ink text tokens inside sticky note cards so contrast never fails */
+    --foreground: 30 21% 10%;
+    --card-foreground: 30 21% 10%;
+    --muted-foreground: 30 18% 30%;
+    --border: 30 21% 10% / 0.2;
+    color: hsl(30 21% 10%);
   }
   .note-card:hover {
     transform: rotate(0deg) translateY(-2px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Force high contrast text inside note cards in both light and dark themes */
+  .note-card .text-foreground,
+  .section-appearance-note .text-foreground {
+    color: hsl(30 21% 10%) !important;
+  }
+  .note-card .text-muted-foreground,
+  .section-appearance-note .text-muted-foreground {
+    color: hsl(30 18% 30%) !important;
+  }
+  .note-card h2, .note-card h3,
+  .section-appearance-note h2, .section-appearance-note h3 {
+    color: hsl(30 21% 10%) !important;
+  }
+  .note-card .prayer-name,
+  .section-appearance-note .prayer-name {
+    color: hsl(30 21% 14%) !important;
+  }
+  .note-card .prayer-time,
+  .section-appearance-note .prayer-time {
+    color: hsl(30 21% 8%) !important;
   }
 
   /* Washi tape decoration on top of notes */
@@ -693,10 +721,15 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     display: none;
   }
 
-  /* Note variants — 3 only: wheat (neutral), sage (completion), rose (mood) */
-  .note-wheat    { background-color: hsl(var(--note-wheat));    color: hsl(var(--note-wheat-fg));    border: 1px solid hsl(var(--note-wheat-fg) / 0.1); }
-  .note-sage     { background-color: hsl(var(--note-sage));     color: hsl(var(--note-sage-fg));     border: 1px solid hsl(var(--note-sage-fg) / 0.1); }
-  .note-rose     { background-color: hsl(var(--note-rose));     color: hsl(var(--note-rose-fg));     border: 1px solid hsl(var(--note-rose-fg) / 0.1); }
+  /* Note variants — all 7 SectionCustomizer colors */
+  .note-wheat    { background-color: hsl(var(--note-wheat-bg));    color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-wheat-ring) / 0.35); }
+  .note-cream    { background-color: hsl(var(--note-cream-bg));    color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-cream-ring) / 0.35); }
+  .note-blush    { background-color: hsl(var(--note-blush-bg));    color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-blush-ring) / 0.35); }
+  .note-sky      { background-color: hsl(var(--note-sky-bg));      color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-sky-ring) / 0.35); }
+  .note-sage     { background-color: hsl(var(--note-sage-bg));     color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-sage-ring) / 0.35); }
+  .note-orange   { background-color: hsl(var(--note-orange-bg));   color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-orange-ring) / 0.35); }
+  .note-lavender { background-color: hsl(var(--note-lavender-bg)); color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-lavender-ring) / 0.35); }
+  .note-rose     { background-color: hsl(var(--note-blush-bg));    color: hsl(30 21% 10%); border: 1px solid hsl(var(--note-blush-ring) / 0.35); }
 
   /* ── Page Surface (full-bleed background) ── */
   .page-surface {

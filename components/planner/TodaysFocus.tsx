@@ -135,7 +135,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             const updatedBlocks = blocks.map(b => b.id === blockId ? { ...b, isCompleted: true } : b)
             if (updatedBlocks.every(b => b.isCompleted) && blocks.length > 0) {
                 fireConfetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
-                toast.success('All chapters completed. Amazing day', { duration: 5000 })
+                toast.success('All chapters completed', { duration: 5000 })
             }
         } catch (error) {
             setBlocks(prev => prev.map(b => b.id === blockId ? { ...b, isCompleted: false } : b))
@@ -503,7 +503,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                         {(() => {
                             const block = blocks.find(b => b.id === completingBlock)
                             return block ? (
-                                <p className="text-xs text-muted-foreground mb-4">{block.goal?.name || 'Task'} — planned {block.plannedMinutes} min</p>
+                                <p className="text-xs text-muted-foreground mb-4">{block.goal?.name || 'Task'}. Planned: {block.plannedMinutes} min</p>
                             ) : null
                         })()}
                         <div className="grid grid-cols-2 gap-2 mb-4">

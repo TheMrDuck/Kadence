@@ -102,7 +102,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
             const result = await response.json()
 
             if (result.success) {
-                toast.success(`Rescheduled "${block.goalName}" to ${targetDay}!`, {
+                toast.success(`Rescheduled "${block.goalName}" to ${targetDay}`, {
                     description: `${block.plannedMinutes} minutes moved to your schedule`,
                 })
                 setMissedBlocks(prev => prev.filter(b => b.id !== block.id))
@@ -126,7 +126,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
                 body: JSON.stringify({
                     blockId: block.id,
                     isSkipped: true,
-                    skipReason: 'Missed — dismissed from rescheduler',
+                    skipReason: 'Missed, dismissed from rescheduler',
                 }),
             })
             setMissedBlocks(prev => prev.filter(b => b.id !== block.id))

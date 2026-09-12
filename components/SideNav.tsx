@@ -38,7 +38,7 @@ export default function SideNav() {
             <div className="sidebar-logo">
                 <Link
                     href="/"
-                    aria-label="Kadence — go to home"
+                    aria-label="Kadence, go to home"
                     className="flex items-center gap-3 group"
                 >
                     {/* Ink mark logo */}

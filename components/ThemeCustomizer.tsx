@@ -194,13 +194,13 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
         setCustomEnabled(false)
         setSelectedPrimary(id)
         applyFullTheme(id, selectedSecondary)
-        toast.success(`${PRIMARY_COLORS.find(c => c.id === id)?.name || 'Default'} primary applied!`)
+        toast.success(`${PRIMARY_COLORS.find(c => c.id === id)?.name || 'Default'} primary applied`)
     }
 
     const handleSecondaryClick = (id: string) => {
         setSelectedSecondary(id)
         applyFullTheme(customEnabled ? 'custom' : selectedPrimary, id, customEnabled ? customHue : undefined)
-        toast.success(`${SECONDARY_COLORS.find(c => c.id === id)?.name || 'Default'} secondary applied!`)
+        toast.success(`${SECONDARY_COLORS.find(c => c.id === id)?.name || 'Default'} secondary applied`)
     }
 
     const handleCustomHueChange = (hue: number) => {

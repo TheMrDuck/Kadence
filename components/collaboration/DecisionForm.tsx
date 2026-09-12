@@ -162,7 +162,7 @@ export default function DecisionForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             disabled={submitting}
-            placeholder="E.g., 'Better error handling and more concise code' or 'The hybrid approach combined readability from Solution 1 with robustness from Solution 2'"
+            placeholder="Why this solution is better..."
             className="w-full h-32 px-4 py-3 border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
           />
         </div>

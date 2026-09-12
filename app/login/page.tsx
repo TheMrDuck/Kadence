@@ -145,7 +145,7 @@ export default function LoginPage() {
                             <Target size={24} className="text-primary" />
                         </div>
                         <h1 className="text-2xl md:text-3xl font-semibold text-foreground mb-1">Kadence</h1>
-                        <p className="text-sm text-muted-foreground">Goals, focus, habits & journal — your personal productivity companion</p>
+                        <p className="text-sm text-muted-foreground">Goals, focus, habits, and journal. Your personal productivity companion.</p>
                     </div>
 
                     {/* Feature Preview */}

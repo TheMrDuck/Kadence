@@ -98,7 +98,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
 
             // Check auth error
             if (blocksRes.status === 401 || scheduleRes.status === 401) {
-                toast.error('Authentication required. Please log in.')
+                toast.error('Please log in first.')
                 setLoading(null)
                 return
             }
@@ -152,7 +152,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             }
 
             if (response.status === 401) {
-                toast.error('Authentication required. Please log in.')
+                toast.error('Please log in first.')
                 setLoading(null)
                 return
             }

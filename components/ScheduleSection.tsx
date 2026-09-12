@@ -127,7 +127,7 @@ function ScheduleItemCard({ item }: { item: ScheduleItem }) {
                 <p className="text-xs text-foreground/80">{item.title}</p>
             </div>
             <span className="text-[10px] md:text-sm text-muted-foreground/50 tabular-mono">
-                {item.startTime}–{item.endTime}
+                {item.startTime}-{item.endTime}
             </span>
             <ChevronRight size={12} className="text-muted-foreground/20 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>

@@ -202,7 +202,7 @@ export default function DailyCheckIn() {
                                         ? 'bg-primary/5 border border-primary/30 text-primary/70 hover:bg-primary/10'
                                         : 'bg-muted/20 text-muted-foreground/40 border border-border/30 hover:bg-muted/30'
                                 }`}
-                            aria-label={`${day.dayName} ${day.dayNum} — tap to see mood trajectory`}
+                            aria-label={`${day.dayName} ${day.dayNum}. Tap to see mood trajectory.`}
                         >
                             <span className="text-nano leading-none opacity-60">{day.dayName.charAt(0)}</span>
                             <span className="font-medium leading-none mt-0.5 tabular-mono">{day.dayNum}</span>
@@ -253,7 +253,7 @@ export default function DailyCheckIn() {
                             <div className="text-6xl mb-4 flex items-center justify-center">
                                 <Sparkles className="text-primary fire-glow" size={48} />
                             </div>
-                            <h2 className="font-display text-xl text-foreground mb-2 italic">Daily Check-in!</h2>
+                            <h2 className="font-display text-xl text-foreground mb-2 italic">Daily Check-in</h2>
                             <p className="text-muted-foreground/70 text-sm mb-4">
                                 You&apos;ve checked in for today. Keep the streak alive!
                             </p>

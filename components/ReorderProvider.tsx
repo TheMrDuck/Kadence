@@ -36,8 +36,8 @@ export interface SectionAppearance {
 }
 
 const DEFAULT_APPEARANCES: Record<string, SectionAppearance> = {
-    'daily-streak': { variant: 'sticky', color: 'wheat' },
-    'prayer':       { variant: 'sticky', color: 'sky' },
+    'daily-streak': { variant: 'card' },
+    'prayer':       { variant: 'card' },
 }
 
 export type AttachmentType = 'none' | 'washi' | 'pin'
@@ -53,14 +53,14 @@ export interface SectionAttachment {
 // Default positions — free-form journal canvas (all values are PERCENTAGES)
 const DEFAULT_POSITIONS: Record<string, SectionPosition> = {
     'todays-focus':      { x: 2, y: 1 },
-    'mood-checkin':      { x: 2, y: 28 },
-    'schedule':          { x: 2, y: 40 },
+    'mood-checkin':      { x: 2, y: 26 },
+    'schedule':          { x: 2, y: 38 },
     'todo':              { x: 2, y: 56 },
-    'habits':            { x: 2, y: 72 },
+    'habits':            { x: 2, y: 76 },
     'daily-streak':      { x: 52, y: 1 },
-    'prayer':            { x: 52, y: 18 },
-    'exams':             { x: 52, y: 34 },
-    'smart-suggestions': { x: 52, y: 52 },
+    'prayer':            { x: 52, y: 20 },
+    'exams':             { x: 52, y: 40 },
+    'smart-suggestions': { x: 52, y: 58 },
 }
 
 interface ReorderContextType {
