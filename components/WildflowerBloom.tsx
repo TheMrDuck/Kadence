@@ -68,7 +68,7 @@ export default function WildflowerBloom() {
                 height="80" 
                 viewBox="0 0 64 80" 
                 fill="none" 
-                className="relative z-10 transition-transform duration-500 group-hover:scale-105"
+                className="relative z-10 transition-transform duration-200 group-hover:scale-105"
             >
                 {/* 1. Lined Sketchy Soil Pot Base */}
                 <path 

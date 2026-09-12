@@ -219,7 +219,7 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
 
             {/* Inline forms — bottom sheet on mobile, popover on desktop */}
             {(showGoalForm || showTodoForm) && (
-                <div className="bottom-sheet" data-open="true" style={{ zIndex: 45 }}>
+                <div className="bottom-sheet z-[45]" data-open="true">
                     <div className="bottom-sheet-handle" />
                     <div className="p-4 pb-safe-area space-y-4" style={{ paddingBottom: `calc(1.5rem + env(safe-area-inset-bottom, 0px))` }}>
 
@@ -252,12 +252,11 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                             <button
                                                 key={type.value}
                                                 onClick={() => setGoalType(type.value)}
-                                                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                                                className={`flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-xl text-xs font-semibold transition-colors ${
                                                     goalType === type.value
                                                         ? `${type.color} text-primary-foreground shadow-resting`
                                                         : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                                                 }`}
-                                                style={{ minHeight: 36 }}
                                             >
                                                 <Icon size={12} />
                                                 {type.label}
@@ -313,9 +312,8 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
             {/* Bottom sheet backdrop for inline forms */}
             {(showGoalForm || showTodoForm) && (
                 <div
-                    className="bottom-sheet-backdrop"
+                    className="bottom-sheet-backdrop z-[44]"
                     data-open="true"
-                    style={{ zIndex: 44 }}
                     onClick={() => { setShowGoalForm(false); setShowTodoForm(false) }}
                 />
             )}

@@ -131,7 +131,7 @@ export default function LeaderboardPage() {
         )}
 
         {/* Full Leaderboard - Mobile Cards */}
-        <div className="md:hidden space-y-3 animate-slide-up" style={{ animationDelay: '100ms' }}>
+        <div className="md:hidden space-y-3 animate-slide-up delay-100">
           {entries.map((entry, idx) => (
             <div
               key={entry.id}
@@ -179,7 +179,7 @@ export default function LeaderboardPage() {
         </div>
 
         {/* Full Leaderboard Table - Desktop */}
-        <div className="hidden md:block bg-card border border-border rounded-lg overflow-hidden shadow-resting animate-slide-up" style={{ animationDelay: '100ms' }}>
+        <div className="hidden md:block bg-card border border-border rounded-lg overflow-hidden shadow-resting animate-slide-up delay-100">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -258,7 +258,7 @@ export default function LeaderboardPage() {
         </div>
 
         {/* Info Box */}
-        <div className="bg-accent/10 border border-accent/30 rounded-lg p-6 animate-slide-up" style={{ animationDelay: '200ms' }}>
+        <div className="bg-accent/10 border border-accent/30 rounded-lg p-6 animate-slide-up delay-200">
           <h3 className="font-bold text-foreground mb-3">How the Leaderboard Works</h3>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li>

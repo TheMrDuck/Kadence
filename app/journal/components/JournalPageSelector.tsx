@@ -161,7 +161,7 @@ export default function JournalPageSelector({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed md:relative top-0 bottom-0 left-0 z-40 md:z-10 w-72 md:w-64 border-r border-border bg-card/95 backdrop-blur-md p-4 flex flex-col h-full transition-transform duration-200 ease-in-out ${
+        className={`fixed md:relative top-0 bottom-0 left-0 z-40 md:z-10 w-72 md:w-64 border-r border-border bg-card/95 backdrop-blur-md p-4 flex flex-col h-full transition-transform duration-200 ease-out ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -276,7 +276,7 @@ export default function JournalPageSelector({
                       type="text"
                       value={editingTitle}
                       onChange={(e) => setEditingTitle(e.target.value)}
-                      className="flex-1 px-2 py-1 text-xs bg-background border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                      className="flex-1 px-2 py-1 text-xs bg-background border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
                       autoFocus
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleRename(page.id)

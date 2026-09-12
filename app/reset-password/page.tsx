@@ -119,7 +119,7 @@ function ResetPasswordContent() {
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="Create a strong password"
                                     className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary pr-10 transition-colors ${
-                                        error ? 'border-destructive focus:ring-destructive' : 'border-border'
+                                        error ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : 'border-border'
                                     }`}
                                     aria-invalid={!!error}
                                     aria-describedby={error ? 'password-error' : 'password-hint'}
@@ -147,7 +147,7 @@ function ResetPasswordContent() {
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 placeholder="Confirm your password"
                                 className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-colors ${
-                                    password && confirmPassword && password !== confirmPassword ? 'border-destructive focus:ring-destructive' : 'border-border'
+                                    password && confirmPassword && password !== confirmPassword ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : 'border-border'
                                 }`}
                                 aria-invalid={!!(password && confirmPassword && password !== confirmPassword)}
                                 disabled={loading}

@@ -168,7 +168,7 @@ export default function RatingForm({
             onChange={(e) => setFeedback(e.target.value)}
             disabled={submitting}
             placeholder="Share specific feedback: what was done well, what could be improved, any suggestions..."
-            className="w-full h-32 px-4 py-3 border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
+            className="w-full h-32 px-4 py-3 border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
           />
         </div>
 

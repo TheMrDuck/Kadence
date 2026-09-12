@@ -149,7 +149,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                     <button
                                         onClick={() => handleToggleSubTask(subTask.id, subTask.isCompleted)}
                                         disabled={completingId === subTask.id}
-                                        className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-[colors,shadow] duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1 disabled:opacity-50"
+                                        className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-[colors,shadow] duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
                                         aria-label={subTask.isCompleted ? "Mark subtask incomplete" : "Mark subtask complete"}
                                     >
                                         {/* Sketch Circle Border */}

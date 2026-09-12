@@ -435,12 +435,12 @@ svg text {
     font-family: var(--font-ui);
   }
 
-  /* Focus visible — accessible ring */
+  /* Focus visible — accessible ring (matches Tailwind focus-visible:ring-2) */
   *:focus-visible {
     outline: none;
     box-shadow:
-      0 0 0 3px hsl(var(--background)),
-      0 0 0 5px hsl(var(--primary) / 0.6);
+      0 0 0 2px hsl(var(--background)),
+      0 0 0 4px hsl(var(--primary));
   }
 }
 
@@ -915,9 +915,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     outline: none;
   }
   .field-input::placeholder { color: hsl(var(--muted-foreground)); }
-  .field-input:focus {
+  .field-input:focus-visible {
     border-color: hsl(var(--primary) / 0.5);
-    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
+    box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--primary));
   }
 
   /* ── Checkbox — ink fill ── */
@@ -1731,7 +1731,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .focus-clock-stroke {
   stroke: hsl(var(--primary));
   stroke-linecap: round;
-  transition: stroke-dashoffset 1000ms linear;
+  transition: stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1);
   filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.4));
 }
 .focus-clock-label {
@@ -1900,7 +1900,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   .animate-bounce-in   { animation: bounce-in 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .animate-achievement { animation: achievement-burst 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .animate-ink-draw    { animation: ink-draw 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards; transform-origin: left; }
-  .animate-arc-draw    { animation: arc-draw 1100ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  .animate-arc-draw    { animation: arc-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .animate-pulse-glow  { animation: pulse-glow 2.5s ease-in-out infinite; }
   .animate-fire        { animation: fire-glow 1.8s ease-in-out infinite; }
 
@@ -2247,9 +2247,10 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   font-family: var(--font-body);
   transition: border-color 0.2s ease;
 }
-.journal-input:focus, .journal-select:focus {
+.journal-input:focus-visible, .journal-select:focus-visible {
   outline: none;
   border-bottom: 1.5px solid hsl(var(--primary));
+  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--primary));
 }
 .journal-select option { background-color: hsl(var(--background)); color: hsl(var(--foreground)); }
 

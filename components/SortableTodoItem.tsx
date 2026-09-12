@@ -54,7 +54,7 @@ export const SortableTodoItem = memo(function SortableTodoItem({ todo, onToggle,
             {/* Checkbox — 44px touch target */}
             <button
                 onClick={() => onToggle(todo.id, todo.isCompleted)}
-                className="flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-[colors,shadow] duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1"
+                className="flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-[colors,shadow] duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary"
                 aria-label={todo.isCompleted ? "Mark task incomplete" : "Mark task complete"}
             >
                 {/* Sketch Circle Border */}

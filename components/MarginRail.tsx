@@ -114,8 +114,8 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                     {/* Header — compact for the 80px rail */}
                     <div className="flex items-start justify-between mb-6 pb-4 border-b border-border/40">
                         <div className="min-w-0">
-                            <p className="type-overline" style={{ fontSize: '0.5625rem' }}>Canonical Hours</p>
-                            <p className="type-display" style={{ fontSize: '0.9375rem', lineHeight: 1.2 }}>Prayer Times</p>
+                            <p className="type-overline text-[0.5625rem]">Canonical Hours</p>
+                            <p className="type-display text-[0.9375rem] leading-[1.2]">Prayer Times</p>
                         </div>
                         <button
                             onClick={handleRefresh}
@@ -217,8 +217,8 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                 role="navigation"
                 aria-label="Prayer times"
             >
-                <div className="overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
-                    <div className="flex items-center gap-3 px-4 py-2 min-w-max" style={{ width: 'max-content' }}>
+                <div className="overflow-x-auto pb-2 [scrollbar-width:none]">
+                    <div className="flex items-center gap-3 px-4 py-2 min-w-max w-max">
                         {prayers.map((prayer, index) => {
                             const isCurrent = currentPrayer === prayer.key
                             const isPast = currentPrayer && prayers.slice(0, prayers.indexOf(prayer)).some(p => p.key === currentPrayer)

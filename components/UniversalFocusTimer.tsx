@@ -222,7 +222,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         </div>
         <div className="mt-2 h-1 bg-muted/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={Math.round(timer.progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Timer progress">
           <div
-            className={`h-full rounded-full transition-[width] duration-1000 ${timer.isBreak ? 'bg-verdigris' : 'ink-fill'}`}
+            className={`h-full rounded-full transition-[width] duration-500 ${timer.isBreak ? 'bg-verdigris' : 'ink-fill'}`}
             style={{ width: `${timer.progress}%` }}
           />
         </div>

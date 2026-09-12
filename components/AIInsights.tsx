@@ -266,9 +266,9 @@ export default function AIInsights() {
                         <div className="text-4xl mb-4 animate-pulse flex justify-center"><Bot size={48} /></div>
                         <p className="text-muted-foreground animate-pulse">{loadingMessage}</p>
                         <div className="mt-4 flex justify-center gap-1">
-                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
-                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />
-                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '200ms' }} />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse delay-0" />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse delay-100" />
+                            <span className="w-2 h-2 bg-primary rounded-full animate-pulse delay-200" />
                         </div>
                     </div>
                 </div>

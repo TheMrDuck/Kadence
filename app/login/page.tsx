@@ -199,7 +199,7 @@ export default function LoginPage() {
                                     onBlur={() => validateField('name', name)}
                                     placeholder="Your name"
                                     className={`field-input w-full text-sm px-3 py-2.5 ${
-                                        fieldErrors.name ? 'border-destructive focus:ring-destructive' : ''
+                                        fieldErrors.name ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
                                     }`}
                                     aria-invalid={!!fieldErrors.name}
                                     aria-describedby={fieldErrors.name ? 'name-error' : undefined}
@@ -222,7 +222,7 @@ export default function LoginPage() {
                                 onBlur={() => validateField('email', email)}
                                 placeholder="you@example.com"
                                 className={`field-input w-full text-sm px-3 py-2.5 ${
-                                    fieldErrors.email ? 'border-destructive focus:ring-destructive' : ''
+                                    fieldErrors.email ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
                                 }`}
                                 aria-invalid={!!fieldErrors.email}
                                 aria-describedby={fieldErrors.email ? 'email-error' : undefined}
@@ -249,7 +249,7 @@ export default function LoginPage() {
                                     onBlur={() => validateField('password', password)}
                                     placeholder="••••••••"
                                     className={`field-input w-full text-sm px-3 py-2.5 pr-10 ${
-                                        fieldErrors.password ? 'border-destructive focus:ring-destructive' : ''
+                                        fieldErrors.password ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
                                     }`}
                                     aria-invalid={!!fieldErrors.password}
                                     aria-describedby={fieldErrors.password ? 'password-error' : 'password-hint'}
@@ -284,7 +284,7 @@ export default function LoginPage() {
                                     onBlur={() => validateField('confirmPassword', confirmPassword)}
                                     placeholder="••••••••"
                                     className={`field-input w-full text-sm px-3 py-2.5 ${
-                                        fieldErrors.confirmPassword ? 'border-destructive focus:ring-destructive' : ''
+                                        fieldErrors.confirmPassword ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
                                     }`}
                                     aria-invalid={!!fieldErrors.confirmPassword}
                                     aria-describedby={fieldErrors.confirmPassword ? 'confirm-error' : undefined}
@@ -328,7 +328,7 @@ export default function LoginPage() {
                         {mode === 'login' && (
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-                                    <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded border-border text-primary focus:ring-primary" />
+                                    <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded border-border text-primary focus:outline-none focus:ring-2 focus:ring-primary" />
                                     Remember me
                                 </label>
                                 <button type="button" onClick={() => router.push('/forgot-password')} className="text-sm text-primary hover:underline">Forgot Password?</button>

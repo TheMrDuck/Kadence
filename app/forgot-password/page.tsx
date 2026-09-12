@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="you@example.com"
                                 className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-colors ${
-                                    error ? 'border-destructive focus:ring-destructive' : 'border-border'
+                                    error ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : 'border-border'
                                 }`}
                                 aria-invalid={!!error}
                                 aria-describedby={error ? 'email-error' : undefined}

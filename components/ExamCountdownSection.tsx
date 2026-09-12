@@ -202,16 +202,16 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                         onChange={(e) => setNewName(e.target.value)}
                         placeholder="Name"
                         aria-label={`${exam} name`}
-                        className="w-full px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30"
+                        className="w-full px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         required
                     />
                     <div className="grid grid-cols-2 gap-2">
                         <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)}
                             aria-label={`${exam} date`}
-                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" required />
+                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" required />
                         <input type="time" value={newTime} onChange={(e) => setNewTime(e.target.value)}
                             aria-label={`${exam} time`}
-                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" />
+                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
                     </div>
                     <div className="flex gap-3 text-xs">
                         <label className="flex items-center gap-1.5 cursor-pointer text-foreground/70">
@@ -300,14 +300,14 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                         <form onSubmit={handleEditDeadline} className="space-y-3">
                             <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)}
                                 aria-label={`${exam} name`}
-                                className="w-full px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" required />
+                                className="w-full px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" required />
                             <div className="grid grid-cols-2 gap-2">
                                 <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)}
                                     aria-label={`${exam} date`}
-                                    className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" required />
+                                    className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" required />
                                 <input type="time" value={editTime} onChange={(e) => setEditTime(e.target.value)}
                                     aria-label={`${exam} time`}
-                                    className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                                    className="px-3 py-1.5 bg-secondary/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
                             </div>
                             <div className="flex gap-3 text-xs">
                                 <label className="flex items-center gap-1.5 cursor-pointer text-foreground">

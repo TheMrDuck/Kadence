@@ -70,14 +70,12 @@ function LivingJournalFlame({
         <div className="relative flex items-center justify-center">
             {hasHarmony && (
                 <div
-                    className="absolute rounded-full blur-xl animate-pulse bg-gradient-to-br from-ochre/20 to-primary/20"
-                    style={{ width: '44px', height: '44px', top: '-4px', left: '-4px' }}
+                    className="absolute w-[44px] h-[44px] top-[-4px] left-[-4px] rounded-full blur-xl animate-pulse bg-gradient-to-br from-ochre/20 to-primary/20"
                 />
             )}
             {!hasHarmony && isLearningActive && (
                 <div
-                    className="absolute rounded-full blur-xl opacity-75 bg-primary/15"
-                    style={{ width: '36px', height: '36px', top: '-2px', left: '-2px' }}
+                    className="absolute w-[36px] h-[36px] top-[-2px] left-[-2px] rounded-full blur-xl opacity-75 bg-primary/15"
                 />
             )}
 
@@ -86,37 +84,34 @@ function LivingJournalFlame({
                 height="40"
                 viewBox="0 0 100 100"
                 fill="none"
-                className={`relative z-10 transition-transform duration-500 active:scale-95 ${isLearningActive ? 'animate-pulse' : ''}`}
+                className={`relative z-10 transition-transform duration-150 active:scale-95 ${isLearningActive ? 'animate-pulse' : ''}`}
             >
                 <path
                     d="M50,12 C55,28 72,44 72,62 C72,78 59,86 50,86 C41,86 28,78 28,62 C28,44 45,28 50,12 Z"
                     fill={outerColor}
                     opacity={isLearningActive ? "0.85" : "0.3"}
-                    className="origin-bottom transition-opacity duration-700"
-                    style={{ transformOrigin: '50px 86px' }}
+                    className="origin-[50px_86px] transition-opacity duration-700"
                 />
                 {isCheckInActive && (
                     <path
                         d="M50,30 C53,40 64,50 64,65 C64,75 56,79 50,79 C44,79 36,75 36,65 C36,50 47,40 50,30 Z"
                         fill={innerColor}
                         opacity="0.9"
-                        className="origin-bottom transition-opacity duration-500"
-                        style={{ transformOrigin: '50px 79px' }}
+                        className="origin-[50px_79px] transition-opacity duration-500"
                     />
                 )}
                 {hasHarmony && (
                     <path
                         d="M50,46 C52,53 56,59 56,66 C56,71 53,73 50,73 C47,73 44,71 44,66 C44,59 48,53 50,46 Z"
                         fill="hsl(var(--ochre))"
-                        className="origin-bottom transition-opacity duration-300"
-                        style={{ transformOrigin: '50px 73px' }}
+                        className="origin-[50px_73px] transition-opacity duration-300"
                     />
                 )}
                 {hasHarmony && (
                     <>
-                        <circle cx="24" cy="46" r="2" fill="hsl(var(--sienna))" className="animate-pulse" style={{ animationDelay: '0.2s', animationDuration: '2s' }} />
-                        <circle cx="76" cy="50" r="1.5" fill="hsl(var(--sienna-light))" className="animate-pulse" style={{ animationDelay: '0.5s', animationDuration: '2.5s' }} />
-                        <circle cx="50" cy="20" r="1" fill="hsl(var(--ochre))" className="animate-pulse" style={{ animationDelay: '0.8s', animationDuration: '1.8s' }} />
+                        <circle cx="24" cy="46" r="2" fill="hsl(var(--sienna))" className="animate-pulse delay-[0.2s] duration-[2s]" />
+                        <circle cx="76" cy="50" r="1.5" fill="hsl(var(--sienna-light))" className="animate-pulse delay-[0.5s] duration-[2.5s]" />
+                        <circle cx="50" cy="20" r="1" fill="hsl(var(--ochre))" className="animate-pulse delay-[0.8s] duration-[1.8s]" />
                     </>
                 )}
             </svg>

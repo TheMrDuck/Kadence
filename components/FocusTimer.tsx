@@ -407,7 +407,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
             strokeDasharray={2 * Math.PI * 120}
             strokeDashoffset={2 * Math.PI * 120 * (1 - progress / 100)}
             strokeLinecap="round"
-            className={`transition-colors duration-1000 ${timer.isBreak ? 'text-verdigris' : 'text-primary'}`}
+            className={`transition-colors duration-300 ${timer.isBreak ? 'text-verdigris' : 'text-primary'}`}
           />
         </svg>
         <div className="absolute text-center">

@@ -95,7 +95,7 @@ export default function SubmissionForm({
             onChange={(e) => setArtifacts(e.target.value)}
             disabled={submitting}
             placeholder="https://github.com/user/repo or paste code here..."
-            className="w-full h-40 px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground font-mono text-sm"
+            className="w-full h-40 px-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground font-mono text-sm"
           />
           <div className="text-xs text-muted-foreground mt-2">
             Tip: If it&apos;s code, you can paste it directly or link to a GitHub repo
@@ -116,7 +116,7 @@ export default function SubmissionForm({
             onChange={(e) => setNotes(e.target.value)}
             disabled={submitting}
             placeholder="Describe your implementation approach, any challenges you faced, and key decisions you made..."
-            className="w-full h-32 px-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
+            className="w-full h-32 px-4 py-3 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:text-muted-foreground resize-none"
           />
         </div>
 

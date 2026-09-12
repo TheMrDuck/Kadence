@@ -388,7 +388,7 @@ const onPointerUp = (ev: PointerEvent) => {
         cursor: isEditing ? (isDragging ? 'grabbing' : 'grab') : 'default',
         touchAction: isEditing ? 'none' : 'auto',
         userSelect: isEditing ? 'none' : 'auto',
-        transition: isDragging ? 'none' : 'box-shadow 200ms ease, transform 200ms ease',
+        transition: isDragging ? 'none' : 'box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
         // Allow attachments to render outside card bounds (they use negative top positioning)
         overflow: hasAttachment ? 'visible' : 'hidden',
     }
@@ -461,14 +461,12 @@ const onPointerUp = (ev: PointerEvent) => {
                 ))}
                 {/* ── Attachment decoration ── */}
                 <div
-                    className="section-attachment-washi"
+                    className={`section-attachment-washi ${attachment.type === 'washi' ? 'block' : 'hidden'}`}
                     data-color={attachment.type === 'washi' ? (attachment.washiColor || 'primary') : (attachment.washiColor || 'primary')}
-                    style={{ display: attachment.type === 'washi' ? 'block' : 'none' }}
                 />
                 <div
-                    className="section-attachment-pin"
+                    className={`section-attachment-pin ${attachment.type === 'pin' ? 'block' : 'hidden'}`}
                     data-color={attachment.type === 'pin' ? (attachment.pinColor || 'red') : (attachment.pinColor || 'red')}
-                    style={{ display: attachment.type === 'pin' ? 'block' : 'none' }}
                 />
                 {/* ── Section header ── */}
                 {title && (

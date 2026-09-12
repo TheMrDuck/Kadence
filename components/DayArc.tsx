@@ -170,7 +170,7 @@ export default function DayArc({ completedBlocks: initialCompleted, totalBlocks,
 
             <div className="hidden md:flex relative items-end gap-6">
                 <div className="relative w-48 h-28 md:w-56 md:h-32 flex-shrink-0">
-                    <svg viewBox="0 0 260 140" className="w-full h-full" style={{ overflow: 'visible' }}>
+                    <svg viewBox="0 0 260 140" className="w-full h-full overflow-visible">
                         <path
                             d={`M 10 130 A ${radius} ${radius} 0 0 1 250 130`}
                             fill="none"
