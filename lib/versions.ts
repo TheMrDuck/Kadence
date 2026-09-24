@@ -8,9 +8,21 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.20.0'
+export const CURRENT_VERSION = '1.20.1'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.20.1',
+        date: '2026-09-24',
+        title: 'Cookie Consent Portal & Paper Grain Fix',
+        changes: [
+            { type: 'fixed', description: 'Paper grain texture no longer overrides position on fixed/absolute elements, fixing the cookie banner stacking issue' },
+            { type: 'changed', description: 'Cookie consent banner renders through a Portal above the mobile nav with safe-area inset positioning' },
+            { type: 'fixed', description: 'Cookie consent localStorage access wrapped in try/catch so private browsing does not crash the banner' },
+            { type: 'changed', description: 'Cookie consent uses proper dialog semantics (aria-describedby) and a cookie icon' },
+            { type: 'removed', description: 'Removed QA screenshots and one-off audit scripts from the repository (35 files, about 5.4 MB)' },
+        ],
+    },
     {
         version: '1.20.0',
         date: '2026-09-12',

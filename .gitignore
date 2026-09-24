@@ -112,3 +112,9 @@ qa-verify-results.json
 tests/debug-landing*.spec.ts
 tests/landing-page-debug.html
 tests/screenshots/
+scripts/qa-screenshots/
+scripts/qa-full-site-audit.js
+scripts/qa-journal-audit.js
+scripts/qa-journal-verify.js
+scripts/qa-security-test.js
+scripts/qa-audit-data.json

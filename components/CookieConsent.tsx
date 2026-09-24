@@ -1,53 +1,73 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Cookie } from 'lucide-react'
+import Portal from './Portal'
 
 export default function CookieConsent() {
     const [visible, setVisible] = useState(false)
 
     useEffect(() => {
-        const consent = localStorage.getItem('cookie-consent')
-        if (!consent) {
+        try {
+            const consent = localStorage.getItem('cookie-consent')
+            if (!consent) {
+                setVisible(true)
+            }
+        } catch {
+            // If localStorage is unavailable, surface banner gracefully
             setVisible(true)
         }
     }, [])
 
     const accept = () => {
-        localStorage.setItem('cookie-consent', 'accepted')
+        try {
+            localStorage.setItem('cookie-consent', 'accepted')
+        } catch {}
         setVisible(false)
     }
 
     const decline = () => {
-        localStorage.setItem('cookie-consent', 'declined')
+        try {
+            localStorage.setItem('cookie-consent', 'declined')
+        } catch {}
         setVisible(false)
     }
 
     if (!visible) return null
 
     return (
-        <div
-            role="dialog"
-            aria-label="Cookie consent"
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-auto sm:right-6 sm:w-80 z-50 journal-card paper-grain p-3 shadow-modal border border-border/50"
-        >
-            <p className="type-label-sm text-foreground/80 leading-snug break-words">
-                Cookies for login &amp; themes only. No tracking.
-            </p>
-            <div className="flex gap-2 mt-2.5">
-                <button
-                    onClick={accept}
-                    className="btn btn-primary btn-sm flex-1"
-                    autoFocus
-                >
-                    OK
-                </button>
-                <button
-                    onClick={decline}
-                    className="btn btn-ghost btn-sm flex-1"
-                >
-                    Decline
-                </button>
-            </div>
-        </div>
+        <Portal>
+            <aside
+                role="dialog"
+                aria-label="Cookie preferences"
+                aria-describedby="cookie-consent-desc"
+                className="fixed z-[70] bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-80 max-w-sm mx-auto md:mr-0 pointer-events-auto animate-fade-in"
+                style={{ position: 'fixed' }}
+            >
+                <div className="journal-card paper-grain p-4 shadow-modal border border-border/60 bg-card/95 backdrop-blur-md">
+                    <div className="flex items-start gap-2.5">
+                        <Cookie className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                        <p id="cookie-consent-desc" className="type-label-sm text-foreground/90 leading-snug break-words">
+                            Cookies for login &amp; themes only. No tracking.
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2 mt-3">
+                        <button
+                            onClick={accept}
+                            className="btn btn-primary btn-sm flex-1 min-h-[36px]"
+                            autoFocus
+                        >
+                            Accept
+                        </button>
+                        <button
+                            onClick={decline}
+                            className="btn btn-secondary btn-sm flex-1 min-h-[36px]"
+                        >
+                            Decline
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </Portal>
     )
 }

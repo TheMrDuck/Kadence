@@ -2254,7 +2254,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .washi-tape::before { content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%) rotate(-1deg); width: 35%; height: 8px; background: repeating-linear-gradient(90deg, hsl(var(--primary) / 0.14) 0px, hsl(var(--primary) / 0.14) 6px, hsl(var(--primary) / 0.06) 6px, hsl(var(--primary) / 0.06) 12px); border-radius: 1px; z-index: 10; pointer-events: none; border: 1px solid hsl(var(--primary) / 0.06); }
 
 /* Paper grain */
-.paper-grain { position: relative; }
+.paper-grain:not(.fixed):not(.absolute) { position: relative; }
 .paper-grain::before { content: ''; position: absolute; inset: 0; opacity: 0.04; pointer-events: none; z-index: 1; border-radius: inherit; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* Journal paper shadow */
