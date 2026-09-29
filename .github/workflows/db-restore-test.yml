@@ -29,7 +29,7 @@ jobs:
         run: npm i -g neonctl
 
       - name: Verify Neon API key
-        run: neonctl projects list --output json > /dev/null
+        run: neonctl branches list --output json > /dev/null
 
       - name: Create test branch
         id: branch
