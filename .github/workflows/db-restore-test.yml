@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 10
     env:
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: steep-lake-99802466
     steps:
       - uses: actions/checkout@v5
 
@@ -29,20 +30,20 @@ jobs:
         run: npm i -g neonctl
 
       - name: Verify Neon API key
-        run: neonctl branches list --output json > /dev/null
+        run: neonctl branches list --project-id "$NEON_PROJECT_ID" --output json > /dev/null
 
       - name: Create test branch
         id: branch
         run: |
           BRANCH="restore-test-${{ github.run_id }}-${{ github.run_attempt }}"
           echo "branch=$BRANCH" >> $GITHUB_OUTPUT
-          neonctl branches create --name "$BRANCH" --no-secrets \
+          neonctl branches create --project-id "$NEON_PROJECT_ID" --name "$BRANCH" --no-secrets \
             --expires-at "$(date -u -d '+2 hours' +%Y-%m-%dT%H:%M:%SZ)"
 
       - name: Get branch connection string
         id: conn
         run: |
-          CONN=$(neonctl connection-string "${{ steps.branch.outputs.branch }}" --prisma)
+          CONN=$(neonctl connection-string "${{ steps.branch.outputs.branch }}" --project-id "$NEON_PROJECT_ID" --prisma)
           echo "conn=$CONN" >> $GITHUB_OUTPUT
 
       - name: Run migrations on branch
@@ -52,4 +53,4 @@ jobs:
 
       - name: Cleanup branch
         if: always()
-        run: neonctl branches delete "${{ steps.branch.outputs.branch }}" || true
+        run: neonctl branches delete "${{ steps.branch.outputs.branch }}" --project-id "$NEON_PROJECT_ID" || true
