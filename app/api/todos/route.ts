@@ -23,6 +23,11 @@ export async function GET(request: NextRequest) {
 
         const todos = await prisma.todoItem.findMany({
             where,
+            include: {
+                goal: {
+                    select: { id: true, name: true, category: true },
+                },
+            },
             orderBy: [
                 { isCompleted: 'asc' },
                 { createdAt: 'desc' },
@@ -60,7 +65,24 @@ export async function POST(request: NextRequest) {
             )
         }
 
-        const { title, description, dueDate, priority } = parsed.data
+        const { title, description, dueDate, priority, goalId } = parsed.data
+
+        // Optional Goal link — ownership is verified server-side, never trusted
+        if (goalId) {
+            const goal = await prisma.goal.findUnique({ where: { id: goalId } })
+            if (!goal) {
+                return NextResponse.json(
+                    { success: false, error: 'Goal not found' },
+                    { status: 404 }
+                )
+            }
+            if (goal.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Unauthorized' },
+                    { status: 403 }
+                )
+            }
+        }
 
         const todo = await prisma.todoItem.create({
             data: {
@@ -69,6 +91,7 @@ export async function POST(request: NextRequest) {
                 description,
                 dueDate: dueDate ? new Date(dueDate) : null,
                 priority: priority || 'medium',
+                goalId: goalId ?? null,
             },
         })
 
@@ -85,7 +108,7 @@ export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { todoId, title, description, isCompleted, dueDate, priority, order, updates } = body
+        const { todoId, title, description, isCompleted, dueDate, priority, order, updates, goalId } = body
 
         // Handle Bulk Reorder
         if (updates && Array.isArray(updates)) {
@@ -157,12 +180,33 @@ export async function PATCH(request: NextRequest) {
             order?: number
             isCompleted?: boolean
             completedAt?: Date | null
+            goalId?: string | null
         } = {}
         if (title !== undefined) updateData.title = title
         if (description !== undefined) updateData.description = description
         if (dueDate !== undefined) updateData.dueDate = dueDate ? new Date(dueDate) : null
         if (priority !== undefined) updateData.priority = priority
         if (order !== undefined) updateData.order = order
+
+        // Optional Goal relink — ownership verified server-side (null unlinks)
+        if (goalId !== undefined) {
+            if (goalId) {
+                const goal = await prisma.goal.findUnique({ where: { id: goalId } })
+                if (!goal) {
+                    return NextResponse.json(
+                        { success: false, error: 'Goal not found' },
+                        { status: 404 }
+                    )
+                }
+                if (goal.userId !== userId) {
+                    return NextResponse.json(
+                        { success: false, error: 'Unauthorized' },
+                        { status: 403 }
+                    )
+                }
+            }
+            updateData.goalId = goalId || null
+        }
 
         if (isCompleted !== undefined) {
             updateData.isCompleted = isCompleted

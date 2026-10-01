@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
 import { recordDailyCompletion } from '@/lib/services/streaks'
+import { isConflictingGoalTodo } from '@/lib/validations'
 
 // GET - Fetch blocks for a date range
 export async function GET(request: NextRequest) {
@@ -81,7 +82,7 @@ export async function PATCH(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const data = await request.json()
-        const { blockId, isCompleted, actualMinutes, isSkipped, skipReason, plannedMinutes } = data
+        const { blockId, isCompleted, actualMinutes, isSkipped, skipReason, plannedMinutes, todoId } = data
 
         if (!blockId) {
             return NextResponse.json(
@@ -114,12 +115,59 @@ export async function PATCH(request: NextRequest) {
             )
         }
 
+        // Optional Goal reference in the payload must also be owned (never trusted)
+        if (data.goalId !== undefined && data.goalId !== null) {
+            const suppliedGoal = await prisma.goal.findUnique({ where: { id: data.goalId } })
+            if (!suppliedGoal) {
+                return NextResponse.json(
+                    { success: false, error: 'Goal not found' },
+                    { status: 404 }
+                )
+            }
+            if (suppliedGoal.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Unauthorized' },
+                    { status: 403 }
+                )
+            }
+        }
+
+        // Optional Todo link — ownership verified server-side (null unlinks)
+        if (todoId !== undefined && todoId !== null) {
+            const todo = await prisma.todoItem.findUnique({ where: { id: todoId } })
+            if (!todo) {
+                return NextResponse.json(
+                    { success: false, error: 'Todo not found' },
+                    { status: 404 }
+                )
+            }
+            if (todo.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Unauthorized' },
+                    { status: 403 }
+                )
+            }
+
+            // Relational consistency: todo's Goal must match the goal in play
+            const suppliedGoalId = data.goalId !== undefined ? data.goalId : block.goalId
+            if (isConflictingGoalTodo(todo.goalId, suppliedGoalId)) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: 'Conflicting relationship: todo already belongs to a different goal',
+                    },
+                    { status: 400 }
+                )
+            }
+        }
+
         // Update block completion or skip status
         const todayDayOfWeek = new Date().toLocaleDateString('en-US', { weekday: 'long' })
         const updatedBlock = await prisma.dailyBlock.update({
             where: { id: blockId },
             data: {
                 ...(plannedMinutes != null ? { plannedMinutes } : {}),
+                ...(todoId !== undefined ? { todoId: todoId || null } : {}),
                 isCompleted: isSkipped ? false : (isCompleted ?? true),
                 isSkipped: isSkipped ?? false,
                 skipReason: isSkipped ? (skipReason || null) : null,
@@ -139,7 +187,7 @@ export async function PATCH(request: NextRequest) {
                     OR: [
                         { dailyBlockId: blockId },
                         ...(block.goalId ? [{
-                            tag: block.goalId,
+                            goalId: block.goalId,
                             userId,
                             startTime: { gte: todayStart },
                         }] : []),
@@ -155,7 +203,9 @@ export async function PATCH(request: NextRequest) {
                         endTime: new Date(),
                         durationMinutes: sessionMinutes,
                         completed: true,
-                        tag: block.goalId || null,
+                        goalId: block.goalId || null,
+                        todoId: block.todoId || null,
+                        tag: block.goalId || null, // legacy compatibility field (goalId is canonical)
                         note: null,
                         isActive: false,
                         dailyBlockId: blockId,

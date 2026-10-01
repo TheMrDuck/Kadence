@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
 import { checkRateLimit, getClientIP } from '@/lib/rateLimit'
 import { recordDailyCompletion } from '@/lib/services/streaks'
+import { isConflictingGoalTodo } from '@/lib/validations'
 import { startOfDay } from 'date-fns'
 
 interface FocusSessionData {
@@ -20,7 +21,8 @@ export async function GET(request: NextRequest) {
 
         const where: Record<string, unknown> = { userId }
         if (goalId) {
-            where.tag = goalId
+            // goalId is the canonical relational source of truth (tag is legacy)
+            where.goalId = goalId
         }
 
         const sessions = await prisma.focusSession.findMany({
@@ -54,7 +56,7 @@ export async function POST(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const body = await request.json()
-        const { action, duration, goalId, goalName, completed = true, note, deviceId } = body
+        const { action, duration, goalId, goalName, completed = true, note, deviceId, todoId } = body
 
         // Rate limit: 20 creates per minute
         const ip = getClientIP(request.headers)
@@ -62,6 +64,52 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(
                 { success: false, error: 'Too many requests. Please try again later.' },
                 { status: 429 }
+            )
+        }
+
+        // Validate relational context server-side before any write (never trust client ownership)
+        if (goalId) {
+            const goal = await prisma.goal.findUnique({ where: { id: goalId } })
+            if (!goal) {
+                return NextResponse.json(
+                    { success: false, error: 'Goal not found' },
+                    { status: 404 }
+                )
+            }
+            if (goal.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Unauthorized' },
+                    { status: 403 }
+                )
+            }
+        }
+
+        let todoGoalId: string | null = null
+        if (todoId) {
+            const todo = await prisma.todoItem.findUnique({ where: { id: todoId } })
+            if (!todo) {
+                return NextResponse.json(
+                    { success: false, error: 'Todo not found' },
+                    { status: 404 }
+                )
+            }
+            if (todo.userId !== userId) {
+                return NextResponse.json(
+                    { success: false, error: 'Unauthorized' },
+                    { status: 403 }
+                )
+            }
+            todoGoalId = todo.goalId
+        }
+
+        // Relational consistency invariant: a session may not point a todo at a different goal
+        if (isConflictingGoalTodo(todoGoalId, goalId)) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Conflicting relationship: todo already belongs to a different goal',
+                },
+                { status: 400 }
             )
         }
 
@@ -85,7 +133,9 @@ export async function POST(request: NextRequest) {
                     deviceId,
                     clientId: body.clientId || null,
                     isActive: true,
-                    tag: goalId || null,
+                    goalId: goalId || null,
+                    todoId: todoId || null,
+                    tag: goalId || null, // legacy compatibility field (goalId is canonical)
                 }
             })
             
@@ -148,7 +198,9 @@ export async function POST(request: NextRequest) {
                     endTime: new Date(),
                     durationMinutes: duration,
                     completed,
-                    tag: goalId || (goalName ? goalName : null),
+                    goalId: goalId || null,
+                    todoId: todoId || null,
+                    tag: goalId || (goalName ? goalName : null), // legacy compatibility field
                     note: note || null,
                     isActive: false,
                     dailyBlockId: dailyBlockId || null,
@@ -243,6 +295,7 @@ export async function POST(request: NextRequest) {
                         data: {
                             weeklyPlanId: activePlan.id,
                             goalId,
+                            todoId: todoId || null,
                             date: today,
                             dayOfWeek: todayDayOfWeek,
                             order: (maxOrder?.order ?? -1) + 1,

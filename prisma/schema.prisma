@@ -251,6 +251,10 @@ model TodoItem {
   priority    String    @default("medium") // "low", "medium", "high"
   order       Int       @default(0)
 
+  // Optional link to the high-level Goal this todo serves
+  goalId String?
+  goal   Goal?   @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
   // Recurring task fields
   isRecurring    Boolean   @default(false)
   recurrenceType String? // "daily", "weekly"
@@ -260,8 +264,13 @@ model TodoItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Domain spine projections
+  dailyBlocks   DailyBlock[]
+  focusSessions FocusSession[]
+
   @@index([userId])
   @@index([userId, isCompleted])
+  @@index([goalId])
 }
 
 model FocusSession {
@@ -279,8 +288,15 @@ model FocusSession {
   dailyBlockId String?
   dailyBlock   DailyBlock? @relation(fields: [dailyBlockId], references: [id], onDelete: SetNull)
 
-  // Potential for linking to specific Todo/Category later
-  tag String? // "Study", "Work", "Code", etc.
+  // Canonical domain relationships (Phase 1)
+  goalId String?
+  goal   Goal?   @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  todoId String?
+  todo   TodoItem? @relation(fields: [todoId], references: [id], onDelete: SetNull)
+
+  // LEGACY COMPATIBILITY FIELD — canonical source of truth is goalId above.
+  // Kept in sync when a Goal id is supplied; may also hold free-text labels.
+  tag String? // "Study", "Work", "Code", etc. (legacy: Goal id)
 
   // Session reflection
   note String? // User notes about what they worked on
@@ -292,6 +308,8 @@ model FocusSession {
   @@index([deviceId])
   @@index([clientId])
   @@index([userId, isActive])
+  @@index([goalId])
+  @@index([todoId])
   @@unique([userId, clientId])
 }
 
@@ -465,8 +483,10 @@ model Goal {
   updatedAt DateTime  @updatedAt
 
   // Relations
-  subGoals    SubGoal[]
-  dailyBlocks DailyBlock[]
+  subGoals      SubGoal[]
+  dailyBlocks   DailyBlock[]
+  todos         TodoItem[]
+  focusSessions FocusSession[]
 
   @@unique([userId, name])
   @@index([userId, status])
@@ -562,6 +582,10 @@ model DailyBlock {
   goalId       String
   goal         Goal       @relation(fields: [goalId], references: [id], onDelete: Cascade)
 
+  // Optional link to the canonical Todo this block schedules
+  todoId String?
+  todo   TodoItem? @relation(fields: [todoId], references: [id], onDelete: SetNull)
+
   // Scheduling
   date      DateTime @db.Date
   dayOfWeek String // "Monday", "Tuesday", etc. (intended day)
@@ -594,6 +618,7 @@ model DailyBlock {
 
   @@index([weeklyPlanId, date])
   @@index([goalId])
+  @@index([todoId])
 }
 
 // Week Template - Configurable default weekly structure
