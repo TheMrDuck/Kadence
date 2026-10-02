@@ -79,7 +79,8 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
             {!isCurrentWeek && (
                 <button
                     onClick={goToCurrentWeek}
-                    className="min-h-[44px] px-3 py-1.5 bg-primary/20 hover:bg-primary/30 text-primary rounded-lg text-sm transition-colors ml-2"
+                    className="btn btn-secondary btn-sm ml-2"
+                    title="Go to current week"
                 >
                     Today
                 </button>

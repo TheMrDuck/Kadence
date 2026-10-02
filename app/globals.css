@@ -2575,16 +2575,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   width: 100%;
 }
 
-/* Only target actual journal sections, not all children */
-.journal-canvas[data-journal-section],
-.journal-canvas [data-journal-section] {
-  position: absolute;
-}
-
 /* Section editing state */
 .section-editing {
   transition: box-shadow 200ms ease, transform 150ms ease;
-  cursor: grab;
 }
 
 /* Override note-card padding when applied as section appearance */
@@ -2594,13 +2587,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 
 .section-editing:hover {
   box-shadow: var(--shadow-hover);
-}
-
-.section-editing[data-dragging] {
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.15);
-  transform: scale(1.02);
-  cursor: grabbing;
-  z-index: 100 !important;
 }
 
 /* ── Section Attachment: Washi Tape ── */
@@ -2778,8 +2764,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 /* Toolbar overlap: remove hardcoded padding on freeform journal pages */
 .journal-canvas {
   padding-top: 0;
-  touch-action: none;
-  user-select: none;
 }
 
 @media (min-width: 768px) {
@@ -2792,16 +2776,6 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 .journal-canvas .animate-fade-in-up {
   animation: none !important;
   opacity: 1 !important;
-}
-
-/* Alignment guides — subtle magnetic lines visible only while dragging */
-.alignment-guide {
-  opacity: 0;
-  animation: guideFadeIn 100ms ease forwards;
-}
-@keyframes guideFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 /* ── Journal Canvas Polish (Phase 6) ── */

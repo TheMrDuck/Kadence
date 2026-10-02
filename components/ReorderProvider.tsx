@@ -5,8 +5,9 @@ import { createContext, useContext, useState, useEffect, ReactNode, useCallback,
 const ORDER_KEY = 'dashboard_section_order'
 const LOCK_KEY = 'dashboard_sections_unlocked'
 const HIDDEN_KEY = 'dashboard_hidden_sections'
-const POSITIONS_KEY = 'dashboard_section_positions'
-const CANVAS_HEIGHT_KEY = 'dashboard_canvas_height'
+// Obsolete keys from the free-form 2D canvas era — removed on mount and on reset
+const OBSOLETE_POSITIONS_KEY = 'dashboard_section_positions'
+const OBSOLETE_CANVAS_HEIGHT_KEY = 'dashboard_canvas_height'
 const APPEARANCES_KEY = 'dashboard_section_appearances'
 const ATTACHMENTS_KEY = 'dashboard_section_attachments'
 const ANIMATIONS_KEY = 'dashboard_animations_enabled'
@@ -17,16 +18,6 @@ export const DEFAULT_ORDER = [
     'todo', 'schedule', 'habits', 'prayer', 'exams',
     'quote', 'checkin', 'mood', 'mood-checkin', 'smart-suggestions'
 ]
-
-export interface SectionPosition {
-    x: number // percentage 0-100
-    y: number // percentage 0-100
-}
-
-export interface SectionBounds {
-    width: number // percentage 0-100
-    height: number // percentage 0-100
-}
 
 export type StickyColor = 'sage' | 'blush' | 'sky' | 'wheat' | 'lavender' | 'cream' | 'orange'
 
@@ -50,36 +41,27 @@ export interface SectionAttachment {
     pinColor?: PinColor
 }
 
-// Default positions — free-form journal canvas (all values are PERCENTAGES)
-const DEFAULT_POSITIONS: Record<string, SectionPosition> = {
-    'todays-focus':      { x: 2, y: 1 },
-    'mood-checkin':      { x: 2, y: 26 },
-    'schedule':          { x: 2, y: 38 },
-    'todo':              { x: 2, y: 56 },
-    'habits':            { x: 2, y: 76 },
-    'daily-streak':      { x: 52, y: 1 },
-    'prayer':            { x: 52, y: 20 },
-    'exams':             { x: 52, y: 40 },
-    'smart-suggestions': { x: 52, y: 58 },
+// Validate a stored order array and append any DEFAULT_ORDER sections missing from it
+function normalizeOrder(stored: unknown): string[] {
+    const clean = Array.isArray(stored)
+        ? stored.filter((id): id is string => typeof id === 'string')
+        : []
+    const seen = new Set(clean)
+    return [...clean, ...DEFAULT_ORDER.filter(id => !seen.has(id))]
 }
 
 interface ReorderContextType {
     isEditing: boolean
     isDragging: boolean
     setIsDragging: (v: boolean) => void
-    positions: Record<string, SectionPosition>
-    canvasHeight: number
-    updatePosition: (id: string, pos: SectionPosition) => void
-    persistPositions: () => void
-    setCanvasHeight: (h: number) => void
     resetLayout: () => void
     enterEditMode: () => void
     exitEditMode: () => void
     cancelEditMode: () => void
     order: string[]
+    moveSection: (id: string, direction: -1 | 1) => void
     hiddenSections: Set<string>
     toggleSectionHidden: (id: string) => void
-    sectionBounds: React.RefObject<Map<string, SectionBounds>>
     sectionAppearances: Record<string, SectionAppearance>
     getSectionAppearance: (id: string) => SectionAppearance
     setSectionAppearance: (id: string, appearance: SectionAppearance) => void
@@ -100,19 +82,14 @@ const ReorderContext = createContext<ReorderContextType>({
     isEditing: false,
     isDragging: false,
     setIsDragging: () => {},
-    positions: DEFAULT_POSITIONS,
-    canvasHeight: 0,
-    updatePosition: () => {},
-    persistPositions: () => {},
-    setCanvasHeight: () => {},
     resetLayout: () => {},
     enterEditMode: () => {},
     exitEditMode: () => {},
     cancelEditMode: () => {},
     order: DEFAULT_ORDER,
+    moveSection: () => {},
     hiddenSections: new Set(),
     toggleSectionHidden: () => {},
-    sectionBounds: { current: new Map() },
     sectionAppearances: DEFAULT_APPEARANCES,
     getSectionAppearance: () => ({ variant: 'card' }),
     setSectionAppearance: () => {},
@@ -135,68 +112,39 @@ export function useUnlocked() {
     return isEditing
 }
 
-// Draft positions during drag (not persisted until pointerup)
-let draftPositions: Record<string, SectionPosition> | null = null
-
 export function ReorderProvider({ children }: { children: ReactNode }) {
     const [isEditing, setIsEditing] = useState(false)
     const [isDragging, setIsDragging] = useState(false)
     const [mounted, setMounted] = useState(false)
     const [layoutReady, setLayoutReady] = useState(false)
-    const [positions, setPositions] = useState<Record<string, SectionPosition>>(DEFAULT_POSITIONS)
-    const [canvasHeight, setCanvasHeightState] = useState(0)
+    const [order, setOrderState] = useState<string[]>(DEFAULT_ORDER)
     const [hiddenSections, setHiddenSections] = useState<Set<string>>(new Set())
-    const [order] = useState<string[]>(DEFAULT_ORDER)
     const [sectionAppearances, setSectionAppearancesState] = useState<Record<string, SectionAppearance>>(DEFAULT_APPEARANCES)
     const [sectionAttachments, setSectionAttachmentsState] = useState<Record<string, SectionAttachment>>({})
     const [animationsEnabled, setAnimationsEnabledState] = useState(true)
-    // Section bounds for alignment — updated by each SectionWrapper after measurement
-    const sectionBoundsRef = useRef<Map<string, SectionBounds>>(new Map())
-    // Snapshot of positions when entering edit mode (for cancel)
-    const preEditPositionsRef = useRef<Record<string, SectionPosition> | null>(null)
+    // Snapshot of section order when entering edit mode (for cancel)
+    const preEditOrderRef = useRef<string[] | null>(null)
 
     useEffect(() => {
         setMounted(true)
-        const storedPositions = localStorage.getItem(POSITIONS_KEY)
         const storedHidden = localStorage.getItem(HIDDEN_KEY)
-        const storedCanvasHeight = localStorage.getItem(CANVAS_HEIGHT_KEY)
 
-        // Restore canvas height from localStorage to prevent layout shift on hard refresh/offline
-        if (storedCanvasHeight) {
-            const parsedHeight = parseInt(storedCanvasHeight, 10)
-            if (!isNaN(parsedHeight) && parsedHeight > 0) {
-                setCanvasHeightState(parsedHeight)
-            }
-        }
+        // Purge obsolete free-form canvas keys (deprecated in Phase 2)
+        localStorage.removeItem(OBSOLETE_POSITIONS_KEY)
+        localStorage.removeItem(OBSOLETE_CANVAS_HEIGHT_KEY)
 
-        if (storedPositions) {
+        // Restore persisted section order (primary order truth)
+        const storedOrder = localStorage.getItem(ORDER_KEY)
+        if (storedOrder) {
             try {
-                const parsed = JSON.parse(storedPositions) as Record<string, SectionPosition>
-                // Validate and merge with defaults
-                const validated: Record<string, SectionPosition> = {}
-                for (const [key, val] of Object.entries({ ...DEFAULT_POSITIONS, ...parsed })) {
-                    if (val && typeof val.x === 'number' && typeof val.y === 'number') {
-                        validated[key] = {
-                            x: Math.max(0, Math.min(95, val.x)),
-                            y: Math.max(0, Math.min(95, val.y)),
-                        }
-                    } else {
-                        validated[key] = DEFAULT_POSITIONS[key] || { x: 0, y: 0 }
-                    }
-                }
-                setPositions(validated)
+                setOrderState(normalizeOrder(JSON.parse(storedOrder)))
             } catch {
-                setPositions(DEFAULT_POSITIONS)
+                setOrderState(DEFAULT_ORDER)
             }
         }
 
-        // Mark layout as ready after positions are loaded
+        // Mark layout as ready after order is loaded
         setLayoutReady(true)
-
-        // Canvas height IS restored from localStorage to prevent layout shift on
-        // hard refresh/offline. DashboardCanvas.recalcCanvasHeight only runs
-        // on initial mount when no persisted height exists (canvasHeight === 0),
-        // so the analytical formula computes the correct height from a clean slate.
 
         if (storedHidden) {
             try {
@@ -251,66 +199,66 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         return () => window.removeEventListener('storage', onStorage)
     }, [])
 
+    // Persist order to localStorage (immediate write per move)
+    const persistOrder = useCallback((next: string[]) => {
+        localStorage.setItem(ORDER_KEY, JSON.stringify(next))
+    }, [])
+
+    // Discrete slot reordering: swap the section with its nearest visible
+    // (non-hidden) sibling in the given direction, then persist immediately.
+    const moveSection = useCallback((id: string, direction: -1 | 1) => {
+        setOrderState(prev => {
+            const idx = prev.indexOf(id)
+            if (idx === -1) return prev
+
+            let target = idx + direction
+            while (target >= 0 && target < prev.length && hiddenSections.has(prev[target])) {
+                target += direction
+            }
+            if (target < 0 || target >= prev.length) return prev
+
+            const next = [...prev]
+            const tmp = next[idx]
+            next[idx] = next[target]
+            next[target] = tmp
+            persistOrder(next)
+            return next
+        })
+    }, [hiddenSections, persistOrder])
+
     const enterEditMode = useCallback(() => {
-        preEditPositionsRef.current = { ...positions }
+        preEditOrderRef.current = [...order]
         setIsEditing(true)
-    }, [positions])
+    }, [order])
 
     const exitEditMode = useCallback(() => {
         setIsEditing(false)
-        draftPositions = null
-        preEditPositionsRef.current = null
+        preEditOrderRef.current = null
     }, [])
 
     const cancelEditMode = useCallback(() => {
-        if (preEditPositionsRef.current) {
-            setPositions(preEditPositionsRef.current)
-            localStorage.setItem(POSITIONS_KEY, JSON.stringify(preEditPositionsRef.current))
+        if (preEditOrderRef.current) {
+            setOrderState(preEditOrderRef.current)
+            persistOrder(preEditOrderRef.current)
         }
         setIsEditing(false)
-        draftPositions = null
-        preEditPositionsRef.current = null
-    }, [])
-
-    // Update position during drag — does NOT write localStorage
-    const updatePosition = useCallback((id: string, pos: SectionPosition) => {
-        setPositions(prev => {
-            const next = { ...prev, [id]: pos }
-            draftPositions = next
-            return next
-        })
-    }, [])
-
-    // Persist draft positions to localStorage (called on pointerup)
-    const persistPositions = useCallback(() => {
-        if (draftPositions) {
-            localStorage.setItem(POSITIONS_KEY, JSON.stringify(draftPositions))
-        }
-    }, [])
-
-    const setCanvasHeight = useCallback((h: number) => {
-        setCanvasHeightState(h)
-        // Persist canvas height to localStorage to prevent layout shift on hard refresh/offline
-        if (h > 0) {
-            localStorage.setItem(CANVAS_HEIGHT_KEY, h.toString())
-        }
-    }, [])
+        preEditOrderRef.current = null
+    }, [persistOrder])
 
     const resetLayout = useCallback(() => {
-        setPositions(DEFAULT_POSITIONS)
-        setCanvasHeightState(0)
+        setOrderState(DEFAULT_ORDER)
         setHiddenSections(new Set())
         setSectionAppearancesState(DEFAULT_APPEARANCES)
         setSectionAttachmentsState({})
         setAnimationsEnabledState(true)
-        draftPositions = null
-        localStorage.removeItem(POSITIONS_KEY)
-        localStorage.removeItem(CANVAS_HEIGHT_KEY)
+        persistOrder(DEFAULT_ORDER)
+        localStorage.removeItem(OBSOLETE_POSITIONS_KEY)
+        localStorage.removeItem(OBSOLETE_CANVAS_HEIGHT_KEY)
         localStorage.removeItem(HIDDEN_KEY)
         localStorage.removeItem(APPEARANCES_KEY)
         localStorage.removeItem(ATTACHMENTS_KEY)
         localStorage.removeItem(ANIMATIONS_KEY)
-    }, [])
+    }, [persistOrder])
 
     const toggleSectionHidden = useCallback((id: string) => {
         setHiddenSections(prev => {
@@ -370,19 +318,14 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             isEditing,
             isDragging,
             setIsDragging,
-            positions,
-            canvasHeight,
-            updatePosition,
-            persistPositions,
-            setCanvasHeight,
             resetLayout,
             enterEditMode,
             exitEditMode,
             cancelEditMode,
             order,
+            moveSection,
             hiddenSections,
             toggleSectionHidden,
-            sectionBounds: sectionBoundsRef,
             sectionAppearances,
             getSectionAppearance,
             setSectionAppearance,

@@ -282,7 +282,7 @@ export function KeyboardShortcutsHelp({
                 <div className="space-y-1">
                     {shortcuts.map((shortcut, index) => (
                         <div
-                            key={shortcut.key}
+                            key={`${shortcut.key}-${shortcut.description}`}
                             className="flex items-center justify-between py-3 px-2 rounded-lg hover:bg-secondary/50 transition-colors"
                             style={{ animationDelay: `${index * 50}ms` }}
                         >

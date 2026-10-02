@@ -137,6 +137,8 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 if (typeof window !== 'undefined') {
                     window.dispatchEvent(new Event('streakRefresh'))
                 }
+            } else {
+                toast.error(data.error || 'Failed to add task')
             }
         } catch (error) {
             toast.error('Failed to add task')
@@ -337,13 +339,13 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                     </select>
                                 </div>
                                 <div className="relative">
-                                    <Calendar size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
+                                    <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40 pointer-events-none" />
                                     <input
                                         type="date"
                                         aria-label="Due date"
                                         value={newTodoDueDate}
                                         onChange={(e) => setNewTodoDueDate(e.target.value)}
-                                        className="pl-8 pr-3 py-2 input-standard text-xs"
+                                        className="pl-9 pr-3 py-2 input-standard text-xs"
                                     />
                                 </div>
                                 <button

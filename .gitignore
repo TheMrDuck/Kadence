@@ -97,6 +97,7 @@ changelog*.png
 
 # Playwright
 .playwright-cli/
+tests/artifacts/
 
 # Python test scripts
 test_*.py

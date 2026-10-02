@@ -11,17 +11,33 @@ import { LRUCache } from 'lru-cache'
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN
 
-let upstashLimiter: Ratelimit | null = null
+let upstashRedis: Redis | null = null
+const upstashLimiters = new Map<string, Ratelimit>()
 
 if (redisUrl && redisToken) {
-    const redis = new Redis({ url: redisUrl, token: redisToken })
+    upstashRedis = new Redis({ url: redisUrl, token: redisToken })
+}
 
-    upstashLimiter = new Ratelimit({
-        redis,
-        limiter: Ratelimit.slidingWindow(5, '15 m'), // 5 requests per 15 minutes
-        analytics: true,
-        prefix: 'kadence:ratelimit',
-    })
+/**
+ * One Ratelimit instance per (maxAttempts, windowMs) configuration.
+ * Ratelimit instances are bound to a fixed limiter at construction,
+ * so callers' parameters must select the matching instance instead
+ * of being silently ignored.
+ */
+function getUpstashLimiter(maxAttempts: number, windowMs: number): Ratelimit | null {
+    if (!upstashRedis) return null
+    const cacheKey = `${maxAttempts}:${windowMs}`
+    let limiter = upstashLimiters.get(cacheKey)
+    if (!limiter) {
+        limiter = new Ratelimit({
+            redis: upstashRedis,
+            limiter: Ratelimit.slidingWindow(maxAttempts, `${Math.max(1, Math.round(windowMs / 1000))} s`),
+            analytics: true,
+            prefix: 'kadence:ratelimit',
+        })
+        upstashLimiters.set(cacheKey, limiter)
+    }
+    return limiter
 }
 
 // --- In-memory fallback (for local dev or if Redis is down) ---
@@ -52,8 +68,9 @@ export async function checkRateLimit(
     windowMs = 15 * 60 * 1000
 ): Promise<boolean> {
     // Use Upstash if available
-    if (upstashLimiter) {
-        const { success } = await upstashLimiter.limit(key)
+    const limiter = getUpstashLimiter(maxAttempts, windowMs)
+    if (limiter) {
+        const { success } = await limiter.limit(key)
         return success
     }
 
@@ -84,8 +101,9 @@ export async function getRateLimitInfo(
     headers: Record<string, string>
 }> {
     // Use Upstash if available
-    if (upstashLimiter) {
-        const { success, limit, remaining, reset } = await upstashLimiter.limit(key)
+    const limiter = getUpstashLimiter(maxAttempts, windowMs)
+    if (limiter) {
+        const { success, limit, remaining, reset } = await limiter.limit(key)
         const retryAfter = success ? 0 : Math.ceil((reset - Date.now()) / 1000)
         return {
             remaining,

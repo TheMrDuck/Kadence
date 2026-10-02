@@ -39,7 +39,7 @@ const CommandPalette = memo(function CommandPalette() {
     // Open/close on Alt+K (pure Alt+K without shift/capslock, plus Cmd/Ctrl+K)
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            const isK = e.key.toLowerCase() === 'k' || e.code === 'KeyK'
+            const isK = e.key?.toLowerCase() === 'k' || e.code === 'KeyK'
             
             // Standard Alt+K (works cleanly without Shift or CapsLock)
             if (e.altKey && isK && !e.shiftKey) {
