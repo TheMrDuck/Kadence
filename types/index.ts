@@ -141,6 +141,7 @@ export interface TodoItem {
     dueDate?: Date | null
     priority: string
     order: number
+    goalId?: string | null
 
     // Recurring fields
     isRecurring?: boolean

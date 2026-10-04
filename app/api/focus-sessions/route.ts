@@ -67,6 +67,66 @@ export async function POST(request: NextRequest) {
             )
         }
 
+        // Reflection checkpoint: attach a note to an already-saved session and
+        // (optionally) complete the associated todo — explicit user choice only.
+        if (action === 'reflect') {
+            const { clientId: reflectClientId, completeTodo } = body
+            if (!reflectClientId || typeof reflectClientId !== 'string') {
+                return NextResponse.json(
+                    { success: false, error: 'clientId is required' },
+                    { status: 400 }
+                )
+            }
+
+            const existing = await prisma.focusSession.findFirst({
+                where: { userId, clientId: reflectClientId },
+                orderBy: { createdAt: 'desc' },
+            })
+            if (!existing) {
+                return NextResponse.json(
+                    { success: false, error: 'Session not found' },
+                    { status: 404 }
+                )
+            }
+
+            const updated = await prisma.focusSession.update({
+                where: { id: existing.id },
+                data: { note: (typeof note === 'string' && note.trim()) ? note.trim() : null },
+            })
+
+            if (completeTodo && existing.todoId) {
+                const todo = await prisma.todoItem.findUnique({ where: { id: existing.todoId } })
+                if (!todo) {
+                    return NextResponse.json(
+                        { success: false, error: 'Todo not found' },
+                        { status: 404 }
+                    )
+                }
+                if (todo.userId !== userId) {
+                    return NextResponse.json(
+                        { success: false, error: 'Unauthorized' },
+                        { status: 403 }
+                    )
+                }
+                if (!todo.isCompleted) {
+                    await prisma.todoItem.update({
+                        where: { id: todo.id },
+                        data: { isCompleted: true, completedAt: new Date() },
+                    })
+                    await prisma.activityLog.create({
+                        data: {
+                            userId,
+                            action: 'completed_todo',
+                            entityId: todo.id,
+                            metadata: { title: todo.title },
+                        },
+                    })
+                }
+            }
+
+            return NextResponse.json({ success: true, data: updated })
+        }
+
         // Validate relational context server-side before any write (never trust client ownership)
         if (goalId) {
             const goal = await prisma.goal.findUnique({ where: { id: goalId } })

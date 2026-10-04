@@ -25,6 +25,13 @@ export async function fetchGoals(): Promise<unknown[]> {
   return data.success && data.data ? data.data : []
 }
 
+export async function fetchTodos(): Promise<unknown[]> {
+  const response = await fetch('/api/todos?filter=active')
+  if (!response.ok) return []
+  const data = await response.json()
+  return data.success && data.data ? data.data : []
+}
+
 export async function fetchSettings(): Promise<Record<string, unknown> | null> {
   const response = await fetch('/api/settings')
   if (!response.ok) return null

@@ -10,6 +10,8 @@ export async function GET(req: NextRequest) {
       orderBy: { startTime: 'desc' },
       take: 50,
       include: {
+        goal: { select: { id: true, name: true, category: true } },
+        todo: { select: { id: true, title: true } },
         dailyBlock: {
           include: {
             goal: { select: { id: true, name: true, category: true } },

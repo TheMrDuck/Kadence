@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react'
-import type { ActiveFocusSession, FocusTimerReturn } from '@/lib/focus-timer/types'
+import type { ActiveFocusSession, FocusTimerReturn, CompletedSessionSummary } from '@/lib/focus-timer/types'
 import {
   getActiveSession,
   saveActiveSession,
@@ -56,6 +56,7 @@ function buildSessionPayload(session: ActiveFocusSession, completed: boolean): R
     goalId: session.goalId,
     goalName: session.goalName,
     dailyBlockId: session.blockId,
+    todoId: session.todoId ?? null,
     completed,
     clientId: session.clientId,
     deviceId: session.deviceId,
@@ -66,9 +67,23 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
   const [session, setSession] = useState<ActiveFocusSession | null>(null)
   const [remainingMs, setRemainingMs] = useState(0)
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'failed'>('idle')
+  const [lastCompletedSession, setLastCompletedSession] = useState<CompletedSessionSummary | null>(null)
   const tickRef = useRef<NodeJS.Timeout | null>(null)
   const sessionRef = useRef<ActiveFocusSession | null>(null)
   const lastSyncedClientIdRef = useRef<string | null>(null)
+
+  const clearLastCompleted = useCallback(() => {
+    setLastCompletedSession(null)
+  }, [])
+
+  const summarizeCompleted = useCallback((s: ActiveFocusSession): CompletedSessionSummary => ({
+    clientId: s.clientId,
+    durationMs: s.originalTargetMs - computeRemaining(s),
+    goalId: s.goalId,
+    goalName: s.goalName,
+    todoId: s.todoId ?? null,
+    todoTitle: s.todoTitle ?? null,
+  }), [])
 
   const syncSession = useCallback(async (session: ActiveFocusSession, completed: boolean): Promise<void> => {
     if (lastSyncedClientIdRef.current === session.clientId) {
@@ -118,14 +133,16 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     try {
       await syncSession(s, true)
       setSyncStatus('synced')
+      setLastCompletedSession(summarizeCompleted(s))
       setSession(null)
       saveActiveSession(null)
       lastSyncedClientIdRef.current = null
       window.dispatchEvent(new Event('focusTimerStopped'))
     } catch {
       setSyncStatus('failed')
+      setLastCompletedSession(summarizeCompleted(s))
     }
-  }, [syncSession])
+  }, [syncSession, summarizeCompleted])
 
   useEffect(() => {
     const s = sessionRef.current
@@ -161,6 +178,8 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     goalName: string | null = null,
     blockId: string | null = null,
     isBreak = false,
+    todoId: string | null = null,
+    todoTitle: string | null = null,
   ) => {
     const targetMs = targetMinutes * 60 * 1000
     const now = Date.now()
@@ -178,6 +197,8 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
       goalId,
       goalName,
       blockId,
+      todoId,
+      todoTitle,
       isBreak,
       originalTargetMs: targetMs,
       startedAt: now,
@@ -190,6 +211,7 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     saveActiveSession(newSession)
     setRemainingMs(targetMs)
     lastSyncedClientIdRef.current = null
+    setLastCompletedSession(null)
     window.dispatchEvent(new Event('focusTimerStarted'))
   }, [])
 
@@ -237,11 +259,12 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     } catch {
       setSyncStatus('failed')
     }
+    setLastCompletedSession(summarizeCompleted(s))
     setSession(null)
     saveActiveSession(null)
     lastSyncedClientIdRef.current = null
     window.dispatchEvent(new Event('focusTimerStopped'))
-  }, [syncSession])
+  }, [syncSession, summarizeCompleted])
 
   const abandon = useCallback(async () => {
     const s = sessionRef.current
@@ -265,6 +288,7 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     saveActiveSession(null)
     setRemainingMs(0)
     setSyncStatus('idle')
+    setLastCompletedSession(null)
     lastSyncedClientIdRef.current = null
     window.dispatchEvent(new Event('focusTimerStopped'))
   }, [])
@@ -333,6 +357,8 @@ export function FocusTimerProvider({ children }: FocusTimerProviderProps) {
     abandon,
     reset,
     syncStatus,
+    lastCompletedSession,
+    clearLastCompleted,
   }
 
   return (

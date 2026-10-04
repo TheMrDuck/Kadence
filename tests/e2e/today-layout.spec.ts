@@ -186,11 +186,23 @@ for (const vp of VIEWPORTS) {
 // ─────────────────────────────────────────────────────────────────────────────
 async function runExpansionScenario(page: Page, width: number, height: number) {
     const titles = Array.from({ length: 5 }, (_, i) => `Phase 2 expansion ${i + 1}`)
+    const starters = ['Phase 2 expansion starter A', 'Phase 2 expansion starter B']
 
-    // Fixture hygiene: remove leftovers from previous (possibly crashed) runs
+    // Fixture hygiene: remove leftovers from previous (possibly crashed) runs,
+    // then seed two starter rows. Seeding matters: the empty-state block is
+    // nearly as tall as five todo rows (626px vs 667px observed), so an
+    // empty→5 comparison only grows ~41px while the streak card above the
+    // Tasks section varies 140↔231px between loads — both made the bottom-delta
+    // assertion flaky. With 2 seeded rows, +5 UI adds grow the card ~350px.
     await page.goto('/')
     await waitForDashboard(page)
-    await deleteTodosByTitle(page, titles)
+    await deleteTodosByTitle(page, [...starters, ...titles])
+    for (let i = 0; i < starters.length; i++) {
+        const res = await page.request.post('/api/todos', {
+            data: { title: starters[i], priority: 'medium', order: i + 1 },
+        })
+        expect(res.ok(), `starter todo creation: ${res.status()}`).toBeTruthy()
+    }
     await page.reload()
     await waitForDashboard(page)
 
@@ -242,7 +254,7 @@ async function runExpansionScenario(page: Page, width: number, height: number) {
     })
 
     // Cleanup — keep the E2E user's list deterministic across runs
-    await deleteTodosByTitle(page, titles)
+    await deleteTodosByTitle(page, [...starters, ...titles])
 }
 
 test('dynamic expansion: adding 5 todos pushes sections down, zero overlap @ mobile 390', async ({ page }) => {

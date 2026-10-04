@@ -8,6 +8,7 @@ function FocusContent() {
     const searchParams = useSearchParams()
     const goalId = searchParams.get('goalId')
     const blockId = searchParams.get('blockId')
+    const todoId = searchParams.get('todoId')
 
     return (
         <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
@@ -22,7 +23,7 @@ function FocusContent() {
 
             {/* Timer card */}
             <div className="journal-card p-6 md:p-10 paper-grain shadow-hover">
-                <FocusTimer initialGoalId={goalId} initialBlockId={blockId} />
+                <FocusTimer initialGoalId={goalId} initialBlockId={blockId} initialTodoId={todoId} />
             </div>
         </div>
     )

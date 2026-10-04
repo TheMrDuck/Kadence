@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Settings, Clock, VolumeX, CloudRain, Music, Leaf, Coffee, Footprints, Droplets, PersonStanding, Eye, Wind, Target, Satellite, Square } from 'lucide-react'
+import { Settings, Clock, VolumeX, CloudRain, Music, Leaf, Coffee, Footprints, Droplets, PersonStanding, Eye, Wind, Target, Square } from 'lucide-react'
 import { toast } from 'sonner'
 import EmptyState from './EmptyState'
 import { useFocusTimer } from '@/hooks/useFocusTimer'
-import { fetchGoals, fetchSettings, fetchRecentSessions } from '@/lib/focus-timer/api'
+import { fetchGoals, fetchSettings, fetchRecentSessions, fetchTodos } from '@/lib/focus-timer/api'
 
 interface Goal {
   id: string
@@ -15,10 +15,19 @@ interface Goal {
   estimatedMinutes: number
 }
 
+interface FocusTodo {
+  id: string
+  title: string
+  goalId: string | null
+  isCompleted: boolean
+}
+
 interface SessionHistory {
   id: string
   goalId: string | null
   goalName: string | null
+  todoId: string | null
+  todoTitle: string | null
   duration: number
   completedAt: string
 }
@@ -42,19 +51,28 @@ const BREAK_ACTIVITIES = [
 interface FocusTimerProps {
   initialGoalId?: string | null
   initialBlockId?: string | null
+  initialTodoId?: string | null
 }
 
-export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimerProps = {}) {
+export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoId }: FocusTimerProps = {}) {
   const timer = useFocusTimer()
   const [workDuration, setWorkDuration] = useState(25)
   const [breakDuration, setBreakDuration] = useState(5)
   const [goals, setGoals] = useState<Goal[]>([])
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null)
+  const [todos, setTodos] = useState<FocusTodo[]>([])
+  const [selectedTodoId, setSelectedTodoId] = useState<string | null>(initialTodoId || null)
+  const [selectedTodoTitle, setSelectedTodoTitle] = useState<string | null>(null)
+  const [goalLocked, setGoalLocked] = useState(false)
   const [loadingGoals, setLoadingGoals] = useState(true)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(initialBlockId || null)
   const [sessions, setSessions] = useState<SessionHistory[]>([])
   const [ambientSound, setAmbientSound] = useState('none')
   const [showSettings, setShowSettings] = useState(false)
+  const [reflectionNote, setReflectionNote] = useState('')
+  const [reflectionCompleteTask, setReflectionCompleteTask] = useState(false)
+  const [reflectedFor, setReflectedFor] = useState<string | null>(null)
+  const [reflectionSaving, setReflectionSaving] = useState(false)
   const audioContextRef = useRef<AudioContext | null>(null)
   const audioSourcesRef = useRef<AudioScheduledSourceNode[]>([])
 
@@ -67,20 +85,70 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     }
   }, [timer, timer.session?.goalId, initialGoalId])
 
-  // Load goals, settings, and sessions on mount
+  // Sync selectedTodoId from active session on mount/restore, else from URL param
+  useEffect(() => {
+    if (timer.session?.todoId) {
+      setSelectedTodoId(timer.session.todoId)
+      setSelectedTodoTitle(timer.session.todoTitle ?? null)
+    } else if (initialTodoId && !timer.session) {
+      setSelectedTodoId(initialTodoId)
+    }
+  }, [timer, timer.session?.todoId, timer.session?.todoTitle, initialTodoId])
+
+  // Auto-bind the linked goal once todos are known (relational invariant §2A)
+  useEffect(() => {
+    if (!selectedTodoId || todos.length === 0) return
+    const todo = todos.find((t) => t.id === selectedTodoId)
+    if (!todo) return
+    setSelectedTodoTitle(todo.title)
+    if (todo.goalId) {
+      setGoalLocked(true)
+      setSelectedGoalId(todo.goalId)
+    } else {
+      setGoalLocked(false)
+    }
+  }, [todos, selectedTodoId])
+
+  const handleTodoChange = (value: string) => {
+    if (!value) {
+      setSelectedTodoId(null)
+      setSelectedTodoTitle(null)
+      setGoalLocked(false)
+      return
+    }
+    const todo = todos.find((t) => t.id === value)
+    setSelectedTodoId(value)
+    setSelectedTodoTitle(todo?.title || null)
+    if (todo?.goalId) {
+      setGoalLocked(true)
+      setSelectedGoalId(todo.goalId)
+    } else {
+      setGoalLocked(false)
+      setSelectedGoalId(null)
+    }
+  }
+
+  // Load goals, settings, todos, and sessions on mount
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [goalsData, settingsData, sessionsData] = await Promise.all([
+        const [goalsData, settingsData, sessionsData, todosData] = await Promise.all([
           fetchGoals(),
           fetchSettings(),
           fetchRecentSessions(10),
+          fetchTodos(),
         ])
 
         const activeGoals = (goalsData as Goal[]).filter(
           (g) => g.status !== 'COMPLETED' && g.status !== 'ARCHIVED'
         )
         setGoals(activeGoals)
+        setTodos((todosData as FocusTodo[]).map((t) => ({
+          id: t.id,
+          title: t.title,
+          goalId: t.goalId ?? null,
+          isCompleted: !!t.isCompleted,
+        })))
 
         if (settingsData) {
           if (settingsData.pomodoroWork) {
@@ -95,13 +163,19 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         }
 
         const goalsMap = new Map(activeGoals.map((g) => [g.id, g.name]))
-        const mapped = (sessionsData as { id: string; tag: string | null; durationMinutes: number; createdAt: string }[]).map((s) => ({
-          id: s.id,
-          goalId: s.tag || null,
-          goalName: s.tag && goalsMap.get(s.tag) ? goalsMap.get(s.tag)! : null,
-          duration: s.durationMinutes,
-          completedAt: s.createdAt,
-        }))
+        const todosMap = new Map((todosData as FocusTodo[]).map((t) => [t.id, t.title]))
+        const mapped = (sessionsData as { id: string; goalId: string | null; tag: string | null; todoId: string | null; durationMinutes: number; createdAt: string }[]).map((s) => {
+          const resolvedGoalId = s.goalId || s.tag || null
+          return {
+            id: s.id,
+            goalId: resolvedGoalId,
+            goalName: resolvedGoalId && goalsMap.get(resolvedGoalId) ? goalsMap.get(resolvedGoalId)! : null,
+            todoId: s.todoId || null,
+            todoTitle: s.todoId ? (todosMap.get(s.todoId) || null) : null,
+            duration: s.durationMinutes,
+            completedAt: s.createdAt,
+          }
+        })
         setSessions(mapped)
       } catch {
         // Data not available
@@ -111,6 +185,38 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     }
     loadData()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const refreshSessions = useCallback(async () => {
+    try {
+      const [sessionsData, todosData] = await Promise.all([fetchRecentSessions(10), fetchTodos()])
+      const goalsMap = new Map(goals.map((g) => [g.id, g.name]))
+      const todosMap = new Map((todosData as FocusTodo[]).map((t) => [t.id, t.title]))
+      setSessions(
+        (sessionsData as { id: string; goalId: string | null; tag: string | null; todoId: string | null; durationMinutes: number; createdAt: string }[]).map((s) => {
+          const resolvedGoalId = s.goalId || s.tag || null
+          return {
+            id: s.id,
+            goalId: resolvedGoalId,
+            goalName: resolvedGoalId && goalsMap.get(resolvedGoalId) ? goalsMap.get(resolvedGoalId)! : null,
+            todoId: s.todoId || null,
+            todoTitle: s.todoId ? (todosMap.get(s.todoId) || null) : null,
+            duration: s.durationMinutes,
+            completedAt: s.createdAt,
+          }
+        })
+      )
+      if (todosData) {
+        setTodos((todosData as FocusTodo[]).map((t) => ({
+          id: t.id,
+          title: t.title,
+          goalId: t.goalId ?? null,
+          isCompleted: !!t.isCompleted,
+        })))
+      }
+    } catch {
+      // Refresh best-effort
+    }
+  }, [goals])
 
   // Set initial duration from settings when no active session
   useEffect(() => {
@@ -256,20 +362,9 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
       toast.success('Focus session complete')
       playNotificationSound()
       // Refresh sessions
-      fetchRecentSessions(10).then((data) => {
-        const goalsMap = new Map(goals.map((g) => [g.id, g.name]))
-        setSessions(
-          (data as { id: string; tag: string | null; durationMinutes: number; createdAt: string }[]).map((s) => ({
-            id: s.id,
-            goalId: s.tag || null,
-            goalName: s.tag && goalsMap.get(s.tag) ? goalsMap.get(s.tag)! : null,
-            duration: s.durationMinutes,
-            completedAt: s.createdAt,
-          }))
-        )
-      })
+      refreshSessions()
     }
-  }, [timer.syncStatus, goals])
+  }, [timer.syncStatus, refreshSessions])
 
   // Handle break completion
   useEffect(() => {
@@ -294,7 +389,8 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
       // Use session's goalId if resuming a session, otherwise use dropdown selection
       const goalId = selectedGoalId
       const selectedGoal = goals.find((g) => g.id === goalId)
-      timer.start(workDuration, goalId, selectedGoal?.name || null, selectedBlockId)
+      const todoTitle = todos.find((t) => t.id === selectedTodoId)?.title || selectedTodoTitle || null
+      timer.start(workDuration, goalId, selectedGoal?.name || null, selectedBlockId, false, selectedTodoId, todoTitle)
     } else if (timer.isPaused) {
       timer.resume()
     } else {
@@ -305,7 +401,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
   // Stop and save
   const handleStopAndSave = () => {
     if (!timer.isActive) return
-    const elapsedSec = (timer.session?.originalTargetMs ?? 0 - timer.remainingMs) / 1000
+    const elapsedSec = ((timer.session?.originalTargetMs ?? 0) - timer.remainingMs) / 1000
     if (elapsedSec < 60) {
       toast.info('Focus session too short (less than 1 minute). Not saved.')
       timer.reset()
@@ -320,14 +416,64 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
     setWorkDuration((prev) => prev)
   }
 
-  // Complete work → start break
+  // ── Reflection checkpoint (Phase 3) ─────────────────────────────────────
+  // Breaks never auto-start: the checkpoint offers an explicit [Start Break]
+  // choice, so the previous "complete work → start break" effect is removed.
+  const reflection = timer.lastCompletedSession && !timer.isActive && !timer.isBreak
+    ? timer.lastCompletedSession
+    : null
+  const reflectionPhase: 'form' | 'choices' =
+    reflection && reflectedFor === reflection.clientId ? 'choices' : 'form'
+
   useEffect(() => {
-    if (timer.syncStatus === 'synced' && !timer.isBreak && !timer.isActive) {
-      toast.success('Time for a break')
-      timer.start(breakDuration, null, null, null, true)
+    setReflectionNote('')
+    setReflectionCompleteTask(false)
+  }, [reflection?.clientId])
+
+  const handleSubmitReflection = async () => {
+    const s = timer.lastCompletedSession
+    if (!s) return
+    setReflectionSaving(true)
+    try {
+      const res = await fetch('/api/focus-sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reflect',
+          clientId: s.clientId,
+          note: reflectionNote,
+          completeTodo: reflectionCompleteTask && !!s.todoId,
+        }),
+      })
+      const json = await res.json().catch(() => ({ success: false }))
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Failed to save reflection')
+      }
+      setReflectedFor(s.clientId)
+      toast.success('Reflection saved')
+      refreshSessions()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save reflection')
+    } finally {
+      setReflectionSaving(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timer.syncStatus, timer.isBreak, timer.isActive, breakDuration, timer.start])
+  }
+
+  const handleSkipReflection = () => {
+    if (timer.lastCompletedSession) setReflectedFor(timer.lastCompletedSession.clientId)
+  }
+
+  const dismissReflection = () => {
+    timer.clearLastCompleted()
+    setReflectedFor(null)
+    setReflectionNote('')
+    setReflectionCompleteTask(false)
+  }
+
+  const handleCheckpointStartBreak = () => {
+    dismissReflection()
+    timer.start(breakDuration, null, null, null, true)
+  }
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
@@ -359,10 +505,112 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
 
   return (
     <div className="flex flex-col items-center justify-center space-y-6">
+      {/* Reflection Checkpoint — post-session handoff */}
+      {reflection && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Session Reflection"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/50 backdrop-blur-xs animate-fade-in"
+        >
+          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-modal p-5 w-full max-w-md space-y-4">
+            <div>
+              <h3 className="font-display font-semibold text-base">Session Reflection</h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                {Math.max(1, Math.round(reflection.durationMs / 60000))} min ·{' '}
+                {reflection.todoTitle || 'General focus'}
+                {reflection.goalName ? ` · ${reflection.goalName}` : ''}
+              </p>
+            </div>
+
+            {reflectionPhase === 'form' ? (
+              <>
+                <div>
+                  <label htmlFor="reflection-note" className="block text-xs text-muted-foreground mb-1">
+                    How did it go? (optional)
+                  </label>
+                  <textarea
+                    id="reflection-note"
+                    aria-label="Reflection note"
+                    value={reflectionNote}
+                    onChange={(e) => setReflectionNote(e.target.value)}
+                    rows={3}
+                    className="journal-input w-full resize-none"
+                    placeholder="A note for future you…"
+                  />
+                </div>
+
+                {reflection.todoId && (
+                  <label className="flex items-start gap-2 text-sm text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={reflectionCompleteTask}
+                      onChange={(e) => setReflectionCompleteTask(e.target.checked)}
+                      className="mt-0.5"
+                    />
+                    <span>Mark “{reflection.todoTitle}” as completed</span>
+                  </label>
+                )}
+
+                <div className="flex gap-2 justify-end">
+                  <button
+                    onClick={handleSkipReflection}
+                    className="btn btn-secondary btn-sm"
+                    disabled={reflectionSaving}
+                  >
+                    Skip
+                  </button>
+                  <button
+                    onClick={handleSubmitReflection}
+                    className="btn btn-primary btn-sm"
+                    disabled={reflectionSaving}
+                  >
+                    {reflectionSaving ? 'Saving…' : 'Save Reflection'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-wrap gap-2 justify-end">
+                <button onClick={handleCheckpointStartBreak} className="btn btn-secondary btn-sm">
+                  Start Break
+                </button>
+                <button onClick={dismissReflection} className="btn btn-primary btn-sm">
+                  Done / Return to Desk
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Sync Status */}
       {syncIndicator && (
         <div className="text-xs text-muted-foreground">{syncIndicator}</div>
       )}
+
+      {/* Task Selector */}
+      <div className="w-full max-w-xs">
+        <label htmlFor="focus-task" className="block type-label text-muted-foreground mb-2">
+          Task:
+        </label>
+        <select
+          id="focus-task"
+          value={selectedTodoId || ''}
+          onChange={(e) => handleTodoChange(e.target.value)}
+          disabled={timer.isActive}
+          className="journal-input w-full disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label="Focus task"
+        >
+          <option value="">No task — general focus</option>
+          {todos
+            .filter((t) => !t.isCompleted)
+            .map((todo) => (
+              <option key={todo.id} value={todo.id}>
+                {todo.title}
+              </option>
+            ))}
+        </select>
+      </div>
 
       {/* Goal Selector */}
       <div className="w-full max-w-xs">
@@ -372,17 +620,22 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
         <select
           value={selectedGoalId || ''}
           onChange={(e) => setSelectedGoalId(e.target.value || null)}
-          disabled={timer.isActive}
+          disabled={timer.isActive || goalLocked}
           className="journal-input w-full disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Focus goal"
         >
           <option value="">General Focus</option>
           {goals.map((goal) => (
             <option key={goal.id} value={goal.id}>
-              {goal.type === 'CORE' ? <Target size={14} /> : <Satellite size={14} />} {goal.name}
+              {goal.name}
             </option>
           ))}
         </select>
+        {goalLocked && (
+          <p className="text-xs text-muted-foreground mt-1.5">
+            Goal is bound to this task.
+          </p>
+        )}
       </div>
 
       {/* Timer Display */}
@@ -550,10 +803,20 @@ export default function FocusTimer({ initialGoalId, initialBlockId }: FocusTimer
                 key={session.id}
                 className="bg-secondary/30 rounded-lg p-2 flex items-center justify-between text-sm"
               >
-                <span className="text-foreground">
-                  {session.goalName || 'General Focus'}
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="text-foreground truncate">
+                    {session.goalName || 'General Focus'}
+                  </span>
+                  {session.todoId && (
+                    <span
+                      className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary shrink-0"
+                      title={session.todoTitle || undefined}
+                    >
+                      Task{session.todoTitle ? `: ${session.todoTitle}` : ''}
+                    </span>
+                  )}
                 </span>
-                <span className="text-muted-foreground">
+                <span className="text-muted-foreground shrink-0">
                   {session.duration}m · {new Date(session.completedAt).toLocaleDateString()}
                 </span>
               </div>

@@ -63,8 +63,17 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
   }, [onClose])
 
   const filtered = entities.filter((e) => {
-    const name = e.title || e.name || (type === 'focus' ? `Session (${e.durationMinutes || 25}m)` : '')
-    return name.toLowerCase().includes(search.toLowerCase())
+    const haystack = [
+      e.title,
+      e.name,
+      e.todo?.title,
+      e.note,
+      type === 'focus' ? `Session (${e.durationMinutes || 25}m)` : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+    return haystack.includes(search.toLowerCase())
   })
 
   return (
@@ -126,11 +135,15 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
             </div>
           ) : (
             filtered.map((item) => {
+              const isFocus = type === 'focus'
+              const focusDuration = item.durationMinutes
+              const focusTaskTitle = item.todo?.title || null
+              const focusNote = typeof item.note === 'string' && item.note.trim() ? item.note.trim() : null
               const displayName =
                 item.title ||
                 item.name ||
-                (type === 'focus'
-                  ? `Focus Session (${item.durationMinutes || 25}m)`
+                (isFocus
+                  ? `Focus Session (${focusDuration || 25}m)`
                   : 'Untitled Item')
 
               return (
@@ -140,27 +153,35 @@ export default function EntityPicker({ type, onSelect, onClose }: EntityPickerPr
                   onClick={() =>
                     onSelect(item.id, displayName, {
                       duration: item.durationMinutes,
-                      goalName: item.dailyBlock?.goal?.name,
-                      goalId: item.dailyBlock?.goal?.id,
-                      goalColor: item.dailyBlock?.goal?.category,
+                      goalName: item.goal?.name || item.dailyBlock?.goal?.name,
+                      goalId: item.goal?.id || item.dailyBlock?.goal?.id,
+                      goalColor: item.goal?.category || item.dailyBlock?.goal?.category,
                     })
                   }
                   className="w-full text-left p-3 rounded-xl hover:bg-muted/80 border border-transparent hover:border-border transition-colors flex items-center justify-between group"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <Icon size={16} className={`${config.color} shrink-0`} />
-                    <span className="text-sm font-medium truncate text-foreground group-hover:text-primary transition-colors">
-                      {displayName}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-sm font-medium truncate text-foreground group-hover:text-primary transition-colors block">
+                        {isFocus && focusTaskTitle ? focusTaskTitle : displayName}
+                      </span>
+                      {isFocus && (
+                        <span className="text-xs text-muted-foreground truncate block">
+                          {focusDuration || 25}m
+                          {focusNote ? ` · ${focusNote}` : ''}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   {item.category && (
                     <span className="text-[11px] md:text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
                       {item.category}
                     </span>
                   )}
-                  {item.dailyBlock?.goal?.name && (
+                  {(item.goal?.name || item.dailyBlock?.goal?.name) && (
                     <span className="text-[11px] md:text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary shrink-0">
-                      {item.dailyBlock.goal.name}
+                      {item.goal?.name || item.dailyBlock.goal.name}
                     </span>
                   )}
                 </button>

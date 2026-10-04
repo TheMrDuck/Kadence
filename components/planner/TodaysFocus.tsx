@@ -29,6 +29,7 @@ interface SubGoalCompletion {
 interface DailyBlock {
     id: string
     goalId: string | null
+    todoId?: string | null
     plannedMinutes: number
     actualMinutes?: number | null
     blockType: string
@@ -403,7 +404,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                     <div className="flex items-center gap-1">
                                         {!block.isCompleted && block.goal && (
                                             <Link
-                                                href={`/focus?goalId=${block.goalId}&blockId=${block.id}`}
+                                                href={`/focus?goalId=${block.goalId}&blockId=${block.id}${block.todoId ? `&todoId=${encodeURIComponent(block.todoId)}` : ''}`}
                                                 className="flex-shrink-0 w-11 h-11 rounded-lg flex items-center justify-center text-muted-foreground/40 hover:text-primary transition-colors"
                                                 title="Start focus session"
                                             >

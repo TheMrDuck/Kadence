@@ -3,8 +3,9 @@
 import { useState, memo } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import Link from 'next/link'
 import { TodoItem } from '@/types'
-import { GripVertical, Trash2, Check, X } from 'lucide-react'
+import { GripVertical, Trash2, Timer } from 'lucide-react'
 
 interface SortableTodoItemProps {
     todo: TodoItem
@@ -115,6 +116,20 @@ export const SortableTodoItem = memo(function SortableTodoItem({ todo, onToggle,
                     </p>
                 )}
             </div>
+
+            {/* Focus on task — active rows only */}
+            {!todo.isCompleted && (
+                <Link
+                    href={`/focus?todoId=${encodeURIComponent(todo.id)}${todo.goalId ? `&goalId=${encodeURIComponent(todo.goalId)}` : ''}`}
+                    onClick={(e) => e.stopPropagation()}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    className="text-muted-foreground/40 hover:text-primary transition-colors p-1 flex-shrink-0 min-w-11 min-h-11 flex items-center justify-center"
+                    title="Focus on task"
+                    aria-label={`Focus on task: ${todo.title}`}
+                >
+                    <Timer size={14} />
+                </Link>
+            )}
 
             {/* Delete — inline confirmation */}
             {pendingDelete ? (
