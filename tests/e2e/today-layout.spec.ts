@@ -100,17 +100,41 @@ async function dismissBottomRightOverlays(page: Page) {
     const accept = cookieDialog.getByRole('button', { name: 'Accept' })
     if (await accept.isVisible().catch(() => false)) await accept.click()
 
-    // The welcome toast fires 2s after mount — wait briefly for it, then close it
+    // The welcome toast fires 2s after mount; under full-suite load it can
+    // land (or land a second time) after a single dismiss pass. Loop until
+    // the bottom-right corner is provably clear before any FAB click.
     const toasts = page.locator('[data-sonner-toast]')
-    try {
-        await toasts.first().waitFor({ state: 'visible', timeout: 4000 })
-    } catch {
-        // no toast appeared
+    // Give a not-yet-fired toast time to appear, then close until none remain.
+    await toasts.first().waitFor({ state: 'visible', timeout: 4000 }).catch(() => {})
+    const deadline = Date.now() + 8000
+    while (Date.now() < deadline) {
+        const count = await toasts.count()
+        if (count === 0) return
+        for (let i = 0; i < count; i++) {
+            const close = toasts.nth(i).locator('button[data-close]')
+            if (await close.isVisible().catch(() => false)) {
+                await close.click().catch(() => {})
+            }
+        }
+        await page.waitForTimeout(300)
     }
-    const close = toasts.first().locator('button[data-close]')
-    if (await close.isVisible().catch(() => false)) await close.click()
-    await toasts.first().waitFor({ state: 'detached', timeout: 6000 }).catch(() => {})
 }
+
+/**
+ * Suppress the first-run welcome toast at the source: it renders
+ * bottom-right for 8s and overlaps the fixed Edit Layout FAB. Seeding the
+ * completion flag before any script runs makes the overlay deterministic
+ * (no timer, no race with dismissBottomRightOverlays).
+ */
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        try {
+            localStorage.setItem('firstRunToastShown', 'true')
+        } catch {
+            // storage unavailable — dismiss helper still covers it
+        }
+    })
+})
 
 async function getGridColumnCount(page: Page): Promise<number> {
     return page.evaluate(() => {

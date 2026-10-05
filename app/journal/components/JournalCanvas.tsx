@@ -13,6 +13,7 @@ import TodoCard from './elements/TodoCard'
 import FocusCard from './elements/FocusCard'
 import EntityPicker from './EntityPicker'
 import type { JournalElement, Stroke, DrawingContent, TextContent, NoteContent } from '@/types/journal'
+import { sanitizeStrokes, type Point } from '../lib/stroke-math'
 import { Lock, ZoomIn, ZoomOut, RotateCcw, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -89,12 +90,9 @@ export default function JournalCanvas({
     zoomOut,
     resetView,
     screenToCanvas,
-    handleMouseDown: handleCanvasPanMouseDown,
-    handleMouseMove: handleCanvasPanMouseMove,
-    handleMouseUp: handleCanvasPanMouseUp,
-    handleTouchStart: handleCanvasTouchStart,
-    handleTouchMove: handleCanvasTouchMove,
-    handleTouchEnd: handleCanvasTouchEnd,
+    handlePanPointerDown,
+    handlePanPointerMove,
+    handlePanPointerUp,
   } = useJournalCanvas(canvasRef)
 
   // Find active drawing element for page
@@ -115,7 +113,7 @@ export default function JournalCanvas({
         content = {}
       }
     }
-    return content && Array.isArray(content.strokes) ? content.strokes : []
+    return content && Array.isArray(content.strokes) ? sanitizeStrokes(content.strokes) : []
   }, [drawingElement])
 
   // Callback when drawings are updated
@@ -180,16 +178,39 @@ export default function JournalCanvas({
   const [editingElementId, setEditingElementId] = useState<string | null>(null)
   const lastClickTimeRef = useRef<{ id: string; time: number } | null>(null)
 
-  // Drawing Hook
+  // Drawing Hook — RAF preview feeds a raw DOM path; committed strokes are
+  // the only React state that changes
+  const activePreviewPathRef = useRef<SVGPathElement>(null)
+  const eraserCursorRef = useRef<HTMLDivElement>(null)
+
+  const handleActiveStrokeUpdate = useCallback(
+    (points: Point[] | null) => {
+      const path = activePreviewPathRef.current
+      if (!path) return
+      if (!points || points.length < 2) {
+        path.setAttribute('d', '')
+        return
+      }
+      path.setAttribute(
+        'd',
+        strokeToPath({ points, color: penColor, width: penWidth, tool: 'pen' })
+      )
+    },
+    [penColor, penWidth]
+  )
+
   const {
     isDrawing,
-    currentStroke,
-    strokes,
+    isErasing,
+    visibleStrokes,
     canUndo: canUndoDrawing,
     canRedo: canRedoDrawing,
     startStroke,
     addPoint,
     endStroke,
+    startEraser,
+    moveEraser,
+    endEraser,
     undo: undoDrawing,
     redo: redoDrawing,
     setStrokesDirect,
@@ -197,8 +218,10 @@ export default function JournalCanvas({
     color: penColor,
     strokeWidth: penWidth,
     tool: tool === 'eraser' ? 'eraser' : 'pen',
+    eraserRadius: 16,
     initialStrokes,
     onStrokesChange: handleStrokesChange,
+    onActiveStrokeUpdate: handleActiveStrokeUpdate,
   })
 
   // Sync strokes on page change or initial page load
@@ -561,22 +584,75 @@ export default function JournalCanvas({
   )
 
   // ============================================
+  // DRAWING INTERACTION OVERLAY (pen / eraser)
+  // Owns pointer capture so strokes commit even when the pointer leaves
+  // the canvas window, and cards never see draw events.
+  // ============================================
+  const handleDrawPointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      if (e.button !== 0) return
+      if (isSpacePressed) return // spacebar belongs to the pan pipeline
+
+      const rect = canvasRef.current?.getBoundingClientRect()
+      if (!rect) return
+
+      e.currentTarget.setPointerCapture(e.pointerId)
+      const { x, y } = screenToCanvas(e.clientX, e.clientY, rect)
+      if (tool === 'pen') startStroke(x, y)
+      else if (tool === 'eraser') startEraser(x, y)
+    },
+    [isSpacePressed, tool, screenToCanvas, startStroke, startEraser]
+  )
+
+  const handleDrawPointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      const rect = canvasRef.current?.getBoundingClientRect()
+      if (!rect) return
+
+      if (tool === 'pen' || tool === 'eraser') {
+        const { x, y } = screenToCanvas(e.clientX, e.clientY, rect)
+        if (tool === 'pen') addPoint(x, y)
+        else moveEraser(x, y)
+      }
+
+      // Eraser radius cursor tracks the pointer in screen space
+      if (tool === 'eraser' && eraserCursorRef.current) {
+        eraserCursorRef.current.style.transform = `translate(${e.clientX - rect.left - 16}px, ${e.clientY - rect.top - 16}px)`
+      }
+    },
+    [tool, screenToCanvas, addPoint, moveEraser]
+  )
+
+  const handleDrawPointerUp = useCallback(
+    (e: React.PointerEvent) => {
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+      if (tool === 'pen') endStroke()
+      else if (tool === 'eraser') endEraser()
+    },
+    [tool, endStroke, endEraser]
+  )
+
+  // ============================================
   // CANVAS POINTER & CREATION HANDLERS
   // ============================================
   const handleCanvasPointerDown = useCallback(
     (e: React.PointerEvent) => {
+      // Pan / pinch pipeline first (middle button, space+drag, touch)
+      if (handlePanPointerDown(e)) return
+
       // Ignore middle/right mouse buttons - only left click (button 0) should interact
       if (e.button !== 0) return
+
+      // Drawing is owned by the interaction overlay above; never start a
+      // stroke or creation gesture from the root while a draw tool is active
+      if (tool === 'pen' || tool === 'eraser') return
 
       const rect = canvasRef.current?.getBoundingClientRect()
       if (!rect) return
 
       const { x: canvasX, y: canvasY } = screenToCanvas(e.clientX, e.clientY, rect)
-
-      if (tool === 'pen' || tool === 'eraser') {
-        startStroke(canvasX, canvasY)
-        return
-      }
 
       const isInteractive = Boolean((e.target as HTMLElement).closest('[data-element-id], button, input, textarea, .no-canvas-click'))
 
@@ -729,11 +805,12 @@ export default function JournalCanvas({
         }
       }
     },
-    [tool, pageId, selectElement, deselectAll, setTool, screenToCanvas, startStroke, updateElementOnServer]
+    [tool, pageId, selectElement, deselectAll, setTool, screenToCanvas, handlePanPointerDown, updateElementOnServer]
   )
 
   const handleCanvasPointerMove = useCallback(
     (e: React.PointerEvent) => {
+      if (handlePanPointerMove(e)) return
       if (resizing) {
         onResizeMove(e)
         return
@@ -746,20 +823,20 @@ export default function JournalCanvas({
         onDragMove(e)
         return
       }
-
-      if (isDrawing) {
-        const rect = canvasRef.current?.getBoundingClientRect()
-        if (rect) {
-          const { x: canvasX, y: canvasY } = screenToCanvas(e.clientX, e.clientY, rect)
-          addPoint(canvasX, canvasY)
-        }
-      }
     },
-    [isDrawing, resizing, rotating, draggingId, onResizeMove, onRotateMove, onDragMove, addPoint, screenToCanvas]
+    [resizing, rotating, draggingId, handlePanPointerMove, onResizeMove, onRotateMove, onDragMove]
   )
 
   const handleCanvasPointerUp = useCallback(
     (e: React.PointerEvent) => {
+      const pan = handlePanPointerUp(e)
+      if (pan.panning) {
+        // A single-finger tap in select mode with no movement = deselect
+        if (!pan.moved && e.pointerType === 'touch' && tool === 'select') {
+          deselectAll()
+        }
+        return
+      }
       if (resizing) {
         endResize(e)
         return
@@ -772,11 +849,8 @@ export default function JournalCanvas({
         endDrag(e)
         return
       }
-      if (isDrawing) {
-        endStroke()
-      }
     },
-    [isDrawing, resizing, rotating, draggingId, endResize, endRotate, endDrag, endStroke]
+    [resizing, rotating, draggingId, tool, handlePanPointerUp, endResize, endRotate, endDrag, deselectAll]
   )
 
   // ============================================
@@ -1002,7 +1076,11 @@ export default function JournalCanvas({
     <div
       ref={canvasRef}
       className={`journal-canvas relative w-full h-full overflow-hidden select-none touch-none ${
-        isSpacePressed || tool === 'select' ? 'cursor-default' : tool === 'pen' ? 'cursor-crosshair' : 'cursor-default'
+        isSpacePressed || tool === 'select'
+          ? 'cursor-default'
+          : tool === 'pen' || tool === 'eraser'
+          ? 'cursor-crosshair'
+          : 'cursor-default'
       }`}
       style={{
         backgroundColor: 'hsl(var(--paper-10, 42 22% 94%))',
@@ -1016,12 +1094,7 @@ export default function JournalCanvas({
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
-      onMouseDown={handleCanvasPanMouseDown}
-      onMouseMove={handleCanvasPanMouseMove}
-      onMouseUp={handleCanvasPanMouseUp}
-      onTouchStart={handleCanvasTouchStart}
-      onTouchMove={handleCanvasTouchMove}
-      onTouchEnd={handleCanvasTouchEnd}
+      onPointerCancel={handleCanvasPointerUp}
     >
       {/* Hidden file input for image uploads */}
       <input
@@ -1072,45 +1145,36 @@ export default function JournalCanvas({
           transform: `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`,
         }}
       >
-        {/* Drawing strokes layer (reactive, persistent, high-performance) */}
+        {/* Drawing strokes layer (persistent ink only — legacy eraser
+            "whiteout" strokes are stripped by sanitizeStrokes) */}
         <svg
           className="journal-drawing-svg absolute inset-0 w-full h-full pointer-events-none overflow-visible"
           style={{ zIndex: 1 }}
         >
-          {strokes.map((stroke, i) => (
+          {visibleStrokes.map((stroke, i) => (
             <path
               key={i}
               d={strokeToPath(stroke)}
-              stroke={
-                stroke.tool === 'eraser'
-                  ? 'hsl(var(--paper-10, 42 22% 94%))'
-                  : stroke.color || 'var(--ink-00, #1f1508)'
-              }
+              stroke={stroke.color || 'var(--ink-00, #1f1508)'}
               strokeWidth={stroke.width || 3}
               strokeLinecap="round"
               strokeLinejoin="round"
               fill="none"
-              opacity={stroke.tool === 'eraser' ? 0.95 : 1}
             />
           ))}
 
-          {/* Live Active Stroke Preview while drawing */}
-          {isDrawing && currentStroke.length > 1 && (
-            <path
-              d={strokeToPath({
-                points: currentStroke,
-                color: penColor,
-                width: penWidth,
-                tool: tool === 'eraser' ? 'eraser' : 'pen',
-              })}
-              stroke={tool === 'eraser' ? 'hsl(var(--paper-10))' : penColor}
-              strokeWidth={penWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-              opacity={tool === 'eraser' ? 0.9 : 1}
-            />
-          )}
+          {/* Live active-stroke preview — updated via RAF through a raw DOM
+              ref so pointer moves never re-render the canvas */}
+          <path
+            ref={activePreviewPathRef}
+            d=""
+            stroke={penColor}
+            strokeWidth={penWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+            data-testid="active-preview"
+          />
         </svg>
 
         {/* Canvas Elements (Text, Notes, Cards, Images) */}
@@ -1268,6 +1332,33 @@ export default function JournalCanvas({
             )
           })}
       </div>
+
+      {/* Drawing interaction overlay — active only for pen/eraser. Sits
+          above the transform layer so cards/grid never receive draw events,
+          and captures the pointer so strokes survive leaving the window. */}
+      <div
+        data-testid="draw-overlay"
+        data-drawing={isDrawing || isErasing ? 'true' : 'false'}
+        className="absolute inset-0 z-20 touch-none"
+        style={{
+          pointerEvents: tool === 'pen' || tool === 'eraser' ? 'auto' : 'none',
+        }}
+        onPointerDown={handleDrawPointerDown}
+        onPointerMove={handleDrawPointerMove}
+        onPointerUp={handleDrawPointerUp}
+        onPointerCancel={handleDrawPointerUp}
+      />
+
+      {/* Visual eraser radius cursor (16px radius) */}
+      {tool === 'eraser' && (
+        <div
+          ref={eraserCursorRef}
+          data-testid="eraser-cursor"
+          aria-hidden="true"
+          className="absolute left-0 top-0 z-30 rounded-full border-2 border-primary/70 bg-primary/10 pointer-events-none"
+          style={{ width: 32, height: 32, transform: 'translate(-100px, -100px)' }}
+        />
+      )}
 
       {/* Floating Zoom Controls & Percentage at bottom-right */}
       <div className="fixed bottom-4 right-4 z-40 bg-card/90 dark:bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-hover p-1.5 flex items-center gap-1 text-xs">

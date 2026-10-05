@@ -1,6 +1,7 @@
 'use client'
 
 import type { JournalElement, DrawingContent, Stroke } from '@/types/journal'
+import { sanitizeStrokes } from '../../lib/stroke-math'
 
 interface JournalDrawingElementProps {
   element: JournalElement
@@ -27,8 +28,9 @@ function strokeToPath(stroke: Stroke): string {
 
 export default function JournalDrawingElement({ element }: JournalDrawingElementProps) {
   const content = element.content as DrawingContent
+  const strokes = sanitizeStrokes(content.strokes || [])
 
-  if (!content.strokes || content.strokes.length === 0) {
+  if (strokes.length === 0) {
     return null
   }
 
@@ -39,20 +41,15 @@ export default function JournalDrawingElement({ element }: JournalDrawingElement
       viewBox={`0 0 ${element.width} ${element.height}`}
       className="journal-drawing-svg w-full h-full pointer-events-none overflow-visible"
     >
-      {content.strokes.map((stroke, i) => (
+      {strokes.map((stroke, i) => (
         <path
           key={i}
           d={strokeToPath(stroke)}
-          stroke={
-            stroke.tool === 'eraser'
-              ? 'var(--paper-10, #f5f3ee)'
-              : stroke.color || 'var(--ink-00, #1f1508)'
-          }
+          stroke={stroke.color || 'var(--ink-00, #1f1508)'}
           strokeWidth={stroke.width || 3}
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
-          opacity={stroke.tool === 'eraser' ? 0.95 : 1}
         />
       ))}
     </svg>

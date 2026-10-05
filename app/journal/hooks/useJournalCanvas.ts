@@ -152,109 +152,130 @@ export function useJournalCanvas(canvasRef: React.RefObject<HTMLDivElement | nul
     return () => el.removeEventListener('wheel', onWheel)
   }, [canvasRef, setPan])
 
-  // Mouse pan handlers
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      // Middle click (1) or left click (0) when space is pressed or tool is hand
+  // ─────────────────────────────────────────────────────────────────────
+  // POINTER PIPELINE — pan / pinch unified across mouse + touch
+  // (replaces the legacy onMouse*/onTouch* handlers)
+  // ─────────────────────────────────────────────────────────────────────
+  const touchPointersRef = useRef(new Map<number, { x: number; y: number }>())
+  const panMovedRef = useRef(false)
+
+  // Returns true when the pan/pinch system claims this pointerdown
+  const handlePanPointerDown = useCallback(
+    (e: React.PointerEvent): boolean => {
+      if (e.pointerType === 'touch') {
+        const map = touchPointersRef.current
+        map.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+        if (map.size === 1) {
+          if (stateRef.current.tool === 'select' || isSpacePressed) {
+            isPanningRef.current = true
+            panMovedRef.current = false
+            lastPointerPosRef.current = { x: e.clientX, y: e.clientY }
+            e.currentTarget.setPointerCapture(e.pointerId)
+            return true
+          }
+          return false // pen/eraser touch belongs to the drawing overlay
+        }
+        if (map.size === 2) {
+          // Two fingers → pinch takes over from single-finger pan
+          isPanningRef.current = false
+          const [a, b] = [...map.values()]
+          touchStartDistRef.current = Math.hypot(a.x - b.x, a.y - b.y)
+          touchStartCenterRef.current = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+          return true
+        }
+        return false
+      }
+
+      // Mouse: middle button, or left button while spacebar is held
       if (e.button === 1 || (e.button === 0 && isSpacePressed)) {
         e.preventDefault()
         isPanningRef.current = true
+        panMovedRef.current = false
         lastPointerPosRef.current = { x: e.clientX, y: e.clientY }
+        e.currentTarget.setPointerCapture(e.pointerId)
+        return true
       }
+      return false
     },
     [isSpacePressed]
   )
 
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+  // Returns true when this pointermove belongs to pan/pinch
+  const handlePanPointerMove = useCallback((e: React.PointerEvent): boolean => {
+    if (e.pointerType === 'touch' && touchPointersRef.current.has(e.pointerId)) {
+      touchPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      if (
+        touchPointersRef.current.size >= 2 &&
+        touchStartDistRef.current &&
+        touchStartCenterRef.current
+      ) {
+        const [a, b] = [...touchPointersRef.current.values()]
+        const dist = Math.hypot(a.x - b.x, a.y - b.y)
+        const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+
+        const scaleChange = dist / touchStartDistRef.current
+        touchStartDistRef.current = dist
+
+        const s = stateRef.current
+        const newZoom = Math.min(5, Math.max(0.15, s.zoom * scaleChange))
+        const dx = center.x - touchStartCenterRef.current.x
+        const dy = center.y - touchStartCenterRef.current.y
+        touchStartCenterRef.current = center
+
+        panMovedRef.current = true
+        setState((prev) => ({
+          ...prev,
+          zoom: Math.round(newZoom * 100) / 100,
+          panX: prev.panX + dx,
+          panY: prev.panY + dy,
+        }))
+        return true
+      }
+    }
+
     if (isPanningRef.current) {
       const dx = e.clientX - lastPointerPosRef.current.x
       const dy = e.clientY - lastPointerPosRef.current.y
+      if (Math.abs(dx) + Math.abs(dy) > 0) panMovedRef.current = true
       lastPointerPosRef.current = { x: e.clientX, y: e.clientY }
       setState((prev) => ({
         ...prev,
         panX: prev.panX + dx,
         panY: prev.panY + dy,
       }))
+      return true
     }
+    return false
   }, [])
 
-  const handleMouseUp = useCallback(() => {
-    isPanningRef.current = false
-  }, [])
-
-  // Touch gesture handlers for mobile
-  const handleTouchStart = useCallback(
-    (e: React.TouchEvent) => {
-      if (e.touches.length === 1) {
-        // 1 finger touch
-        if (stateRef.current.tool === 'select' || isSpacePressed) {
-          isPanningRef.current = true
-          lastPointerPosRef.current = {
-            x: e.touches[0].clientX,
-            y: e.touches[0].clientY,
-          }
+  // Reports whether pan/pinch claimed the gesture and whether it actually
+  // moved (a touch pan with no movement counts as a tap for the caller)
+  const handlePanPointerUp = useCallback(
+    (e: React.PointerEvent): { panning: boolean; moved: boolean } => {
+      let wasPinching = false
+      if (e.pointerType === 'touch') {
+        wasPinching = touchPointersRef.current.size >= 2
+        touchPointersRef.current.delete(e.pointerId)
+        if (touchPointersRef.current.size < 2) {
+          touchStartDistRef.current = null
+          touchStartCenterRef.current = null
         }
-      } else if (e.touches.length === 2) {
-        // 2 finger pinch zoom / pan
-        isPanningRef.current = false
-        const t1 = e.touches[0]
-        const t2 = e.touches[1]
-        const dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY)
-        const center = {
-          x: (t1.clientX + t2.clientX) / 2,
-          y: (t1.clientY + t2.clientY) / 2,
-        }
-        touchStartDistRef.current = dist
-        touchStartCenterRef.current = center
       }
+
+      const wasPanning = isPanningRef.current
+      isPanningRef.current = false
+      if (wasPanning) {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId)
+        }
+        return { panning: true, moved: panMovedRef.current }
+      }
+      return { panning: wasPinching, moved: true }
     },
-    [isSpacePressed]
+    []
   )
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (e.touches.length === 1 && isPanningRef.current) {
-      const touch = e.touches[0]
-      const dx = touch.clientX - lastPointerPosRef.current.x
-      const dy = touch.clientY - lastPointerPosRef.current.y
-      lastPointerPosRef.current = { x: touch.clientX, y: touch.clientY }
-      setState((prev) => ({
-        ...prev,
-        panX: prev.panX + dx,
-        panY: prev.panY + dy,
-      }))
-    } else if (e.touches.length === 2 && touchStartDistRef.current && touchStartCenterRef.current) {
-      const t1 = e.touches[0]
-      const t2 = e.touches[1]
-      const dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY)
-      const center = {
-        x: (t1.clientX + t2.clientX) / 2,
-        y: (t1.clientY + t2.clientY) / 2,
-      }
-
-      const scaleChange = dist / touchStartDistRef.current
-      touchStartDistRef.current = dist
-
-      const s = stateRef.current
-      const newZoom = Math.min(5, Math.max(0.15, s.zoom * scaleChange))
-
-      const dx = center.x - touchStartCenterRef.current.x
-      const dy = center.y - touchStartCenterRef.current.y
-      touchStartCenterRef.current = center
-
-      setState((prev) => ({
-        ...prev,
-        zoom: Math.round(newZoom * 100) / 100,
-        panX: prev.panX + dx,
-        panY: prev.panY + dy,
-      }))
-    }
-  }, [])
-
-  const handleTouchEnd = useCallback(() => {
-    isPanningRef.current = false
-    touchStartDistRef.current = null
-    touchStartCenterRef.current = null
-  }, [])
 
   return {
     ...state,
@@ -268,11 +289,8 @@ export function useJournalCanvas(canvasRef: React.RefObject<HTMLDivElement | nul
     setTool,
     resetView,
     screenToCanvas,
-    handleMouseDown,
-    handleMouseMove,
-    handleMouseUp,
-    handleTouchStart,
-    handleTouchMove,
-    handleTouchEnd,
+    handlePanPointerDown,
+    handlePanPointerMove,
+    handlePanPointerUp,
   }
 }
