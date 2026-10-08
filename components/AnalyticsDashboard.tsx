@@ -26,6 +26,61 @@ interface FocusSession {
     goalName: string | null
     duration: number
     completedAt: string
+    todoTitle?: string | null
+    note?: string | null
+}
+
+// Shape of a raw /api/focus-sessions row (canonical relations included)
+export interface RawFocusSession {
+    id?: string
+    goal?: { id: string; name: string } | null
+    goalId?: string | null
+    tag?: string | null
+    durationMinutes: number
+    createdAt: string
+    completed?: boolean
+    todo?: { id: string; title: string } | null
+    note?: string | null
+}
+
+export function buildGoalNameMap(goals: { id: string; name: string }[]): Map<string, string> {
+    return new Map(goals.map(g => [g.id, g.name]))
+}
+
+/**
+ * Canonical goal resolution hierarchy:
+ * goal relation → goalId map → legacy tag fallback → null ('General').
+ * Legacy `tag` is a read-only compatibility fallback for historical rows.
+ */
+export function resolveSessionGoalName(
+    session: RawFocusSession,
+    goalsMap: Map<string, string>
+): string | null {
+    if (session.goal?.name) return session.goal.name
+    if (session.goalId) {
+        const byGoalId = goalsMap.get(session.goalId)
+        if (byGoalId) return byGoalId
+    }
+    if (session.tag) {
+        const byTag = goalsMap.get(session.tag)
+        if (byTag) return byTag
+    }
+    return null
+}
+
+export function mapFocusSessionsForDisplay(
+    sessions: RawFocusSession[],
+    goals: { id: string; name: string }[]
+): FocusSession[] {
+    const goalsMap = buildGoalNameMap(goals)
+    return sessions.map(s => ({
+        id: s.id,
+        goalName: resolveSessionGoalName(s, goalsMap),
+        duration: s.durationMinutes,
+        completedAt: s.createdAt,
+        todoTitle: s.todo?.title ?? null,
+        note: s.note ?? null,
+    }))
 }
 
 const COLORS = ['hsl(var(--ochre))', 'hsl(var(--sienna-light, 30 50% 65%))', 'hsl(var(--sage))', 'hsl(var(--sienna))', 'hsl(var(--ochre) / 0.6)', 'hsl(var(--gold))']
@@ -157,13 +212,7 @@ export default function AnalyticsDashboard() {
             }
             if (sessionsData.success && Array.isArray(sessionsData.data)) {
                 const goalsList = Array.isArray(goalsData.data) ? goalsData.data : []
-                const goalsMap = new Map(goalsList.map((g: { id: string; name: string }) => [g.id, g.name]))
-                const mapped = sessionsData.data.map((s: { id: string; tag: string | null; durationMinutes: number; createdAt: string; completed: boolean }) => ({
-                    id: s.id,
-                    goalName: (s.tag && goalsMap.get(s.tag)) || null,
-                    duration: s.durationMinutes,
-                    completedAt: s.createdAt,
-                }))
+                const mapped = mapFocusSessionsForDisplay(sessionsData.data, goalsList)
                 setFocusSessions(mapped)
                 setAllSessions(mapped)
             }
@@ -439,14 +488,30 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         {recentSessions.slice(0, 6).map((session, i) => (
-                            <div key={i} className="bg-secondary/30 rounded-lg p-3 flex items-center justify-between">
-                                <div>
-                                    <p className="font-medium text-sm">{session.goalName || 'General Focus'}</p>
+                            <div
+                                key={i}
+                                className="bg-secondary/30 rounded-lg p-3 flex items-start justify-between gap-3"
+                                data-testid="recent-session"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p className="font-medium text-sm" data-testid="recent-session-goal">
+                                        {session.goalName || 'General Focus'}
+                                    </p>
+                                    {session.todoTitle && (
+                                        <p className="text-xs text-verdigris truncate" data-testid="recent-session-task">
+                                            ↳ {session.todoTitle}
+                                        </p>
+                                    )}
+                                    {session.note && (
+                                        <p className="text-xs text-muted-foreground italic truncate" data-testid="recent-session-note">
+                                            {session.note}
+                                        </p>
+                                    )}
                                     <p className="text-xs text-muted-foreground">
                                         {new Date(session.completedAt).toLocaleDateString()}
                                     </p>
                                 </div>
-                                <span className="text-primary font-bold">{session.duration}m</span>
+                                <span className="text-primary font-bold shrink-0">{session.duration}m</span>
                             </div>
                         ))}
                     </div>

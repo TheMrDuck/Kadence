@@ -141,6 +141,29 @@ export async function GET(request: NextRequest) {
                 }
             })
 
+            // Habit completions for the weekly comparison — sourced EXCLUSIVELY
+            // from the Habit model (lastCompletedAt), never from ActivityLog,
+            // so habits are counted exactly once in weeklyData.
+            const thisWeekHabits = await prisma.habit.findMany({
+                where: {
+                    userId,
+                    lastCompletedAt: {
+                        gte: thisWeekStart,
+                        lte: thisWeekEnd
+                    }
+                }
+            })
+
+            const lastWeekHabits = await prisma.habit.findMany({
+                where: {
+                    userId,
+                    lastCompletedAt: {
+                        gte: lastWeekStart,
+                        lte: lastWeekEnd
+                    }
+                }
+            })
+
             // Get completed blocks this week
             const thisWeekPlan = await prisma.weeklyPlan.findFirst({
                 where: {
@@ -194,6 +217,21 @@ export async function GET(request: NextRequest) {
                 lastWeekByDay.set(dayName, (lastWeekByDay.get(dayName) || 0) + 1)
             })
 
+            // Add completed habits (Habit model only — no ActivityLog double-count)
+            thisWeekHabits.forEach(habit => {
+                if (habit.lastCompletedAt) {
+                    const dayName = days[habit.lastCompletedAt.getDay()]
+                    thisWeekByDay.set(dayName, (thisWeekByDay.get(dayName) || 0) + 1)
+                }
+            })
+
+            lastWeekHabits.forEach(habit => {
+                if (habit.lastCompletedAt) {
+                    const dayName = days[habit.lastCompletedAt.getDay()]
+                    lastWeekByDay.set(dayName, (lastWeekByDay.get(dayName) || 0) + 1)
+                }
+            })
+
             // Add completed blocks
             if (thisWeekPlan) {
                 thisWeekPlan.days.filter(b => b.isCompleted).forEach(block => {
@@ -209,8 +247,8 @@ export async function GET(request: NextRequest) {
                 })
             }
 
-            const thisWeekTotal = thisWeekTodos.length + thisWeekFocusSessions.length + (thisWeekPlan?.days.filter(b => b.isCompleted).length || 0)
-            const lastWeekTotal = lastWeekTodos.length + lastWeekFocusSessions.length + (lastWeekPlan?.days.filter(b => b.isCompleted).length || 0)
+            const thisWeekTotal = thisWeekTodos.length + thisWeekFocusSessions.length + thisWeekHabits.length + (thisWeekPlan?.days.filter(b => b.isCompleted).length || 0)
+            const lastWeekTotal = lastWeekTodos.length + lastWeekFocusSessions.length + lastWeekHabits.length + (lastWeekPlan?.days.filter(b => b.isCompleted).length || 0)
             const improvement = lastWeekTotal > 0 
                 ? Math.round(((thisWeekTotal - lastWeekTotal) / lastWeekTotal) * 100) 
                 : thisWeekTotal > 0 ? 100 : 0

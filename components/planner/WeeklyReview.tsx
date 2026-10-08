@@ -24,11 +24,29 @@ interface WeeklyStats {
 
 interface WeeklyReviewProps {
     weeklyPlanId?: string
+    /** Calendar date of the week (YYYY-MM-DD) — reflection API contract */
+    weekStart: string
 }
 
-export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
+function parseCalendarDate(value: string): Date | null {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+    const [year, month, day] = value.split('-').map(Number)
+    const date = new Date(year, month - 1, day)
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+        return null
+    }
+    return date
+}
+
+interface WeekTotals {
+    focusMinutes: number
+    tasksDone: number
+}
+
+export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewProps) {
     const [isOpen, setIsOpen] = useState(false)
     const [stats, setStats] = useState<WeeklyStats | null>(null)
+    const [weekTotals, setWeekTotals] = useState<WeekTotals | null>(null)
     const [loading, setLoading] = useState(false)
     const [reflection, setReflection] = useState({
         wentWell: '',
@@ -38,11 +56,58 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
     const modalRef = useRef<HTMLDivElement>(null)
 
     const fetchStats = useCallback(async () => {
-        if (!weeklyPlanId) return
+        if (!weeklyPlanId || !weekStart) return
         setLoading(true)
         try {
-            const response = await fetch(`/api/weekly-plan`)
+            const [response, sessionsRes, todosRes] = await Promise.all([
+                fetch(`/api/weekly-plan`),
+                fetch('/api/focus-sessions?limit=500'),
+                fetch('/api/todos?filter=all'),
+            ])
             const data = await response.json()
+
+            // Actual week totals: focus hours + completed tasks in the
+            // [weekStart, weekStart + 7d) calendar window.
+            const weekStartDate = parseCalendarDate(weekStart)
+            if (weekStartDate) {
+                const weekEndDate = new Date(weekStartDate)
+                weekEndDate.setDate(weekEndDate.getDate() + 7)
+
+                const [sessionsJson, todosJson] = await Promise.all([
+                    sessionsRes.json(),
+                    todosRes.json(),
+                ])
+
+                const focusMinutes = (
+                    sessionsJson?.success && Array.isArray(sessionsJson.data)
+                        ? sessionsJson.data
+                        : []
+                )
+                    .filter((s: { completed?: boolean; createdAt: string }) =>
+                        s.completed !== false &&
+                        new Date(s.createdAt) >= weekStartDate &&
+                        new Date(s.createdAt) < weekEndDate
+                    )
+                    .reduce(
+                        (sum: number, s: { durationMinutes?: number }) =>
+                            sum + (s.durationMinutes || 0),
+                        0
+                    )
+
+                const tasksDone = (
+                    todosJson?.success && Array.isArray(todosJson.data)
+                        ? todosJson.data
+                        : []
+                ).filter(
+                    (t: { isCompleted?: boolean; completedAt?: string | null }) =>
+                        t.isCompleted &&
+                        t.completedAt &&
+                        new Date(t.completedAt) >= weekStartDate &&
+                        new Date(t.completedAt) < weekEndDate
+                ).length
+
+                setWeekTotals({ focusMinutes, tasksDone })
+            }
 
             if (data.success && data.data?.days) {
                 const blocks = data.data.days
@@ -86,26 +151,26 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
         } finally {
             setLoading(false)
         }
-    }, [weeklyPlanId])
+    }, [weeklyPlanId, weekStart])
 
     useEffect(() => {
-        if (isOpen && weeklyPlanId) {
+        if (isOpen && weekStart) {
             fetchStats()
-            // Load existing reflection from DB
-            fetch(`/api/weekly-reflections?week=${weeklyPlanId}`)
+            // Load existing reflection from DB (strict YYYY-MM-DD contract)
+            fetch(`/api/weekly-reflections?week=${weekStart}`)
                 .then(res => res.json())
                 .then(data => {
-                    if (data.success && data.data) {
+                    if (data.success) {
                         setReflection({
-                            wentWell: data.data.wentWell || '',
-                            couldImprove: data.data.improve || '',
-                            nextWeekFocus: data.data.focusNext || '',
+                            wentWell: data.data?.wentWell || '',
+                            couldImprove: data.data?.improve || '',
+                            nextWeekFocus: data.data?.focusNext || '',
                         })
                     }
                 })
                 .catch(() => {})
         }
-    }, [isOpen, weeklyPlanId, fetchStats])
+    }, [isOpen, weekStart, fetchStats])
 
     useEffect(() => {
         const modal = modalRef.current
@@ -126,13 +191,13 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
     }, [isOpen])
 
     const handleSaveReflection = async () => {
-        if (!weeklyPlanId) return
+        if (!weekStart) return
         try {
             const response = await fetch('/api/weekly-reflections', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    weekStart: weeklyPlanId,
+                    weekStart,
                     wentWell: reflection.wentWell,
                     improve: reflection.couldImprove,
                     focusNext: reflection.nextWeekFocus,
@@ -142,7 +207,8 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                 toast.success('Reflection saved')
                 setIsOpen(false)
             } else {
-                toast.error('Failed to save reflection')
+                const errorData = await response.json().catch(() => null)
+                toast.error(errorData?.error || 'Failed to save reflection')
             }
         } catch (error) {
             console.error('Error saving reflection:', error)
@@ -150,9 +216,10 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
         }
     }
 
-    if (!weeklyPlanId) return null
+    if (!weeklyPlanId || !weekStart) return null
 
     const completionRate = stats ? Math.round((stats.completedBlocks / stats.totalBlocks) * 100) : 0
+    const focusHours = weekTotals ? (weekTotals.focusMinutes / 60).toFixed(1) : '0.0'
 
     return (
         <>
@@ -199,7 +266,7 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                         ) : stats ? (
                             <div className="space-y-6">
                                 {/* Overall Stats */}
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                     <div className="bg-secondary/30 rounded-xl p-4 text-center">
                                         <p className="text-3xl font-bold text-primary">{completionRate}%</p>
                                         <p className="text-muted-foreground text-sm">Completion</p>
@@ -219,6 +286,18 @@ export default function WeeklyReview({ weeklyPlanId }: WeeklyReviewProps) {
                                             {stats.totalBlocks - stats.completedBlocks}
                                         </p>
                                         <p className="text-muted-foreground text-sm">Blocks Missed</p>
+                                    </div>
+                                    <div className="bg-secondary/30 rounded-xl p-4 text-center">
+                                        <p className="text-3xl font-bold text-verdigris" data-testid="review-focus-hours">
+                                            {focusHours}h
+                                        </p>
+                                        <p className="text-muted-foreground text-sm">Focus Hours</p>
+                                    </div>
+                                    <div className="bg-secondary/30 rounded-xl p-4 text-center">
+                                        <p className="text-3xl font-bold text-ochre" data-testid="review-tasks-done">
+                                            {weekTotals?.tasksDone ?? 0}
+                                        </p>
+                                        <p className="text-muted-foreground text-sm">Tasks Done</p>
                                     </div>
                                 </div>
 

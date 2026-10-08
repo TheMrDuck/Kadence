@@ -116,12 +116,39 @@ export async function PATCH(request: NextRequest) {
 
         const isCompleting = completed ?? !habit.completed
 
-        const updatedHabit = await prisma.habit.update({
+        if (isCompleting) {
+            // Atomic conditional transition: only a request that flips
+            // completed false → true (count === 1) wins the race and may log
+            // HABIT_COMPLETED. Repeat/ concurrent checks are no-ops.
+            const transition = await prisma.habit.updateMany({
+                where: { id: habitIdValue, userId, completed: false },
+                data: {
+                    completed: true,
+                    lastCompletedAt: today,
+                },
+            })
+
+            if (transition.count === 1) {
+                await prisma.activityLog.create({
+                    data: {
+                        userId,
+                        action: 'HABIT_COMPLETED',
+                        entityId: habitIdValue,
+                        metadata: { title: habit.title },
+                    },
+                })
+            }
+        } else {
+            // true → false: no activity log is created
+            await prisma.habit.updateMany({
+                where: { id: habitIdValue, userId, completed: true },
+                data: { completed: false },
+            })
+        }
+
+        // Post-transition read so the client receives the canonical row
+        const updatedHabit = await prisma.habit.findUnique({
             where: { id: habitIdValue },
-            data: {
-                completed: isCompleting,
-                lastCompletedAt: isCompleting ? today : habit.lastCompletedAt,
-            },
         })
 
         return NextResponse.json({

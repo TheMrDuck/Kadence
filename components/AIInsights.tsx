@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { analyzeProductivity, FocusSession, Goal, DailyCheckIn, MoodEntry, AnalysisResult } from '@/lib/ai-analysis'
+import { mapFocusSessionsForDisplay } from './AnalyticsDashboard'
 import { toast } from 'sonner'
 import {
     Target, AlertTriangle, Flame, Moon, BarChart3, Calendar, Link, Zap,
@@ -196,6 +197,28 @@ function HealthScoreCard({ score }: HealthScoreCardProps) {
     )
 }
 
+// Shape of /api/daily-streak?type=status → recentCompletions[]
+export interface StreakCompletion {
+    date: string
+    completionRate?: number
+    tasksCompleted?: number
+    totalTasks?: number
+}
+
+/**
+ * Maps the canonical DailyCompletion rows served by /api/daily-streak?type=status
+ * into the DailyCheckIn[] format consumed by analyzeProductivity — DB rows are
+ * the single source of truth (no client-side check-in store).
+ */
+export function mapCheckInsFromStreakStatus(status: unknown): DailyCheckIn[] {
+    const data = status as { recentCompletions?: StreakCompletion[] } | null
+    if (!data || !Array.isArray(data.recentCompletions)) return []
+    return data.recentCompletions.map(c => ({
+        date: c.date,
+        completed: (c.tasksCompleted ?? 0) > 0,
+    }))
+}
+
 export default function AIInsights() {
     const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
     const [loading, setLoading] = useState(true)
@@ -214,10 +237,10 @@ export default function AIInsights() {
             await new Promise(r => setTimeout(r, 300))
             setLoadingMessage('Processing focus sessions...')
 
-            const [goalsRes, sessionsData, checkInsData, moodData] = await Promise.all([
+            const [goalsRes, sessionsData, streakStatus, moodData] = await Promise.all([
                 fetch('/api/goals').then(r => r.json()),
                 fetch('/api/focus-sessions?limit=50').then(r => r.json()),
-                Promise.resolve(JSON.parse(localStorage.getItem('dailyCheckIns') || '[]')),
+                fetch('/api/daily-streak?type=status').then(r => r.json()).catch(() => null),
                 fetch('/api/moods?days=30').then(r => r.json()).catch(() => ({ success: false, data: { entries: [] } })),
             ])
 
@@ -226,16 +249,13 @@ export default function AIInsights() {
 
             const goals: Goal[] = goalsRes.data || []
             const rawSessions = sessionsData.success ? sessionsData.data : []
-            const sessions: FocusSession[] = rawSessions.map((s: { tag: string | null; durationMinutes: number; createdAt: string }) => ({
-                goalName: s.tag || null,
-                duration: s.durationMinutes,
-                completedAt: s.createdAt,
+            const sessions: FocusSession[] = mapFocusSessionsForDisplay(rawSessions, goals).map(s => ({
+                goalName: s.goalName,
+                duration: s.duration,
+                completedAt: s.completedAt,
             }))
             const moodEntries: MoodEntry[] = moodData.success ? moodData.data.entries : []
-            const checkIns: DailyCheckIn[] = (checkInsData as { date: string; checked: boolean }[]).map(c => ({
-                date: c.date,
-                completed: c.checked,
-            }))
+            const checkIns: DailyCheckIn[] = mapCheckInsFromStreakStatus(streakStatus)
 
             const result = analyzeProductivity(sessions, goals, checkIns, moodEntries)
 

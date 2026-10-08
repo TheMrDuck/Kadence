@@ -17,6 +17,27 @@ function getWeekStart(date: Date): Date {
     return weekStart
 }
 
+// Strict YYYY-MM-DD validation (real calendar dates only)
+function isValidCalendarDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+    const [year, month, day] = value.split('-').map(Number)
+    const date = new Date(Date.UTC(year, month - 1, day))
+    return (
+        date.getUTCFullYear() === year &&
+        date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day
+    )
+}
+
+// Local calendar parts → YYYY-MM-DD (never toISOString: that day-shifts
+// in non-UTC timezones)
+function formatCalendarDate(date: Date): string {
+    const year = String(date.getFullYear()).padStart(4, '0')
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+}
+
 function getWeekNumber(date: Date): number {
     const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
     const dayNum = d.getUTCDay() || 7
@@ -66,7 +87,7 @@ export default async function WeekPage({
     const now = new Date()
     let currentWeekStart: Date
 
-    if (weekParam) {
+    if (weekParam && isValidCalendarDate(weekParam)) {
         currentWeekStart = getWeekStart(new Date(weekParam + 'T00:00:00'))
     } else {
         currentWeekStart = getWeekStart(now)
@@ -74,6 +95,7 @@ export default async function WeekPage({
 
     const weekNumber = getWeekNumber(currentWeekStart)
     const year = currentWeekStart.getFullYear()
+    const weekStartStr = formatCalendarDate(currentWeekStart)
 
     const plan = await getWeekPlan(currentWeekStart)
 
@@ -113,7 +135,7 @@ export default async function WeekPage({
                         <span className="chapter-number">§ Review</span>
                         <span className="chapter-title">Weekly Reflection</span>
                     </div>
-                    <WeeklyReview weeklyPlanId={plan.id} />
+                    <WeeklyReview weeklyPlanId={plan.id} weekStart={weekStartStr} />
                 </div>
             )}
         </div>

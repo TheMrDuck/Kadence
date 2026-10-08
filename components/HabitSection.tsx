@@ -127,6 +127,13 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
             })
             const result = await response.json()
             if (result.success) {
+                // Optimistic creation feedback: append the canonical row the
+                // server returned so the habit renders without a page reload.
+                if (result.data) {
+                    setHabits(prev =>
+                        prev.some(h => h.id === result.data.id) ? prev : [...prev, result.data]
+                    )
+                }
                 setNewHabitTitle('')
                 setIsAdding(false)
             } else {

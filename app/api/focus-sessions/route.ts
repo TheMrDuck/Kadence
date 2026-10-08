@@ -25,10 +25,18 @@ export async function GET(request: NextRequest) {
             where.goalId = goalId
         }
 
+        // Phase 5: eager-load canonical relations so consumers (Analytics,
+        // AI Insights, Weekly Review) never re-derive goal/task identity
+        // from the legacy `tag` field. NOTE: Goal has no `color` column in
+        // the (locked) schema, so only id + name are selected here.
         const sessions = await prisma.focusSession.findMany({
             where,
             orderBy: { createdAt: 'desc' },
             take: limit,
+            include: {
+                goal: { select: { id: true, name: true } },
+                todo: { select: { id: true, title: true } },
+            },
         })
 
         // Calculate stats
