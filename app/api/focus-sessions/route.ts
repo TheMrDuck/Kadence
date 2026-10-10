@@ -11,12 +11,94 @@ interface FocusSessionData {
     completed: boolean
 }
 
+// Phase 6: strict calendar-date bounds (from/to) — inclusive UTC window.
+// `from` → YYYY-MM-DDT00:00:00.000Z, `to` → YYYY-MM-DDT23:59:59.999Z.
+// Independently optional; empty values, malformed formats, impossible
+// calendar days, and reversed ranges are rejected with HTTP 400.
+const CALENDAR_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+function parseCalendarDay(param: string, raw: string):
+    | { ok: true; date: Date }
+    | { ok: false; error: string } {
+    if (!CALENDAR_DATE_RE.test(raw)) {
+        return {
+            ok: false,
+            error: `Invalid ${param} date: expected YYYY-MM-DD`,
+        }
+    }
+    const [year, month, day] = raw.split('-').map(Number)
+    const utc = new Date(Date.UTC(year, month - 1, day))
+    if (
+        utc.getUTCFullYear() !== year ||
+        utc.getUTCMonth() !== month - 1 ||
+        utc.getUTCDate() !== day
+    ) {
+        return {
+            ok: false,
+            error: `Invalid ${param} date: not a valid calendar day`,
+        }
+    }
+    return { ok: true, date: utc }
+}
+
+function parseDateBounds(searchParams: URLSearchParams):
+    | { ok: true; fromDate?: Date; toDate?: Date }
+    | { ok: false; error: string } {
+    const hasFrom = searchParams.has('from')
+    const hasTo = searchParams.has('to')
+    const rawFrom = searchParams.get('from')
+    const rawTo = searchParams.get('to')
+
+    if (hasFrom && !rawFrom) {
+        return { ok: false, error: 'Invalid from parameter: expected YYYY-MM-DD' }
+    }
+    if (hasTo && !rawTo) {
+        return { ok: false, error: 'Invalid to parameter: expected YYYY-MM-DD' }
+    }
+
+    let fromDate: Date | undefined
+    let toDate: Date | undefined
+
+    if (hasFrom) {
+        const parsed = parseCalendarDay('from', rawFrom as string)
+        if (!parsed.ok) return parsed
+        fromDate = parsed.date
+    }
+    if (hasTo) {
+        const parsed = parseCalendarDay('to', rawTo as string)
+        if (!parsed.ok) return parsed
+        toDate = new Date(parsed.date.getTime() + 86399999) // 23:59:59.999Z
+    }
+
+    if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
+        return {
+            ok: false,
+            error: 'Invalid date range: from must be on or before to',
+        }
+    }
+
+    return { ok: true, fromDate, toDate }
+}
+
 // GET - Retrieve focus sessions
 export async function GET(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const { searchParams } = new URL(request.url)
-        const limit = parseInt(searchParams.get('limit') || '20')
+
+        // Phase 6: validate optional from/to bounds before any query
+        const bounds = parseDateBounds(searchParams)
+        if (!bounds.ok) {
+            return NextResponse.json(
+                { success: false, error: bounds.error },
+                { status: 400 }
+            )
+        }
+        const { fromDate, toDate } = bounds
+
+        const rawLimit = searchParams.get('limit')
+        const hasExplicitLimit = rawLimit !== null && rawLimit !== ''
+        const limit = parseInt(rawLimit || '20')
         const goalId = searchParams.get('goalId')
 
         const where: Record<string, unknown> = { userId }
@@ -24,6 +106,22 @@ export async function GET(request: NextRequest) {
             // goalId is the canonical relational source of truth (tag is legacy)
             where.goalId = goalId
         }
+        if (fromDate || toDate) {
+            // Indexed field: @@index([userId, createdAt])
+            where.createdAt = {
+                ...(fromDate ? { gte: fromDate } : {}),
+                ...(toDate ? { lte: toDate } : {}),
+            }
+        }
+
+        // Limit policy: an explicit limit is ALWAYS respected; a fully bounded
+        // window without a limit returns the complete window (no default-20
+        // ceiling); open-ended bounds fall back to the safe default of 20.
+        const take = hasExplicitLimit
+            ? limit
+            : fromDate && toDate
+                ? undefined
+                : limit
 
         // Phase 5: eager-load canonical relations so consumers (Analytics,
         // AI Insights, Weekly Review) never re-derive goal/task identity
@@ -32,7 +130,7 @@ export async function GET(request: NextRequest) {
         const sessions = await prisma.focusSession.findMany({
             where,
             orderBy: { createdAt: 'desc' },
-            take: limit,
+            take,
             include: {
                 goal: { select: { id: true, name: true } },
                 todo: { select: { id: true, title: true } },

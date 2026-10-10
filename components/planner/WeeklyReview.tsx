@@ -28,14 +28,21 @@ interface WeeklyReviewProps {
     weekStart: string
 }
 
-function parseCalendarDate(value: string): Date | null {
+// Phase 6: pure UTC calendar math — no local-timezone day drift.
+// weekStart is a YYYY-MM-DD calendar date; the window ends 6 days later.
+function parseWeekBounds(value: string): { start: string; end: string } | null {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
     const [year, month, day] = value.split('-').map(Number)
-    const date = new Date(year, month - 1, day)
-    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    const start = new Date(Date.UTC(year, month - 1, day))
+    if (
+        start.getUTCFullYear() !== year ||
+        start.getUTCMonth() !== month - 1 ||
+        start.getUTCDate() !== day
+    ) {
         return null
     }
-    return date
+    const end = new Date(Date.UTC(year, month - 1, day + 6))
+    return { start: value, end: end.toISOString().slice(0, 10) }
 }
 
 interface WeekTotals {
@@ -59,35 +66,34 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
         if (!weeklyPlanId || !weekStart) return
         setLoading(true)
         try {
+            // Phase 6: server-side calendar window (from/to) — no client-side
+            // over-fetch, no limit=500 ceiling, no local-timezone skew.
+            const weekBounds = parseWeekBounds(weekStart)
+
             const [response, sessionsRes, todosRes] = await Promise.all([
                 fetch(`/api/weekly-plan`),
-                fetch('/api/focus-sessions?limit=500'),
-                fetch('/api/todos?filter=all'),
+                fetch(weekBounds
+                    ? `/api/focus-sessions?from=${weekBounds.start}&to=${weekBounds.end}`
+                    : '/api/focus-sessions'),
+                fetch(weekBounds
+                    ? `/api/todos?filter=completed&from=${weekBounds.start}&to=${weekBounds.end}`
+                    : '/api/todos?filter=completed'),
             ])
             const data = await response.json()
 
-            // Actual week totals: focus hours + completed tasks in the
-            // [weekStart, weekStart + 7d) calendar window.
-            const weekStartDate = parseCalendarDate(weekStart)
-            if (weekStartDate) {
-                const weekEndDate = new Date(weekStartDate)
-                weekEndDate.setDate(weekEndDate.getDate() + 7)
-
+            if (weekBounds) {
                 const [sessionsJson, todosJson] = await Promise.all([
                     sessionsRes.json(),
                     todosRes.json(),
                 ])
 
+                // Weekly totals come directly from the server-bounded window.
                 const focusMinutes = (
                     sessionsJson?.success && Array.isArray(sessionsJson.data)
                         ? sessionsJson.data
                         : []
                 )
-                    .filter((s: { completed?: boolean; createdAt: string }) =>
-                        s.completed !== false &&
-                        new Date(s.createdAt) >= weekStartDate &&
-                        new Date(s.createdAt) < weekEndDate
-                    )
+                    .filter((s: { completed?: boolean }) => s.completed !== false)
                     .reduce(
                         (sum: number, s: { durationMinutes?: number }) =>
                             sum + (s.durationMinutes || 0),
@@ -98,12 +104,6 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                     todosJson?.success && Array.isArray(todosJson.data)
                         ? todosJson.data
                         : []
-                ).filter(
-                    (t: { isCompleted?: boolean; completedAt?: string | null }) =>
-                        t.isCompleted &&
-                        t.completedAt &&
-                        new Date(t.completedAt) >= weekStartDate &&
-                        new Date(t.completedAt) < weekEndDate
                 ).length
 
                 setWeekTotals({ focusMinutes, tasksDone })

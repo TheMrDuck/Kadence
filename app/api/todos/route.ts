@@ -7,18 +7,112 @@ import { checkRateLimit, getClientIP } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 
+// Phase 6: strict calendar-date bounds (from/to) — inclusive UTC window.
+// `from` → YYYY-MM-DDT00:00:00.000Z, `to` → YYYY-MM-DDT23:59:59.999Z.
+// Independently optional; empty values, malformed formats, impossible
+// calendar days, and reversed ranges are rejected with HTTP 400.
+const CALENDAR_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+function parseCalendarDay(param: string, raw: string):
+    | { ok: true; date: Date }
+    | { ok: false; error: string } {
+    if (!CALENDAR_DATE_RE.test(raw)) {
+        return {
+            ok: false,
+            error: `Invalid ${param} date: expected YYYY-MM-DD`,
+        }
+    }
+    const [year, month, day] = raw.split('-').map(Number)
+    const utc = new Date(Date.UTC(year, month - 1, day))
+    if (
+        utc.getUTCFullYear() !== year ||
+        utc.getUTCMonth() !== month - 1 ||
+        utc.getUTCDate() !== day
+    ) {
+        return {
+            ok: false,
+            error: `Invalid ${param} date: not a valid calendar day`,
+        }
+    }
+    return { ok: true, date: utc }
+}
+
+function parseDateBounds(searchParams: URLSearchParams):
+    | { ok: true; fromDate?: Date; toDate?: Date }
+    | { ok: false; error: string } {
+    const hasFrom = searchParams.has('from')
+    const hasTo = searchParams.has('to')
+    const rawFrom = searchParams.get('from')
+    const rawTo = searchParams.get('to')
+
+    if (hasFrom && !rawFrom) {
+        return { ok: false, error: 'Invalid from parameter: expected YYYY-MM-DD' }
+    }
+    if (hasTo && !rawTo) {
+        return { ok: false, error: 'Invalid to parameter: expected YYYY-MM-DD' }
+    }
+
+    let fromDate: Date | undefined
+    let toDate: Date | undefined
+
+    if (hasFrom) {
+        const parsed = parseCalendarDay('from', rawFrom as string)
+        if (!parsed.ok) return parsed
+        fromDate = parsed.date
+    }
+    if (hasTo) {
+        const parsed = parseCalendarDay('to', rawTo as string)
+        if (!parsed.ok) return parsed
+        toDate = new Date(parsed.date.getTime() + 86399999) // 23:59:59.999Z
+    }
+
+    if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
+        return {
+            ok: false,
+            error: 'Invalid date range: from must be on or before to',
+        }
+    }
+
+    return { ok: true, fromDate, toDate }
+}
+
 export async function GET(request: NextRequest) {
     try {
         const userId = await requireAuth(request)
         const searchParams = request.nextUrl.searchParams
         const filter = searchParams.get('filter') // 'all', 'active', 'completed'
 
-        const where: { userId: string; isCompleted?: boolean } = { userId }
+        // Phase 6: validate optional from/to bounds before any query
+        const bounds = parseDateBounds(searchParams)
+        if (!bounds.ok) {
+            return NextResponse.json(
+                { success: false, error: bounds.error },
+                { status: 400 }
+            )
+        }
+        const { fromDate, toDate } = bounds
+
+        const where: {
+            userId: string
+            isCompleted?: boolean
+            completedAt?: { gte?: Date; lte?: Date }
+        } = { userId }
 
         if (filter === 'active') {
             where.isCompleted = false
         } else if (filter === 'completed') {
             where.isCompleted = true
+        }
+
+        // Phase 6: completedAt window. Incomplete tasks (completedAt === null)
+        // never satisfy a range filter, so they can never leak into a
+        // completed date query — null semantics are enforced by the database
+        // (NULL comparisons are never true) and mirrored by the unit tests.
+        if (fromDate || toDate) {
+            where.completedAt = {
+                ...(fromDate ? { gte: fromDate } : {}),
+                ...(toDate ? { lte: toDate } : {}),
+            }
         }
 
         const todos = await prisma.todoItem.findMany({
