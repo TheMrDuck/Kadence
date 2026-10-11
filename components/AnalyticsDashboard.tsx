@@ -301,7 +301,7 @@ export default function AnalyticsDashboard() {
                     <h2 className="text-lg font-semibold mb-4 flex items-center gap-2"><BarChart3 size={18} /> This Week vs Last Week</h2>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
-                            <ResponsiveContainer width="99%" height="100%" minWidth={0}>
+                            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={250}>
                                 <BarChart data={weekComparison}>
                                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                                     <XAxis dataKey="name" fontSize={12} stroke="hsl(var(--muted-foreground))" />
@@ -325,7 +325,7 @@ export default function AnalyticsDashboard() {
                     </div>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
-                            <ResponsiveContainer width="99%" height="100%" minWidth={0}>
+                            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={250}>
                                 <LineChart data={bestDayData}>
                                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                                     <XAxis dataKey="day" fontSize={12} stroke="hsl(var(--muted-foreground))" />
@@ -364,7 +364,7 @@ export default function AnalyticsDashboard() {
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                             {goalStats.length > 0 ? (
-                                <ResponsiveContainer width="99%" height="100%" minWidth={0}>
+                                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={250}>
                                     <BarChart data={goalStats} layout="vertical">
                                         <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                                         <XAxis type="number" fontSize={12} stroke="hsl(var(--muted-foreground))" />
@@ -395,7 +395,7 @@ export default function AnalyticsDashboard() {
                         <div className="w-full max-w-[250px] aspect-square">
                             <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
                                 {focusTimeChartData.length > 0 ? (
-                                    <ResponsiveContainer width="100%" height="100%">
+                                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={250}>
                                         <PieChart>
                                             <Pie
                                                 data={focusTimeChartData}

@@ -621,7 +621,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
           value={selectedGoalId || ''}
           onChange={(e) => setSelectedGoalId(e.target.value || null)}
           disabled={timer.isActive || goalLocked}
-          className="journal-input w-full disabled:opacity-50 disabled:cursor-not-allowed"
+          className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Focus goal"
         >
           <option value="">General Focus</option>

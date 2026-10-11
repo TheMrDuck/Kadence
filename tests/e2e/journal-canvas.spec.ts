@@ -121,7 +121,7 @@ test.beforeAll(async ({ request }) => {
     // Test 15 fixture: a dedicated focus session for the Entity Picker.
     // clientId makes creation idempotent across reruns.
     const sRes = await request.post('/api/focus-sessions', {
-        data: { duration: 25, note: SESSION_NOTE, clientId: 'p4-journal-fixture' },
+        data: { duration: 25, note: SESSION_NOTE, clientId: `p4-journal-fixture-${Date.now()}` },
     })
     expect(sRes.ok(), `session creation: ${sRes.status()}`).toBeTruthy()
 })

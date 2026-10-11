@@ -219,18 +219,9 @@ function ProgressRing({
             </svg>
 
             {/* Center label */}
-            <div
-                className="focus-clock-label rotate-90"
-            >
-                <span
-                    className="font-display text-[1.125rem] font-light leading-none tracking-tight text-foreground -rotate-90"
-                >
-                    {loading ? '-' : `${percentage}`}
-                </span>
-                <span
-                    className="font-ui text-[0.5rem] font-semibold uppercase tracking-widest text-muted-foreground -rotate-90"
-                >
-                    %
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span className="font-display text-[1rem] font-light leading-none tracking-tight text-foreground">
+                    {loading ? '—' : `${percentage}%`}
                 </span>
             </div>
         </div>

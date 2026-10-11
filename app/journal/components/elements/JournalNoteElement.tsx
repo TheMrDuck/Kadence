@@ -258,15 +258,19 @@ export default function JournalNoteElement({
                 key={colorKey}
                 type="button"
                 onClick={() => handleColorChange(colorKey)}
-                className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-3.5 h-3.5 rounded-full border transition-transform ${
-                  content.color === colorKey ? 'scale-125 border-white shadow-xs' : 'border-black/20 hover:scale-110'
-                }`}
-                style={{ backgroundColor: NOTE_COLOR_STYLES[colorKey].bg }}
+                className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
                 title={colorKey}
                 aria-label={`Set color ${colorKey}`}
                 aria-pressed={content.color === colorKey}
                 data-no-drag
-              />
+              >
+                <span
+                  className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                    content.color === colorKey ? 'scale-110 border-white shadow-xs' : 'border-black/20 hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: NOTE_COLOR_STYLES[colorKey].bg }}
+                />
+              </button>
             ))}
           </div>
 

@@ -428,9 +428,17 @@ export default function SettingsPage() {
                                                     aria-checked={notificationsEnabled}
                                                     aria-label="Enable push notifications"
                                                     onClick={() => setNotificationsEnabled(!notificationsEnabled)}
-                                                    className={`relative w-11 h-6 rounded-full transition-colors ${notificationsEnabled ? 'bg-primary' : 'bg-muted'}`}
+                                                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                                                        notificationsEnabled
+                                                            ? 'bg-primary border-primary'
+                                                            : 'bg-muted-foreground/25 dark:bg-zinc-800 border-border/80'
+                                                    }`}
                                                 >
-                                                    <span className={`absolute top-1 left-1 w-4 h-4 bg-card rounded-full transition-transform ${notificationsEnabled ? 'translate-x-5' : ''}`} />
+                                                    <span
+                                                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background dark:bg-foreground shadow-sm ring-0 transition duration-200 ease-in-out mt-[1px] ml-[1px] ${
+                                                            notificationsEnabled ? 'translate-x-5' : 'translate-x-0'
+                                                        }`}
+                                                    />
                                                 </button>
                                             </span>
                                         </div>

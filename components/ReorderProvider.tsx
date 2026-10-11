@@ -14,9 +14,13 @@ const ANIMATIONS_KEY = 'dashboard_animations_enabled'
 const LAYOUT_READY_KEY = 'dashboard_layout_ready'
 
 export const DEFAULT_ORDER = [
-    'todays-focus', 'daily-streak', 'progress-insights',
-    'todo', 'schedule', 'habits', 'prayer', 'exams',
-    'quote', 'checkin', 'mood', 'mood-checkin', 'smart-suggestions'
+    'todays-focus',
+    'daily-streak', 'mood-checkin',
+    'todo',
+    'habits', 'smart-suggestions',
+    'schedule',
+    'prayer', 'exams',
+    'quote', 'checkin', 'mood', 'progress-insights'
 ]
 
 export type StickyColor = 'sage' | 'blush' | 'sky' | 'wheat' | 'lavender' | 'cream' | 'orange'

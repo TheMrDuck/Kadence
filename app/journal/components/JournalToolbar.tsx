@@ -219,14 +219,20 @@ export default function JournalToolbar({
                 data-testid={`pen-color-${ink.id}`}
                 data-color={ink.color}
                 onClick={() => onPenColorChange(ink.color)}
-                className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-6 h-6 rounded-full transition-[colors,transform] cursor-pointer ${
-                  penColor === ink.color ? 'scale-125 ring-2 ring-primary ring-offset-2 ring-offset-background shadow-xs' : 'hover:scale-110 opacity-80 hover:opacity-100'
-                }`}
-                style={{ backgroundColor: ink.color }}
+                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted/40 transition-colors cursor-pointer"
                 title={ink.label}
                 aria-label={`Select color ${ink.label}`}
                 aria-pressed={penColor === ink.color}
-              />
+              >
+                <span
+                  className={`w-5 h-5 rounded-full transition-transform ${
+                    penColor === ink.color
+                      ? 'ring-2 ring-primary ring-offset-2 ring-offset-background scale-110 shadow-xs'
+                      : 'opacity-85 hover:opacity-100 hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: ink.color }}
+                />
+              </button>
             ))}
           </div>
 

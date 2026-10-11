@@ -149,7 +149,7 @@ export default function DashboardCanvas({
             {!isEditing && (
                 <button
                     onClick={() => enterEditMode()}
-                    className="fixed bottom-6 right-4 z-50 flex items-center gap-1.5 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors md:right-8 shadow-fab border border-border min-h-[44px] group"
+                    className="fixed bottom-24 right-4 md:bottom-6 md:right-8 z-50 flex items-center gap-1.5 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors shadow-fab border border-border min-h-[44px] group"
                     aria-label="Enter edit mode to reorder, customize, or hide dashboard sections"
                     title="Edit layout: reorder sections, customize appearance, or hide them"
                     data-onboarding="edit-mode"

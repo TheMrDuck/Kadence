@@ -578,8 +578,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h2 className="type-headline flex items-center gap-2">
-                        <span className="text-3xl"><Calendar size={24} /></span>
+                    <h2 className="type-headline">
                         Weekly Plan
                     </h2>
                     {plan && (

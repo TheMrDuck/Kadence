@@ -13,11 +13,11 @@ interface SectionWrapperProps {
     variant?: 'default' | 'sticky-wheat' | 'sticky-sage' | 'sticky-rose' | 'pinned' | 'notebook'
 }
 
-// ── Semantic responsive grid spans (Phase 2 contract §4) ─────────────────────
-// Hero / high-density sections: full-width on tablet, 7 of 12 desktop columns.
-// Compact widgets: half-width on tablet, 5 of 12 desktop columns.
-const HERO_SPAN = 'col-span-1 md:col-span-2 lg:col-span-7 xl:col-span-7'
-const COMPACT_SPAN = 'col-span-1 md:col-span-1 lg:col-span-5 xl:col-span-5'
+// ── Semantic responsive grid spans (Phase 8 contract §4.1) ─────────────────────
+// Hero / high-density sections: full-width on tablet, full-width (12 of 12) desktop columns.
+// Compact widgets: half-width on tablet, half-width (6 of 12) desktop columns.
+const HERO_SPAN = 'col-span-1 md:col-span-2 lg:col-span-12 xl:col-span-12'
+const COMPACT_SPAN = 'col-span-1 md:col-span-1 lg:col-span-6 xl:col-span-6'
 const GRID_SPANS: Record<string, string> = {
     'todays-focus':      HERO_SPAN,
     'schedule':          HERO_SPAN,

@@ -37,10 +37,10 @@ const ImageContentSchema = z.object({
   originalHeight: z.number().positive(),
 })
 
-const NoteContentSchema = z.object({
+export const NoteContentSchema = z.object({
   type: z.literal("note"),
   text: z.string().max(2000),
-  color: z.enum(["wheat", "cream", "blush", "sky", "sage", "orange", "lavender"]).default("wheat"),
+  color: z.enum(["wheat", "cream", "blush", "rose", "sky", "sage", "orange", "lavender"]).default("wheat"),
   fontSize: z.number().min(12).max(32).default(14),
 })
 
