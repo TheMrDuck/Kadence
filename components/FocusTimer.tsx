@@ -598,7 +598,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
           value={selectedTodoId || ''}
           onChange={(e) => handleTodoChange(e.target.value)}
           disabled={timer.isActive}
-          className="journal-input w-full disabled:opacity-50 disabled:cursor-not-allowed"
+          className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Focus task"
         >
           <option value="">No task — general focus</option>

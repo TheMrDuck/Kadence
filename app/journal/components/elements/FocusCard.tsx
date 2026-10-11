@@ -75,7 +75,7 @@ export default function FocusCard({ element }: FocusCardProps) {
         {name}
       </div>
       {(content.goalName || details?.goalName) && (
-        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] md:text-sm text-muted-foreground">
+        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Target size={10} className="text-primary" />
           <span className="truncate max-w-[120px]">
             {content.goalName || details?.goalName}
@@ -83,18 +83,18 @@ export default function FocusCard({ element }: FocusCardProps) {
         </div>
       )}
       {details?.taskTitle && (
-        <div className="mt-1 flex items-center gap-1.5 text-[10px] md:text-sm text-muted-foreground">
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
           <CheckSquare size={10} className="text-emerald-500" />
           <span className="truncate max-w-[140px]">{details.taskTitle}</span>
         </div>
       )}
       {details?.note && (
-        <div className="mt-1 flex items-center gap-1.5 text-[10px] md:text-sm text-muted-foreground/80">
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground/80">
           <StickyNote size={10} className="text-ochre" />
           <span className="truncate">{details.note}</span>
         </div>
       )}
-      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1.5 opacity-70">
+      <div className="mt-2 text-xs text-muted-foreground flex items-center gap-1.5 opacity-70">
         <Clock size={11} className="text-gold/70" />
         <span>{content.duration ? `${content.duration} min deep work` : 'Focus block'}</span>
       </div>

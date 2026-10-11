@@ -243,13 +243,13 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
                             <span className="flex items-center gap-1">
                                 <button
                                     onClick={() => { handleBulkComplete(); setPendingBulkComplete(false) }}
-                                    className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
+                                    className="text-xs text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
                                 >
                                     Yes, complete {habits.filter(h => !h.completed).length}
                                 </button>
                                 <button
                                     onClick={() => setPendingBulkComplete(false)}
-                                    className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                                    className="text-xs text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
                                 >
                                     No
                                 </button>
@@ -265,7 +265,7 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
                     )}
                 </div>
                 {habits.length > 0 && (
-                    <span className="text-[10px] md:text-sm text-muted-foreground tabular-mono">
+                    <span className="text-xs text-muted-foreground tabular-mono">
                         {habits.filter(h => h.completed).length}/{habits.length} done
                     </span>
                 )}
@@ -354,7 +354,7 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
                             ) : (
                                 <button
                                     onClick={(e) => { e.stopPropagation(); handleDeleteRequest(habit.id) }}
-                                    className="flex-shrink-0 text-muted-foreground/20 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 md:opacity-0 md:group-hover:opacity-100 min-w-11 min-h-11 flex items-center justify-center"
+                                    className="flex-shrink-0 text-muted-foreground/30 hover:text-destructive transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 min-w-11 min-h-11 flex items-center justify-center"
                                     aria-label={`Delete ${habit.title}`}
                                 >
                                     <Trash2 size={14} />

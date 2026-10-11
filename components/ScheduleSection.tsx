@@ -42,14 +42,14 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         <div className="flex gap-0.5 bg-muted/30 rounded-lg p-0.5">
                             <button
                                 onClick={() => setView('day')}
-                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] md:text-sm font-medium transition-colors tabular-mono
+                                className={`touch-target-sm px-3 py-1.5 rounded-md text-xs font-medium transition-colors tabular-mono
                                     ${view === 'day' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
                             >
                                 Today
                             </button>
                             <button
                                 onClick={() => setView('week')}
-                                className={`touch-target-sm px-3 py-1.5 rounded-md text-[10px] md:text-sm font-medium transition-colors tabular-mono
+                                className={`touch-target-sm px-3 py-1.5 rounded-md text-xs font-medium transition-colors tabular-mono
                                     ${view === 'week' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
                             >
                                 Week
@@ -93,13 +93,13 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                     <div className="space-y-3">
                         {weeklyData.filter(d => d.items.length > 0).map(({ day, items }) => (
                             <div key={day}>
-                                <p className="text-[10px] md:text-sm text-foreground/60 tabular-mono mb-1.5 uppercase tracking-wider">{day}</p>
+                                <p className="text-[10px] text-foreground/60 tabular-mono mb-1.5 uppercase tracking-wider">{day}</p>
                                 <div className="space-y-0">
                                     {items.map(item => (
                                         <div key={item.id} className="flex items-center gap-3 py-2 border-b border-border/20 last:border-0">
                                             <Clock size={12} className="text-muted-foreground/30 flex-shrink-0" />
                                             <span className="text-xs text-foreground/80 flex-1">{item.title}</span>
-                                            <span className="text-[10px] md:text-sm text-muted-foreground/50 tabular-mono">{item.startTime}</span>
+                                            <span className="text-xs text-muted-foreground/50 tabular-mono">{item.startTime}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -126,7 +126,7 @@ function ScheduleItemCard({ item }: { item: ScheduleItem }) {
             <div className="flex-1 min-w-0">
                 <p className="text-xs text-foreground/80">{item.title}</p>
             </div>
-            <span className="text-[10px] md:text-sm text-muted-foreground/50 tabular-mono">
+            <span className="text-xs text-muted-foreground/50 tabular-mono">
                 {item.startTime}-{item.endTime}
             </span>
             <ChevronRight size={12} className="text-muted-foreground/20 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />

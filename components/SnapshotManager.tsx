@@ -158,13 +158,13 @@ export default function SnapshotManager() {
                                         <button
                                             onClick={() => pendingAction.type === 'restore' ? handleRestore(snapshot.id) : handleDelete(snapshot.id)}
                                             disabled={saving}
-                                            className="px-2 py-1 text-[10px] md:text-sm text-destructive font-medium rounded hover:bg-destructive/10 transition disabled:opacity-50"
+                                            className="px-2 py-1 text-xs text-destructive font-medium rounded hover:bg-destructive/10 transition disabled:opacity-50"
                                         >
                                             Confirm
                                         </button>
                                         <button
                                             onClick={() => setPendingAction(null)}
-                                            className="px-2 py-1 text-[10px] md:text-sm text-muted-foreground font-medium rounded hover:bg-muted transition"
+                                            className="px-2 py-1 text-xs text-muted-foreground font-medium rounded hover:bg-muted transition"
                                         >
                                             Cancel
                                         </button>

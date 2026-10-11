@@ -138,7 +138,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                             {/* Mood journey visualization */}
                             {entries.length >= 2 && (
                                 <div className="mb-4 p-3 bg-muted/30 rounded-xl">
-                                    <p className="text-[10px] md:text-sm text-muted-foreground uppercase tracking-wider mb-2 font-medium">Mood Journey</p>
+                                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2 font-medium">Mood Journey</p>
                                     <div className="flex items-center gap-1">
                                         {entries.map((entry, i) => (
                                             <div key={entry.id} className="flex items-center">
@@ -151,7 +151,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                                             </div>
                                         ))}
                                     </div>
-                                    <p className="text-[10px] md:text-sm text-muted-foreground mt-2">
+                                    <p className="text-xs text-muted-foreground mt-2">
                                         {moodMax - moodMin >= 2
                                             ? <span className="inline-flex items-center gap-1"><RefreshCw size={10} /> Volatile day. Mood shifted significantly.</span>
                                             : moodMax - moodMin === 1
@@ -174,7 +174,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                                         <div className="flex items-center gap-2">
                                             <span className="text-sm font-medium">{MOODS[entry.mood - 1].label}</span>
                                             {entry.timeOfDay && (
-                                                <span className="text-[10px] md:text-sm text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
+                                                <span className="text-xs text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
                                                     {getTimeOfDayLabel(entry.timeOfDay)}
                                                 </span>
                                             )}
@@ -183,7 +183,7 @@ export default function MoodTrajectoryModal({ date, onClose }: MoodTrajectoryMod
                                             <p className="text-xs text-muted-foreground mt-0.5 truncate">{entry.note}</p>
                                         )}
                                     </div>
-                                    <span className="text-[10px] md:text-sm text-muted-foreground shrink-0 tabular-mono">
+                                    <span className="text-xs text-muted-foreground shrink-0 tabular-mono">
                                         {formatTime(entry.createdAt)}
                                     </span>
                                 </div>

@@ -356,8 +356,8 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     </button>
                                     {pendingDeleteId === item.id ? (
                                         <span className="flex items-center gap-1">
-                                            <button onClick={() => handleDelete(item.id)} className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
-                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
+                                            <button onClick={() => handleDelete(item.id)} className="text-xs text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
+                                            <button onClick={() => setPendingDeleteId(null)} className="text-xs text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
                                         </span>
                                     ) : (
                                         <button

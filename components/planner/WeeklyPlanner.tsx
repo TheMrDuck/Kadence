@@ -119,7 +119,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             {...attributes}
         >
             {isStatic && (
-                <span className="text-muted-foreground/40 text-[10px] md:text-sm" title="Static. Cannot be moved."><Lock size={10} /></span>
+                <span className="text-muted-foreground/40 text-[10px]" title="Static. Cannot be moved."><Lock size={10} /></span>
             )}
             {!isStatic && (
             <button
@@ -127,7 +127,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
                 {...listeners}
                 aria-label={`Drag to reorder ${block.goal?.name || 'Task'}`}
             >
-                <span className="text-[10px] md:text-sm" aria-hidden="true">⋮⋮</span>
+                <span className="text-[10px]" aria-hidden="true">⋮⋮</span>
             </button>
             )}
             <span className={`font-medium whitespace-nowrap ${block.isCompleted ? 'line-through' : ''}`}>
@@ -135,7 +135,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
             </span>
             <span className="text-muted-foreground/60 whitespace-nowrap">{block.plannedMinutes}m</span>
             {block.blockType === 'PRIMARY' && (
-                <span className="text-[10px] md:text-sm" aria-label="Primary task">⭐</span>
+                <span className="text-xs" aria-label="Primary task">⭐</span>
             )}
             {!block.isCompleted && !block.isSkipped && (
                 <>
@@ -146,7 +146,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
                         className="p-0.5 rounded hover:bg-verdigris/20 text-muted-foreground hover:text-verdigris transition-colors"
                     >
                         {markingComplete === block.id ? (
-                            <span className="animate-spin text-[10px] md:text-sm" aria-label="Completing">⏳</span>
+                            <span className="animate-spin text-xs" aria-label="Completing">⏳</span>
                         ) : (
                             <span className="text-xs" aria-hidden="true">○</span>
                         )}
@@ -156,7 +156,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
                         aria-label={`Skip ${block.goal?.name || 'Task'}`}
                         className="p-0.5 rounded text-muted-foreground hover:text-ochre transition-colors"
                     >
-                        <span className="text-[10px] md:text-sm" aria-hidden="true">⏭</span>
+                        <span className="text-xs" aria-hidden="true">⏭</span>
                     </button>
                 </>
             )}
@@ -164,7 +164,7 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
                 <span className="text-verdigris text-xs" aria-label="Completed">✓</span>
             )}
             {block.isSkipped && (
-                <span className="text-ochre text-[10px] md:text-sm" aria-label={`Skipped: ${block.skipReason}`}>⏭</span>
+                <span className="text-ochre text-xs" aria-label={`Skipped: ${block.skipReason}`}>⏭</span>
             )}
         </div>
     )
@@ -763,7 +763,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                         <div className="flex items-center gap-2">
                                             <p className="text-sm font-medium text-foreground line-clamp-1" title={goal.name}>{goal.name}</p>
                                             {isBehind && (
-                                                <span className="text-[10px] md:text-sm px-1.5 py-0.5 rounded bg-ochre/20 text-ochre font-medium">
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-ochre/20 text-ochre font-medium">
                                                     Behind
                                                 </span>
                                             )}
@@ -907,11 +907,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                             {day.slice(0, 3)}
                                         </button>
                                         {isToday && (
-                                            <span className="block text-[10px] md:text-sm bg-primary text-primary-foreground px-1 py-0.5 rounded mt-0.5">
+                                            <span className="block text-[10px] bg-primary text-primary-foreground px-1 py-0.5 rounded mt-0.5">
                                                 Today
                                             </span>
                                         )}
-                                        <span className="block text-[10px] md:text-sm text-muted-foreground mt-1">
+                                        <span className="block text-xs text-muted-foreground mt-1">
                                             {Math.round(dayMinutes / 60)}h
                                         </span>
                                         {blocks.length > 0 && (
@@ -1035,23 +1035,23 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                               dayMoods[selectedDayDetail][0].mood === 3 ? 'Okay' :
                                                               dayMoods[selectedDayDetail][0].mood === 2 ? 'Bad' : 'Terrible'}
                                                         </span>
-                                                        <span className="text-[10px] md:text-sm text-muted-foreground">
+                                                        <span className="text-xs text-muted-foreground">
                                                             {dayMoods[selectedDayDetail][0].timeOfDay}
                                                         </span>
                                                     </div>
                                                 ) : (
-                                                    <div className="text-[10px] md:text-sm text-muted-foreground italic">No mood logged</div>
+                                                    <div className="text-xs text-muted-foreground italic">No mood logged</div>
                                                 )}
 
                                                 {/* Focus sessions for this day */}
                                                 {dayFocusSessions[selectedDayDetail]?.length > 0 && (
                                                     <div>
-                                                        <span className="text-[10px] md:text-sm text-muted-foreground block mb-1">
+                                                        <span className="text-xs text-muted-foreground block mb-1">
                                                             Focus sessions ({dayFocusSessions[selectedDayDetail].length})
                                                         </span>
                                                         <div className="space-y-0.5">
                                                             {dayFocusSessions[selectedDayDetail].map((session: any) => (
-                                                                <div key={session.id} className="flex items-center gap-1.5 text-[10px] md:text-sm text-foreground">
+                                                                <div key={session.id} className="flex items-center gap-1.5 text-xs text-foreground">
                                                                     <span className="text-verdigris"><Clock size={10} /></span>
                                                                     <span>{session.durationMinutes}min</span>
                                                                     {session.tag && (
@@ -1065,7 +1065,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                                                 {/* Empty state */}
                                                 {!dayMoods[selectedDayDetail]?.length && !dayFocusSessions[selectedDayDetail]?.length && (
-                                                    <div className="text-[10px] md:text-sm text-muted-foreground italic text-center py-1">
+                                                    <div className="text-xs text-muted-foreground italic text-center py-1">
                                                         No activity logged
                                                     </div>
                                                 )}
@@ -1082,7 +1082,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 <div className="flex items-center gap-1">
                                     <span className="text-xs" aria-hidden="true">⋮⋮</span>
                                     <p className="font-medium truncate text-xs">{activeBlock.goal?.name || 'Task'}</p>
-                                    <span className="text-muted-foreground text-[10px] md:text-sm">{activeBlock.plannedMinutes}m</span>
+                                    <span className="text-muted-foreground text-xs">{activeBlock.plannedMinutes}m</span>
                                 </div>
                             </div>
                         ) : null}

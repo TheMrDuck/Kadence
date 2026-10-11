@@ -255,7 +255,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                                 className="w-7 h-7 rounded-full shadow-resting"
                                 style={{ backgroundColor: color.preview }}
                             />
-                            <span className="text-[10px] md:text-sm text-muted-foreground leading-tight">{color.name}</span>
+                            <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
                         </button>
                     ))}
                 </div>
@@ -281,7 +281,7 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                                 className="w-7 h-7 rounded-full shadow-resting border border-border"
                                 style={{ backgroundColor: color.preview }} 
                             />
-                            <span className="text-[10px] md:text-sm text-muted-foreground leading-tight">{color.name}</span>
+                            <span className="text-[10px] text-muted-foreground leading-tight">{color.name}</span>
                         </button>
                     ))}
                 </div>

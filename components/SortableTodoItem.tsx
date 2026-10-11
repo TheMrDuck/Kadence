@@ -82,11 +82,11 @@ export const SortableTodoItem = memo(function SortableTodoItem({ todo, onToggle,
                         </span>
                         <span className={`ink-strike-line ${todo.isCompleted ? 'active' : ''}`} />
                     </span>
-                    <span className={`text-[10px] md:text-sm tabular-mono ${priorityColors[todo.priority as keyof typeof priorityColors] || 'text-muted-foreground'}`}>
+                    <span className={`text-[10px] tabular-mono ${priorityColors[todo.priority as keyof typeof priorityColors] || 'text-muted-foreground'}`}>
                         {todo.priority}
                     </span>
                     {todo.isRecurring && (
-                        <span className="text-[10px] md:text-sm text-muted-foreground tabular-mono">
+                        <span className="text-[10px] text-muted-foreground tabular-mono">
                             {todo.recurrenceType}
                         </span>
                     )}
@@ -151,7 +151,7 @@ export const SortableTodoItem = memo(function SortableTodoItem({ todo, onToggle,
                 <button
                     onClick={(e) => { e.stopPropagation(); setPendingDelete(true) }}
                     onPointerDown={(e) => e.stopPropagation()}
-                    className="text-muted-foreground/20 hover:text-destructive transition-colors p-1 flex-shrink-0 min-w-11 min-h-11 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                    className="text-muted-foreground/30 hover:text-destructive transition-colors p-1 flex-shrink-0 min-w-11 min-h-11 flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
                     title="Delete task"
                     aria-label="Delete task"
                 >

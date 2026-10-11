@@ -314,15 +314,19 @@ export default function JournalNoteElement({
                     key={washiColor}
                     type="button"
                     onClick={() => handleAttachmentChange({ ...attachment, washiColor })}
-                    className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-3.5 h-3.5 rounded-full border transition-transform ${
-                      attachment.washiColor === washiColor ? 'scale-125 border-white shadow-xs' : 'border-black/20 hover:scale-110'
-                    }`}
-                    style={{ backgroundColor: `var(--washi-${washiColor}, ${getWashiColor(washiColor)})` }}
+                    className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
                     title={washiColor}
                     aria-label={`Washi ${washiColor}`}
                     aria-pressed={attachment.washiColor === washiColor}
                     data-no-drag
-                  />
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                        attachment.washiColor === washiColor ? 'scale-110 border-white shadow-xs' : 'border-black/20 hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: `var(--washi-${washiColor}, ${getWashiColor(washiColor)})` }}
+                    />
+                  </button>
                 ))}
               </div>
             </>
@@ -338,15 +342,19 @@ export default function JournalNoteElement({
                     key={pinColor}
                     type="button"
                     onClick={() => handleAttachmentChange({ ...attachment, pinColor })}
-                    className={`min-w-[44px] min-h-[44px] flex items-center justify-center w-3.5 h-3.5 rounded-full border transition-transform ${
-                      attachment.pinColor === pinColor ? 'scale-125 border-white shadow-xs' : 'border-black/20 hover:scale-110'
-                    }`}
-                    style={{ background: `var(--pin-${pinColor}, ${getPinColor(pinColor)})` }}
+                    className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
                     title={pinColor}
                     aria-label={`Pin ${pinColor}`}
                     aria-pressed={attachment.pinColor === pinColor}
                     data-no-drag
-                  />
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                        attachment.pinColor === pinColor ? 'scale-110 border-white shadow-xs' : 'border-black/20 hover:scale-105'
+                      }`}
+                      style={{ background: `var(--pin-${pinColor}, ${getPinColor(pinColor)})` }}
+                    />
+                  </button>
                 ))}
               </div>
             </>

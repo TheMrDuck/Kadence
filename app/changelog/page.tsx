@@ -24,7 +24,7 @@ export default function ChangelogPage() {
                             <h1 className="text-xl md:text-3xl font-bold">Changelog</h1>
                             <p className="text-xs md:text-muted-foreground mt-0.5">What&apos;s new in Kadence</p>
                         </div>
-                        <span className="text-[10px] md:text-sm text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded-full">v{CURRENT_VERSION}</span>
+                        <span className="text-xs text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded-full">v{CURRENT_VERSION}</span>
                     </div>
                 </div>
 

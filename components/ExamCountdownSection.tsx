@@ -182,7 +182,7 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
     return (
         <div>
             <div className="flex justify-between items-center mb-3">
-                <span className="text-[10px] md:text-sm text-foreground/60 tabular-mono uppercase tracking-wider">
+                <span className="text-[10px] text-foreground/60 tabular-mono uppercase tracking-wider">
                     Upcoming {examsLabel}
                 </span>
                 <button
@@ -257,12 +257,12 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                             <span className={`text-xs break-words whitespace-pre-wrap ${deadline.isCompleted ? 'line-through text-muted-foreground/50' : 'text-foreground/80'}`}>
                                                 {deadline.name}
                                             </span>
-                                            <span className={`text-[10px] md:text-sm tabular-mono flex-shrink-0 ${deadline.deadlineType === 'final' ? 'text-destructive/70' : 'text-ochre/70'}`}>
+                                            <span className={`text-[10px] tabular-mono flex-shrink-0 ${deadline.deadlineType === 'final' ? 'text-destructive/70' : 'text-ochre/70'}`}>
                                                 {deadline.deadlineType === 'final' ? 'final' : 'mid'}
                                             </span>
                                         </div>
                                     </div>
-                                    <p className="text-[10px] md:text-sm text-muted-foreground/40 tabular-mono mt-0.5 ml-5">
+                                    <p className="text-[10px] text-muted-foreground/40 tabular-mono mt-0.5 ml-5">
                                         {new Date(deadline.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                         {!deadline.isCompleted && (
                                             <span className="ml-2 text-foreground/60">{deadline.daysUntil}d left</span>
@@ -275,8 +275,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                     </button>
                                     {pendingDeleteId === deadline.id ? (
                                         <span className="flex items-center gap-1">
-                                            <button onClick={() => handleDeleteDeadline(deadline.id)} className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
-                                            <button onClick={() => setPendingDeleteId(null)} className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
+                                            <button onClick={() => handleDeleteDeadline(deadline.id)} className="text-xs text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors">Yes</button>
+                                            <button onClick={() => setPendingDeleteId(null)} className="text-xs text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors">No</button>
                                         </span>
                                     ) : (
                                         <button onClick={() => setPendingDeleteId(deadline.id)} className="text-muted-foreground/20 hover:text-destructive transition-colors touch-target-sm" aria-label={`Delete ${deadline.name}`}>

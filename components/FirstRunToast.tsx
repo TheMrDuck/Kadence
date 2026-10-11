@@ -14,11 +14,11 @@ export default function FirstRunToast() {
         const timer = setTimeout(() => {
             toast.info(
                 <div className="flex items-start gap-3">
-                    <Keyboard size={18} className="text-amber-800 mt-0.5" />
+                    <Keyboard size={18} className="text-primary mt-0.5" />
                     <div>
-                        <p className="font-semibold text-amber-950 dark:text-amber-950">Welcome to Kadence!</p>
-                        <p className="text-xs text-amber-900/80 dark:text-amber-900/80 mt-1">
-                            Press <kbd className="px-1.5 py-0.5 bg-amber-200/60 text-amber-950 border border-amber-300/80 font-mono text-[10px] rounded">Shift + ?</kbd> for shortcuts, or <kbd className="px-1.5 py-0.5 bg-amber-200/60 text-amber-950 border border-amber-300/80 font-mono text-[10px] rounded">Alt + K</kbd> to search.
+                        <p className="font-semibold text-foreground">Welcome to Kadence!</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                            Press <kbd className="px-1.5 py-0.5 bg-muted text-foreground border border-border font-mono text-[10px] rounded">Shift + ?</kbd> for shortcuts, or <kbd className="px-1.5 py-0.5 bg-muted text-foreground border border-border font-mono text-[10px] rounded">Alt + K</kbd> to search.
                         </p>
                     </div>
                 </div>,

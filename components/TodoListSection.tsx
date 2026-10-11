@@ -268,15 +268,14 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
     return (
         <ClientOnly>
             <div>
-                {/* Header */}
-                <div className="pb-3 border-b border-border/30">
-                    <h2 className="text-xl font-display italic text-foreground flex items-center gap-2">
-                        <ListTodo size={18} className="text-muted-foreground/60" />
-                        Tasks
-                    </h2>
-                    <p className="text-xs text-muted-foreground/60 mt-1 tabular-mono">
-                        {todos.filter(t => !t.isCompleted).length} remaining · {todos.filter(t => t.isCompleted).length} done
-                    </p>
+                {/* Header Metadata */}
+                <div className="pb-3 border-b border-border/30 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-muted-foreground/70 text-xs">
+                        <ListTodo size={14} className="text-muted-foreground/50" />
+                        <span className="tabular-mono font-medium">{todos.filter(t => !t.isCompleted).length} remaining</span>
+                        <span>·</span>
+                        <span className="tabular-mono">{todos.filter(t => t.isCompleted).length} done</span>
+                    </div>
                 </div>
 
                 {/* Add Todo Form */}

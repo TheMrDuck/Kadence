@@ -24,7 +24,7 @@ export default function TodoCard({ element }: TodoCardProps) {
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
         {name}
       </div>
-      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1 opacity-70">
+      <div className="mt-2 text-xs text-muted-foreground flex items-center gap-1 opacity-70">
         <ListTodo size={11} className="text-verdigris/70" />
         <span>Action Item</span>
       </div>

@@ -279,11 +279,11 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
 
                         <div className="flex items-center justify-between mt-3">
                             <div className="flex items-center gap-2">
-                                <span className="text-[10px] md:text-sm px-2 py-0.5 bg-secondary rounded-full text-muted-foreground flex items-center gap-1">
+                                <span className="text-xs px-2 py-0.5 bg-secondary rounded-full text-muted-foreground flex items-center gap-1">
                                     {template.frequency === 'daily' ? <><Calendar size={14} /> Daily</> : <><CalendarClock size={14} /> Weekly</>}
                                 </span>
                                 {template.suggestedTime && (
-                                    <span className="text-[10px] md:text-sm text-muted-foreground flex items-center gap-1">
+                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
                                         <Clock size={14} /> {template.suggestedTime}
                                     </span>
                                 )}

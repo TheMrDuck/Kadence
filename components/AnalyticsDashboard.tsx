@@ -265,11 +265,11 @@ export default function AnalyticsDashboard() {
     return (
         <div className="space-y-8 p-4 md:p-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <h1 className="text-3xl font-bold">Productivity Analytics</h1>
+                <h2 className="text-xl font-bold text-foreground">Productivity Metrics</h2>
             </div>
 
             {/* Top Stats Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sticky-note sticky-note--mint p-4 text-center">
                     <div className="text-3xl mb-1 flex justify-center"><Timer size={32} /></div>
                     <p className="text-2xl font-bold text-verdigris">{totalFocusHours}h</p>

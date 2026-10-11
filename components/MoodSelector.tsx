@@ -121,7 +121,7 @@ const MoodSelector = memo(function MoodSelector({ onMoodSelected, initialMood, c
                             key={mood.value}
                             onClick={() => handleMoodSelect(mood.value)}
                             disabled={isSubmitting}
-                            className={`text-2xl p-2 rounded-lg transition-[colors,transform] ${mood.color}
+                            className={`text-2xl p-2 rounded-lg transition-[colors,transform] active:scale-95 ${mood.color}
                                 ${selectedMood === mood.value ? 'ring-2 ring-primary scale-110' : ''}
                                 disabled:opacity-50`}
                             title={mood.label}
@@ -154,14 +154,14 @@ const MoodSelector = memo(function MoodSelector({ onMoodSelected, initialMood, c
                         key={mood.value}
                         onClick={() => handleMoodSelect(mood.value)}
                         disabled={isSubmitting}
-                        className={`flex flex-col items-center p-1.5 sm:p-2.5 md:p-3 journal-card-sketch-xs transition-[colors,transform] ${mood.color}
+                        className={`flex flex-col items-center p-1.5 sm:p-2.5 md:p-3 journal-card-sketch-xs transition-[colors,transform] active:scale-95 ${mood.color}
                             ${selectedMood === mood.value ? 'ring-2 ring-primary scale-105' : ''}
                             disabled:opacity-50 disabled:cursor-not-allowed`}
                         aria-label={`Mood: ${mood.label}`}
                         aria-pressed={selectedMood === mood.value}
                     >
                         {(() => { const Icon = mood.icon; return <Icon size={28} className="sm:w-8 sm:h-8 md:w-9 md:h-9" />; })()}
-                        <span className="text-[10px] md:text-sm text-muted-foreground mt-1 truncate w-full text-center">{mood.label}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground mt-1 truncate w-full text-center">{mood.label}</span>
                     </button>
                 ))}
             </div>

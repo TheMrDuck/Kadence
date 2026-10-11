@@ -2,6 +2,26 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.21.0] - 2026-10-11
+
+### Added
+- BottomDock now includes Journal and Settings in a balanced 7-item mobile dock
+- Tactile active:scale-95 press feedback on MoodSelector buttons
+
+### Fixed
+- CommandPalette now includes Journal navigation and fixes live search array unpacking
+- Mobile touch visibility restored for actions in GoalCard, HabitSection, SortableTodoItem, and SubTasksSection
+- Standardized badge typography across 43 components to prevent desktop font ballooning
+- FocusTimer task selector styled identically to goal selector with semantic tokens
+- DailyStreakCard completion badge motion updated to enter from scale 0.9 with opacity (Emil Kowalski motion principle)
+- Expanded PrayerTimesSection refresh button to 44px minimum accessible tap target
+- Decoupled touch target from dot indicator size in JournalNoteElement washi and pin pickers
+- FirstRunToast dark mode contrast failure resolved with semantic theme tokens
+
+### Changed
+- Refined heading hierarchy in GoalManagement, AnalyticsDashboard, and TodoListSection to eliminate duplicate headers
+- AnalyticsDashboard top stats reshaped to a balanced 3-column bento grid
+
 ## [1.12.7] - 2026-09-05
 
 ### Fixed

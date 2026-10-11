@@ -103,7 +103,7 @@ const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactiv
                         <p className={`font-bold text-xl leading-none tabular-nums ${typeConfig.accentText}`}>
                             {goal.totalSessionsCompleted}
                         </p>
-                        <p className="text-[10px] md:text-sm text-muted-foreground mt-0.5 uppercase tracking-wider">
+                        <p className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wider">
                             sessions
                         </p>
                     </div>
@@ -118,20 +118,20 @@ const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactiv
 
             {/* Badges */}
             <div className="flex flex-wrap gap-1.5 mb-4">
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] md:text-sm font-semibold uppercase tracking-wider rounded-full ${typeConfig.badgeBg} ${typeConfig.badgeText}`}>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full ${typeConfig.badgeBg} ${typeConfig.badgeText}`}>
                     {goal.type}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] md:text-sm font-medium rounded-full bg-foreground/5 text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium rounded-full bg-foreground/5 text-muted-foreground">
                     <span className={`w-1.5 h-1.5 rounded-full ${loadConfig.dot}`} />
                     {loadConfig.label}
                 </span>
                 {goal.status !== 'ACTIVE' && (
-                    <span className="px-2 py-0.5 text-[10px] md:text-sm font-medium rounded-full bg-foreground/5 text-muted-foreground">
+                    <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-foreground/5 text-muted-foreground">
                         {statusConfig.label}
                     </span>
                 )}
                 {goal.deadline && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] md:text-sm font-medium rounded-full bg-ochre/10 text-ochre">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-ochre/10 text-ochre">
                         <Calendar size={9} />
                         {new Date(goal.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                     </span>
@@ -167,7 +167,7 @@ const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactiv
 
             {/* Actions */}
             {showActions && goal.status === 'ACTIVE' && (
-                <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-foreground/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-foreground/5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
                     {onEdit && (
                         <button
                             onClick={() => onEdit(goal)}

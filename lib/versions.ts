@@ -8,9 +8,28 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.20.1'
+export const CURRENT_VERSION = '1.21.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.21.0',
+        date: '2026-10-11',
+        title: 'Comprehensive Design Audit & Micro-Interaction Polish',
+        changes: [
+            { type: 'added', description: 'BottomDock now includes Journal and Settings in a balanced 7-item mobile dock' },
+            { type: 'fixed', description: 'CommandPalette now includes Journal navigation and fixes live search array unpacking' },
+            { type: 'fixed', description: 'Mobile touch visibility restored for actions in GoalCard, HabitSection, SortableTodoItem, and SubTasksSection' },
+            { type: 'fixed', description: 'Standardized badge typography across 43 components to prevent desktop font ballooning' },
+            { type: 'changed', description: 'Refined heading hierarchy in GoalManagement, AnalyticsDashboard, and TodoListSection to eliminate duplicate headers' },
+            { type: 'changed', description: 'AnalyticsDashboard top stats reshaped to a balanced 3-column bento grid' },
+            { type: 'fixed', description: 'FocusTimer task selector styled identically to goal selector with semantic tokens' },
+            { type: 'fixed', description: 'DailyStreakCard completion badge motion updated to enter from scale 0.9 with opacity' },
+            { type: 'added', description: 'Tactile active:scale-95 press feedback on MoodSelector buttons' },
+            { type: 'fixed', description: 'Expanded PrayerTimesSection refresh button to 44px minimum accessible tap target' },
+            { type: 'fixed', description: 'Decoupled touch target from dot indicator size in JournalNoteElement washi and pin pickers' },
+            { type: 'fixed', description: 'FirstRunToast dark mode contrast failure resolved with semantic theme tokens' },
+        ],
+    },
     {
         version: '1.20.1',
         date: '2026-09-24',

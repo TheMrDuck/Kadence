@@ -115,12 +115,12 @@ export default function SessionManager() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium truncate">{session.device}</span>
                   {session.isCurrent && (
-                    <span className="text-[10px] md:text-sm px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-medium">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-medium">
                       Current
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] md:text-xs text-muted-foreground space-x-2">
+                <div className="text-xs text-muted-foreground space-x-2">
                   <span>Last used: {formatDate(session.lastUsed)}</span>
                   <span>·</span>
                   <span>Expires: {formatDate(session.expiresAt)}</span>

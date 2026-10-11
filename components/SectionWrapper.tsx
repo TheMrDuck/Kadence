@@ -204,11 +204,11 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 {/* ── Attachment decoration ── */}
                 <div
                     className={`section-attachment-washi ${attachment.type === 'washi' ? 'block' : 'hidden'}`}
-                    data-color={attachment.type === 'washi' ? (attachment.washiColor || 'primary') : (attachment.washiColor || 'primary')}
+                    data-color={attachment.washiColor || 'primary'}
                 />
                 <div
                     className={`section-attachment-pin ${attachment.type === 'pin' ? 'block' : 'hidden'}`}
-                    data-color={attachment.type === 'pin' ? (attachment.pinColor || 'red') : (attachment.pinColor || 'red')}
+                    data-color={attachment.pinColor || 'red'}
                 />
                 {/* ── Section header ── */}
                 {title && (

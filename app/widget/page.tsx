@@ -47,7 +47,7 @@ export default async function WidgetPage() {
 
                 {prayerTimes && (
                     <div className="glass-mobile rounded-xl p-3">
-                        <p className="text-[10px] md:text-sm text-muted-foreground">Next Prayer</p>
+                        <p className="text-[10px] text-muted-foreground">Next Prayer</p>
                         <p className="text-base font-bold capitalize">
                             {nextPrayer}: {String(prayerTimes[nextPrayer as keyof typeof prayerTimes])}
                         </p>

@@ -191,13 +191,13 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                         <span className="flex items-center gap-1">
                                             <button
                                                 onClick={() => handleDeleteSubTask(subTask.id)}
-                                                className="text-[10px] md:text-sm text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
+                                                className="text-xs text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
                                             >
                                                 Yes
                                             </button>
                                             <button
                                                 onClick={() => setPendingDeleteId(null)}
-                                                className="text-[10px] md:text-sm text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                                                className="text-xs text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
                                             >
                                                 No
                                             </button>
@@ -205,7 +205,7 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                     ) : (
                                         <button
                                             onClick={() => setPendingDeleteId(subTask.id)}
-                                            className="opacity-0 group-hover/item:opacity-100 transition-opacity p-1 text-destructive hover:bg-destructive/10 rounded transition-colors"
+                                            className="opacity-100 md:opacity-0 md:group-hover/item:opacity-100 transition-opacity p-1 text-destructive hover:bg-destructive/10 rounded transition-colors"
                                             title="Delete subtask"
                                             aria-label="Delete subtask"
                                         >

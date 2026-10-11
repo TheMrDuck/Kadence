@@ -112,14 +112,16 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
         <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                        <Target size={28} />
-                        Goals
-                    </h2>
-                    <p className="text-muted-foreground text-sm mt-1">
-                        {coreGoals.length} Core · {satelliteGoals.length} Satellite
-                    </p>
+                <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                        <Target size={18} />
+                    </div>
+                    <div>
+                        <h2 className="text-base font-semibold text-foreground">Active Objectives</h2>
+                        <p className="text-muted-foreground text-xs mt-0.5">
+                            {coreGoals.length} Core · {satelliteGoals.length} Satellite
+                        </p>
+                    </div>
                 </div>
 
                 <button

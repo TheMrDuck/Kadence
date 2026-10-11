@@ -24,7 +24,7 @@ export default function HabitCard({ element }: HabitCardProps) {
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
         {name}
       </div>
-      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1 opacity-70">
+      <div className="mt-2 text-xs text-muted-foreground flex items-center gap-1 opacity-70">
         <Sparkles size={11} className="text-gold/70" />
         <span>Daily Routine</span>
       </div>

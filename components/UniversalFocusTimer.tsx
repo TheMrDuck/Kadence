@@ -165,8 +165,8 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         <GripVertical size={12} className="text-muted-foreground/40 flex-shrink-0" />
         <Timer size={14} className={timer.isBreak ? 'text-verdigris' : 'text-primary'} />
         <span className="text-xs tabular-mono font-medium">{displayTime}</span>
-        {timer.isBreak && <span className="text-[10px] md:text-sm text-verdigris/70">break</span>}
-        {syncLabel && <span className="text-[10px] md:text-sm">{syncLabel}</span>}
+        {timer.isBreak && <span className="text-[10px] text-verdigris/70">break</span>}
+        {syncLabel && <span className="text-[10px]">{syncLabel}</span>}
         <button
           onClick={(e) => { e.stopPropagation(); setIsMinimized(false) }}
           className="touch-target-sm text-muted-foreground/40 hover:text-foreground transition-colors ml-1"
@@ -203,7 +203,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
           </span>
         </div>
         <div className="flex items-center gap-1">
-          {syncLabel && <span className="text-[10px] md:text-sm mr-1">{syncLabel}</span>}
+          {syncLabel && <span className="text-[10px] mr-1">{syncLabel}</span>}
           <button
             onClick={(e) => { e.stopPropagation(); setIsMinimized(true) }}
             className="touch-target-sm text-muted-foreground/40 hover:text-foreground transition-colors"

@@ -389,13 +389,13 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                         <div className="flex items-center gap-2 mt-0.5">
                                             <span className="text-xs text-muted-foreground tabular-mono">{block.plannedMinutes}m</span>
                                             {block.blockType === 'PRIMARY' && (
-                                                <span className="text-[10px] md:text-sm font-medium text-primary">primary</span>
+                                                <span className="text-[10px] font-medium text-primary">primary</span>
                                             )}
                                             {block.goal?.cognitiveLoad === 'HEAVY' && (
-                                                <span className="text-[10px] md:text-sm font-medium text-ochre">heavy</span>
+                                                <span className="text-[10px] font-medium text-ochre">heavy</span>
                                             )}
                                             {hasSubGoals && (
-                                                <span className={`text-[10px] md:text-sm tabular-mono ${subDoneToday === subGoals.length ? 'text-verdigris' : 'text-muted-foreground'}`}>
+                                                <span className={`text-[10px] tabular-mono ${subDoneToday === subGoals.length ? 'text-verdigris' : 'text-muted-foreground'}`}>
                                                     {subDoneToday}/{subGoals.length}
                                                 </span>
                                             )}
@@ -459,7 +459,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                     </span>
                                                     <span className={`flex-1 text-left ${isDoneToday ? 'line-through' : ''}`}>{sg.name}</span>
                                                     {sg.currentStreak > 0 && (
-                                                        <span className="text-ochre text-[10px] md:text-sm tabular-mono">{sg.currentStreak}</span>
+                                                        <span className="text-ochre text-[10px] tabular-mono">{sg.currentStreak}</span>
                                                     )}
                                                 </button>
                                             )

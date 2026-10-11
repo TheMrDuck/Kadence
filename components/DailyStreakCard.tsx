@@ -238,8 +238,8 @@ export function DailyStreakCard({ userId }: DailyStreakCardProps) {
 
                 {isComplete && (
                     <motion.div
-                        initial={{ scale: 0, rotate: -15 }}
-                        animate={{ scale: 1, rotate: 0 }}
+                        initial={{ scale: 0.9, opacity: 0, rotate: -15 }}
+                        animate={{ scale: 1, opacity: 1, rotate: 0 }}
                         transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                         className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center"
                     >

@@ -24,7 +24,7 @@ export default function GoalCard({ element }: GoalCardProps) {
       <div className="font-display font-medium text-sm text-foreground line-clamp-2 leading-snug">
         {name}
       </div>
-      <div className="mt-2 text-[10px] md:text-sm text-muted-foreground flex items-center gap-1 opacity-70">
+      <div className="mt-2 text-xs text-muted-foreground flex items-center gap-1 opacity-70">
         <CheckCircle2 size={11} className="text-primary/70" />
         <span>Connected to Goals</span>
       </div>

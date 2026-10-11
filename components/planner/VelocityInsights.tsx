@@ -169,7 +169,7 @@ export default function VelocityInsights() {
                             <button
                                 key={p}
                                 onClick={() => setPeriod(p)}
-                                className={`px-2 py-0.5 rounded text-[10px] md:text-sm font-medium transition-colors capitalize
+                                className={`px-2 py-0.5 rounded text-xs font-medium transition-colors capitalize
                                     ${period === p
                                         ? 'bg-primary text-primary-foreground'
                                         : 'text-muted-foreground hover:text-foreground'
@@ -199,7 +199,7 @@ export default function VelocityInsights() {
                                                 {goal.currentStreak}
                                             </span>
                                         )}
-                                        <span className={`text-[10px] md:text-sm px-1.5 py-0.5 rounded-sm font-medium ${
+                                        <span className={`text-[10px] px-1.5 py-0.5 rounded-sm font-medium ${
                                             goal.type === 'CORE'
                                                 ? 'bg-primary/10 text-primary'
                                                 : 'bg-muted/50 text-muted-foreground'
@@ -221,7 +221,7 @@ export default function VelocityInsights() {
                                                 style={{ width: `${Math.min(100, v.velocityRatio * 100)}%` }}
                                             />
                                         </div>
-                                        <div className="flex items-center justify-between text-[10px] md:text-sm">
+                                        <div className="flex items-center justify-between text-xs">
                                             <span className="text-muted-foreground">{getTrendLabel(v.velocityRatio)}</span>
                                             <span className="tabular-mono text-muted-foreground">
                                                 {formatMinutes(v.totalActual)} / {formatMinutes(v.totalPlanned)}
@@ -230,7 +230,7 @@ export default function VelocityInsights() {
 
                                         {/* Skip info */}
                                         {v.skipCount > 0 && (
-                                            <div className="mt-1 flex items-center gap-1 text-[10px] md:text-sm text-muted-foreground">
+                                            <div className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
                                                 <SkipForward size={10} />
                                                 <span>Skipped {v.skipCount}x</span>
                                             </div>
@@ -239,7 +239,7 @@ export default function VelocityInsights() {
                                         {/* Suggested adjustment */}
                                         {v.suggestedAdjustment !== 0 && (
                                             <div className="mt-1">
-                                                <span className={`text-[10px] md:text-sm inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${
+                                                <span className={`text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${
                                                     v.suggestedAdjustment < 0
                                                         ? 'bg-verdigris/10 text-verdigris'
                                                         : 'bg-ochre/10 text-ochre'

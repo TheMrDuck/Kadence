@@ -48,7 +48,7 @@ const MoodHistory = memo(function MoodHistory({ days = 30 }: MoodHistoryProps) {
                 <div className="flex items-center gap-2 mb-3">
                     <Smile size={14} className="text-muted-foreground/40" />
                     <span className="text-sm tabular-mono text-foreground/80">{averageMood.toFixed(1)}</span>
-                    <span className="text-[10px] md:text-sm text-muted-foreground/50">avg</span>
+                    <span className="text-[10px] text-muted-foreground/50">avg</span>
                 </div>
             )}
 
@@ -63,12 +63,12 @@ const MoodHistory = memo(function MoodHistory({ days = 30 }: MoodHistoryProps) {
                             <div key={entry.id} className="flex items-center justify-between py-1.5 border-b border-border/20 last:border-0">
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm">{(() => { const Icon = moodData.icon; return <Icon size={16} />; })()}</span>
-                                    <span className="text-[10px] md:text-sm text-muted-foreground/50 tabular-mono">
+                                    <span className="text-xs text-muted-foreground/50 tabular-mono">
                                         {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                     </span>
                                 </div>
                                 {entry.energyLevel && (
-                                    <span className="text-[10px] md:text-sm text-muted-foreground/40 tabular-mono">{entry.energyLevel}</span>
+                                    <span className="text-xs text-muted-foreground/40 tabular-mono">{entry.energyLevel}</span>
                                 )}
                             </div>
                         )

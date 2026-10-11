@@ -41,7 +41,7 @@ function InsightCard({ insight }: InsightCardProps) {
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                         <p className="font-semibold text-sm">{insight.title}</p>
-                        <span className="text-[10px] md:text-sm px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
+                        <span className="text-xs px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
                             {Math.round(insight.confidence * 100)}% confidence
                         </span>
                     </div>
@@ -95,7 +95,7 @@ function PredictionCard({ prediction, onAction }: PredictionCardProps) {
                 </div>
                 <div className="text-right shrink-0">
                     <span className={`text-lg font-bold ${color.text}`}>{probabilityPercent}%</span>
-                    <p className="text-[10px] md:text-sm text-muted-foreground">{prediction.timeframe}</p>
+                    <p className="text-xs text-muted-foreground">{prediction.timeframe}</p>
                 </div>
             </div>
             {onAction && (
@@ -326,7 +326,7 @@ export default function AIInsights() {
                     >
                         <span className="flex items-center gap-1"><tab.icon size={14} /> {tab.label}</span>
                         {tab.count > 0 && (
-                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] md:text-sm ${
+                            <span className={`px-1.5 py-0.5 rounded-full text-xs ${
                                 activeTab === tab.id ? 'bg-primary-foreground/20' : 'bg-muted'
                             }`}>
                                 {tab.count}
@@ -412,7 +412,7 @@ export default function AIInsights() {
             {/* Data Info */}
             {analysis && (
                 <div className="mt-4 pt-4 border-t border-border">
-                    <p className="text-[10px] md:text-sm text-muted-foreground text-center">
+                    <p className="text-xs text-muted-foreground text-center">
                         Based on {analysis.insights.length} insights, {analysis.predictions.length} predictions, {analysis.healthScores.length} goal health scores
                     </p>
                 </div>

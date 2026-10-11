@@ -247,7 +247,7 @@ export default function RescheduleSuggestions() {
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
                                     <span className="text-sm font-medium text-foreground">{suggestion.goalName}</span>
-                                    <span className={`text-[10px] md:text-sm px-1.5 py-0.5 rounded-full font-medium ${
+                                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
                                         suggestion.priority === 'high'
                                             ? 'bg-destructive/10 text-destructive'
                                             : suggestion.priority === 'medium'

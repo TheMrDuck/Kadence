@@ -195,7 +195,7 @@ export default function DailyCheckIn() {
                         <button
                             key={day.date}
                             onClick={() => setSelectedDate(day.date)}
-                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] md:text-sm transition-[colors,transform] cursor-pointer hover:scale-105 active:scale-95
+                            className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs transition-[colors,transform] cursor-pointer hover:scale-105 active:scale-95
                                 ${day.checked
                                     ? 'bg-primary/15 text-primary border border-primary/20 hover:bg-primary/25'
                                     : day.isToday

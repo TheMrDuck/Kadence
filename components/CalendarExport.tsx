@@ -296,15 +296,15 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.studyBlocks}</p>
-                    <p className="text-[10px] md:text-sm text-muted-foreground">{study} Blocks</p>
+                    <p className="text-xs text-muted-foreground">{study} Blocks</p>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.scheduleItems}</p>
-                    <p className="text-[10px] md:text-sm text-muted-foreground">{classes}/Week</p>
+                    <p className="text-xs text-muted-foreground">{classes}/Week</p>
                 </div>
                 <div className="bg-secondary/50 rounded-lg p-2 text-center">
                     <p className="text-lg font-bold">{stats.focusSessions}</p>
-                    <p className="text-[10px] md:text-sm text-muted-foreground">Focus Sessions</p>
+                    <p className="text-xs text-muted-foreground">Focus Sessions</p>
                 </div>
             </div>
 
@@ -364,7 +364,7 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             </div>
 
             {lastSync && (
-                <p className="text-[10px] md:text-sm text-muted-foreground mt-3 text-center">
+                <p className="text-xs text-muted-foreground mt-3 text-center">
                     Last synced: {lastSync.toLocaleTimeString()}
                 </p>
             )}

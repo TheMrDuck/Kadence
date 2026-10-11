@@ -10,16 +10,20 @@ import {
     Timer,
     Target,
     BarChart2,
+    PenTool,
+    Settings,
     Plus,
     X,
 } from 'lucide-react'
 
 const navItems = [
-    { name: 'Today',   href: '/',       icon: BookOpen },
-    { name: 'Week',    href: '/week',    icon: CalendarDays },
-    { name: 'Focus',   href: '/focus',   icon: Timer },
-    { name: 'Goals',   href: '/goals',   icon: Target },
-    { name: 'Stats',   href: '/stats',   icon: BarChart2 },
+    { name: 'Today',    href: '/',         icon: BookOpen },
+    { name: 'Week',     href: '/week',     icon: CalendarDays },
+    { name: 'Journal',  href: '/journal',  icon: PenTool },
+    { name: 'Focus',    href: '/focus',    icon: Timer },
+    { name: 'Goals',    href: '/goals',    icon: Target },
+    { name: 'Stats',    href: '/stats',    icon: BarChart2 },
+    { name: 'Settings', href: '/settings', icon: Settings },
 ]
 
 export default function BottomDock() {
@@ -27,8 +31,9 @@ export default function BottomDock() {
     const { hapticSelection } = useHaptics()
     const [fabOpen, setFabOpen] = useState(false)
 
-    const leftItems  = navItems.slice(0, 2)
-    const rightItems = navItems.slice(3, 5)
+    const leftItems  = navItems.slice(0, 3)
+    const focusItem  = navItems[3]
+    const rightItems = navItems.slice(4, 7)
 
     const handleNav = () => {
         hapticSelection()
@@ -82,7 +87,6 @@ export default function BottomDock() {
 
                 {/* Center Focus item (special styling) */}
                 {(() => {
-                    const focusItem = navItems[2]
                     const isFocusActive = pathname === focusItem.href
                     return (
                         <Link

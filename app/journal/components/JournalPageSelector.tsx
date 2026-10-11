@@ -320,7 +320,7 @@ export default function JournalPageSelector({
                           {page.title || 'Untitled Page'}
                         </span>
                       </div>
-                      <div className="text-[10px] md:text-sm text-muted-foreground pl-5">
+                      <div className="text-xs text-muted-foreground pl-5">
                         {page._count.elements} elements
                       </div>
                     </Link>
@@ -375,7 +375,7 @@ export default function JournalPageSelector({
         {/* Footer info */}
         <div className="pt-3 border-t border-border/60 text-[11px] md:text-xs text-muted-foreground flex items-center justify-between">
           <span>Field Notes Journal</span>
-          <span className="text-[10px] md:text-sm opacity-70">Shift+L: Lock</span>
+          <span className="text-xs opacity-70">Shift+L: Lock</span>
         </div>
       </aside>
 

@@ -179,7 +179,7 @@ export default function MarginRail({ initialData, isLoading = false }: { initial
                     {/* Footnote */}
                     {mounted && prayerTimes?.lastUpdated && (
                         <div className="mt-4 pt-4 border-t border-border/40">
-                            <p className="type-caption text-[10px] md:text-sm text-center">
+                            <p className="type-caption text-[10px] text-center">
                                 Updated {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', {
                                     month: 'short',
                                     day: 'numeric',

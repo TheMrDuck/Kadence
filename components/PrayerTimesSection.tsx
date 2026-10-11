@@ -130,7 +130,7 @@ export default function PrayerTimesSection({ initialData, isLoading = false }: P
             {/* Footnote with refresh */}
             {mounted && prayerTimes?.lastUpdated && (
                 <div className="flex items-center justify-between mt-1">
-                    <p className="type-caption text-[10px] md:text-sm text-foreground/60">
+                    <p className="type-caption text-[10px] text-foreground/60">
                         Updated {new Date(prayerTimes.lastUpdated).toLocaleDateString('en-US', {
                             month: 'short',
                             day: 'numeric',
@@ -139,12 +139,12 @@ export default function PrayerTimesSection({ initialData, isLoading = false }: P
                     <button
                         onClick={handleRefresh}
                         disabled={refreshing}
-                        className="p-0.5 rounded text-foreground/50 hover:text-foreground/80 transition-colors disabled:opacity-50"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-foreground/50 hover:text-foreground/80 transition-colors disabled:opacity-50 active:scale-95"
                         aria-label="Refresh prayer times"
                         title="Refresh prayer times"
                     >
                         <RefreshCw
-                            size={10}
+                            size={12}
                             className={refreshing ? 'animate-spin' : ''}
                             aria-hidden="true"
                         />
