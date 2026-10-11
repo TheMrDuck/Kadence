@@ -2426,6 +2426,14 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   margin-top: 10px !important;
 }
 
+/* Phase 7 — dark mode locks the papyrus toast surface to wheat with dark ink
+   so contrast never collapses against cream/white theme tokens. Typed toasts
+   (success/error/info/warning) override below and keep their own note colors. */
+.dark [data-sonner-toaster] [data-sonner-toast] {
+  --toast-bg: hsl(var(--note-wheat));
+  --toast-fg: hsl(var(--note-wheat-fg));
+}
+
 /* Washi tape on top of toast */
 [data-sonner-toaster] [data-sonner-toast]::before {
   content: '' !important;

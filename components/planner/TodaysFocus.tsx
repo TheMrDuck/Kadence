@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Check, Circle, Clock, SkipForward, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
 import EmptyState from '../EmptyState'
 import { fireConfetti } from '@/lib/confetti'
@@ -51,6 +52,7 @@ interface TodaysFocusProps {
 }
 
 export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
+    const router = useRouter()
     const [blocks, setBlocks] = useState<DailyBlock[]>(initialBlocks)
     const [completing, setCompleting] = useState<string | null>(null)
     const [completingSubGoal, setCompletingSubGoal] = useState<string | null>(null)
@@ -479,9 +481,10 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
             ) : (
                 <EmptyState
                     icon="calendar"
-                    title="No plan for today"
-                    description="Create a weekly plan to get started."
-                    action={{ label: 'Go to Week', onClick: () => window.location.href = '/week' }}
+                    title="No Scheduled Focus Blocks Today"
+                    description="Schedule blocks from your weekly plan, or start an open focus session on any task."
+                    action={{ label: 'Start Focus Session', onClick: () => router.push('/focus') }}
+                    secondaryAction={{ label: 'Open Weekly Plan', onClick: () => router.push('/week') }}
                 />
             )}
 

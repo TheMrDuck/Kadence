@@ -2,18 +2,24 @@
 
 import { useEffect, useState, useCallback } from 'react'
 
+export function getGreeting(hour: number): string {
+    if (hour < 5) return 'Good night'
+    if (hour < 12) return 'Good morning'
+    if (hour < 17) return 'Good afternoon'
+    return 'Good evening'
+}
+
 interface JournalPageHeaderProps {
-    greeting: string
     totalBlocks: number
     totalMinutes: number
 }
 
 export default function JournalPageHeader({
-    greeting,
     totalBlocks: initialTotalBlocks,
     totalMinutes: initialTotalMinutes,
 }: JournalPageHeaderProps) {
-    const [mounted, setMounted]                   = useState(false)
+    const [mounted, setMounted] = useState(false)
+    const [greeting, setGreeting] = useState('')
     const [currentTime, setCurrentTime]           = useState('')
     const [currentDateFull, setCurrentDateFull]   = useState('')
     const [currentDateShort, setCurrentDateShort] = useState('')
@@ -66,6 +72,7 @@ export default function JournalPageHeader({
             setCurrentTime(
                 `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
             )
+            setGreeting(getGreeting(h))
             // Full date: "Monday, 4th August 2026"
             setCurrentDateFull(now.toLocaleDateString('en-GB', {
                 weekday: 'long',

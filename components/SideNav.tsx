@@ -167,8 +167,8 @@ export default function SideNav() {
                     <Command size={13} aria-hidden="true" />
                     <span className="flex-1 text-left">Search</span>
                     <kbd
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/50 text-[10px] md:text-sm font-mono"
-                        style={{ opacity: cmdHovered ? 1 : 0.6, transition: 'opacity 150ms' }}
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80"
+                        style={{ opacity: cmdHovered ? 1 : 0.8, transition: 'opacity 150ms' }}
                     >
                         Alt K
                     </kbd>
@@ -184,7 +184,7 @@ export default function SideNav() {
                 >
                     <Keyboard size={13} aria-hidden="true" />
                     <span className="flex-1 text-left">Shortcuts</span>
-                    <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/50 text-[10px] font-mono opacity-60">
+                    <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80">
                         Shift ?
                     </kbd>
                 </button>

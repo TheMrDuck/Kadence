@@ -316,7 +316,8 @@ test('edit mode hide + reorder persists after reload', async ({ page }) => {
     await expect(page.locator('[data-section-id="prayer"]')).toHaveCount(0)
 
     // Discrete reorder: move the first section down one slot
-    await page.locator('button[aria-label="Move Today\'s Tasks down"]').click()
+    // Phase 7: section header renamed "Today's Tasks" → "Today's Focus" (spec 4.6)
+    await page.locator('button[aria-label="Move Today\'s Focus down"]').click()
     const afterMove = await getRenderedOrder(page)
     expect(afterMove, 'order must change after Move Down').not.toEqual(initialOrder)
 

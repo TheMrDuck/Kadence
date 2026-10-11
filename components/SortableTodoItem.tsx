@@ -123,8 +123,8 @@ export const SortableTodoItem = memo(function SortableTodoItem({ todo, onToggle,
                     href={`/focus?todoId=${encodeURIComponent(todo.id)}${todo.goalId ? `&goalId=${encodeURIComponent(todo.goalId)}` : ''}`}
                     onClick={(e) => e.stopPropagation()}
                     onPointerDown={(e) => e.stopPropagation()}
-                    className="text-muted-foreground/40 hover:text-primary transition-colors p-1 flex-shrink-0 min-w-11 min-h-11 flex items-center justify-center"
-                    title="Focus on task"
+                    className="text-muted-foreground/40 hover:bg-primary/10 hover:text-primary transition-colors p-1 flex-shrink-0 min-w-11 min-h-11 flex items-center justify-center rounded-lg"
+                    title="Start focus session on this task"
                     aria-label={`Focus on task: ${todo.title}`}
                 >
                     <Timer size={14} />

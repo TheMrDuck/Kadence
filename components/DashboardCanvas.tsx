@@ -45,9 +45,9 @@ export default function DashboardCanvas({
     const sections: Array<{ id: string; title: string; content: React.ReactNode }> = [
         {
             id: 'todays-focus',
-            title: "Today's Tasks",
+            title: "Today's Focus",
             content: (
-                <SectionWrapper title="Today's Tasks" id="todays-focus" variant="pinned">
+                <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
                     <div data-onboarding="today-focus">
                         <TodaysFocus initialBlocks={memoizedTodaysBlocks} />
                     </div>
@@ -83,9 +83,9 @@ export default function DashboardCanvas({
         },
         {
             id: 'todo',
-            title: 'Tasks',
+            title: 'Tasks & Intentions',
             content: (
-                <SectionWrapper title="Tasks" id="todo" variant="default">
+                <SectionWrapper title="Tasks & Intentions" id="todo" variant="default">
                     <TodoListSection initialData={memoizedTodos} />
                 </SectionWrapper>
             ),

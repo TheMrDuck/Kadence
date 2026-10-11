@@ -196,8 +196,8 @@ export default function RescheduleSuggestions() {
 
     if (suggestions.length === 0) {
         return (
-            <p className="px-5 pb-4 text-sm text-muted-foreground">
-                Nothing to adjust. Your week looks balanced.
+            <p className="px-5 pb-4 text-xs text-muted-foreground/80 font-ui">
+                Your schedule is balanced. Ready to focus on today&apos;s priorities.
             </p>
         )
     }

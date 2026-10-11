@@ -78,17 +78,9 @@ export default async function TodayPage() {
     const totalBlocks    = todaysBlocks.length
     const totalMinutes   = todaysBlocks.reduce((sum: number, b: any) => sum + (b.estimatedMinutes || 60), 0)
 
-    const hour = new Date().getHours()
-    const greeting =
-        hour < 5  ? 'Good night' :
-        hour < 12 ? 'Good morning' :
-        hour < 17 ? 'Good afternoon' :
-                    'Good evening'
-
     return (
         <ReorderProvider>
             <JournalPageHeader
-                greeting={greeting}
                 totalBlocks={totalBlocks}
                 totalMinutes={totalMinutes}
             />
