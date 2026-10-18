@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kadence — Brand Identity & SVG Logo Showcase</title>
+  <style>
+    :root {
+      --bg: #FAF6EE;
+      --card-bg: #FFFFFF;
+      --text: #241E19;
+      --text-muted: #7A695A;
+      --border: #E8E0CE;
+      --accent: #B84218;
+      --gold: #D4A03D;
+      --shadow: 0 4px 20px rgba(33, 24, 18, 0.06);
+    }
+    body.dark {
+      --bg: #14100D;
+      --card-bg: #1E1813;
+      --text: #F5EFE4;
+      --text-muted: #9E8E7D;
+      --border: #33271E;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 48px 32px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .header {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+    .title {
+      font-family: Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .toggle-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .concept-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .concept-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    .concept-num {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .concept-name {
+      font-family: Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .concept-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+    .preview-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .horizontal-preview img {
+      max-width: 280px;
+      height: auto;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .vertical-preview img {
+      max-height: 130px;
+      width: auto;
+    }
+    .icon-preview img {
+      max-height: 80px;
+      width: auto;
+    }
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .scale-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .scale-items {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1 class="title">Kadence Brand Identity</h1>
+      <p class="subtitle">SVG Logo Design Concepts & Vector System for The Living Journal</p>
+    </div>
+    <button class="toggle-btn" onclick="document.body.classList.toggle('dark')">
+      🌗 Toggle Light / Dark Mode
+    </button>
+  </div>
+
+  <div class="grid">
+    <!-- Concept 1 -->
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-num">Concept 01 · Primary Direction</span>
+        <h2 class="concept-name">The Cadence Arc</h2>
+        <p class="concept-desc">An architectural 'K' with a sweeping solar time-arc and gold metronome pulse. Blends the temporal rhythm of the Day Arc with tactile journal precision.</p>
+      </div>
+
+      <div class="preview-box horizontal-preview">
+        <img src="concept-1-cadence-arc/horizontal.svg" alt="Concept 1 Horizontal" />
+      </div>
+
+      <div class="row">
+        <div class="preview-box vertical-preview">
+          <img src="concept-1-cadence-arc/vertical.svg" alt="Concept 1 Vertical" />
+        </div>
+        <div class="preview-box icon-preview">
+          <img src="concept-1-cadence-arc/icon.svg" alt="Concept 1 Icon" />
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <span class="scale-label">Favicon & App Icon:</span>
+        <div class="scale-items">
+          <img src="concept-1-cadence-arc/icon.svg" width="16" height="16" alt="16px" />
+          <img src="concept-1-cadence-arc/icon.svg" width="24" height="24" alt="24px" />
+          <img src="concept-1-cadence-arc/icon.svg" width="32" height="32" alt="32px" />
+          <img src="concept-1-cadence-arc/icon.svg" width="48" height="48" alt="48px" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Concept 2 -->
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-num">Concept 02 · Tactile Heritage</span>
+        <h2 class="concept-name">The Artisan Nib</h2>
+        <p class="concept-desc">A calligrapher's fountain pen nib emerging from a rising solar ring with fine tick-marks. Expresses physical archival stationery and daily reflection.</p>
+      </div>
+
+      <div class="preview-box horizontal-preview">
+        <img src="concept-2-artisan-nib/horizontal.svg" alt="Concept 2 Horizontal" />
+      </div>
+
+      <div class="row">
+        <div class="preview-box vertical-preview">
+          <img src="concept-2-artisan-nib/vertical.svg" alt="Concept 2 Vertical" />
+        </div>
+        <div class="preview-box icon-preview">
+          <img src="concept-2-artisan-nib/icon.svg" alt="Concept 2 Icon" />
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <span class="scale-label">Favicon & App Icon:</span>
+        <div class="scale-items">
+          <img src="concept-2-artisan-nib/icon.svg" width="16" height="16" alt="16px" />
+          <img src="concept-2-artisan-nib/icon.svg" width="24" height="24" alt="24px" />
+          <img src="concept-2-artisan-nib/icon.svg" width="32" height="32" alt="32px" />
+          <img src="concept-2-artisan-nib/icon.svg" width="48" height="48" alt="48px" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Concept 3 -->
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-num">Concept 03 · Kinetic Momentum</span>
+        <h2 class="concept-name">The Living Wave</h2>
+        <p class="concept-desc">An interlocking dual ribbon forming an abstract 'K' and infinite cadence wave in verdigris and terracotta. Symbolizes cognitive flow state and daily habit momentum.</p>
+      </div>
+
+      <div class="preview-box horizontal-preview">
+        <img src="concept-3-living-wave/horizontal.svg" alt="Concept 3 Horizontal" />
+      </div>
+
+      <div class="row">
+        <div class="preview-box vertical-preview">
+          <img src="concept-3-living-wave/vertical.svg" alt="Concept 3 Vertical" />
+        </div>
+        <div class="preview-box icon-preview">
+          <img src="concept-3-living-wave/icon.svg" alt="Concept 3 Icon" />
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <span class="scale-label">Favicon & App Icon:</span>
+        <div class="scale-items">
+          <img src="concept-3-living-wave/icon.svg" width="16" height="16" alt="16px" />
+          <img src="concept-3-living-wave/icon.svg" width="24" height="24" alt="24px" />
+          <img src="concept-3-living-wave/icon.svg" width="32" height="32" alt="32px" />
+          <img src="concept-3-living-wave/icon.svg" width="48" height="48" alt="48px" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Concept 4 -->
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-num">Concept 04 · Archival Authority</span>
+        <h2 class="concept-name">The Archival Seal</h2>
+        <p class="concept-desc">An embossed terracotta wax seal with concentric astronomical tracks, cardinal tick points, and an italicized Roman serif 'K'. Embodies permanence and completed commitments.</p>
+      </div>
+
+      <div class="preview-box horizontal-preview">
+        <img src="concept-4-archival-seal/horizontal.svg" alt="Concept 4 Horizontal" />
+      </div>
+
+      <div class="row">
+        <div class="preview-box vertical-preview">
+          <img src="concept-4-archival-seal/vertical.svg" alt="Concept 4 Vertical" />
+        </div>
+        <div class="preview-box icon-preview">
+          <img src="concept-4-archival-seal/icon.svg" alt="Concept 4 Icon" />
+        </div>
+      </div>
+
+      <div class="scale-row">
+        <span class="scale-label">Favicon & App Icon:</span>
+        <div class="scale-items">
+          <img src="concept-4-archival-seal/icon.svg" width="16" height="16" alt="16px" />
+          <img src="concept-4-archival-seal/icon.svg" width="24" height="24" alt="24px" />
+          <img src="concept-4-archival-seal/icon.svg" width="32" height="32" alt="32px" />
+          <img src="concept-4-archival-seal/icon.svg" width="48" height="48" alt="48px" />
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

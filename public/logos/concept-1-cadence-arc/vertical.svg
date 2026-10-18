@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" width="100%" height="100%" role="img" aria-label="Kadence Logo - Vertical Lockup">
+  <defs>
+    <linearGradient id="k-arc-grad-v1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D96332" />
+      <stop offset="100%" stop-color="#B84218" />
+    </linearGradient>
+    <linearGradient id="k-gold-grad-v1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2B159" />
+      <stop offset="100%" stop-color="#C48B2C" />
+    </linearGradient>
+  </defs>
+
+  <!-- Centered Icon Mark -->
+  <g transform="translate(40, 15)">
+    <rect x="0" y="0" width="80" height="80" rx="20" fill="#FAF6EE" stroke="#E5DEC9" stroke-width="1.5" />
+    <path d="M 14 65 C 18 34, 46 16, 68 22" fill="none" stroke="#D4C8AE" stroke-width="1.8" stroke-dasharray="3 3" />
+    <path d="M 28 40 C 42 29, 57 23, 67 18" fill="none" stroke="url(#k-gold-grad-v1)" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M 23 18 C 25 18, 27 20, 27 23 L 27 58 C 27 61, 25 63, 23 63 L 32 63 C 30 63, 27 61, 27 58 L 27 23 C 27 20, 30 18, 32 18 Z" fill="#241E19" />
+    <circle cx="27" cy="40" r="3" fill="url(#k-arc-grad-v1)" />
+    <path d="M 27 40 C 37 37, 47 29, 61 18 C 56 29, 48 38, 38 44 Z" fill="url(#k-arc-grad-v1)" />
+    <path d="M 36 41 C 44 47, 54 55, 63 63 C 55 63, 45 57, 27 43 Z" fill="#241E19" />
+    <circle cx="61" cy="18" r="3.8" fill="url(#k-gold-grad-v1)" stroke="#FAF6EE" stroke-width="1.2" />
+  </g>
+
+  <!-- Centered Typography -->
+  <g text-anchor="middle" transform="translate(80, 134)">
+    <text font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="600" fill="#241E19" letter-spacing="-0.02em">Kadence</text>
+    <text y="18" font-family="system-ui, -apple-system, sans-serif" font-size="8.5" font-weight="700" fill="#8C7A6B" letter-spacing="0.22em">LIVING JOURNAL</text>
+  </g>
+</svg>

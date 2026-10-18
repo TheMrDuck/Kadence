@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="100%" height="100%" role="img" aria-label="Kadence Logo - Archival Seal Horizontal">
+  <defs>
+    <linearGradient id="seal-terracotta-h4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D45326" />
+      <stop offset="100%" stop-color="#A53512" />
+    </linearGradient>
+    <filter id="seal-emboss-h4" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#3D1205" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Left Icon Mark -->
+  <g transform="translate(14, 8)">
+    <circle cx="32" cy="32" r="30" fill="url(#seal-terracotta-h4)" filter="url(#seal-emboss-h4)" />
+    <circle cx="32" cy="32" r="26" fill="none" stroke="#FAF6EE" stroke-width="0.9" stroke-opacity="0.4" />
+    <circle cx="32" cy="32" r="23" fill="none" stroke="#FAF6EE" stroke-width="1.3" stroke-opacity="0.75" />
+
+    <!-- Cardinal Dots -->
+    <circle cx="32" cy="11" r="1.3" fill="#FAF6EE" />
+    <circle cx="32" cy="53" r="1.3" fill="#FAF6EE" />
+    <circle cx="11" cy="32" r="1.3" fill="#FAF6EE" />
+    <circle cx="53" cy="32" r="1.3" fill="#FAF6EE" />
+
+    <!-- Embossed K -->
+    <g transform="translate(20, 17) scale(0.68)">
+      <path d="M 4 5 L 12 5 L 12 39 L 4 39 L 4 37 C 6 37, 8 36, 8 33 L 8 11 C 8 8, 6 7, 4 7 Z" fill="#FAF6EE" />
+      <path d="M 9 24 C 15 20, 24 12, 31 6 C 33 8, 33 11, 31 13 C 24 19, 16 26, 12 28 Z" fill="#FAF6EE" />
+      <circle cx="32" cy="7" r="3.2" fill="#FAF6EE" />
+      <path d="M 12 26 L 28 39 L 34 39 L 34 37 C 31 37, 28 35, 23 30 L 14 22 Z" fill="#FAF6EE" />
+    </g>
+  </g>
+
+  <!-- Typography Lockup -->
+  <g transform="translate(90, 48)">
+    <text font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="600" fill="#241E19" letter-spacing="-0.02em">Kadence</text>
+    <text x="2" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" fill="#8C7A6B" letter-spacing="0.22em">LIVING JOURNAL</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="Kadence Logo - Living Wave">
+  <defs>
+    <linearGradient id="wave-verdigris" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3FA68F" />
+      <stop offset="100%" stop-color="#1E6554" />
+    </linearGradient>
+    <linearGradient id="wave-terracotta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E26D3F" />
+      <stop offset="100%" stop-color="#B84218" />
+    </linearGradient>
+  </defs>
+
+  <!-- Clean Canvas Base -->
+  <rect x="4" y="4" width="92" height="92" rx="22" fill="#FAF6EE" stroke="#E5DEC9" stroke-width="1.5" />
+
+  <!-- The Interlocking Cadence Wave / K-Ribbon -->
+  <g transform="translate(18, 18)">
+    <!-- Primary Flow Loop (Verdigris) -->
+    <path d="M 12 12 C 12 40, 24 52, 52 52 C 58 52, 62 46, 58 40 C 44 26, 26 22, 12 12 Z" fill="url(#wave-verdigris)" opacity="0.9" />
+
+    <!-- Counter Cadence Sweep (Terracotta) -->
+    <path d="M 52 12 C 32 20, 22 34, 12 52 C 22 52, 34 46, 44 36 C 54 26, 58 16, 52 12 Z" fill="url(#wave-terracotta)" />
+
+    <!-- Anchor Focal Pulse Ring -->
+    <circle cx="28" cy="32" r="5" fill="#FAF6EE" stroke="#1E6554" stroke-width="2" />
+    <circle cx="48" cy="20" r="3" fill="#D97706" />
+  </g>
+</svg>

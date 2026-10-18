@@ -1189,6 +1189,40 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   border-bottom: 1px solid hsl(var(--border) / 0.4);
 }
 
+/* ── Kadence Cadence Arc Logo System ── */
+.cadence-logo-bg {
+  fill: #FAF6EE;
+  stroke: #E5DEC9;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+.cadence-logo-spine {
+  fill: #241E19;
+  transition: fill 0.2s ease;
+}
+.cadence-logo-dash {
+  stroke: #D4C8AE;
+  transition: stroke 0.2s ease;
+}
+.cadence-pearl-stroke {
+  stroke: #FAF6EE;
+  transition: stroke 0.2s ease;
+}
+
+.dark .cadence-logo-bg {
+  fill: #221B16;
+  stroke: #3A2E25;
+}
+.dark .cadence-logo-spine {
+  fill: #F5EFE4;
+}
+.dark .cadence-logo-dash {
+  stroke: #524235;
+}
+.dark .cadence-pearl-stroke {
+  stroke: #221B16;
+}
+
+
 .sidebar-nav {
   flex: 1;
   padding: var(--sp-4) var(--sp-3);

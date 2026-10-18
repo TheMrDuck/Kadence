@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import ThemeToggle from './ThemeToggle'
+import KadenceLogo from './KadenceLogo'
 import {
     BookOpen,
     CalendarDays,
@@ -12,7 +13,6 @@ import {
     Target,
     BarChart2,
     Settings,
-    Feather,
     Plus,
     Command,
     PenTool,
@@ -42,50 +42,12 @@ export default function SideNav() {
                     aria-label="Kadence, go to home"
                     className="flex items-center gap-3 group"
                 >
-                    {/* Ink mark logo */}
+                    {/* Kadence Arc Logo */}
                     <div className="relative flex-shrink-0">
-                        <svg
-                            width="30"
-                            height="30"
-                            viewBox="0 0 30 30"
-                            fill="none"
-                            aria-hidden="true"
-                            className="text-primary"
-                        >
-                            {/* Feather quill */}
-                            <path
-                                d="M22 4 C22 4, 26 8, 24 14 C22 20, 14 24, 10 26 L12 22 C16 19, 20 14, 18 10 L22 4Z"
-                                fill="currentColor"
-                                opacity="0.15"
-                            />
-                            <path
-                                d="M22 4 C22 4, 26 8, 24 14 C22 20, 14 24, 10 26"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                fill="none"
-                            />
-                            <path
-                                d="M22 4 C20 8, 18 10, 10 26"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                fill="none"
-                            />
-                            {/* Nib tip */}
-                            <path
-                                d="M10 26 L8 28 L12 27 Z"
-                                fill="currentColor"
-                            />
-                            {/* Ink line from nib */}
-                            <path
-                                d="M9 27 L4 27"
-                                stroke="currentColor"
-                                strokeWidth="1"
-                                strokeLinecap="round"
-                                opacity="0.4"
-                            />
-                        </svg>
+                        <KadenceLogo
+                            size={32}
+                            className="transition-transform duration-200 group-hover:scale-105"
+                        />
                     </div>
 
                     <div>

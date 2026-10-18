@@ -119,3 +119,4 @@ scripts/qa-journal-audit.js
 scripts/qa-journal-verify.js
 scripts/qa-security-test.js
 scripts/qa-audit-data.json
+brag-output/

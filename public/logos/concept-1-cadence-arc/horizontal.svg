@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="100%" height="100%" role="img" aria-label="Kadence Logo - Horizontal Lockup">
+  <defs>
+    <linearGradient id="k-arc-grad-h1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D96332" />
+      <stop offset="100%" stop-color="#B84218" />
+    </linearGradient>
+    <linearGradient id="k-gold-grad-h1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2B159" />
+      <stop offset="100%" stop-color="#C48B2C" />
+    </linearGradient>
+  </defs>
+
+  <!-- Left Icon Mark -->
+  <g transform="translate(10, 8)">
+    <!-- Base Icon Container (64x64) -->
+    <rect x="0" y="0" width="64" height="64" rx="16" fill="#FAF6EE" stroke="#E5DEC9" stroke-width="1.2" />
+    <!-- Subtle Solar Dash -->
+    <path d="M 10 52 C 14 26, 36 12, 54 16" fill="none" stroke="#D4C8AE" stroke-width="1.5" stroke-dasharray="2.5 2.5" />
+    <!-- Metronomic Gold Arc -->
+    <path d="M 22 32 C 34 23, 46 18, 54 14" fill="none" stroke="url(#k-gold-grad-h1)" stroke-width="2.2" stroke-linecap="round" />
+    <!-- Vertical Spine -->
+    <path d="M 18 14 C 20 14, 22 15.5, 22 18 L 22 46 C 22 48.5, 20 50, 18 50 L 26 50 C 24 50, 22 48.5, 22 46 L 22 18 C 22 15.5, 24 14, 26 14 Z" fill="#241E19" />
+    <circle cx="22" cy="32" r="2.5" fill="url(#k-arc-grad-h1)" />
+    <!-- Upper Arm -->
+    <path d="M 22 32 C 30 29, 38 23, 49 14 C 45 23, 39 30, 31 35 Z" fill="url(#k-arc-grad-h1)" />
+    <!-- Lower Arm -->
+    <path d="M 29 33 C 36 38, 44 44, 51 50 C 44 50, 36 45, 22 34 Z" fill="#241E19" />
+    <!-- Solar Pearl -->
+    <circle cx="49" cy="14" r="3.2" fill="url(#k-gold-grad-h1)" stroke="#FAF6EE" stroke-width="1" />
+  </g>
+
+  <!-- Typography Lockup -->
+  <g transform="translate(90, 48)">
+    <text font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="600" fill="#241E19" letter-spacing="-0.02em">Kadence</text>
+    <text x="2" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" fill="#8C7A6B" letter-spacing="0.22em">LIVING JOURNAL</text>
+  </g>
+</svg>

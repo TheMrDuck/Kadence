@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="Kadence Logo - The Artisan Nib">
+  <defs>
+    <linearGradient id="nib-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5B558" />
+      <stop offset="100%" stop-color="#C28624" />
+    </linearGradient>
+    <linearGradient id="nib-sienna" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D45B2E" />
+      <stop offset="100%" stop-color="#A83913" />
+    </linearGradient>
+  </defs>
+
+  <!-- Circular Badge -->
+  <circle cx="50" cy="50" r="46" fill="#FAF6EE" stroke="#E5DEC9" stroke-width="1.5" />
+
+  <!-- Solar Rays/Rings -->
+  <circle cx="50" cy="50" r="38" fill="none" stroke="#D4A03D" stroke-width="1.2" stroke-opacity="0.3" stroke-dasharray="4 3" />
+  <circle cx="50" cy="50" r="32" fill="none" stroke="#D4A03D" stroke-width="1.8" stroke-opacity="0.5" />
+
+  <!-- The Artisan Fountain Pen Nib -->
+  <g id="fountain-nib">
+    <!-- Nib Body Silhouette -->
+    <path d="M 50 18 L 68 54 C 68 64, 60 72, 50 72 C 40 72, 32 64, 32 54 Z" fill="url(#nib-sienna)" />
+
+    <!-- Gold Shoulder Band -->
+    <path d="M 33 54 C 36 62, 42 67, 50 67 C 58 67, 64 62, 67 54 L 66 51 C 61 58, 56 62, 50 62 C 44 62, 39 58, 34 51 Z" fill="url(#nib-gold)" />
+
+    <!-- Breather Hole & Center Slit -->
+    <circle cx="50" cy="46" r="3.2" fill="#FAF6EE" />
+    <line x1="50" y1="18" x2="50" y2="43" stroke="#FAF6EE" stroke-width="1.8" stroke-linecap="round" />
+
+    <!-- Tiny Pen Tip Point -->
+    <circle cx="50" cy="18" r="1.5" fill="#FAF6EE" />
+  </g>
+
+  <!-- Archival Cadence Tick Marks -->
+  <line x1="50" y1="8" x2="50" y2="13" stroke="#A83913" stroke-width="2" stroke-linecap="round" />
+  <line x1="14" y1="50" x2="19" y2="50" stroke="#C28624" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="81" y1="50" x2="86" y2="50" stroke="#C28624" stroke-width="1.5" stroke-linecap="round" />
+</svg>

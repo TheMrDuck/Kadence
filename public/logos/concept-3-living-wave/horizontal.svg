@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="100%" height="100%" role="img" aria-label="Kadence Logo - Living Wave Horizontal">
+  <defs>
+    <linearGradient id="wave-verdigris-h3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3FA68F" />
+      <stop offset="100%" stop-color="#1E6554" />
+    </linearGradient>
+    <linearGradient id="wave-terracotta-h3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E26D3F" />
+      <stop offset="100%" stop-color="#B84218" />
+    </linearGradient>
+  </defs>
+
+  <!-- Left Icon Mark -->
+  <g transform="translate(10, 8)">
+    <rect x="0" y="0" width="64" height="64" rx="16" fill="#FAF6EE" stroke="#E5DEC9" stroke-width="1.2" />
+    <g transform="translate(10, 10)">
+      <path d="M 8 8 C 8 28, 16 36, 36 36 C 41 36, 44 32, 41 28 C 31 18, 18 15, 8 8 Z" fill="url(#wave-verdigris-h3)" opacity="0.9" />
+      <path d="M 36 8 C 22 14, 15 24, 8 36 C 15 36, 24 32, 31 25 C 38 18, 41 11, 36 8 Z" fill="url(#wave-terracotta-h3)" />
+      <circle cx="20" cy="22" r="3.5" fill="#FAF6EE" stroke="#1E6554" stroke-width="1.5" />
+      <circle cx="34" cy="14" r="2.2" fill="#D97706" />
+    </g>
+  </g>
+
+  <!-- Typography Lockup -->
+  <g transform="translate(90, 48)">
+    <text font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="600" fill="#241E19" letter-spacing="-0.02em">Kadence</text>
+    <text x="2" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" fill="#8C7A6B" letter-spacing="0.22em">LIVING JOURNAL</text>
+  </g>
+</svg>
