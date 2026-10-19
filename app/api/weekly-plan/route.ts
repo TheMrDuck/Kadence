@@ -580,6 +580,8 @@ export async function POST(request: NextRequest) {
             activeDays,
             scheduleItems,
             exams,
+            weekStart,
+            referenceDate: now,
         })
 
         // Convert to legacy format for database compatibility
@@ -612,9 +614,12 @@ export async function POST(request: NextRequest) {
             },
         })
 
-        // Delete existing blocks for this plan (to regenerate)
+        // Delete existing uncompleted blocks for this plan (to regenerate while preserving completed progress)
         await prisma.dailyBlock.deleteMany({
-            where: { weeklyPlanId: savedPlan.id },
+            where: {
+                weeklyPlanId: savedPlan.id,
+                isCompleted: false,
+            },
         })
 
         // Create daily blocks from adaptive plan

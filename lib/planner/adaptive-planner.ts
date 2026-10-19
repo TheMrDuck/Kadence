@@ -151,6 +151,14 @@ export interface PlanExplanation {
     }
     adjustments: string[]
     energyShift?: string
+    midWeekAdjustment?: {
+        isMidWeek: boolean
+        generatedDay: string
+        pastDays: string[]
+        remainingDays: string[]
+        remainingDaysCount: number
+        scaledTargetNotice: string
+    }
 }
 
 // ============================================================================
@@ -684,12 +692,37 @@ export function generateAdaptivePlan(
         activeDays?: string[]
         scheduleItems?: ScheduleItemInput[]
         exams?: ExamInput[]
+        weekStart?: Date
+        referenceDate?: Date
     }
 ): AdaptiveWeekPlan {
-    const now = new Date()
-    const weekStart = getMonday(now)
-    const weekNumber = getWeekNumber(now)
-    const year = now.getFullYear()
+    const now = userPreferences.referenceDate ? new Date(userPreferences.referenceDate) : new Date()
+    const weekStart = userPreferences.weekStart ? getMonday(new Date(userPreferences.weekStart)) : getMonday(now)
+    weekStart.setHours(0, 0, 0, 0)
+    const weekNumber = getWeekNumber(weekStart)
+    const year = weekStart.getFullYear()
+
+    // Determine today at midnight for temporal boundary check
+    const today = new Date(now)
+    today.setHours(0, 0, 0, 0)
+
+    // Identify past days vs remaining days within this scheduled week
+    const pastDays: string[] = []
+    const remainingDays: string[] = []
+
+    for (const d of DAYS_OF_WEEK) {
+        const dDate = getDateForDay(weekStart, d)
+        dDate.setHours(0, 0, 0, 0)
+        if (dDate.getTime() < today.getTime()) {
+            pastDays.push(d)
+        } else {
+            remainingDays.push(d)
+        }
+    }
+
+    const isMidWeek = pastDays.length > 0 && remainingDays.length > 0
+    const dayOfWeekIndex = now.getDay() === 0 ? 6 : now.getDay() - 1
+    const generatedDay = DAYS_OF_WEEK[dayOfWeekIndex]
 
     // 0. Energy adjusts intensity before anything else
     // exhausted/low → drop one level, high → bump one level
@@ -781,6 +814,7 @@ export function generateAdaptivePlan(
 
         for (const day of preferred) {
             if (restDays.includes(day)) continue // Don't schedule on rest days
+            if (isMidWeek && pastDays.includes(day)) continue // Don't schedule on days that have already passed
             const existingBlocks = staticBlocksByDay.get(day) || []
             // Don't add the same goal twice on the same day
             if (existingBlocks.some(b => b.goal.id === sg.goal.id)) continue
@@ -819,14 +853,33 @@ export function generateAdaptivePlan(
     let previousDayLoad = 0
     let previousDayWasRecovery = false
 
-    // Count non-rest days and track recovery conversions to enforce minimum active days
-    const nonRestDays = DAYS_OF_WEEK.filter(d => !restDays.includes(d))
-    const MIN_ACTIVE_DAYS = 2
+    // Count non-rest active days (accounting for mid-week passed days)
+    const activeRemainingDays = DAYS_OF_WEEK.filter(d => !restDays.includes(d) && (!isMidWeek || !pastDays.includes(d)))
+    const minActiveDays = Math.min(2, activeRemainingDays.length)
     let recoveryConvertedCount = 0
 
     for (const dayOfWeek of DAYS_OF_WEEK) {
         const isRestDay = restDays.includes(dayOfWeek)
+        const isPastDay = isMidWeek && pastDays.includes(dayOfWeek)
         const date = getDateForDay(weekStart, dayOfWeek)
+
+        if (isPastDay) {
+            // Days that already passed are left empty (0 tasks)
+            days.push({
+                dayOfWeek,
+                date,
+                blocks: [],
+                totalMinutes: 0,
+                cognitiveLoadSum: 0,
+                cognitiveLoadLabel: 'light',
+                isRecoveryDay: false,
+                primaryFocus: null
+            })
+            dayLoads[dayOfWeek] = 0
+            previousDayLoad = 0
+            previousDayWasRecovery = false
+            continue
+        }
 
         // Dynamic capacity calibration based on historical weekday completion rates
         const weekdayRate = performance.weekdayCompletionRates?.[dayOfWeek]
@@ -865,16 +918,16 @@ export function generateAdaptivePlan(
         // Determine if this should be a recovery day
         let isRecoveryDay = shouldBeRecoveryDay(dayOfWeek, previousDayLoad, dayLoads, previousDayWasRecovery)
 
-        // Enforce minimum active days: skip recovery if it would leave < MIN_ACTIVE_DAYS
+        // Enforce minimum active days: skip recovery if it would leave < minActiveDays
         if (isRecoveryDay && !isRestDay) {
-            const activeDaysSoFar = nonRestDays.filter(d => {
+            const activeDaysSoFar = activeRemainingDays.filter(d => {
                 const idx = DAYS_OF_WEEK.indexOf(d)
                 const idxCurrent = DAYS_OF_WEEK.indexOf(dayOfWeek)
-                return idx < idxCurrent && !restDays.includes(d)
+                return idx < idxCurrent
             }).length - recoveryConvertedCount
-            const remainingNonRest = nonRestDays.filter(d => DAYS_OF_WEEK.indexOf(d) > DAYS_OF_WEEK.indexOf(dayOfWeek)).length
+            const remainingNonRest = activeRemainingDays.filter(d => DAYS_OF_WEEK.indexOf(d) > DAYS_OF_WEEK.indexOf(dayOfWeek)).length
 
-            if (activeDaysSoFar + remainingNonRest <= MIN_ACTIVE_DAYS) {
+            if (activeDaysSoFar + remainingNonRest <= minActiveDays) {
                 isRecoveryDay = false // Skip recovery to preserve minimum active days
             }
         }
@@ -926,7 +979,7 @@ export function generateAdaptivePlan(
         let availableGoals = dynamicGoals.filter(sg => {
             const timesScheduled = scheduledGoals.get(sg.goal.id) || 0
             const prefersDay = sg.goal.preferredDays?.includes(dayOfWeek) ?? true
-            const maxTimes = getMaxScheduledTimes(sg.goal.type, dynamicGoals.length, intensity)
+            const maxTimes = getMaxScheduledTimes(sg.goal.type, dynamicGoals.length, intensity, activeRemainingDays.length)
 
             // If goal has no preferred days available (all are rest days), allow full scheduling on any day
             const hasAnyPreferredAvailable = sg.goal.preferredDays?.some(d => !restDays.includes(d)) ?? false
@@ -1084,6 +1137,31 @@ export function generateAdaptivePlan(
         }
     }
 
+    const midWeekInfo = {
+        isMidWeek,
+        generatedDay,
+        pastDays,
+        remainingDays,
+    }
+
+    if (isMidWeek) {
+        const remainingCount = remainingDays.length
+        const totalPlannedHours = Math.round((metrics.totalPlannedMinutes / 60) * 10) / 10
+        const isHighCompletion = (performance.lastWeekCompletionRate ?? 0) >= 0.70 || performance.energyLevel === 'high'
+        const completionPct = Math.round((performance.lastWeekCompletionRate ?? 0) * 100)
+
+        let reason = `Mid-week schedule calibration: Generated on ${generatedDay}. Scheduled exclusively across ${remainingCount} remaining days (${remainingDays[0]} to ${remainingDays[remainingDays.length - 1]}). Past days (${pastDays.join(', ')}) have 0 tasks.`
+        if (isHighCompletion) {
+            reason += ` Your strong completion rate (${completionPct}%) is recognized; the reduced weekly target (${totalPlannedHours}h) is strictly due to the shortened remaining window, not reduced capacity or fatigue.`
+        }
+
+        adjustments.unshift({
+            type: 'reduced_intensity',
+            reason,
+            affectedGoals: []
+        })
+    }
+
     // 6. Generate explanation
     const explanation = generateExplanation(days, metrics, adjustments, burnoutRisk)
 
@@ -1094,7 +1172,8 @@ export function generateAdaptivePlan(
         intensity,
         scheduleItems,
         scoredGoals,
-        performance
+        performance,
+        midWeekInfo
     )
 
     return {
@@ -1140,17 +1219,20 @@ function getDateForDay(weekStart: Date, dayOfWeek: string): Date {
 function getMaxScheduledTimes(
     goalType: 'CORE' | 'SATELLITE',
     totalGoals: number,
-    intensity: 'light' | 'normal' | 'intense'
+    intensity: 'light' | 'normal' | 'intense',
+    availableActiveDaysCount: number = 7
 ): number {
     // CORE goals get more slots per week, satellites get fewer
     // Based on: light=2h/day, normal=4h/day, intense=6h/day
     // With ~25-80min per task, this means:
+    let base = 2
     if (goalType === 'CORE') {
-        return intensity === 'light' ? 2 : intensity === 'normal' ? 3 : 4
+        base = intensity === 'light' ? 2 : intensity === 'normal' ? 3 : 4
+    } else {
+        base = intensity === 'light' ? 1 : intensity === 'normal' ? 2 : 3
     }
 
-    // Satellite: fewer slots since they're supplementary
-    return intensity === 'light' ? 1 : intensity === 'normal' ? 2 : 3
+    return Math.max(1, Math.min(base, availableActiveDaysCount))
 }
 
 function shouldBeRecoveryDay(
@@ -1318,15 +1400,52 @@ function generateStructuredExplanation(
     finalIntensity: 'light' | 'normal' | 'intense',
     scheduleItems: ScheduleItemInput[],
     scoredGoals: ScoredGoal[],
-    performance: PerformanceContext
+    performance: PerformanceContext,
+    midWeekInfo?: {
+        isMidWeek: boolean
+        generatedDay: string
+        pastDays: string[]
+        remainingDays: string[]
+    }
 ): PlanExplanation {
+    // Mid-week adjustment calculation
+    let midWeekAdjustment: PlanExplanation['midWeekAdjustment'] = undefined
+    if (midWeekInfo?.isMidWeek) {
+        const remainingCount = midWeekInfo.remainingDays.length
+        const totalPlannedHours = Math.round((metrics.totalPlannedMinutes / 60) * 10) / 10
+        const isHighCompletion = (performance.lastWeekCompletionRate ?? 0) >= 0.70
+        const completionPct = Math.round((performance.lastWeekCompletionRate ?? 0) * 100)
+
+        let notice = `Plan generated on ${midWeekInfo.generatedDay}: Tasks are scheduled only across the ${remainingCount} remaining day${remainingCount !== 1 ? 's' : ''} (${midWeekInfo.remainingDays.join(', ')}). Past days (${midWeekInfo.pastDays.join(', ')}) have zero new tasks scheduled.`
+
+        if (isHighCompletion) {
+            notice += ` Target Clarification: Your completion rate was strong (${completionPct}%). The reduced weekly target (${totalPlannedHours}h) is solely due to the shortened remaining window (${remainingCount} days), NOT because of fatigue, burnout, or reduced capacity.`
+        } else {
+            notice += ` Target hours have been calibrated to ${totalPlannedHours}h to match the remaining days of the week.`
+        }
+
+        midWeekAdjustment = {
+            isMidWeek: true,
+            generatedDay: midWeekInfo.generatedDay,
+            pastDays: midWeekInfo.pastDays,
+            remainingDays: midWeekInfo.remainingDays,
+            remainingDaysCount: remainingCount,
+            scaledTargetNotice: notice
+        }
+    }
+
     // Time budget
     const dailyHours = DAILY_CAPACITY_MINUTES[finalIntensity] / 60
-    const weeklyHours = dailyHours * 7
+    const activeDaysCount = midWeekAdjustment ? midWeekAdjustment.remainingDaysCount : 7
+    const weeklyHours = Math.round(dailyHours * activeDaysCount * 10) / 10
     const intensityShifted = userTimeAvailable !== finalIntensity
-    const timeBudgetDesc = intensityShifted
+    let timeBudgetDesc = intensityShifted
         ? `You chose ${userTimeAvailable} but we adjusted to ${finalIntensity} based on your energy and burnout risk.`
         : `Based on your ${finalIntensity} setting, you have ${dailyHours}h of study per day.`
+
+    if (midWeekAdjustment?.isMidWeek) {
+        timeBudgetDesc += ` (Calibrated for ${midWeekAdjustment.remainingDaysCount} remaining day${midWeekAdjustment.remainingDaysCount !== 1 ? 's' : ''} of the week)`
+    }
 
     // Schedule awareness
     const classDays = [...new Set(scheduleItems.map(s => s.dayOfWeek))]
@@ -1371,7 +1490,10 @@ function generateStructuredExplanation(
 
     // Summary
     const totalStudyMinutes = days.reduce((sum, d) => sum + d.totalMinutes, 0)
-    const summary = `This week has ${dailyHours}h of daily study time, ${metrics.heavyDays} heavy days, and ${recoveryDays.length > 0 ? recoveryDays.join(', ') : 'no'} recovery day${recoveryDays.length !== 1 ? 's' : ''}. Total: ${Math.round(totalStudyMinutes / 60)}h planned.`
+    let summary = `This week has ${dailyHours}h of daily study time, ${metrics.heavyDays} heavy days, and ${recoveryDays.length > 0 ? recoveryDays.join(', ') : 'no'} recovery day${recoveryDays.length !== 1 ? 's' : ''}. Total: ${Math.round(totalStudyMinutes / 60)}h planned.`
+    if (midWeekAdjustment?.isMidWeek) {
+        summary = `Generated on ${midWeekAdjustment.generatedDay}: Scheduled across the remaining ${midWeekAdjustment.remainingDaysCount} days with ${Math.round(totalStudyMinutes / 60)}h planned. Past days (${midWeekAdjustment.pastDays.join(', ')}) have 0 tasks.`
+    }
 
     return {
         summary,
@@ -1399,7 +1521,8 @@ function generateStructuredExplanation(
             description: balanceDesc
         },
         adjustments: adjDescriptions,
-        energyShift
+        energyShift,
+        midWeekAdjustment
     }
 }
 

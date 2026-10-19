@@ -619,6 +619,19 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Summary */}
                             <p className="text-foreground/80">{structuredExplanation?.summary || `This plan allocates ${plan.days?.length || 0} days with ${plan.days?.filter((d: any) => !d.isRestDay).length || 0} active blocks totaling ${plan.plannedHours ? Math.round(plan.plannedHours * 60) : 0} minutes of study time.`}</p>
 
+                            {/* Mid-Week Schedule Adjustment Notice */}
+                            {structuredExplanation?.midWeekAdjustment?.isMidWeek && (
+                                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-xs space-y-1">
+                                    <div className="flex items-center gap-1.5 font-semibold text-primary">
+                                        <Calendar size={14} />
+                                        <span>Mid-Week Schedule ({structuredExplanation.midWeekAdjustment.generatedDay})</span>
+                                    </div>
+                                    <p className="text-foreground/80 leading-relaxed">
+                                        {structuredExplanation.midWeekAdjustment.scaledTargetNotice}
+                                    </p>
+                                </div>
+                            )}
+
                             {/* Time Budget */}
                             <div className="flex items-start gap-2">
                                 <span className="text-ochre mt-0.5"><Clock size={16} /></span>
@@ -911,6 +924,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                                 Today
                                             </span>
                                         )}
+                                        {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) && (
+                                            <span className="block text-[9px] text-muted-foreground/60 uppercase tracking-wider mt-0.5">
+                                                Past
+                                            </span>
+                                        )}
                                         <span className="block text-xs text-muted-foreground mt-1">
                                             {Math.round(dayMinutes / 60)}h
                                         </span>
@@ -976,11 +994,21 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                         >
                                             <div className="flex flex-wrap gap-1.5 min-h-[32px]">
                                                 {blocks.length === 0 && scheduleByDay[day]?.length === 0 ? (
-                                                    <div className="text-verdigris text-xs py-1">
-                                                        <span>Rest day</span>
+                                                    <div className="text-xs py-1">
+                                                        {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) ? (
+                                                            <span className="text-muted-foreground/60 italic">Elapsed (0 tasks)</span>
+                                                        ) : (
+                                                            <span className="text-verdigris">Rest day</span>
+                                                        )}
                                                     </div>
                                                 ) : blocks.length === 0 ? (
-                                                    <div className="text-xs text-muted-foreground py-1">No tasks</div>
+                                                    <div className="text-xs py-1">
+                                                        {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) ? (
+                                                            <span className="text-muted-foreground/60 italic">Elapsed (0 tasks)</span>
+                                                        ) : (
+                                                            <span className="text-muted-foreground">No tasks</span>
+                                                        )}
+                                                    </div>
                                                 ) : (
                                                     blocks.map(block => (
                                                         <div
