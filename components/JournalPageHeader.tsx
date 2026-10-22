@@ -99,9 +99,6 @@ export default function JournalPageHeader({
     if (!mounted) return <div className="journal-page-header min-h-[100px]" />
 
     const progressPct = totalBlocks > 0 ? Math.round((completedBlocks / totalBlocks) * 100) : 0
-    const dayOfYear = typeof window !== 'undefined'
-        ? Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24))
-        : 1
 
     // Entry line — natural language description of today's state
     const entryLine = loading
@@ -121,20 +118,10 @@ export default function JournalPageHeader({
 
                 {/* Date — display type, italic */}
                 <div>
-                    {/* Folio header rubric */}
-                    <div className="flex items-center gap-2 mb-1.5" aria-hidden="true">
-                        <span className="text-[0.625rem] font-mono uppercase tracking-[0.15em] px-2 py-0.5 rounded border border-primary/25 bg-primary/10 text-primary font-semibold">
-                            Folio · No. {dayOfYear || '01'}
-                        </span>
-                        <span className="text-[0.625rem] text-muted-foreground/70 font-mono tracking-widest uppercase">
-                            Living Chronicle
-                        </span>
-                    </div>
-
                     {/* Day label */}
-                    <p className="type-overline mb-1">
+                    <p className="type-overline mb-1 opacity-70">
                         {currentTime && (
-                            <span className="type-mono-sm mr-2 opacity-70">
+                            <span className="type-mono-sm mr-2 opacity-80">
                                 {currentTime}
                             </span>
                         )}
@@ -148,13 +135,6 @@ export default function JournalPageHeader({
                     >
                         {currentDateFull || 'Today'}
                     </h1>
-
-                    {/* Hand-drawn ink underline */}
-                    <div className="relative mt-1 mb-2 max-w-xs opacity-75" aria-hidden="true">
-                        <svg className="w-full h-2 text-primary" viewBox="0 0 280 8" fill="none" preserveAspectRatio="none">
-                            <path d="M2,5 Q70,1 140,5 T278,4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                    </div>
 
                     {/* Entry line */}
                     <p className="journal-page-entry-line">

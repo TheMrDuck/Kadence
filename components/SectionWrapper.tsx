@@ -19,19 +19,6 @@ interface SectionWrapperProps {
 const HERO_SPAN = 'col-span-1 md:col-span-2 lg:col-span-12 xl:col-span-12'
 const COMPACT_SPAN = 'col-span-1 md:col-span-1 lg:col-span-6 xl:col-span-6'
 
-// ── Journal Chapters Metadata (Living Journal Visual Language) ───────────────
-const SECTION_CHAPTERS: Record<string, { roman: string; rubric: string }> = {
-    'todays-focus':      { roman: '§ I',   rubric: 'Focal Points' },
-    'schedule':          { roman: '§ II',  rubric: 'Daily Chronicle' },
-    'todo':              { roman: '§ III', rubric: 'Intentions & Tasks' },
-    'habits':            { roman: '§ IV',  rubric: 'Daily Rhythms' },
-    'mood-checkin':      { roman: '§ V',   rubric: 'Daily Affect' },
-    'daily-streak':      { roman: '§ VI',  rubric: 'Continuity' },
-    'prayer':            { roman: '§ VII', rubric: 'Celestial Hours' },
-    'exams':             { roman: '§ VIII',rubric: 'Chapter Markers' },
-    'smart-suggestions': { roman: '§ IX',  rubric: 'Reflections' },
-}
-
 const GRID_SPANS: Record<string, string> = {
     'todays-focus':      HERO_SPAN,
     'schedule':          HERO_SPAN,
@@ -228,12 +215,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 {title && (
                     <div className="flex items-center justify-between pt-3.5 px-5">
                         <div className="flex items-center gap-2">
-                            {SECTION_CHAPTERS[sortId] && (
-                                <span className="chapter-badge-roman" aria-hidden="true">
-                                    {SECTION_CHAPTERS[sortId].roman}
-                                </span>
-                            )}
-                            <h2 className="font-display text-[1rem] font-normal italic text-current opacity-[0.9] tracking-tight leading-snug">
+                            <h2 className="font-display text-[1.0625rem] font-normal italic text-current opacity-[0.92] tracking-tight leading-snug">
                                 {title}
                             </h2>
                         </div>

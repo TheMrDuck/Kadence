@@ -303,9 +303,8 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
             ) : displayHabits.length === 0 && !isAdding ? (
                 <EmptyState
                     icon={<Sparkles size={32} />}
-                    title="No habits yet"
-                    description="Start building healthy routines"
-                    action={{ label: 'Add First Habit', onClick: () => setIsAdding(true) }}
+                    title="No habits logged yet"
+                    description="Begin a quiet daily ritual using the + Add or Templates above"
                 />
             ) : (
                 /* Mobile: 2-col chip grid | Desktop: single-col list rows */

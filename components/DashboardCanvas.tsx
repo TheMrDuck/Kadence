@@ -146,20 +146,7 @@ export default function DashboardCanvas({
         <>
             <EditingToolbar />
 
-            {/* Arrange Journal button — visible when not editing */}
-            {!isEditing && (
-                <DrawablyButton
-                    variant="outline"
-                    onClick={() => enterEditMode()}
-                    className="fixed bottom-24 right-4 md:bottom-6 md:right-8 z-50 flex items-center gap-2 px-4 py-2.5 text-xs font-mono tracking-wider uppercase rounded-full shadow-fab min-h-[44px] cursor-pointer group bg-card"
-                    aria-label="Enter edit mode to reorder, customize, or hide journal chapters"
-                    title="Arrange Journal: reorder chapters, customize appearance, or tuck them away"
-                    data-onboarding="edit-mode"
-                >
-                    <BookOpen size={14} className="group-hover:text-primary transition-colors text-primary" />
-                    <span>Arrange Journal</span>
-                </DrawablyButton>
-            )}
+
 
             {/* ── LIVING NOTEBOOK & JOURNAL FOLIO SPREAD ── */}
             <div className="notebook-desk-container">
@@ -181,6 +168,21 @@ export default function DashboardCanvas({
                     <div className="notebook-ribbon" aria-hidden="true" title="Living Journal Ribbon Marker" />
 
                     <div className="notebook-folio-content">
+                        {/* Discreet page arrangement control */}
+                        {!isEditing && (
+                            <div className="flex justify-end mb-2">
+                                <button
+                                    onClick={() => enterEditMode()}
+                                    className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground/60 hover:text-foreground transition-colors px-2.5 py-1 rounded-md hover:bg-muted/30 cursor-pointer"
+                                    aria-label="Arrange journal sections"
+                                    title="Arrange sections: reorder, hide or customize"
+                                >
+                                    <BookOpen size={12} className="opacity-60" />
+                                    <span>Arrange Page</span>
+                                </button>
+                            </div>
+                        )}
+
                         {/* ── RESPONSIVE SEMANTIC CSS GRID — content-driven, no absolute coordinates ──
                             <768px: 1 column · 768–1023px: 2 columns · ≥1024px: 12-column layout
                             Cards flow in `order`; each section carries its own column span (SectionWrapper). */}

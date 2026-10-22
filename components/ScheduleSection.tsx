@@ -40,24 +40,30 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         <CalendarDays size={14} className="text-muted-foreground/40" />
                         <span className="text-xs text-muted-foreground/60 tabular-mono">{today}</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                        <div className="flex gap-1 items-center">
-                            <DrawablyButton
-                                variant={view === 'day' ? 'solid' : 'outline'}
-                                tone="neutral"
+                    <div className="flex items-center gap-2">
+                        <div className="inline-flex rounded-lg p-0.5 bg-muted/30 border border-border/40 text-xs">
+                            <button
+                                type="button"
                                 onClick={() => setView('day')}
-                                className="px-2.5 py-1 text-xs font-medium cursor-pointer"
+                                className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
+                                    view === 'day'
+                                        ? 'bg-card text-foreground shadow-xs'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
                             >
                                 Today
-                            </DrawablyButton>
-                            <DrawablyButton
-                                variant={view === 'week' ? 'solid' : 'outline'}
-                                tone="neutral"
+                            </button>
+                            <button
+                                type="button"
                                 onClick={() => setView('week')}
-                                className="px-2.5 py-1 text-xs font-medium cursor-pointer"
+                                className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
+                                    view === 'week'
+                                        ? 'bg-card text-foreground shadow-xs'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
                             >
                                 Week
-                            </DrawablyButton>
+                            </button>
                         </div>
                         <DrawablyButton
                             variant="outline"
@@ -84,8 +90,7 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                             <EmptyState
                                 icon={<CalendarDays size={24} className="text-muted-foreground/30" />}
                                 title={`No ${classes.toLowerCase()} today`}
-                                description={`Nothing scheduled for ${today}`}
-                                action={{ label: 'Manage Schedule', onClick: () => setShowEditor(true) }}
+                                description={`Nothing scheduled for ${today}. An open stretch for rest or deep focus.`}
                             />
                         </div>
                     ) : (

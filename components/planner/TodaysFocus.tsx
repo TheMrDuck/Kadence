@@ -4,7 +4,6 @@ import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Check, Circle, Clock, SkipForward, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
-import EmptyState from '../EmptyState'
 import { fireConfetti } from '@/lib/confetti'
 import { toast } from 'sonner'
 import { useAutoRefresh } from '@/hooks/useAutoRefresh'
@@ -487,13 +486,28 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                     })}
                 </div>
             ) : (
-                <EmptyState
-                    icon="calendar"
-                    title="No Scheduled Focus Blocks Today"
-                    description="Schedule blocks from your weekly plan, or start an open focus session on any task."
-                    action={{ label: 'Start Focus Session', onClick: () => router.push('/focus') }}
-                    secondaryAction={{ label: 'Open Weekly Plan', onClick: () => router.push('/week') }}
-                />
+                <div className="py-8 text-center px-4 rounded-xl border border-dashed border-border/40 bg-card/20">
+                    <p className="font-serif italic text-sm text-foreground/85">No focus blocks planned for today.</p>
+                    <p className="text-xs text-muted-foreground mt-2 max-w-sm mx-auto leading-relaxed">
+                        An open stretch of time to focus or rest. You can{' '}
+                        <button
+                            type="button"
+                            onClick={() => router.push('/focus')}
+                            className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors cursor-pointer"
+                        >
+                            start an open focus session
+                        </button>
+                        {' '}or arrange your{' '}
+                        <button
+                            type="button"
+                            onClick={() => router.push('/week')}
+                            className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors cursor-pointer"
+                        >
+                            weekly plan
+                        </button>
+                        .
+                    </p>
+                </div>
             )}
 
             {/* All Done Message */}

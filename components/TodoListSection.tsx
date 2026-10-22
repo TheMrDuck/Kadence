@@ -370,32 +370,40 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
                 {/* Filter Buttons */}
                 <div className="py-2.5 flex items-center justify-between border-b border-border/30">
-                    <div className="flex items-center gap-2">
-                        <Filter size={12} className="text-muted-foreground/40" />
-                        <DrawablyButton
-                            variant={filter === 'all' ? 'solid' : 'outline'}
-                            tone="neutral"
+                    <div className="inline-flex rounded-lg p-0.5 bg-muted/30 border border-border/40 text-xs">
+                        <button
+                            type="button"
                             onClick={() => setFilter('all')}
-                            className="px-2.5 py-0.5 text-xs font-medium cursor-pointer"
+                            className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
+                                filter === 'all'
+                                    ? 'bg-card text-foreground shadow-xs'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            }`}
                         >
                             All
-                        </DrawablyButton>
-                        <DrawablyButton
-                            variant={filter === 'active' ? 'solid' : 'outline'}
-                            tone="neutral"
+                        </button>
+                        <button
+                            type="button"
                             onClick={() => setFilter('active')}
-                            className="px-2.5 py-0.5 text-xs font-medium cursor-pointer"
+                            className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
+                                filter === 'active'
+                                    ? 'bg-card text-foreground shadow-xs'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            }`}
                         >
                             Active
-                        </DrawablyButton>
-                        <DrawablyButton
-                            variant={filter === 'completed' ? 'solid' : 'outline'}
-                            tone="neutral"
+                        </button>
+                        <button
+                            type="button"
                             onClick={() => setFilter('completed')}
-                            className="px-2.5 py-0.5 text-xs font-medium cursor-pointer"
+                            className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
+                                filter === 'completed'
+                                    ? 'bg-card text-foreground shadow-xs'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            }`}
                         >
                             Done
-                        </DrawablyButton>
+                        </button>
                     </div>
                     {todos.some(t => !t.isCompleted) && (
                         pendingBulkComplete ? (
@@ -432,11 +440,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 <EmptyState
                                     icon={<ListTodo size={32} className="text-muted-foreground/30" />}
                                     title="No tasks yet"
-                                    description="Add your first task to get started"
-                                    action={{
-                                        label: 'Add Task',
-                                        onClick: () => document.querySelector<HTMLInputElement>('input[aria-label="New task title"]')?.focus()
-                                    }}
+                                    description="Add your first task above to begin your day's log"
                                 />
                             ) : filter === 'active' ? (
                                 <EmptyState
