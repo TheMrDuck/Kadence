@@ -108,7 +108,7 @@ export default function SessionManager() {
         {sessions.map(session => (
           <div
             key={session.id}
-            className="flex items-center justify-between p-3 bg-secondary/20 rounded-lg"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-secondary/20 rounded-lg max-w-full overflow-hidden"
           >
             <div className="flex items-center gap-3 min-w-0">
               <span className="text-lg shrink-0">{getDeviceIcon(session.device)}</span>
@@ -121,7 +121,7 @@ export default function SessionManager() {
                     </span>
                   )}
                 </div>
-                <div className="text-xs text-muted-foreground space-x-2">
+                <div className="text-xs text-muted-foreground flex flex-wrap gap-x-2">
                   <span>Last used: {formatDate(session.lastUsed)}</span>
                   <span>·</span>
                   <span>Expires: {formatDate(session.expiresAt)}</span>

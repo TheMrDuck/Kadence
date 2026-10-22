@@ -1,0 +1,111 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import KadenceLogo from './KadenceLogo'
+import ThemeToggle from './ThemeToggle'
+import { Plus, Command, Keyboard } from 'lucide-react'
+
+export default function DeskHeader() {
+    const [cmdHovered, setCmdHovered] = useState(false)
+
+    return (
+        <header
+            className="desk-top-bar"
+            role="banner"
+            aria-label="Kadence living journal desk toolbar"
+        >
+            <div className="desk-top-bar-inner">
+                {/* Left: Brand Identity */}
+                <div className="desk-brand">
+                    <Link
+                        href="/"
+                        aria-label="Kadence, go to today's journal"
+                        className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md p-1"
+                    >
+                        <div className="relative flex-shrink-0 transition-transform duration-200 group-hover:scale-105">
+                            <KadenceLogo size={28} />
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="font-display text-lg italic tracking-tight leading-none text-foreground">
+                                Kadence
+                            </span>
+                            <span className="font-ui text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground mt-0.5">
+                                Living Journal
+                            </span>
+                        </div>
+                    </Link>
+                </div>
+
+                {/* Center: Search & Quick Add */}
+                <div className="desk-center-tools flex items-center gap-2">
+                    {/* New Entry Button */}
+                    <button
+                        type="button"
+                        className="desk-action-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-handwriting font-bold tracking-wide transition-all"
+                        onClick={() => {
+                            if (typeof window !== 'undefined') {
+                                if (window.innerWidth >= 768) {
+                                    window.dispatchEvent(new CustomEvent('openCommandPalette'))
+                                } else {
+                                    window.dispatchEvent(new CustomEvent('openQuickAdd'))
+                                }
+                            }
+                        }}
+                        aria-label="Quick add new entry"
+                    >
+                        <Plus size={14} strokeWidth={2.5} className="text-primary" />
+                        <span>New Entry</span>
+                    </button>
+
+                    {/* Command Palette Search Strip */}
+                    <button
+                        type="button"
+                        className="desk-search-strip flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-ui text-muted-foreground hover:text-foreground transition-colors"
+                        onMouseEnter={() => setCmdHovered(true)}
+                        onMouseLeave={() => setCmdHovered(false)}
+                        onClick={() => {
+                            if (typeof window !== 'undefined') {
+                                window.dispatchEvent(new CustomEvent('openCommandPalette'))
+                            }
+                        }}
+                        aria-label="Open command search (Alt+K)"
+                    >
+                        <Command size={13} aria-hidden="true" />
+                        <span className="hidden sm:inline">Search</span>
+                        <kbd
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80"
+                            style={{ opacity: cmdHovered ? 1 : 0.75 }}
+                        >
+                            Alt K
+                        </kbd>
+                    </button>
+                </div>
+
+                {/* Right: Desk Utilities (Shortcuts & Theme) */}
+                <div className="desk-right-tools flex items-center gap-2">
+                    <button
+                        type="button"
+                        className="desk-tool-icon flex items-center gap-1.5 px-2 py-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors"
+                        onClick={() => {
+                            if (typeof window !== 'undefined') {
+                                window.dispatchEvent(new CustomEvent('openKeyboardShortcuts'))
+                            }
+                        }}
+                        aria-label="Open keyboard shortcuts (Shift + ?)"
+                        title="Keyboard Shortcuts (Shift + ?)"
+                    >
+                        <Keyboard size={16} aria-hidden="true" />
+                        <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80">
+                            Shift ?
+                        </kbd>
+                    </button>
+
+                    <div className="desk-theme-toggle-wrap">
+                        <ThemeToggle />
+                    </div>
+                </div>
+            </div>
+        </header>
+    )
+}

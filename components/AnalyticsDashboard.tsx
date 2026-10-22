@@ -98,14 +98,14 @@ const RANGE_OPTIONS: { value: TimeRange; label: string }[] = [
 
 function RangeFilter({ value, onChange }: { value: TimeRange; onChange: (v: TimeRange) => void }) {
     return (
-        <div className="flex gap-1.5 flex-wrap">
+        <div className="flex gap-1 sm:gap-1.5 flex-wrap max-w-full">
             {RANGE_OPTIONS.map(opt => (
                 <DrawablyButton
                     key={opt.value}
                     variant={value === opt.value ? 'solid' : 'outline'}
                     tone={value === opt.value ? undefined : 'neutral'}
                     onClick={() => onChange(opt.value)}
-                    className="text-xs px-2.5 py-1 cursor-pointer"
+                    className="text-xs px-2 sm:px-2.5 py-1 cursor-pointer"
                 >
                     {opt.label}
                 </DrawablyButton>
@@ -264,7 +264,7 @@ export default function AnalyticsDashboard() {
     const recentSessions = getFilteredSessions(focusSessions, recentRange)
 
     return (
-        <div className="space-y-8 p-4 md:p-6">
+        <div className="space-y-8 p-2 sm:p-4 md:p-6 max-w-full overflow-hidden">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <h2 className="text-xl font-bold text-foreground">Productivity Metrics</h2>
             </div>
@@ -291,14 +291,14 @@ export default function AnalyticsDashboard() {
             </div>
 
             {/* Activity History - Full Width */}
-            <div className="notebook-section journal-card rounded-xl p-6">
+            <div className="notebook-section journal-card rounded-xl p-4 sm:p-6 max-w-full overflow-hidden">
                 <h2 className="text-lg font-semibold mb-4 flex items-center gap-2"><Calendar size={18} /> Activity History</h2>
                 <ContributionGraph data={activityHistory} />
             </div>
 
             {/* Week Comparison */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="notebook-section journal-card p-6 rounded-xl">
+                <div className="notebook-section journal-card p-4 sm:p-6 rounded-xl">
                     <h2 className="text-lg font-semibold mb-4 flex items-center gap-2"><BarChart3 size={18} /> This Week vs Last Week</h2>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>
@@ -319,8 +319,8 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Best Productivity Days */}
-                <div className="notebook-section journal-card p-6 rounded-xl">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="notebook-section journal-card p-4 sm:p-6 rounded-xl">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <h2 className="text-lg font-semibold flex items-center gap-2"><TrendingUp size={18} /> Productivity by Day</h2>
                         <RangeFilter value={dayRange} onChange={setDayRange} />
                     </div>
@@ -350,14 +350,14 @@ export default function AnalyticsDashboard() {
 
             {/* Goal Stats */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="notebook-section journal-card p-6 rounded-xl">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="notebook-section journal-card p-4 sm:p-6 rounded-xl">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <h2 className="text-lg font-semibold flex items-center gap-2"><Target size={18} /> Goal Sessions</h2>
                         <DrawablyButton
                             variant={hideCompleted ? 'solid' : 'outline'}
                             tone={hideCompleted ? undefined : 'neutral'}
                             onClick={() => setHideCompleted(!hideCompleted)}
-                            className="text-xs px-3 py-1 cursor-pointer"
+                            className="text-xs px-3 py-1 cursor-pointer self-start sm:self-auto"
                         >
                             {hideCompleted ? 'Active only' : 'All goals'}
                         </DrawablyButton>
@@ -387,8 +387,8 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Focus Time by Goal */}
-                <div className="notebook-section journal-card p-6 rounded-xl">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="notebook-section journal-card p-4 sm:p-6 rounded-xl">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <h2 className="text-lg font-semibold flex items-center gap-2"><Timer size={18} /> Focus Time by Goal</h2>
                         <RangeFilter value={focusTimeRange} onChange={setFocusTimeRange} />
                     </div>
@@ -482,8 +482,8 @@ export default function AnalyticsDashboard() {
 
             {/* Recent Focus Sessions */}
             {recentSessions.length > 0 && (
-                <div className="notebook-section journal-card p-6 rounded-xl">
-                    <div className="flex items-center justify-between mb-4">
+                <div className="notebook-section journal-card p-4 sm:p-6 rounded-xl">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <h2 className="text-lg font-semibold flex items-center gap-2"><FileText size={18} /> Recent Focus Sessions</h2>
                         <RangeFilter value={recentRange} onChange={setRecentRange} />
                     </div>

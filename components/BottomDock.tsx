@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useHaptics } from '@/hooks/useHaptics'
-import { useState } from 'react'
 import {
     BookOpen,
     CalendarDays,
@@ -12,127 +11,68 @@ import {
     BarChart2,
     PenTool,
     Settings,
-    Plus,
-    X,
 } from 'lucide-react'
 
 const navItems = [
-    { name: 'Today',    href: '/',         icon: BookOpen },
-    { name: 'Week',     href: '/week',     icon: CalendarDays },
-    { name: 'Journal',  href: '/journal',  icon: PenTool },
-    { name: 'Focus',    href: '/focus',    icon: Timer },
-    { name: 'Goals',    href: '/goals',    icon: Target },
-    { name: 'Stats',    href: '/stats',    icon: BarChart2 },
-    { name: 'Settings', href: '/settings', icon: Settings },
+    { name: 'Today',    href: '/',         icon: BookOpen,    tabColor: 'var(--tab-today)' },
+    { name: 'Week',     href: '/week',     icon: CalendarDays,tabColor: 'var(--tab-week)' },
+    { name: 'Focus',    href: '/focus',    icon: Timer,       tabColor: 'var(--tab-focus)' },
+    { name: 'Goals',    href: '/goals',    icon: Target,      tabColor: 'var(--tab-goals)' },
+    { name: 'Journal',  href: '/journal',  icon: PenTool,     tabColor: 'var(--tab-journal)' },
+    { name: 'Stats',    href: '/stats',    icon: BarChart2,   tabColor: 'var(--tab-analytics)' },
+    { name: 'Settings', href: '/settings', icon: Settings,   tabColor: 'var(--tab-settings)' },
 ]
 
 export default function BottomDock() {
     const pathname = usePathname()
     const { hapticSelection } = useHaptics()
-    const [fabOpen, setFabOpen] = useState(false)
-
-    const leftItems  = navItems.slice(0, 3)
-    const focusItem  = navItems[3]
-    const rightItems = navItems.slice(4, 7)
 
     const handleNav = () => {
         hapticSelection()
-        if (fabOpen) setFabOpen(false)
-    }
-
-    const handleFocus = () => {
-        hapticSelection()
-        if (fabOpen) setFabOpen(false)
     }
 
     return (
-        <>
-            {/* Backdrop when FAB is open */}
-            {fabOpen && (
-                <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setFabOpen(false)}
-                    aria-hidden="true"
-                />
-            )}
-
-            <nav
-                className="bottom-dock md:hidden"
-                role="navigation"
-                aria-label="Bottom navigation"
-            >
-                {/* Left nav items */}
-                {leftItems.map((item) => {
-                    const isActive = pathname === item.href
-                    const Icon = item.icon
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={handleNav}
-                            data-active={isActive}
-                            className="dock-item"
-                            aria-current={isActive ? 'page' : undefined}
-                            aria-label={item.name}
-                        >
-                            <Icon
-                                size={20}
-                                strokeWidth={isActive ? 2.2 : 1.6}
-                                aria-hidden="true"
-                            />
-                            <span>{item.name}</span>
-                        </Link>
-                    )
-                })}
-
-                {/* Center Focus item (special styling) */}
-                {(() => {
-                    const isFocusActive = pathname === focusItem.href
-                    return (
-                        <Link
-                            href={focusItem.href}
-                            onClick={handleFocus}
-                            data-active={isFocusActive}
-                            className="dock-item"
-                            aria-current={isFocusActive ? 'page' : undefined}
-                            aria-label="Focus"
-                        >
-                            <Timer
-                                size={20}
-                                strokeWidth={isFocusActive ? 2.2 : 1.6}
-                                aria-hidden="true"
-                            />
-                            <span>Focus</span>
-                        </Link>
-                    )
-                })()}
-
-                {/* Right nav items */}
-                {rightItems.map((item) => {
+        <nav
+            className="bottom-dock lg:hidden"
+            role="navigation"
+            aria-label="Mobile notebook section tabs"
+        >
+            <div className="bottom-dock-tabs-strip">
+                {navItems.map((item) => {
                     const isActive =
                         pathname === item.href ||
                         (item.href !== '/' && pathname.startsWith(item.href))
                     const Icon = item.icon
+
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
                             onClick={handleNav}
                             data-active={isActive}
-                            className="dock-item"
+                            className="dock-tab-item"
+                            role="tab"
+                            aria-selected={isActive}
                             aria-current={isActive ? 'page' : undefined}
-                            aria-label={item.name}
+                            aria-label={`${item.name} section`}
+                            style={{
+                                '--tab-color': item.tabColor,
+                            } as React.CSSProperties}
                         >
-                            <Icon
-                                size={20}
-                                strokeWidth={isActive ? 2.2 : 1.6}
-                                aria-hidden="true"
-                            />
-                            <span>{item.name}</span>
+                            <span className="dock-tab-icon-wrap">
+                                <Icon
+                                    size={18}
+                                    strokeWidth={isActive ? 2.4 : 1.7}
+                                    aria-hidden="true"
+                                />
+                            </span>
+                            <span className="dock-tab-label">
+                                {item.name}
+                            </span>
                         </Link>
                     )
                 })}
-            </nav>
-        </>
+            </div>
+        </nav>
     )
 }

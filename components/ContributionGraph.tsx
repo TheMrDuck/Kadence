@@ -31,7 +31,7 @@ export default function ContributionGraph({ data }: ContributionGraphProps) {
     }
 
     return (
-        <div className="w-full">
+        <div className="w-full overflow-x-auto max-w-full pb-2 scrollbar-thin">
             <ActivityCalendar
                 data={displayData}
                 theme={theme}

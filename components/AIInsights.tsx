@@ -36,11 +36,11 @@ function InsightCard({ insight }: InsightCardProps) {
     }
 
     return (
-        <div className={`bg-gradient-to-r ${bgColors[insight.type]} to-transparent rounded-lg p-3 border ${borderColors[insight.type]} transition-transform hover:scale-[1.01]`}>
+        <div className={`bg-gradient-to-r ${bgColors[insight.type]} to-transparent rounded-lg p-3 border ${borderColors[insight.type]} transition-transform hover:scale-[1.01] max-w-full overflow-hidden`}>
             <div className="flex items-start gap-3">
-                <span className="text-2xl">{(() => { const IconMap: Record<string, LucideIcon> = { pattern: Sparkles, warning: AlertTriangle, achievement: Target, trend: BarChart3 }; const Icon = IconMap[insight.type]; return Icon ? <Icon size={24} /> : null; })()}</span>
+                <span className="text-2xl shrink-0">{(() => { const IconMap: Record<string, LucideIcon> = { pattern: Sparkles, warning: AlertTriangle, achievement: Target, trend: BarChart3 }; const Icon = IconMap[insight.type]; return Icon ? <Icon size={24} /> : null; })()}</span>
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between flex-wrap gap-1.5">
                         <p className="font-semibold text-sm">{insight.title}</p>
                         <span className="text-xs px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
                             {Math.round(insight.confidence * 100)}% confidence
@@ -284,7 +284,7 @@ export default function AIInsights() {
 
     if (loading) {
         return (
-            <div className="glass-card rounded-xl border border-border p-6">
+            <div className="notebook-section journal-card rounded-xl p-4 sm:p-6 max-w-full overflow-hidden">
                 <div className="flex items-center justify-center py-12">
                     <div className="text-center">
                         <div className="text-4xl mb-4 animate-pulse flex justify-center"><Bot size={48} /></div>
@@ -301,8 +301,8 @@ export default function AIInsights() {
     }
 
     return (
-        <div className="glass-card rounded-xl border border-border p-6">
-            <div className="flex items-center justify-between mb-4">
+        <div className="notebook-section journal-card rounded-xl p-4 sm:p-6 max-w-full overflow-hidden">
+            <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
                 <h2 className="text-xl font-bold flex items-center gap-2">
                     <span className="text-2xl"><Bot size={24} /></span>
                     AI Insights
@@ -318,18 +318,18 @@ export default function AIInsights() {
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex gap-1 bg-background/50 rounded-lg p-1 mb-4">
+            <div className="flex gap-1 bg-background/50 rounded-lg p-1 mb-4 max-w-full overflow-x-auto">
                 {tabs.map(tab => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                        className={`flex-1 px-3 py-2 text-xs rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+                        className={`flex-1 min-w-0 px-2 sm:px-3 py-1.5 sm:py-2 text-xs rounded-md transition-colors flex items-center justify-center gap-1 sm:gap-1.5 ${
                             activeTab === tab.id
                                 ? 'bg-primary text-primary-foreground font-medium'
                                 : 'text-muted-foreground hover:text-foreground'
                         }`}
                     >
-                        <span className="flex items-center gap-1"><tab.icon size={14} /> {tab.label}</span>
+                        <span className="flex items-center gap-1 truncate shrink"><tab.icon size={13} className="shrink-0" /> <span className="truncate">{tab.label}</span></span>
                         {tab.count > 0 && (
                             <span className={`px-1.5 py-0.5 rounded-full text-xs ${
                                 activeTab === tab.id ? 'bg-primary-foreground/20' : 'bg-muted'

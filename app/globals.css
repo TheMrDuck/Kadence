@@ -111,7 +111,9 @@
     --madder: 357 52% 42%;
 
     /* ── Typography Scale ── */
-    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-handwriting: var(--font-caveat), "Caveat", "Segoe Script", cursive;
+    --font-handwritten-body: var(--font-patrick-hand), "Patrick Hand", "Comic Neue", cursive;
+    --font-display: var(--font-caveat), 'Cormorant Garamond', Georgia, serif;
     --font-body: 'Lora', Georgia, serif;
     --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'Fira Code', 'JetBrains Mono', monospace;
@@ -205,6 +207,25 @@
     --shadow-pin: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6);
     --shadow-tooltip: 0 4px 12px rgba(0, 0, 0, 0.15);
     --shadow-mobile-nav: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    /* Multi-Subject Notebook Divider Tab Colors (Stationery Palette - Light) */
+    --tab-today: hsl(45 92% 84%);
+    --tab-today-fg: hsl(35 65% 20%);
+    --tab-week: hsl(145 45% 82%);
+    --tab-week-fg: hsl(145 55% 18%);
+    --tab-focus: hsl(205 75% 84%);
+    --tab-focus-fg: hsl(205 65% 20%);
+    --tab-goals: hsl(350 70% 86%);
+    --tab-goals-fg: hsl(350 60% 22%);
+    --tab-journal: hsl(270 55% 86%);
+    --tab-journal-fg: hsl(270 50% 22%);
+    --tab-analytics: hsl(28 85% 84%);
+    --tab-analytics-fg: hsl(28 65% 20%);
+    --tab-settings: hsl(38 30% 82%);
+    --tab-settings-fg: hsl(38 35% 22%);
+
+    --font-handwriting: var(--font-caveat), "Caveat", "Segoe Script", cursive;
+    --font-handwritten-body: var(--font-patrick-hand), "Patrick Hand", "Comic Neue", cursive;
   }
 
   /* ── Light Mode (muted, warm paper — secondary) ──
@@ -330,6 +351,25 @@
     --shadow-pin: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6);
     --shadow-tooltip: 0 4px 12px rgba(0, 0, 0, 0.15);
     --shadow-mobile-nav: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    /* Multi-Subject Notebook Divider Tab Colors (Stationery Palette - Light) */
+    --tab-today: hsl(45 92% 84%);
+    --tab-today-fg: hsl(35 65% 20%);
+    --tab-week: hsl(145 45% 82%);
+    --tab-week-fg: hsl(145 55% 18%);
+    --tab-focus: hsl(205 75% 84%);
+    --tab-focus-fg: hsl(205 65% 20%);
+    --tab-goals: hsl(350 70% 86%);
+    --tab-goals-fg: hsl(350 60% 22%);
+    --tab-journal: hsl(270 55% 86%);
+    --tab-journal-fg: hsl(270 50% 22%);
+    --tab-analytics: hsl(28 85% 84%);
+    --tab-analytics-fg: hsl(28 65% 20%);
+    --tab-settings: hsl(38 30% 82%);
+    --tab-settings-fg: hsl(38 35% 22%);
+
+    --font-handwriting: var(--font-caveat), "Caveat", "Segoe Script", cursive;
+    --font-handwritten-body: var(--font-patrick-hand), "Patrick Hand", "Comic Neue", cursive;
   }
 
   /* Default to dark (ink) — the primary experience */
@@ -359,6 +399,22 @@
     --verdigris: 155 28% 58%;
     --ochre: 38 56% 58%;
     --madder: 357 52% 48%;
+
+    /* Multi-Subject Notebook Divider Tab Colors (Stationery Palette - Dark) */
+    --tab-today: hsl(42 55% 26%);
+    --tab-today-fg: hsl(45 92% 84%);
+    --tab-week: hsl(145 32% 23%);
+    --tab-week-fg: hsl(145 55% 82%);
+    --tab-focus: hsl(205 45% 24%);
+    --tab-focus-fg: hsl(205 75% 84%);
+    --tab-goals: hsl(350 45% 25%);
+    --tab-goals-fg: hsl(350 70% 86%);
+    --tab-journal: hsl(270 35% 25%);
+    --tab-journal-fg: hsl(270 55% 86%);
+    --tab-analytics: hsl(28 50% 25%);
+    --tab-analytics-fg: hsl(28 85% 84%);
+    --tab-settings: hsl(38 20% 22%);
+    --tab-settings-fg: hsl(38 30% 82%);
 
     /* Paper scale — dark mode */
     --paper-00: 30 15% 10%;
@@ -495,6 +551,18 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
     letter-spacing: -0.02em;
     color: hsl(var(--foreground));
     text-wrap: balance;
+  }
+
+  /* Handwritten Display Font — Natural, warm notebook headings, tabs, notes */
+  .font-handwriting,
+  .type-handwriting {
+    font-family: var(--font-handwriting);
+  }
+
+  /* Legible Companion Handwriting Font — Annotations, tags, notes */
+  .font-handwritten-body,
+  .type-handwritten-body {
+    font-family: var(--font-handwritten-body);
   }
 
   /* Headline — section titles (Cormorant, non-italic) */
@@ -1181,235 +1249,149 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 /* ─────────────────────────────────────────────────────────
-   NAVIGATION COMPONENTS
+   NAVIGATION COMPONENTS & DESK TOP TOOLBAR
    ───────────────────────────────────────────────────────── */
 
-/* ── Sidebar / Spine (Desktop) ── */
-.sidebar {
-  position: fixed;
+/* ── Desk Top Toolbar (Desktop & Tablet) ── */
+.desk-top-bar {
+  position: sticky;
   top: 0;
-  left: 0;
-  bottom: 0;
-  width: var(--sidebar-width);
-  display: flex;
-  flex-direction: column;
-  background-color: hsl(var(--card));
-  border-right: 1px solid hsl(var(--border) / 0.5);
-  box-shadow: var(--shadow-sidebar);
-  z-index: 40;
-  overflow: hidden;
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-6) var(--sp-5);
+  z-index: 50;
+  width: 100%;
+  background: hsl(var(--background) / 0.88);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border-bottom: 1px solid hsl(var(--border) / 0.4);
 }
 
-/* ── Kadence Cadence Arc Logo System ── */
-.cadence-logo-bg {
-  fill: #FAF6EE;
-  stroke: #E5DEC9;
-  transition: fill 0.2s ease, stroke 0.2s ease;
-}
-.cadence-logo-spine {
-  fill: #241E19;
-  transition: fill 0.2s ease;
-}
-.cadence-logo-dash {
-  stroke: #D4C8AE;
-  transition: stroke 0.2s ease;
-}
-.cadence-pearl-stroke {
-  stroke: #FAF6EE;
-  transition: stroke 0.2s ease;
-}
-
-.dark .cadence-logo-bg {
-  fill: #221B16;
-  stroke: #3A2E25;
-}
-.dark .cadence-logo-spine {
-  fill: #F5EFE4;
-}
-.dark .cadence-logo-dash {
-  stroke: #524235;
-}
-.dark .cadence-pearl-stroke {
-  stroke: #221B16;
-}
-
-
-.sidebar-nav {
-  flex: 1;
-  padding: var(--sp-4) var(--sp-3);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-
-.sidebar-nav-item {
+.desk-top-bar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  height: 52px;
+  padding: 0 var(--sp-4);
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-3);
-  border-radius: var(--r-md);
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: hsl(var(--muted-foreground));
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-  min-height: 44px;
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
 }
-.sidebar-nav-item:hover {
-  background-color: hsl(var(--secondary));
+
+.desk-action-pill {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border) / 0.6);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   color: hsl(var(--foreground));
 }
-.sidebar-nav-item[data-active="true"] {
-  background-color: hsl(var(--primary) / 0.08);
-  color: hsl(var(--primary));
-}
-/* Active left stroke — the spine metaphor */
-.sidebar-nav-item[data-active="true"]::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background-color: hsl(var(--primary));
+.desk-action-pill:hover {
+  background-color: hsl(var(--secondary));
+  border-color: hsl(var(--primary) / 0.5);
 }
 
-.sidebar-footer {
-  padding: var(--sp-4) var(--sp-5);
-  border-top: 1px solid hsl(var(--border) / 0.4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
+.desk-search-strip {
+  background-color: hsl(var(--card) / 0.6);
+  border: 1px solid hsl(var(--border) / 0.4);
+}
+.desk-search-strip:hover {
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--border) / 0.8);
 }
 
-/* ── Bottom Dock (Mobile) ── */
+/* ── Legacy Sidebar (kept for test compatibility, hidden from view) ── */
+.sidebar {
+  display: none !important;
+}
+
+/* ── Bottom Dock (Mobile & Compact Viewports) ── */
 .bottom-dock {
   position: fixed;
-  bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 50;
   display: flex;
   align-items: center;
-  background: hsl(var(--card) / 0.96);
+  background: hsl(var(--card) / 0.95);
   backdrop-filter: blur(24px) saturate(200%);
   -webkit-backdrop-filter: blur(24px) saturate(200%);
-  border: 1px solid hsl(var(--border) / 0.4);
-  border-radius: 9999px;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 16px;
   box-shadow:
-    0 8px 24px rgba(0,0,0,0.10),
-    0 2px 8px rgba(0,0,0,0.06),
-    0 0 0 1px rgba(255,255,255,0.03);
-  padding: 4px 8px;
-  gap: 2px;
-  max-width: calc(100vw - 16px);
+    0 8px 24px rgba(0,0,0,0.14),
+    0 2px 8px rgba(0,0,0,0.08);
+  padding: 3px 5px;
+  max-width: calc(100vw - 12px);
+  overflow-x: auto;
 }
 
-.dock-item {
+.bottom-dock-tabs-strip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dock-tab-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 42px;
+  min-width: 44px;
   min-height: 44px;
-  border-radius: 9999px;
+  border-radius: 8px 8px 0 0;
+  border-top: 2.5px solid transparent;
   padding: 3px 6px;
-  font-family: var(--font-ui);
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
   color: hsl(var(--muted-foreground));
   text-decoration: none;
   cursor: pointer;
-  transition:
-    color 150ms ease,
-    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 180ms ease;
   -webkit-tap-highlight-color: transparent;
-  position: relative;
 }
-.dock-item:hover {
+.dock-tab-item:hover {
   color: hsl(var(--foreground));
 }
-.dock-item[data-active="true"] {
-  color: hsl(var(--primary));
-  background: hsl(var(--primary) / 0.1);
+.dock-tab-item[data-active="true"] {
+  background-color: var(--tab-color);
+  color: hsl(var(--foreground));
+  border-top-color: hsl(var(--foreground) / 0.5);
+  font-weight: 700;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.12);
 }
 
-/* Dock center FAB */
-.dock-fab {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+.dock-tab-icon-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  cursor: pointer;
-  box-shadow:
-    0 4px 14px hsl(var(--primary) / 0.45),
-    0 2px 6px rgba(0,0,0,0.1);
-  transition:
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 200ms ease;
-  -webkit-tap-highlight-color: transparent;
-  flex-shrink: 0;
-  margin: 0 var(--sp-1);
-}
-.dock-fab:active {
-  transform: scale(0.88);
-  box-shadow: 0 2px 8px hsl(var(--primary) / 0.3);
 }
 
-/* ── Mobile header (hidden on desktop with sidebar) ── */
-.mobile-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--sp-4);
-  background: hsl(var(--background) / 0.90);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid hsl(var(--border) / 0.3);
+.dock-tab-label {
+  font-family: var(--font-handwriting);
+  font-size: 0.725rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* ─────────────────────────────────────────────────────────
    PAGE LAYOUT SYSTEM
    ───────────────────────────────────────────────────────── */
 
-/* Main content area — leaves space for margin rail or sidebar on desktop */
+/* Main content area — centered on desk, leaves space on right for tabs */
 .main-content {
   min-height: 100dvh;
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 768px) {
   .main-content {
-    margin-left: var(--sidebar-width);
+    margin-left: 0;
     padding-bottom: 0;
-    padding-left: var(--sp-8);
-    padding-right: var(--sp-8);
-    padding-top: var(--sp-8);
+    padding-left: var(--sp-4);
+    padding-right: var(--sp-4);
+    padding-top: var(--sp-4);
+  }
+}
+@media (min-width: 1024px) {
+  .main-content {
+    padding-top: var(--sp-6);
+    padding-right: 80px; /* Room for protruding notebook section tabs */
+    padding-left: 24px;
   }
 }
 
@@ -1421,7 +1403,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 @media (min-width: 768px) {
   .page-inner {
-    padding: var(--sp-10) var(--sp-6);
+    padding: var(--sp-6) var(--sp-6);
   }
 }
 .page-inner--wide {
@@ -1463,21 +1445,31 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 /* ── Editorial grid ── */
 .editorial-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-6);
+  width: 100%;
+  max-width: 100%;
 }
 @media (min-width: 768px) {
   .editorial-grid {
-    grid-template-columns: 1fr 320px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: var(--sp-8);
     align-items: start;
   }
 }
 @media (min-width: 1100px) {
   .editorial-grid {
-    grid-template-columns: 1fr 360px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     gap: var(--sp-10);
   }
+}
+
+.journal-section {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
 }
 
 /* ── Section spacing ── */
@@ -2622,9 +2614,9 @@ select.journal-input option,
   .sidebar { display: none; }
 }
 
-@media (min-width: 768px) {
-  /* Show sidebar, hide dock */
-  .bottom-dock { display: none; }
+@media (min-width: 1024px) {
+  /* Hide dock on desktop where right-side tabs are active */
+  .bottom-dock { display: none !important; }
   .mobile-header { display: none; }
   .fab-dock { display: none; }
   .bottom-nav { display: none; }
@@ -3015,18 +3007,18 @@ select.journal-input option,
   left: 0;
   top: 0;
   bottom: 0;
-  width: 24px;
+  width: 32px;
   background: linear-gradient(to right,
-    hsl(var(--ink) / 0.30) 0%,
-    hsl(var(--card)) 70%,
+    hsl(var(--ink) / 0.35) 0%,
+    hsl(var(--card)) 75%,
     transparent 100%
   );
   border-right: 1px dashed hsl(var(--border) / 0.45);
   display: none;
   flex-direction: column;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
-  padding: var(--sp-8) 0;
+  padding: var(--sp-4) 0;
   z-index: 20;
   pointer-events: none;
 }
@@ -3036,6 +3028,66 @@ select.journal-input option,
   }
 }
 
+/* Golden Twin-Ring Spiral Coil Binding (Multi-Subject Notebook hallmark) */
+.notebook-spiral-coils {
+  position: absolute;
+  left: 2px;
+  top: var(--sp-4);
+  bottom: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  width: 24px;
+}
+
+.notebook-spiral-ring-unit {
+  position: relative;
+  width: 22px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.spiral-hole {
+  position: absolute;
+  left: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #110e0b;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+.spiral-wire-top,
+.spiral-wire-bottom {
+  position: absolute;
+  left: -2px;
+  width: 17px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #aa7c11 0%, #ffe5a3 50%, #d4af37 80%, #7a5813 100%);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.spiral-wire-top {
+  top: 1px;
+  transform: rotate(-10deg);
+}
+
+.spiral-wire-bottom {
+  bottom: 1px;
+  transform: rotate(10deg);
+}
+
+.notebook-stitches-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: 100%;
+  width: 2px;
+}
+
 /* Hand-sewn thread stitch marks along the spine */
 .notebook-stitch {
   width: 2px;
@@ -3043,6 +3095,134 @@ select.journal-input option,
   background-color: hsl(var(--gold) / 0.45);
   border-radius: 1px;
   box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Brass / Gold Protective Metal Corners (stationary luxury hallmark) */
+.notebook-corner-brass {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  z-index: 32;
+  pointer-events: none;
+}
+.notebook-corner-brass--tr {
+  top: -1px;
+  right: -1px;
+  border-top: 2.5px solid #d4af37;
+  border-right: 2.5px solid #d4af37;
+  border-radius: 0 var(--r-xl) 0 0;
+  background: linear-gradient(135deg, transparent 55%, rgba(212, 175, 55, 0.3) 100%);
+  box-shadow: inset 1px -1px 2px rgba(255, 255, 255, 0.4);
+}
+.notebook-corner-brass--br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2.5px solid #d4af37;
+  border-right: 2.5px solid #d4af37;
+  border-radius: 0 0 var(--r-xl) 0;
+  background: linear-gradient(45deg, transparent 55%, rgba(212, 175, 55, 0.3) 100%);
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+/* Right-Edge Physical Section Tabs (The Notebook Index Dividers) */
+.notebook-section-tabs-rail {
+  position: absolute;
+  right: 0;
+  top: 64px;
+  transform: translateX(100%);
+  display: none;
+  flex-direction: column;
+  z-index: 35;
+}
+@media (min-width: 1024px) {
+  .notebook-section-tabs-rail {
+    display: flex;
+  }
+}
+
+.notebook-tabs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.notebook-tab-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.notebook-tab-flap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 58px;
+  min-height: 52px;
+  padding: 6px 3px 5px 6px;
+  background-color: var(--tab-color);
+  border: 1.5px solid hsl(var(--border) / 0.65);
+  border-left: none;
+  border-radius: 0 12px 12px 0;
+  box-shadow:
+    2px 3px 7px rgba(0, 0, 0, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  color: hsl(var(--foreground));
+  transition: width 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.notebook-tab-item:hover .notebook-tab-flap {
+  width: 66px;
+  box-shadow:
+    3px 4px 10px rgba(0, 0, 0, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+.notebook-tab-item:focus-visible .notebook-tab-flap {
+  ring: 2px solid hsl(var(--primary));
+  outline: 2px solid hsl(var(--primary));
+}
+
+.notebook-tab-item[data-active="true"] .notebook-tab-flap {
+  width: 72px;
+  border-color: hsl(var(--foreground) / 0.55);
+  font-weight: 700;
+  box-shadow:
+    4px 6px 14px rgba(0, 0, 0, 0.26),
+    inset 0 1px 2px rgba(255, 255, 255, 0.55);
+}
+
+.notebook-tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.notebook-tab-label {
+  font-family: var(--font-handwriting);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: inherit;
+  text-align: center;
+}
+
+/* Active bridge visually connects the physical tab directly into the page paper surface */
+.notebook-tab-active-bridge {
+  position: absolute;
+  left: -2px;
+  top: 1px;
+  bottom: 1px;
+  width: 4px;
+  background-color: var(--tab-color);
+  z-index: 40;
 }
 
 /* Red/Ochre Notebook Margin Line (the classic legal pad & diary margin) */

@@ -145,7 +145,7 @@ export default function SnapshotManager() {
                     {snapshots.map((snapshot) => (
                         <div
                             key={snapshot.id}
-                            className="flex items-center justify-between p-3 bg-card border border-border rounded-lg"
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-card border border-border rounded-lg max-w-full overflow-hidden"
                         >
                             <div>
                                 <p className="font-medium">{snapshot.label}</p>

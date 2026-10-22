@@ -284,7 +284,7 @@ export default function SettingsPage() {
                 <div className="journal-section">
 
                     {/* Schedule & Focus Defaults */}
-                    <div className="journal-card p-6 paper-grain">
+                    <div className="journal-card p-4 sm:p-6 paper-grain max-w-full overflow-hidden">
                         <div className="chapter-header mb-5">
 
                             <span className="chapter-title flex items-center gap-2">
@@ -297,7 +297,7 @@ export default function SettingsPage() {
                             {/* Focus Timer */}
                             <div>
                                 <label className="type-overline block mb-2" htmlFor="pomodoro-work">Pomodoro Intervals</label>
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                     <div>
                                         <span className="type-caption block mb-1">Focus Duration (min)</span>
                                         <input
@@ -344,7 +344,7 @@ export default function SettingsPage() {
                             {/* Active Days */}
                             <div>
                                 <label className="type-overline block mb-2">{schedule} Active Days</label>
-                                <div className="flex flex-wrap gap-2">
+                                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                                     {DAYS_OF_WEEK.map(day => {
                                         const isActive = activeDays.includes(day)
                                         return (
@@ -366,7 +366,7 @@ export default function SettingsPage() {
                     </div>
 
                     {/* Appearance & Themes */}
-                    <div className="journal-card p-6 paper-grain">
+                    <div className="journal-card p-4 sm:p-6 paper-grain max-w-full overflow-hidden">
                         <div className="chapter-header mb-5">
 
                             <span className="chapter-title flex items-center gap-2">
@@ -404,7 +404,7 @@ export default function SettingsPage() {
                 <div className="journal-section">
 
                     {/* Notifications & Export */}
-                    <div className="journal-card p-6 paper-grain">
+                    <div className="journal-card p-4 sm:p-6 paper-grain max-w-full overflow-hidden">
                         <div className="chapter-header mb-5">
 
                             <span className="chapter-title flex items-center gap-2">
@@ -513,7 +513,7 @@ export default function SettingsPage() {
                     </div>
 
                     {/* Data Backup & Restore */}
-                    <div className="journal-card p-6 paper-grain">
+                    <div className="journal-card p-4 sm:p-6 paper-grain max-w-full overflow-hidden">
                         <div className="chapter-header mb-5">
 
                             <span className="chapter-title flex items-center gap-2">
@@ -553,7 +553,7 @@ export default function SettingsPage() {
                     </div>
 
                     {/* Security & Account */}
-                    <div className="journal-card p-6 paper-grain">
+                    <div className="journal-card p-4 sm:p-6 paper-grain max-w-full overflow-hidden">
                         <div className="chapter-header mb-5">
 
                             <span className="chapter-title flex items-center gap-2">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Cormorant_Garamond, Lora, Plus_Jakarta_Sans, Fira_Code } from 'next/font/google'
+import { Cormorant_Garamond, Lora, Plus_Jakarta_Sans, Fira_Code, Caveat, Patrick_Hand } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import AppShell from '@/components/AppShell'
@@ -22,6 +22,22 @@ import { FocusTimerProvider } from '@/hooks/useFocusTimer'
 import CookieConsent from '@/components/CookieConsent'
 
 /* ── V2 Font Stack — Field Notes Visual Language ── */
+const caveat = Caveat({
+    subsets: ['latin'],
+    weight: ['400', '500', '600', '700'],
+    variable: '--font-caveat',
+    display: 'swap',
+    preload: false,
+})
+
+const patrickHand = Patrick_Hand({
+    subsets: ['latin'],
+    weight: ['400'],
+    variable: '--font-patrick-hand',
+    display: 'swap',
+    preload: false,
+})
+
 const cormorant = Cormorant_Garamond({
     subsets: ['latin'],
     weight: ['300', '400', '500', '600'],
@@ -101,7 +117,7 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning>
             <body
-                className={`${cormorant.variable} ${lora.variable} ${plusJakarta.variable} ${firaCode.variable} min-h-screen bg-background text-foreground`}
+                className={`${caveat.variable} ${patrickHand.variable} ${cormorant.variable} ${lora.variable} ${plusJakarta.variable} ${firaCode.variable} min-h-screen bg-background text-foreground`}
                 style={{ fontFamily: 'var(--font-sans)' }}
             >
                 <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
