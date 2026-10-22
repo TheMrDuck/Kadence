@@ -68,12 +68,13 @@ class ProfileErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 <p className="text-muted-foreground mb-6">
                   Your session has expired. Please log in again.
                 </p>
-                <button
+                <DrawablyButton
+                  variant="solid"
                   onClick={() => (window.location.href = '/login')}
-                  className="btn btn-primary"
+                  className="px-4 py-2 text-sm font-semibold cursor-pointer"
                 >
                   Go to Login
-                </button>
+                </DrawablyButton>
               </div>
             </div>
           </div>
@@ -89,13 +90,16 @@ class ProfileErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               <p className="text-muted-foreground mb-6">
                 {this.state.error?.message || 'An unexpected error occurred'}
               </p>
-              <button
+              <DrawablyButton
+                variant="solid"
                 onClick={() => window.location.reload()}
-                className="btn btn-primary"
+                className="px-4 py-2 text-sm font-semibold cursor-pointer"
               >
-                <RefreshCw className="w-4 h-4" />
-                Refresh Page
-              </button>
+                <span className="flex items-center gap-2">
+                  <RefreshCw className="w-4 h-4" />
+                  Refresh Page
+                </span>
+              </DrawablyButton>
             </div>
           </div>
         </div>
@@ -283,12 +287,16 @@ function ProfileContent() {
                 </div>
               </div>
 
-              <Link
-                href="/collaborations"
-                className="btn btn-primary"
-              >
-                <History className="w-5 h-5" />
-                My Collaborations
+              <Link href="/collaborations">
+                <DrawablyButton
+                  variant="solid"
+                  className="px-4 py-2 text-sm font-semibold cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <History className="w-4 h-4" />
+                    My Collaborations
+                  </span>
+                </DrawablyButton>
               </Link>
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Search, UserPlus, Users } from "lucide-react";
+import { DrawablyButton } from "drawably/react";
 
 interface User {
   id: string;
@@ -257,18 +258,21 @@ export function UserDiscovery() {
                         <p className="text-sm text-muted-foreground">{from.email}</p>
                       </div>
                       <div className="flex gap-2">
-                        <button
+                        <DrawablyButton
+                          variant="solid"
                           onClick={() => acceptRequest(req.id)}
-                          className="btn btn-primary btn-sm"
+                          className="px-3 py-1 text-xs font-semibold cursor-pointer"
                         >
                           Accept
-                        </button>
-                        <button
+                        </DrawablyButton>
+                        <DrawablyButton
+                          variant="outline"
+                          tone="neutral"
                           onClick={() => rejectRequest(req.id)}
-                          className="btn btn-secondary btn-sm"
+                          className="px-3 py-1 text-xs font-medium cursor-pointer"
                         >
                           Decline
-                        </button>
+                        </DrawablyButton>
                       </div>
                     </div>
                   );

@@ -239,7 +239,15 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             <div className="bg-card w-full max-w-2xl journal-card-sketch journal-paper-shadow relative paper-grain flex flex-col max-h-[85vh] overflow-hidden my-auto">
                 <div className="p-5 border-b border-border flex justify-between items-center flex-shrink-0">
                     <h2 className="font-display text-xl text-foreground">Manage Schedule</h2>
-                    <button onClick={onClose} className="btn btn-icon btn-ghost" aria-label="Close schedule editor"><X size={18} /></button>
+                    <DrawablyButton
+                        variant="outline"
+                        tone="neutral"
+                        onClick={onClose}
+                        className="p-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
+                        aria-label="Close schedule editor"
+                    >
+                        <X size={16} />
+                    </DrawablyButton>
                 </div>
 
                 <div className="p-5 overflow-y-auto flex-1 min-h-0 scrollbar-ink">

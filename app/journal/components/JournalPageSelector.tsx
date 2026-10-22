@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Plus, FileText, Calendar, Trash2, Edit2, Check, X, PanelLeft, PanelLeftClose } from 'lucide-react'
 import { toast } from 'sonner'
+import { DrawablyButton } from 'drawably/react'
 
 export interface PageSummary {
   id: string
@@ -239,18 +240,21 @@ export default function JournalPageSelector({
             />
 
             <div className="flex gap-2">
-              <button
+              <DrawablyButton
+                variant="solid"
                 onClick={handleCreate}
-                className="btn btn-primary btn-sm flex-1"
+                className="text-xs px-3 py-1 flex-1 cursor-pointer"
               >
                 Create
-              </button>
-              <button
+              </DrawablyButton>
+              <DrawablyButton
+                variant="outline"
+                tone="neutral"
                 onClick={() => setIsCreating(false)}
-                className="btn btn-secondary btn-sm flex-1"
+                className="text-xs px-3 py-1 flex-1 cursor-pointer"
               >
                 Cancel
-              </button>
+              </DrawablyButton>
             </div>
           </div>
         )}
@@ -394,18 +398,22 @@ export default function JournalPageSelector({
               Are you sure you want to delete this page and all its drawings and elements? This action cannot be undone.
             </p>
             <div className="flex gap-2">
-              <button
+              <DrawablyButton
+                variant="outline"
+                tone="danger"
                 onClick={() => handleDelete(deleteConfirmId)}
-                className="btn btn-danger btn-sm flex-1"
+                className="text-xs px-3 py-1 flex-1 cursor-pointer"
               >
                 Delete Page
-              </button>
-              <button
+              </DrawablyButton>
+              <DrawablyButton
+                variant="outline"
+                tone="neutral"
                 onClick={() => setDeleteConfirmId(null)}
-                className="btn btn-secondary btn-sm flex-1"
+                className="text-xs px-3 py-1 flex-1 cursor-pointer"
               >
                 Cancel
-              </button>
+              </DrawablyButton>
             </div>
           </div>
         </div>

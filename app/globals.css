@@ -18,10 +18,10 @@
 @layer base {
     :root {
     /* ── Drawably Hand-Drawn UI Tokens (mapped to Kadence Living Journal palette) ── */
-    --drawably-stroke: hsl(var(--primary));
+    --drawably-stroke: hsl(30 30% 20%);
     --drawably-fill: hsl(var(--primary));
     --drawably-paper: hsl(var(--card));
-    --drawably-width: 1.15;
+    --drawably-width: 1.85;
     --drawably-error: hsl(var(--destructive));
     --drawably-success: hsl(var(--sage));
 
@@ -210,10 +210,10 @@
   /* ── Light Mode (muted, warm paper — secondary) ──
      For users who prefer light. Same 5 colors, inverted roles. */
     .light {
-    --drawably-stroke: hsl(var(--primary));
+    --drawably-stroke: hsl(30 30% 20%);
     --drawably-fill: hsl(var(--primary));
     --drawably-paper: hsl(var(--card));
-    --drawably-width: 1.15;
+    --drawably-width: 1.85;
 
     --background: 42 22% 94%;       /* warm paper */
     --foreground: 24 22% 11%;       /* dark ink */
@@ -2932,41 +2932,66 @@ select.journal-input option,
 .drawably-button {
   font-family: inherit !important;
   font-weight: 500;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
   transition: transform 120ms ease, opacity 120ms ease;
 }
 
 .drawably-button--neutral {
-  --drawably-stroke: hsl(var(--border) / 0.85) !important;
-  --drawably-fill: hsl(var(--card)) !important;
-  color: hsl(var(--foreground) / 0.85) !important;
+  --drawably-stroke: hsl(38 60% 70%) !important;
+  --drawably-fill: transparent !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.light .drawably-button--neutral {
+  --drawably-stroke: hsl(30 25% 25%) !important;
+  --drawably-fill: transparent !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 .drawably-button--neutral:hover:not(:disabled) .drawably-outline {
-  fill: hsl(var(--muted) / 0.3) !important;
+  fill: hsl(var(--gold) / 0.12) !important;
 }
 
 .drawably-button--solid {
-  --drawably-stroke: hsl(var(--primary)) !important;
   --drawably-fill: hsl(var(--primary)) !important;
+  --drawably-stroke: hsl(30 35% 10%) !important;
   color: hsl(var(--primary-foreground)) !important;
   font-weight: 600;
+}
+
+.dark .drawably-button--solid {
+  --drawably-fill: hsl(var(--gold)) !important;
+  --drawably-stroke: #18120a !important;
+  color: #18120a !important;
+  font-weight: 600;
+}
+
+.drawably-button--danger {
+  --drawably-stroke: hsl(var(--destructive)) !important;
+  --drawably-fill: hsl(var(--destructive) / 0.15) !important;
+  color: hsl(var(--destructive)) !important;
 }
 
 .drawably-card {
   font-family: inherit !important;
 }
 
-/* Desk container that grounds the notebook on the desk */
+/* Desk container that grounds the notebook on the desk — unified across all pages */
 .notebook-desk-container {
-  max-width: 1200px;
+  max-width: 1080px;
+  width: 100%;
   margin: 0 auto;
   position: relative;
   padding: 0 var(--sp-2) var(--sp-12);
 }
 
-/* The physical bound notebook / open journal folio spread */
+/* The physical bound notebook / open journal folio spread — consistent size on every page */
 .notebook-folio-spread {
   position: relative;
+  width: 100%;
+  min-height: calc(100vh - 110px);
   background-color: hsl(var(--card));
   border-radius: var(--r-xl);
   border: 1px solid hsl(var(--border) / 0.55);
@@ -3060,9 +3085,10 @@ select.journal-input option,
   transform: translateY(4px);
 }
 
-/* Notebook folio content padding */
+/* Notebook folio content padding — fills the physical page */
 .notebook-folio-content {
   position: relative;
+  min-height: calc(100vh - 140px);
   padding: var(--sp-6) var(--sp-4);
 }
 @media (min-width: 768px) {

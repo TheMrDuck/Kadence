@@ -5,6 +5,7 @@ import ClientOnly from './ClientOnly'
 import { useState, useEffect } from 'react'
 import ContributionGraph from './ContributionGraph'
 import { Timer, Target, Flame, Calendar, BarChart3, TrendingUp, FileText } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface ActivityData {
     date: string
@@ -97,17 +98,17 @@ const RANGE_OPTIONS: { value: TimeRange; label: string }[] = [
 
 function RangeFilter({ value, onChange }: { value: TimeRange; onChange: (v: TimeRange) => void }) {
     return (
-        <div className="flex gap-1">
+        <div className="flex gap-1.5 flex-wrap">
             {RANGE_OPTIONS.map(opt => (
-                <button
+                <DrawablyButton
                     key={opt.value}
+                    variant={value === opt.value ? 'solid' : 'outline'}
+                    tone={value === opt.value ? undefined : 'neutral'}
                     onClick={() => onChange(opt.value)}
-                    className={`btn btn-sm ${
-                        value === opt.value ? 'btn-primary' : 'btn-secondary'
-                    }`}
+                    className="text-xs px-2.5 py-1 cursor-pointer"
                 >
                     {opt.label}
-                </button>
+                </DrawablyButton>
             ))}
         </div>
     )
@@ -352,14 +353,14 @@ export default function AnalyticsDashboard() {
                 <div className="notebook-section journal-card p-6 rounded-xl">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-lg font-semibold flex items-center gap-2"><Target size={18} /> Goal Sessions</h2>
-                        <button
+                        <DrawablyButton
+                            variant={hideCompleted ? 'solid' : 'outline'}
+                            tone={hideCompleted ? undefined : 'neutral'}
                             onClick={() => setHideCompleted(!hideCompleted)}
-                            className={`btn btn-sm ${
-                                hideCompleted ? 'btn-primary' : 'btn-secondary'
-                            }`}
+                            className="text-xs px-3 py-1 cursor-pointer"
                         >
                             {hideCompleted ? 'Active only' : 'All goals'}
-                        </button>
+                        </DrawablyButton>
                     </div>
                     <div className="h-[250px] w-full">
                         <ClientOnly fallback={<div className="h-full flex items-center justify-center text-muted-foreground">Loading...</div>}>

@@ -2,7 +2,6 @@
 
 import { useSearchParams } from 'next/navigation'
 import FocusTimer from '@/components/FocusTimer'
-import NotebookFolio from '@/components/NotebookFolio'
 import { Suspense } from 'react'
 
 function FocusContent() {
@@ -12,7 +11,7 @@ function FocusContent() {
     const todoId = searchParams.get('todoId')
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6 md:space-y-8">
+        <div className="max-w-2xl mx-auto space-y-6 md:space-y-8 py-4">
             {/* ── Journal Page Header ── */}
             <div className="journal-page-header text-center">
                 <p className="type-overline mb-1">Sanctuary</p>
@@ -22,8 +21,8 @@ function FocusContent() {
                 </p>
             </div>
 
-            {/* Timer card */}
-            <div className="journal-card p-6 md:p-10 paper-grain shadow-hover">
+            {/* Timer view rendered directly on the journal folio paper */}
+            <div className="py-2">
                 <FocusTimer initialGoalId={goalId} initialBlockId={blockId} initialTodoId={todoId} />
             </div>
         </div>

@@ -139,13 +139,15 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                         <h2 className="text-xl font-bold text-foreground">
                             {goal ? 'Edit Goal' : 'New Goal'}
                         </h2>
-                        <button
+                        <DrawablyButton
+                            variant="outline"
+                            tone="neutral"
                             onClick={onClose}
-                            className="btn btn-icon btn-ghost"
+                            className="p-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
                             aria-label="Close"
                         >
-                            <X size={18} />
-                        </button>
+                            <X size={16} />
+                        </DrawablyButton>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5">

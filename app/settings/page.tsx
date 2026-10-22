@@ -10,7 +10,7 @@ import { enableNotifications, sendNotification, usePWA } from '@/hooks/usePWA'
 import CalendarExport from '@/components/CalendarExport'
 import EmailDigest from '@/components/EmailDigest'
 import ThemeCustomizer from '@/components/ThemeCustomizer'
-import NotebookFolio from '@/components/NotebookFolio'
+
 import { DrawablyButton } from 'drawably/react'
 import Link from 'next/link'
 import {
@@ -348,14 +348,16 @@ export default function SettingsPage() {
                                     {DAYS_OF_WEEK.map(day => {
                                         const isActive = activeDays.includes(day)
                                         return (
-                                            <button
+                                            <DrawablyButton
                                                 key={day}
                                                 type="button"
+                                                variant={isActive ? 'solid' : 'outline'}
+                                                tone={isActive ? undefined : 'neutral'}
                                                 onClick={() => toggleDay(activeDays, setActiveDays, day)}
-                                                className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}
+                                                className="text-xs px-2.5 py-1 cursor-pointer"
                                             >
                                                 {day.slice(0, 3)}
-                                            </button>
+                                            </DrawablyButton>
                                         )
                                     })}
                                 </div>
@@ -415,13 +417,17 @@ export default function SettingsPage() {
                             {/* Push notifications */}
                             <div>
                                 {notificationPermission !== 'granted' ? (
-                                    <button
+                                    <DrawablyButton
+                                        variant="outline"
+                                        tone="neutral"
                                         onClick={handleEnableNotifications}
-                                        className="btn btn-secondary w-full"
+                                        className="w-full py-2 text-xs font-semibold cursor-pointer"
                                     >
-                                        <Bell size={16} />
-                                        <span>Enable Push Notifications</span>
-                                    </button>
+                                        <span className="flex items-center justify-center gap-2">
+                                            <Bell size={15} />
+                                            <span>Enable Push Notifications</span>
+                                        </span>
+                                    </DrawablyButton>
                                 ) : (
                                     <div className="space-y-4">
                                         <div className="flex items-center justify-between py-2">
@@ -451,7 +457,9 @@ export default function SettingsPage() {
                                         <div className="flex items-center justify-between py-2">
                                             <span className="type-label">Background Push (works offline)</span>
                                             {pushSubscribed ? (
-                                                <button
+                                                <DrawablyButton
+                                                    variant="outline"
+                                                    tone="neutral"
                                                     type="button"
                                                     onClick={async () => {
                                                         setPushSubscribing(true)
@@ -460,7 +468,7 @@ export default function SettingsPage() {
                                                         setPushSubscribing(false)
                                                     }}
                                                     disabled={pushSubscribing}
-                                                    className="btn btn-secondary btn-sm"
+                                                    className="px-3 py-1 text-xs font-medium cursor-pointer"
                                                 >
                                                     <span className="flex items-center gap-2">
                                                         {pushSubscribing ? (
@@ -470,9 +478,10 @@ export default function SettingsPage() {
                                                         )}
                                                         <span>{pushSubscribing ? 'Unsubscribing...' : 'Subscribed'}</span>
                                                     </span>
-                                                </button>
+                                                </DrawablyButton>
                                             ) : (
-                                                <button
+                                                <DrawablyButton
+                                                    variant="solid"
                                                     type="button"
                                                     onClick={async () => {
                                                         setPushSubscribing(true)
@@ -481,7 +490,7 @@ export default function SettingsPage() {
                                                         setPushSubscribing(false)
                                                     }}
                                                     disabled={pushSubscribing}
-                                                    className="btn btn-primary btn-sm"
+                                                    className="px-3 py-1 text-xs font-medium cursor-pointer"
                                                 >
                                                     <span className="flex items-center gap-2">
                                                         {pushSubscribing ? (
@@ -491,7 +500,7 @@ export default function SettingsPage() {
                                                         )}
                                                         <span>{pushSubscribing ? 'Subscribing...' : 'Subscribe'}</span>
                                                     </span>
-                                                </button>
+                                                </DrawablyButton>
                                             )}
                                         </div>
                                     </div>

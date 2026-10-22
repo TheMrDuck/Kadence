@@ -265,13 +265,15 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
     if (compact) {
         return (
             <div className="flex gap-2">
-                <button
+                <DrawablyButton
+                    variant="outline"
+                    tone="neutral"
                     onClick={exportComprehensive}
                     disabled={loading === 'comprehensive'}
-                    className="btn btn-secondary btn-sm"
+                    className="text-xs px-3 py-1 cursor-pointer"
                 >
                     {loading === 'comprehensive' ? '...' : <span className="inline-flex items-center gap-1"><Calendar size={14} /> Export Full</span>}
-                </button>
+                </DrawablyButton>
             </div>
         )
     }

@@ -554,30 +554,42 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
                 )}
 
                 <div className="flex gap-2 justify-end">
-                  <button
+                  <DrawablyButton
+                    variant="outline"
+                    tone="neutral"
                     onClick={handleSkipReflection}
-                    className="btn btn-secondary btn-sm"
+                    className="text-xs px-3 py-1 cursor-pointer"
                     disabled={reflectionSaving}
                   >
                     Skip
-                  </button>
-                  <button
+                  </DrawablyButton>
+                  <DrawablyButton
+                    variant="solid"
                     onClick={handleSubmitReflection}
-                    className="btn btn-primary btn-sm"
+                    className="text-xs px-3 py-1 cursor-pointer"
                     disabled={reflectionSaving}
                   >
                     {reflectionSaving ? 'Saving…' : 'Save Reflection'}
-                  </button>
+                  </DrawablyButton>
                 </div>
               </>
             ) : (
               <div className="flex flex-wrap gap-2 justify-end">
-                <button onClick={handleCheckpointStartBreak} className="btn btn-secondary btn-sm">
+                <DrawablyButton
+                  variant="outline"
+                  tone="neutral"
+                  onClick={handleCheckpointStartBreak}
+                  className="text-xs px-3 py-1 cursor-pointer"
+                >
                   Start Break
-                </button>
-                <button onClick={dismissReflection} className="btn btn-primary btn-sm">
+                </DrawablyButton>
+                <DrawablyButton
+                  variant="solid"
+                  onClick={dismissReflection}
+                  className="text-xs px-3 py-1 cursor-pointer"
+                >
                   Done / Return to Desk
-                </button>
+                </DrawablyButton>
               </div>
             )}
           </div>
@@ -732,15 +744,17 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
       {!timer.isActive && !timer.isBreak && (
         <div className="flex gap-2">
           {[15, 25, 45, 60].map((mins) => (
-            <button
+            <DrawablyButton
               key={mins}
+              variant={workDuration === mins ? 'solid' : 'outline'}
+              tone={workDuration === mins ? undefined : 'neutral'}
               onClick={() => {
                 setWorkDuration(mins)
               }}
-              className={`btn ${workDuration === mins ? 'btn-primary' : 'btn-secondary'}`}
+              className="px-3 py-1 text-xs font-semibold cursor-pointer"
             >
               {mins}m
-            </button>
+            </DrawablyButton>
           ))}
         </div>
       )}
@@ -749,15 +763,17 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
       <div className="flex flex-wrap items-center gap-4">
         <span className="text-sm text-muted-foreground">Ambient:</span>
         {AMBIENT_SOUNDS.map((sound) => (
-          <button
+          <DrawablyButton
             key={sound.id}
+            variant={ambientSound === sound.id ? 'solid' : 'outline'}
+            tone={ambientSound === sound.id ? undefined : 'neutral'}
             onClick={() => handleAmbientSoundChange(sound.id)}
             title={sound.name}
             aria-label={sound.name}
-          className={`btn ${ambientSound === sound.id ? 'btn-primary' : 'btn-secondary'}`}
-        >
+            className="p-2 cursor-pointer"
+          >
             {sound.icon}
-          </button>
+          </DrawablyButton>
         ))}
       </div>
 

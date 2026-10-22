@@ -4,7 +4,6 @@ import { getExamsWithCountdown } from '@/lib/data'
 import { getUserIdFromCookies } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
-import NotebookFolio from '@/components/NotebookFolio'
 
 export const dynamic = 'force-dynamic'
 

@@ -135,36 +135,32 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
             </div>
 
             {/* Filters */}
-            <div className="flex flex-wrap gap-2">
-                <div className="flex bg-secondary rounded-lg p-1">
+            <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap gap-1.5">
                     {(['all', 'core', 'satellite'] as FilterType[]).map(filter => (
-                        <button
+                        <DrawablyButton
                             key={filter}
+                            variant={typeFilter === filter ? 'solid' : 'outline'}
+                            tone={typeFilter === filter ? undefined : 'neutral'}
                             onClick={() => setTypeFilter(filter)}
-                            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors
-                                ${typeFilter === filter
-                                    ? 'bg-background text-foreground shadow-resting'
-                                    : 'text-muted-foreground hover:text-foreground'
-                                }`}
+                            className="text-xs px-3 py-1 cursor-pointer"
                         >
-                            {filter === 'all' ? 'All' : filter === 'core' ? <span className="inline-flex items-center gap-1"><Target size={14} /> Core</span> : <span className="inline-flex items-center gap-1"><Satellite size={14} /> Satellite</span>}
-                        </button>
+                            {filter === 'all' ? 'All' : filter === 'core' ? <span className="inline-flex items-center gap-1"><Target size={13} /> Core</span> : <span className="inline-flex items-center gap-1"><Satellite size={13} /> Satellite</span>}
+                        </DrawablyButton>
                     ))}
                 </div>
 
-                <div className="flex bg-secondary rounded-lg p-1">
+                <div className="flex flex-wrap gap-1.5">
                     {(['active', 'completed', 'archived'] as StatusFilter[]).map(filter => (
-                        <button
+                        <DrawablyButton
                             key={filter}
+                            variant={statusFilter === filter ? 'solid' : 'outline'}
+                            tone={statusFilter === filter ? undefined : 'neutral'}
                             onClick={() => setStatusFilter(filter)}
-                            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors capitalize
-                                ${statusFilter === filter
-                                    ? 'bg-background text-foreground shadow-resting'
-                                    : 'text-muted-foreground hover:text-foreground'
-                                }`}
+                            className="text-xs px-3 py-1 cursor-pointer capitalize"
                         >
                             {filter}
-                        </button>
+                        </DrawablyButton>
                     ))}
                 </div>
             </div>

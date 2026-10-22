@@ -2,7 +2,8 @@
 
 import { useEffect, useCallback, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Keyboard } from 'lucide-react'
+import { Keyboard, X } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface KeyboardShortcut {
     key: string
@@ -260,36 +261,41 @@ export function KeyboardShortcutsHelp({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="shortcuts-modal-title"
-                className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-modal animate-scale-in"
+                className="bg-card border border-border/80 rounded-xl p-6 max-w-md w-full shadow-2xl animate-scale-in paper-grain relative"
                 onClick={e => e.stopPropagation()}
             >
-                <div className="flex items-center justify-between mb-6">
-                    <h2 id="shortcuts-modal-title" className="text-xl font-bold text-foreground flex items-center gap-3">
-                        <span className="text-2xl" aria-hidden="true"><Keyboard size={24} /></span>
-                        Keyboard Shortcuts
+                {/* Washi tape header marker */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-2.5 bg-primary/25 rounded-b-xs border-b border-primary/40 pointer-events-none" />
+
+                <div className="flex items-center justify-between mb-5">
+                    <h2 id="shortcuts-modal-title" className="text-lg font-serif font-bold text-foreground flex items-center gap-2.5">
+                        <Keyboard size={20} className="text-primary" />
+                        Journal Desk Shortcuts
                     </h2>
-                    <button
+                    <DrawablyButton
                         ref={closeButtonRef}
+                        variant="outline"
+                        tone="neutral"
                         onClick={onClose}
                         aria-label="Close keyboard shortcuts modal"
                         title="Close (Escape)"
-                        className="w-11 h-11 rounded-lg bg-secondary hover:bg-secondary/80 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                        className="p-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
                     >
-                        ✕
-                    </button>
+                        <X size={16} />
+                    </DrawablyButton>
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                     {shortcuts.map((shortcut, index) => (
                         <div
                             key={`${shortcut.key}-${shortcut.description}`}
-                            className="flex items-center justify-between py-3 px-2 rounded-lg hover:bg-secondary/50 transition-colors"
+                            className="flex items-center justify-between py-2.5 px-2 rounded-md hover:bg-secondary/40 transition-colors border-b border-dashed border-border/30 last:border-0"
                             style={{ animationDelay: `${index * 50}ms` }}
                         >
-                            <span className="text-muted-foreground">
+                            <span className="text-xs text-muted-foreground font-body">
                                 {shortcut.description}
                             </span>
-                            <kbd className="px-3 py-1.5 bg-secondary rounded-lg text-sm font-mono text-foreground border border-border shadow-resting">
+                            <kbd className="px-2.5 py-1 bg-secondary/60 rounded text-xs font-mono text-foreground border border-border/60">
                                 {shortcut.ctrl && (
                                     <span className="text-muted-foreground mr-1">Ctrl</span>
                                 )}
@@ -305,9 +311,9 @@ export function KeyboardShortcutsHelp({
                     ))}
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-border">
-                    <p className="text-muted-foreground text-sm text-center">
-                        <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">Alt</kbd> + <kbd className="px-2 py-0.5 bg-secondary rounded text-xs font-mono">K</kbd> to search
+                <div className="mt-5 pt-3 border-t border-dashed border-border/50">
+                    <p className="text-muted-foreground/80 text-xs text-center font-body italic">
+                        <kbd className="px-1.5 py-0.5 bg-secondary/50 border border-border/40 rounded text-[10px] font-mono">Alt</kbd> + <kbd className="px-1.5 py-0.5 bg-secondary/50 border border-border/40 rounded text-[10px] font-mono">K</kbd> to search anywhere
                     </p>
                 </div>
             </div>

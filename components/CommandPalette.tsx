@@ -270,12 +270,15 @@ const CommandPalette = memo(function CommandPalette() {
             data-onboarding="command-palette"
         >
             <div
-                className="bg-card border border-border rounded-2xl shadow-modal w-full max-w-lg overflow-hidden animate-scale-in"
+                className="bg-card border border-border/80 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-scale-in paper-grain relative"
                 onClick={e => e.stopPropagation()}
             >
+                {/* Washi tape header marker */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-2.5 bg-primary/25 rounded-b-xs border-b border-primary/40 pointer-events-none" />
+
                 {/* Search Input */}
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-                    <Search size={18} className="text-muted-foreground flex-shrink-0" />
+                <div className="flex items-center gap-3 px-4 py-3.5 border-b border-dashed border-border/60">
+                    <Search size={18} className="text-primary/70 flex-shrink-0" />
                     <input
                         ref={inputRef}
                         type="text"
@@ -284,14 +287,14 @@ const CommandPalette = memo(function CommandPalette() {
                         onKeyDown={handleKeyDown}
                         onFocus={() => { (window as any).__commandPaletteInputFocused = true }}
                         onBlur={() => { (window as any).__commandPaletteInputFocused = false }}
-                        placeholder="Search goals, tasks, habits..."
-                        className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                        placeholder="Search goals, tasks, journal entries..."
+                        className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 placeholder:italic font-body focus:outline-none"
                         aria-label="Search goals, tasks, and habits"
                         role="combobox"
                         aria-expanded={results.length > 0}
                         aria-controls="command-palette-results"
                     />
-                    <kbd className="px-1.5 py-0.5 rounded border border-border/50 text-[10px] font-mono text-muted-foreground">
+                    <kbd className="px-2 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground bg-secondary/40">
                         esc
                     </kbd>
                 </div>
@@ -305,19 +308,19 @@ const CommandPalette = memo(function CommandPalette() {
                                 onClick={result.action}
                                 role="option"
                                 aria-selected={index === selectedIndex}
-                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors cursor-pointer ${
                                     index === selectedIndex
-                                        ? 'bg-primary/10 text-primary'
-                                        : 'text-foreground hover:bg-secondary/50'
+                                        ? 'bg-primary/10 text-primary border-l-2 border-primary font-medium'
+                                        : 'text-foreground hover:bg-secondary/40'
                                 }`}
                             >
                                 <span className="flex-shrink-0 text-muted-foreground">
                                     {result.icon}
                                 </span>
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-medium truncate">{result.title}</div>
+                                    <div className="text-sm truncate">{result.title}</div>
                                     {result.subtitle && (
-                                        <div className="text-xs text-muted-foreground truncate">{result.subtitle}</div>
+                                        <div className="text-xs text-muted-foreground/80 truncate font-body italic">{result.subtitle}</div>
                                     )}
                                 </div>
                                 <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-mono">
@@ -331,21 +334,21 @@ const CommandPalette = memo(function CommandPalette() {
 
                 {/* Empty state */}
                 {query && results.length === 0 && (
-                    <div className="py-8 text-center text-sm text-muted-foreground">
-                        No results for &ldquo;{query}&rdquo;
+                    <div className="py-8 text-center text-sm text-muted-foreground font-body italic">
+                        No entries found for &ldquo;{query}&rdquo;
                     </div>
                 )}
 
                 {/* Quick actions when empty */}
                 {!query && (
                     <div className="py-3 px-4">
-                        <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-mono mb-2">Quick Actions</div>
+                        <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-mono mb-2">Notebook Quick Actions</div>
                         <div className="space-y-1">
                             {NAV_ITEMS.slice(0, 5).map(item => (
                                 <button
                                     key={item.href}
                                     onClick={() => { router.push(item.href); setIsOpen(false) }}
-                                    className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-foreground hover:bg-secondary/50 transition-colors"
+                                    className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-foreground hover:bg-secondary/40 transition-colors cursor-pointer"
                                 >
                                     <span className="text-muted-foreground">{item.icon}</span>
                                     <span>{item.label}</span>
@@ -357,10 +360,10 @@ const CommandPalette = memo(function CommandPalette() {
                 )}
 
                 {/* Footer */}
-                <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-xs text-muted-foreground/60">
-                    <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">↑↓</kbd> navigate</span>
-                    <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">↵</kbd> select</span>
-                    <span><kbd className="px-1 py-0.5 bg-muted rounded font-mono">esc</kbd> close</span>
+                <div className="px-4 py-2.5 border-t border-dashed border-border/50 flex items-center gap-4 text-xs text-muted-foreground/60 font-body">
+                    <span><kbd className="px-1.5 py-0.5 bg-secondary/50 border border-border/40 rounded font-mono text-[10px]">↑↓</kbd> navigate</span>
+                    <span><kbd className="px-1.5 py-0.5 bg-secondary/50 border border-border/40 rounded font-mono text-[10px]">↵</kbd> select</span>
+                    <span><kbd className="px-1.5 py-0.5 bg-secondary/50 border border-border/40 rounded font-mono text-[10px]">esc</kbd> close</span>
                 </div>
             </div>
         </div>

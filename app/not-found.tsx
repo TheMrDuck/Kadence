@@ -1,9 +1,7 @@
-import Link from 'next/link'
-import type { Metadata } from 'next'
+'use client'
 
-export const metadata: Metadata = {
-    title: 'Page not found - Kadence',
-}
+import Link from 'next/link'
+import { DrawablyButton } from 'drawably/react'
 
 export default function NotFound() {
     return (
@@ -21,8 +19,10 @@ export default function NotFound() {
 
                 <div className="rule-line my-8" aria-hidden="true" />
 
-                <Link href="/" className="btn btn-primary">
-                    <span>Return to today&rsquo;s page</span>
+                <Link href="/">
+                    <DrawablyButton variant="solid" className="px-5 py-2.5 text-sm font-semibold cursor-pointer">
+                        Return to today&rsquo;s page
+                    </DrawablyButton>
                 </Link>
             </div>
         </main>

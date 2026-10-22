@@ -5,7 +5,6 @@ import WeeklyPlanner from '@/components/planner/WeeklyPlanner'
 import WeeklyReview from '@/components/planner/WeeklyReview'
 import SmartRescheduler from '@/components/planner/SmartRescheduler'
 import WeekNavigation from '@/components/planner/WeekNavigation'
-import NotebookFolio from '@/components/NotebookFolio'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromCookies } from '@/lib/auth'
 

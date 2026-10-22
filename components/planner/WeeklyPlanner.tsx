@@ -807,8 +807,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
             {/* No plan message */}
             {!plan && (
-                <div className="journal-card organic-card text-center py-16">
-                    <p className="text-5xl mb-4"><Calendar size={48} /></p>
+                <div className="text-center py-16 px-4 max-w-lg mx-auto">
                     {!canGeneratePlan ? (
                         <>
                             <h3 className="type-title text-foreground mb-2">
@@ -1146,21 +1145,25 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 // Show planned time first, then standard options (deduplicated)
                                 const options = [planned, 25, 50, 75].filter((v, i, a) => a.indexOf(v) === i)
                                 return options.map(mins => (
-                                    <button
+                                    <DrawablyButton
                                         key={mins}
+                                        variant={mins === planned ? 'solid' : 'outline'}
+                                        tone={mins === planned ? undefined : 'neutral'}
                                         onClick={() => { setCustomMinutes(mins.toString()); setShowCustomTime(false); confirmCompleteWithMinutes(mins) }}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${mins === planned ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}
+                                        className="px-3 py-1 text-xs font-medium cursor-pointer"
                                     >
                                         {mins} min{mins === planned ? ' (planned)' : ''}
-                                    </button>
+                                    </DrawablyButton>
                                 ))
                             })()}
-                            <button
+                            <DrawablyButton
+                                variant={showCustomTime ? 'solid' : 'outline'}
+                                tone={showCustomTime ? undefined : 'neutral'}
                                 onClick={() => setShowCustomTime(true)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${showCustomTime ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}
+                                className="px-3 py-1 text-xs font-medium cursor-pointer"
                             >
                                 Custom
-                            </button>
+                            </DrawablyButton>
                         </div>
                         {showCustomTime && (
                             <div className="flex items-center gap-2 mb-3">
@@ -1220,8 +1223,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 { value: 'goal_completed', label: 'Goal completed' },
                                 { value: 'other', label: 'Other' },
                             ].map(reason => (
-                                <button
+                                <DrawablyButton
                                     key={reason.value}
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => {
                                         if (reason.value === 'other') {
                                             setCustomSkipReason('')
@@ -1229,10 +1234,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                             handleSkipBlock(skippingBlock, reason.value)
                                         }
                                     }}
-                                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-muted hover:bg-ochre/20 hover:text-ochre transition-colors"
+                                    className="px-3 py-1 text-xs font-medium cursor-pointer"
                                 >
                                     {reason.label}
-                                </button>
+                                </DrawablyButton>
                             ))}
                         </div>
                         {customSkipReason !== null && (

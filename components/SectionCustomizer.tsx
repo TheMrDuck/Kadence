@@ -3,6 +3,7 @@
 import { useRef, useEffect, useCallback } from 'react'
 import { useOrder, StickyColor, SectionAppearance, AttachmentType, WashiColor, PinColor, SectionAttachment } from './ReorderProvider'
 import Portal from './Portal'
+import { DrawablyButton } from 'drawably/react'
 
 const NOTE_COLORS: Array<{ value: StickyColor; label: string; cssClass: string }> = [
     { value: 'wheat',   label: 'Yellow',  cssClass: 'bg-[hsl(var(--note-wheat-bg))]' },
@@ -141,22 +142,22 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                 {/* ── Style ── */}
                 <p className="text-xs font-medium text-muted-foreground/60 uppercase tracking-wider mb-2.5">Style</p>
                 <div className="flex gap-1.5 mb-4">
-                    <button
+                    <DrawablyButton
+                        variant={current.variant === 'card' ? 'solid' : 'outline'}
+                        tone={current.variant === 'card' ? undefined : 'neutral'}
                         onClick={() => handleVariantChange('card')}
-                        className={`flex-1 btn btn-sm ${
-                            current.variant === 'card' ? 'btn-primary' : 'btn-secondary'
-                        }`}
+                        className="flex-1 text-xs py-1 cursor-pointer"
                     >
                         Card
-                    </button>
-                    <button
+                    </DrawablyButton>
+                    <DrawablyButton
+                        variant={current.variant === 'sticky' ? 'solid' : 'outline'}
+                        tone={current.variant === 'sticky' ? undefined : 'neutral'}
                         onClick={() => handleVariantChange('sticky')}
-                        className={`flex-1 btn btn-sm ${
-                            current.variant === 'sticky' ? 'btn-primary' : 'btn-secondary'
-                        }`}
+                        className="flex-1 text-xs py-1 cursor-pointer"
                     >
                         Sticky
-                    </button>
+                    </DrawablyButton>
                 </div>
 
                 {current.variant === 'sticky' && (
@@ -187,15 +188,15 @@ export default function SectionCustomizer({ sectionId, triggerRef, onClose }: Se
                 <p className="text-xs font-medium text-muted-foreground/60 uppercase tracking-wider mb-2.5">Attachment</p>
                 <div className="flex gap-1.5 mb-3">
                     {(['none', 'washi', 'pin'] as const).map((type) => (
-                        <button
+                        <DrawablyButton
                             key={type}
+                            variant={attachment.type === type ? 'solid' : 'outline'}
+                            tone={attachment.type === type ? undefined : 'neutral'}
                             onClick={() => handleAttachmentChange(type)}
-className={`flex-1 btn btn-sm ${
-                                attachment.type === type ? 'btn-primary' : 'btn-secondary'
-                            }`}
+                            className="flex-1 text-xs py-1 cursor-pointer"
                         >
                             {type === 'none' ? 'None' : type === 'washi' ? 'Tape' : 'Pin'}
-                        </button>
+                        </DrawablyButton>
                     ))}
                 </div>
 

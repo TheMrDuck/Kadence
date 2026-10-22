@@ -5,6 +5,7 @@ import ErrorBoundary from './ErrorBoundary'
 import SectionCustomizer from './SectionCustomizer'
 import { Eye, EyeOff, Palette, ChevronUp, ChevronDown } from 'lucide-react'
 import { useOrder, AttachmentType } from './ReorderProvider'
+import { DrawablyButton } from 'drawably/react'
 
 interface SectionWrapperProps {
     children: ReactNode
@@ -179,13 +180,15 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                         <p className="font-body text-sm text-muted-foreground mb-3">
                             This section encountered an error.
                         </p>
-                        <button
+                        <DrawablyButton
+                            variant="outline"
+                            tone="neutral"
                             onClick={() => window.location.reload()}
-                            className="btn btn-secondary btn-sm"
+                            className="text-xs px-3 py-1 cursor-pointer"
                             aria-label="Refresh page"
                         >
                             Refresh
-                        </button>
+                        </DrawablyButton>
                     </div>
                 </div>
             }
@@ -222,25 +225,31 @@ export default function SectionWrapper({ children, title, id, variant = 'default
 
                         {isEditing && (
                             <div className="flex items-center gap-0.5">
-                                <button
+                                <DrawablyButton
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => moveSection(sortId, -1)}
-                                    className="btn-icon-sm btn-ghost"
+                                    className="p-1 cursor-pointer text-muted-foreground hover:text-foreground"
                                     title="Move section up"
                                     aria-label={`Move ${title} up`}
                                 >
                                     <ChevronUp size={13} />
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => moveSection(sortId, 1)}
-                                    className="btn-icon-sm btn-ghost"
+                                    className="p-1 cursor-pointer text-muted-foreground hover:text-foreground"
                                     title="Move section down"
                                     aria-label={`Move ${title} down`}
                                 >
                                     <ChevronDown size={13} />
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => toggleSectionHidden(sortId)}
-                                    className="btn-icon-sm btn-ghost"
+                                    className="p-1 cursor-pointer text-muted-foreground hover:text-foreground"
                                     title={hiddenSections.has(sortId) ? 'Show section (hidden)' : 'Hide section'}
                                     aria-label={hiddenSections.has(sortId) ? `Show ${title}` : `Hide ${title}`}
                                 >
@@ -248,16 +257,18 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                                         ? <EyeOff size={13} />
                                         : <Eye size={13} />
                                     }
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
                                     ref={customizeRef}
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => setShowCustomizer(prev => !prev)}
-                                    className="btn-icon-sm btn-ghost"
+                                    className="p-1 cursor-pointer text-muted-foreground hover:text-foreground"
                                     title="Customize appearance"
                                     aria-label={`Customize ${title} appearance`}
                                 >
                                     <Palette size={13} />
-                                </button>
+                                </DrawablyButton>
                             </div>
                         )}
                     </div>

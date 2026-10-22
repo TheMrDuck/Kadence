@@ -5,6 +5,7 @@ import { Users, Plus, Loader, AlertCircle, TrendingUp, Trophy, CheckCircle2 } fr
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { DrawablyButton } from 'drawably/react';
 
 interface Collaboration {
   id: string;
@@ -116,12 +117,16 @@ export default function CollaborationsPage() {
               </p>
             </div>
           </div>
-          <Link
-            href="/plans"
-            className="btn btn-primary"
-          >
-            <Plus className="w-5 h-5" />
-            New Collaboration
+          <Link href="/plans">
+            <DrawablyButton
+              variant="solid"
+              className="px-4 py-2 text-sm font-semibold cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Plus className="w-4 h-4" />
+                New Collaboration
+              </span>
+            </DrawablyButton>
           </Link>
         </header>
 
@@ -263,12 +268,16 @@ export default function CollaborationsPage() {
             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
               Create your first collaboration by importing a learning plan and selecting a task to work on with a partner
             </p>
-            <Link
-              href="/plans"
-              className="btn btn-primary"
-            >
-              <Plus className="w-5 h-5" />
-              Import Plan & Start
+            <Link href="/plans">
+              <DrawablyButton
+                variant="solid"
+                className="px-4 py-2 text-sm font-semibold cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  Import Plan & Start
+                </span>
+              </DrawablyButton>
             </Link>
           </div>
         )}

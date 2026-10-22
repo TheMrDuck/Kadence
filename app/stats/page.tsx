@@ -1,5 +1,4 @@
 import dynamic from 'next/dynamic'
-import NotebookFolio from '@/components/NotebookFolio'
 
 const AnalyticsDashboard = dynamic(() => import('@/components/AnalyticsDashboard'), {
     loading: () => <div className="animate-pulse h-48 journal-card" />,
