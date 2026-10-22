@@ -5,6 +5,7 @@ import GoalShare from '../GoalShare'
 import SubTasksSection from './SubTasksSection'
 import { useState, memo } from 'react'
 import { Target, Satellite, Clock, Calendar, Pencil, CheckCircle2, Archive, RotateCcw } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface GoalCardProps {
     goal: Goal & { subGoals?: SubGoal[] }
@@ -169,52 +170,51 @@ const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactiv
             {showActions && goal.status === 'ACTIVE' && (
                 <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-foreground/5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
                     {onEdit && (
-                        <button
+                        <DrawablyButton
                             onClick={() => onEdit(goal)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
-                                bg-foreground/5 hover:bg-foreground/10 text-foreground/70 hover:text-foreground
-                                text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
+                            variant="scribble"
+
+                            className="flex-1 text-xs"
                         >
-                            <Pencil size={12} />
+                            <Pencil size={12} className="mr-1" />
                             Edit
-                        </button>
+                        </DrawablyButton>
                     )}
                     {onComplete && (
-                        <button
+                        <DrawablyButton
                             onClick={() => onComplete(goal.id)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
-                                bg-verdigris/10 hover:bg-verdigris/20 text-verdigris
-                                text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
+                            variant="solid"
+
+                            className="flex-1 text-xs"
                         >
-                            <CheckCircle2 size={12} />
+                            <CheckCircle2 size={12} className="mr-1" />
                             Complete
-                        </button>
+                        </DrawablyButton>
                     )}
                     {onArchive && (
-                        <button
+                        <DrawablyButton
                             onClick={() => onArchive(goal.id)}
-                            className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
-                                bg-foreground/5 hover:bg-foreground/10 text-muted-foreground
-                                text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
+                            variant="scribble"
+
                             aria-label="Archive goal"
                         >
                             <Archive size={12} />
-                        </button>
+                        </DrawablyButton>
                     )}
                     <GoalShare goal={goal} />
                 </div>
             )}
             {showActions && goal.status !== 'ACTIVE' && onReactivate && (
                 <div className="flex gap-2 mt-4 pt-3 border-t border-foreground/5">
-                    <button
+                    <DrawablyButton
                         onClick={() => onReactivate(goal.id)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg
-                            bg-ochre/10 hover:bg-ochre/20 text-ochre
-                            text-xs font-medium transition-[colors,transform] duration-150 active:scale-[0.97]"
+                        variant="solid"
+
+                        className="flex-1 text-xs"
                     >
-                        <RotateCcw size={12} />
+                        <RotateCcw size={12} className="mr-1" />
                         Reactivate
-                    </button>
+                    </DrawablyButton>
                 </div>
             )}
         </div>

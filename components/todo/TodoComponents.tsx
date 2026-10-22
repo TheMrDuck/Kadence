@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { AlertCircle } from 'lucide-react'
+import { DrawablyButton, DrawablyInput, DrawablySelect } from 'drawably/react'
 
 interface TodoFormProps {
     onSubmit: (title: string, description: string, priority: string) => Promise<void>
@@ -26,43 +27,42 @@ export function TodoForm({ onSubmit, isSubmitting = false }: TodoFormProps) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-3 mb-4">
-            <input
+            <DrawablyInput
                 type="text"
                 placeholder="Add a new task..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="input-standard"
                 disabled={isSubmitting}
                 aria-label="Task name"
             />
-            <input
+            <DrawablyInput
                 type="text"
                 placeholder="Description (optional)"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="input-standard text-sm"
+                className="text-sm"
                 disabled={isSubmitting}
                 aria-label="Task description"
             />
             <div className="flex gap-2">
-                <select
+                <DrawablySelect
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="input-standard"
                     disabled={isSubmitting}
                     aria-label="Priority"
                 >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
                     <option value="high">High</option>
-                </select>
-                <button
+                </DrawablySelect>
+                <DrawablyButton
                     type="submit"
                     disabled={isSubmitting || !title.trim()}
-                    className="btn btn-primary btn-sm flex-1"
+                    variant="solid"
+                    className="flex-1"
                 >
                     {isSubmitting ? 'Adding...' : 'Add'}
-                </button>
+                </DrawablyButton>
             </div>
         </form>
     )
@@ -98,12 +98,12 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
             <div className="mb-3 flex justify-center"><AlertCircle className="text-destructive" size={32} /></div>
             <p className="text-destructive mb-4">{message}</p>
             {onRetry && (
-                <button
+                <DrawablyButton
                     onClick={onRetry}
-                    className="btn btn-primary btn-sm"
+                    variant="solid"
                 >
                     Try Again
-                </button>
+                </DrawablyButton>
             )}
         </div>
     )

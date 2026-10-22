@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 import { Target, Satellite, Sprout, Zap, Flame, CheckCircle, BarChart3, FileText, RefreshCw, Calendar, X } from 'lucide-react'
 import { Goal, GoalType, CognitiveLoad, ProgressType } from '@/types'
+import { DrawablyButton } from 'drawably/react'
 import Portal from '../Portal'
 
 interface GoalFormProps {
@@ -428,20 +429,23 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
 
                         {/* Submit */}
                         <div className="flex gap-3 pt-4">
-                            <button
+                            <DrawablyButton
                                 type="button"
+                                variant="outline"
+                                tone="neutral"
                                 onClick={onClose}
-                                className="btn btn-secondary flex-1"
+                                className="flex-1 text-xs py-2 cursor-pointer"
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </DrawablyButton>
+                            <DrawablyButton
                                 type="submit"
+                                variant="solid"
                                 disabled={isSubmitting || !name.trim()}
-                                className="btn btn-primary flex-1"
+                                className="flex-1 text-xs font-semibold py-2 cursor-pointer"
                             >
                                 {isSubmitting ? 'Saving...' : goal ? 'Update Goal' : 'Create Goal'}
-                            </button>
+                            </DrawablyButton>
                         </div>
                     </form>
                 </div>

@@ -7,6 +7,7 @@ import {
     BookOpen, Dumbbell, Footprints, Moon, Smartphone, BarChart3,
     CookingPot, Phone, Search, Calendar, CalendarClock, Clock, type LucideIcon
 } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface HabitTemplate {
     id: string
@@ -288,12 +289,14 @@ export default function HabitTemplatesLibrary({ onTemplateSelect }: HabitTemplat
                                     </span>
                                 )}
                             </div>
-                            <button
+                            <DrawablyButton
                                 onClick={() => handleCreateHabit(template)}
-                                className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/20 sketchy btn-press"
+                                variant="solid"
+
+                                className="opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                                 + Add
-                            </button>
+                            </DrawablyButton>
                         </div>
                     </div>
                 ))}

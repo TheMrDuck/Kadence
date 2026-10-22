@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { GraduationCap, FileText, HelpCircle, BarChart3, ClipboardList, Trash2 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
+import { DrawablyButton, DrawablyInput, DrawablySelect } from 'drawably/react'
 
 // Exam form component
 interface ExamFormProps {
@@ -31,39 +32,37 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
 
     if (!showForm) {
         return (
-            <button
+            <DrawablyButton
                 onClick={() => setShowForm(true)}
-                className="w-full py-2 border-2 border-dashed border-border rounded-lg text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                variant="outline" tone="neutral"
+                className="w-full py-2"
             >
                 + Add {exam}
-            </button>
+            </DrawablyButton>
         )
     }
 
     return (
         <form onSubmit={handleSubmit} className="space-y-3 p-4 bg-secondary rounded-lg">
-            <input
+            <DrawablyInput
                 type="text"
                 placeholder={`${exam} name...`}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="input-standard"
                 disabled={isSubmitting}
                 autoFocus
                 aria-label="Exam name"
             />
-            <input
+            <DrawablyInput
                 type="datetime-local"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="input-standard"
                 disabled={isSubmitting}
                 aria-label="Exam date"
             />
-            <select
+            <DrawablySelect
                 value={examType}
                 onChange={(e) => setExamType(e.target.value)}
-                className="input-standard"
                 disabled={isSubmitting}
                 aria-label="Exam type"
             >
@@ -71,23 +70,26 @@ export function ExamForm({ onSubmit, isSubmitting = false }: ExamFormProps) {
                 <option value="midterm">Midterm</option>
                 <option value="quiz">Quiz</option>
                 <option value="project">Project</option>
-            </select>
+            </DrawablySelect>
             <div className="flex gap-2">
-                <button
+                <DrawablyButton
                     type="button"
                     onClick={() => setShowForm(false)}
-                    className="btn btn-secondary btn-sm flex-1"
+                    variant="outline" tone="neutral"
+
+                    className="flex-1"
                     disabled={isSubmitting}
                 >
                     Cancel
-                </button>
-                <button
+                </DrawablyButton>
+                <DrawablyButton
                     type="submit"
                     disabled={isSubmitting || !name.trim() || !date}
-                    className="btn btn-primary btn-sm flex-1"
+                    variant="solid"
+                    className="flex-1"
                 >
                     {isSubmitting ? 'Adding...' : `Add ${exam}`}
-                </button>
+                </DrawablyButton>
             </div>
         </form>
     )
@@ -164,22 +166,21 @@ export function ExamCard({ exam, onToggleComplete, onDelete }: ExamCardProps) {
             )}
 
             <div className="flex gap-2">
-                <button
+                <DrawablyButton
                     onClick={() => onToggleComplete(exam.id, exam.isCompleted)}
-                    className={`flex-1 py-1.5 rounded text-sm font-medium transition-colors ${exam.isCompleted
-                            ? 'bg-muted text-muted-foreground'
-                            : 'bg-primary text-primary-foreground'
-                        }`}
+                    variant={exam.isCompleted ? 'outline' : 'solid'}
+                    className="flex-1"
                 >
                     {exam.isCompleted ? 'Undo' : '✓ Complete'}
-                </button>
-                <button
+                </DrawablyButton>
+                <DrawablyButton
                     onClick={() => onDelete(exam.id)}
-                    className="px-3 py-1.5 rounded text-sm bg-destructive/20 text-destructive hover:bg-destructive/30"
+                    variant="solid" tone="danger"
+
                     aria-label="Delete exam"
                 >
                     <Trash2 size={14} />
-                </button>
+                </DrawablyButton>
             </div>
         </div>
     )

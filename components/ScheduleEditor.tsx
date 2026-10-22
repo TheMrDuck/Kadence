@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { ScheduleItem } from '@/types'
 import { toast } from 'sonner'
 import { X, Pencil, Trash2 } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface ScheduleEditorProps {
     items: ScheduleItem[]
@@ -314,21 +315,24 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                             {/* Actions */}
                             <div className="flex justify-end gap-2 pt-2">
                                 {editingItem?.id && (
-                                    <button
+                                    <DrawablyButton
                                         type="button"
+                                        variant="outline"
+                                        tone="neutral"
                                         onClick={() => { setEditingItem(null); setSelectedDays([]) }}
-                                        className="btn btn-ghost btn-sm"
+                                        className="text-xs px-3 py-1 cursor-pointer"
                                     >
                                         Cancel
-                                    </button>
+                                    </DrawablyButton>
                                 )}
-                                <button
+                                <DrawablyButton
                                     type="submit"
-                                    className="btn btn-primary sketchy btn-press"
+                                    variant="solid"
+                                    className="text-xs px-4 py-2 font-semibold cursor-pointer"
                                     disabled={loading || (!editingItem?.id && selectedDays.length === 0)}
                                 >
                                     {loading ? 'Saving...' : (editingItem?.id ? 'Update' : `Add Class${selectedDays.length > 1 ? ` (${selectedDays.length} days)` : ''}`)}
-                                </button>
+                                </DrawablyButton>
                             </div>
                         </form>
                     </div>

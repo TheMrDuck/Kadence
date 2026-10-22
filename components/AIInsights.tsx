@@ -8,6 +8,7 @@ import {
     Target, AlertTriangle, Flame, Moon, BarChart3, Calendar, Link, Zap,
     Leaf, Lightbulb, Heart, RefreshCw, Bot, Sparkles, type LucideIcon
 } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface InsightCardProps {
     insight: {
@@ -99,12 +100,15 @@ function PredictionCard({ prediction, onAction }: PredictionCardProps) {
                 </div>
             </div>
             {onAction && (
-                <button
-                    onClick={onAction}
-                    className="mt-2 w-full py-1.5 bg-background/50 hover:bg-background rounded text-xs transition-colors"
-                >
-                    Take action
-                </button>
+                <div className="mt-2">
+                    <DrawablyButton
+                        onClick={onAction}
+                        variant="scribble"
+                        className="w-full text-xs"
+                    >
+                        Take action
+                    </DrawablyButton>
+                </div>
             )}
         </div>
     )
@@ -304,12 +308,13 @@ export default function AIInsights() {
                     AI Insights
                 </h2>
 
-                <button
+                <DrawablyButton
                     onClick={analyzeData}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    variant="scribble"
+                    className="text-xs"
                 >
-                    <RefreshCw size={14} /> Refresh
-                </button>
+                    <RefreshCw size={14} className="mr-1" /> Refresh
+                </DrawablyButton>
             </div>
 
             {/* Tab Navigation */}

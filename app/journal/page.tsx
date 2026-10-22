@@ -21,8 +21,7 @@ export default async function JournalPage() {
   })
 
   return (
-    <NotebookFolio>
-      <div className="max-w-3xl mx-auto py-4">
+    <div className="max-w-3xl mx-auto py-4">
         {/* Journal Page Header */}
         <div className="journal-page-header mb-8">
           <p className="type-overline mb-1">Chapter</p>
@@ -80,7 +79,6 @@ export default async function JournalPage() {
             </Link>
           </div>
         )}
-      </div>
-    </NotebookFolio>
+    </div>
   )
 }

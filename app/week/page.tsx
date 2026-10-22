@@ -101,46 +101,44 @@ export default async function WeekPage({
     const plan = await getWeekPlan(currentWeekStart)
 
     return (
-        <NotebookFolio>
-            <div className="space-y-6 md:space-y-8">
-                {/* ── Journal Page Header ── */}
-                <div className="journal-page-header">
-                    <p className="type-overline mb-1">Weekly Spread</p>
-                    <h1 className="journal-page-date">Week {weekNumber} · {year}</h1>
-                    <p className="journal-page-entry-line">
-                        Map out your week, review accomplishments, and structure your days.
-                    </p>
-                </div>
-
-                {/* Week Navigation */}
-                <div className="flex justify-center">
-                    <WeekNavigation
-                        currentWeekStart={currentWeekStart}
-                        weekNumber={weekNumber}
-                        year={year}
-                    />
-                </div>
-
-                {/* Smart Rescheduler */}
-                {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
-
-                {/* Weekly Planner */}
-                <WeeklyPlanner
-                    initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
-                    weekStart={currentWeekStart.toISOString().split('T')[0]}
-                />
-
-                {/* Weekly Review */}
-                {plan && (
-                    <div className="journal-card p-4 md:p-6 paper-grain">
-                        <div className="chapter-header mb-4">
-                            <span className="chapter-number">§ Review</span>
-                            <span className="chapter-title">Weekly Reflection</span>
-                        </div>
-                        <WeeklyReview weeklyPlanId={plan.id} weekStart={weekStartStr} />
-                    </div>
-                )}
+        <div className="space-y-6 md:space-y-8">
+            {/* ── Journal Page Header ── */}
+            <div className="journal-page-header">
+                <p className="type-overline mb-1">Weekly Spread</p>
+                <h1 className="journal-page-date">Week {weekNumber} · {year}</h1>
+                <p className="journal-page-entry-line">
+                    Map out your week, review accomplishments, and structure your days.
+                </p>
             </div>
-        </NotebookFolio>
+
+            {/* Week Navigation */}
+            <div className="flex justify-center">
+                <WeekNavigation
+                    currentWeekStart={currentWeekStart}
+                    weekNumber={weekNumber}
+                    year={year}
+                />
+            </div>
+
+            {/* Smart Rescheduler */}
+            {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
+
+            {/* Weekly Planner */}
+            <WeeklyPlanner
+                initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
+                weekStart={currentWeekStart.toISOString().split('T')[0]}
+            />
+
+            {/* Weekly Review */}
+            {plan && (
+                <div className="journal-card p-4 md:p-6 paper-grain">
+                    <div className="chapter-header mb-4">
+                        <span className="chapter-number">§ Review</span>
+                        <span className="chapter-title">Weekly Reflection</span>
+                    </div>
+                    <WeeklyReview weeklyPlanId={plan.id} weekStart={weekStartStr} />
+                </div>
+            )}
+        </div>
     )
 }

@@ -2,6 +2,7 @@
 
 import React, { Component, ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface Props {
     children: ReactNode
@@ -43,12 +44,12 @@ export default class ErrorBoundary extends Component<Props, State> {
                         <p className="text-muted-foreground text-sm mb-4">
                             This section encountered an error. Try refreshing the page.
                         </p>
-                        <button
+                        <DrawablyButton
                             onClick={() => window.location.reload()}
-                            className="btn btn-primary"
+                            variant="solid"
                         >
                             Refresh Page
-                        </button>
+                        </DrawablyButton>
                         {process.env.NODE_ENV === 'development' && this.state.error && (
                             <details className="mt-4 text-left">
                                 <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">

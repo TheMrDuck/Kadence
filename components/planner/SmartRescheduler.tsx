@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
 import { X, Clock } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface MissedBlock {
     id: string
@@ -171,30 +172,33 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
                             </div>
 
                             <div className="flex items-center gap-1">
-                                <button
+                                <DrawablyButton
                                     onClick={() => handleReschedule(block, 'today')}
                                     disabled={rescheduling === block.id}
-                                    className="bg-primary text-primary-foreground px-2 py-1 rounded text-xs 
-                                        hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                    variant="solid"
+
+                                    className="text-xs"
                                 >
                                     {rescheduling === block.id ? '...' : '→ Today'}
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
                                     onClick={() => handleReschedule(block, 'tomorrow')}
                                     disabled={rescheduling === block.id}
-                                    className="bg-secondary text-foreground px-2 py-1 rounded text-xs 
-                                        hover:bg-secondary/80 transition-colors disabled:opacity-50"
+                                    variant="outline" tone="neutral"
+
+                                    className="text-xs"
                                 >
                                     Tomorrow
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
                                     onClick={() => handleDismiss(block)}
                                     disabled={rescheduling === block.id}
-                                    className="btn btn-icon btn-ghost"
-                                    title="Dismiss"
+                                    variant="scribble"
+
+                                    aria-label="Dismiss"
                                 >
                                     <X size={14} />
-                                </button>
+                                </DrawablyButton>
                             </div>
                         </div>
                     ))}

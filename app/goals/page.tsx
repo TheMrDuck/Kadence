@@ -21,7 +21,7 @@ export default async function GoalsPage() {
     ])
 
     return (
-        <NotebookFolio>
+        <>
             {/* ── Journal Page Header ── */}
             <div className="journal-page-header">
                 <p className="type-overline mb-1">Chapter</p>
@@ -60,6 +60,6 @@ export default async function GoalsPage() {
                 </div>
 
             </div>
-        </NotebookFolio>
+        </>
     )
 }

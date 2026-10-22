@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { getRoleLabels, UserRole } from '@/lib/role-labels'
 import { Target, Compass, Timer, Sparkles, Keyboard, Pencil, Search, BookOpen, Briefcase, Palette, Sprout } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface OnboardingStep {
     target: string
@@ -313,18 +314,20 @@ export default function OnboardingFlow() {
                         Your personal rhythm for productivity, focus, and growth. Let&apos;s take a quick tour to help you get started.
                     </p>
                     <div className="flex flex-col gap-3">
-                        <button
+                        <DrawablyButton
                             onClick={startOnboarding}
-                            className="btn btn-primary btn-lg w-full"
+                            variant="solid"
+                            className="w-full"
                         >
                             Start Tour
-                        </button>
-                        <button
+                        </DrawablyButton>
+                        <DrawablyButton
                             onClick={() => setShowWelcome(false)}
-                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                            variant="scribble"
+
                         >
                             Skip for now
-                        </button>
+                        </DrawablyButton>
                     </div>
                 </div>
             </div>
@@ -365,12 +368,13 @@ export default function OnboardingFlow() {
                         ))}
                     </div>
                     <div className="text-center mt-6">
-                        <button
+                        <DrawablyButton
                             onClick={() => handleRoleSelect('STUDENT')}
-                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                            variant="scribble"
+
                         >
                             Skip for now
-                        </button>
+                        </DrawablyButton>
                     </div>
                 </div>
             </div>
@@ -400,21 +404,21 @@ export default function OnboardingFlow() {
                 <p className="text-muted-foreground text-sm mb-5 leading-relaxed">{step?.content}</p>
 
                 <div className="flex items-center justify-between">
-                    <button
+                    <DrawablyButton
                         onClick={handleSkip}
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        variant="scribble"
                     >
                         Skip tour
-                    </button>
+                    </DrawablyButton>
                     
                     <div className="flex items-center gap-3">
                         {currentStep > 0 && (
-                            <button
+                            <DrawablyButton
                                 onClick={handlePrevious}
-                                className="px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                                variant="scribble"
                             >
                                 ← Back
-                            </button>
+                            </DrawablyButton>
                         )}
                         
                         <div className="flex gap-1.5">
@@ -432,12 +436,12 @@ export default function OnboardingFlow() {
                             ))}
                         </div>
                         
-                        <button
+                        <DrawablyButton
                             onClick={handleNext}
-                            className="btn btn-primary btn-sm"
+                            variant="solid"
                         >
                             {currentStep === steps.length - 1 ? 'Done!' : 'Next'}
-                        </button>
+                        </DrawablyButton>
                     </div>
                 </div>
             </div>

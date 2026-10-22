@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Lock, Eye, EyeOff, ArrowLeft, CheckCircle, XCircle, Loader2, Fingerprint } from 'lucide-react'
+import { DrawablyButton, DrawablyInput } from 'drawably/react'
 
 function ResetPasswordContent() {
     const router = useRouter()
@@ -71,7 +72,7 @@ function ResetPasswordContent() {
                         </div>
                         <h1 className="text-xl font-bold mb-2">{token ? 'Link Expired' : 'Invalid Link'}</h1>
                         <p className="text-sm text-muted-foreground mb-5">This password reset link is invalid or has expired.</p>
-                        <button onClick={() => router.push('/login')} className="btn btn-primary btn-sm">Back to Login</button>
+                        <DrawablyButton onClick={() => router.push('/login')} variant="solid">Back to Login</DrawablyButton>
                     </div>
                 </div>
             </div>
@@ -97,9 +98,9 @@ function ResetPasswordContent() {
     return (
         <div className="min-h-dvh bg-background flex flex-col items-center justify-center p-4">
             <div className="w-full max-w-md relative z-10">
-                <button onClick={() => router.push('/login')} className="flex items-center gap-1.5 text-foreground hover:text-foreground mb-4 transition-colors">
-                    <ArrowLeft size={14} /> <span className="text-sm font-medium">Back to Login</span>
-                </button>
+                <DrawablyButton onClick={() => router.push('/login')} variant="scribble" className="mb-4">
+                    <ArrowLeft size={14} className="mr-1.5" /> <span className="text-sm font-medium">Back to Login</span>
+                </DrawablyButton>
                 <div className="bg-card border border-border rounded-2xl shadow-hover p-6 md:p-8 animate-fade-in">
                     <div className="text-center mb-6">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 border border-primary/30 rounded-xl mb-3">
@@ -182,15 +183,19 @@ function ResetPasswordContent() {
                                 })}
                             </div>
                         </div>
-                        <button type="submit" disabled={loading || !allRequirementsMet || password !== confirmPassword}
-                            className="btn btn-primary btn-sm w-full">
+                        <DrawablyButton
+                            type="submit"
+                            disabled={loading || !allRequirementsMet || password !== confirmPassword}
+                            variant="solid"
+                            className="w-full"
+                        >
                             {loading ? (
                                 <>
-                                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                                    <Loader2 size={16} className="animate-spin mr-1.5" aria-hidden="true" />
                                     <span>Resetting...</span>
                                 </>
                             ) : 'Reset Password'}
-                        </button>
+                        </DrawablyButton>
                     </form>
                     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-6 pt-4 border-t border-border">
                         <Fingerprint size={14} aria-hidden="true" />

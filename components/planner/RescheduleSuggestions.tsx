@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Clock, ArrowRight, AlertTriangle, Coffee, Shuffle, TrendingDown, TrendingUp, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { DrawablyButton } from 'drawably/react'
 
 interface RescheduleSuggestion {
     type: 'reduce_time' | 'increase_time' | 'break_down' | 'move_to_lighter_day' | 'add_recovery' | 'convert_to_dynamic'
@@ -275,19 +276,23 @@ export default function RescheduleSuggestions() {
 
                                 {/* Actions */}
                                 <div className="flex items-center gap-2 mt-2">
-                                    <button
+                                    <DrawablyButton
                                         onClick={() => handleApply(suggestion)}
                                         disabled={applying === suggestion.goalId}
-                                        className="px-3 py-1 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+                                        variant="solid"
+
+                                        className="text-xs"
                                     >
                                         {applying === suggestion.goalId ? 'Applying...' : 'Apply'}
-                                    </button>
-                                    <button
+                                    </DrawablyButton>
+                                    <DrawablyButton
                                         onClick={() => handleDismiss(suggestion)}
-                                        className="px-3 py-1 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                                        variant="scribble"
+
+                                        className="text-xs"
                                     >
                                         Dismiss
-                                    </button>
+                                    </DrawablyButton>
                                 </div>
                             </div>
                         </div>

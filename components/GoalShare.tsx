@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 import { Send, Copy, Smartphone, X } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface Goal {
     id: string
@@ -114,13 +115,15 @@ Track my progress: ${generateShareUrl()}`
 
     return (
         <>
-            <button
+            <DrawablyButton
                 onClick={() => shareViaWebShare()}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 sketchy btn-press"
+                variant="scribble"
+
+                className="text-xs"
             >
-                <Send size={14} />
+                <Send size={14} className="mr-1.5" />
                 Share Progress
-            </button>
+            </DrawablyButton>
 
             {/* Share Modal */}
             {showShareModal && (
@@ -138,13 +141,14 @@ Track my progress: ${generateShareUrl()}`
                     >
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="font-bold text-lg">Share Goal Progress</h3>
-                            <button
+                            <DrawablyButton
                                 onClick={() => setShowShareModal(false)}
-                                className="btn btn-icon btn-ghost"
+                                variant="scribble"
+
                                 aria-label="Close"
                             >
                                 <X size={18} />
-                            </button>
+                            </DrawablyButton>
                         </div>
 
                         {/* Preview */}
@@ -156,42 +160,45 @@ Track my progress: ${generateShareUrl()}`
 
                         {/* Actions */}
                         <div className="space-y-3">
-                            <button
+                            <DrawablyButton
                                 onClick={copyToClipboard}
-                                className={`btn w-full sketchy btn-press ${
-                                    copied
-                                        ? 'bg-verdigris text-verdigris-foreground'
-                                        : 'btn-primary'
-                                }`}
+                                variant={copied ? 'solid' : 'outline'}
+                                className="w-full"
                             >
-                                {copied ? '✓ Copied!' : <span className="inline-flex items-center gap-1"><Copy size={14} /> Copy to Clipboard</span>}
-                            </button>
+                                {copied ? '✓ Copied!' : <span className="inline-flex items-center justify-center gap-1"><Copy size={14} /> Copy to Clipboard</span>}
+                            </DrawablyButton>
 
                             <div className="flex gap-2">
-                                <button
+                                <DrawablyButton
                                     onClick={() => {
                                         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 btn btn-sm bg-[#1DA1F2]/20 text-[#1DA1F2] hover:bg-[#1DA1F2]/30 transition-colors duration-200 sketchy btn-press"
+                                    variant="outline" tone="neutral"
+
+                                    className="flex-1"
                                 >
                                     𝕏 Twitter
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
                                     onClick={() => {
                                         window.open(`https://wa.me/?text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 btn btn-sm bg-[#25D366]/20 text-[#25D366] hover:bg-[#25D366]/30 transition-colors duration-200 sketchy btn-press"
+                                    variant="outline" tone="neutral"
+
+                                    className="flex-1"
                                 >
-                                    <span className="inline-flex items-center gap-1"><Smartphone size={14} /> WhatsApp</span>
-                                </button>
-                                <button
+                                    <span className="inline-flex items-center justify-center gap-1"><Smartphone size={14} /> WhatsApp</span>
+                                </DrawablyButton>
+                                <DrawablyButton
                                     onClick={() => {
                                         window.open(`https://t.me/share/url?url=${encodeURIComponent(generateShareUrl())}&text=${encodeURIComponent(generateShareText())}`, '_blank')
                                     }}
-                                    className="flex-1 btn btn-sm bg-[#0088cc]/20 text-[#0088cc] hover:bg-[#0088cc]/30 transition-colors duration-200 sketchy btn-press"
+                                    variant="outline" tone="neutral"
+
+                                    className="flex-1"
                                 >
-                                    <span className="inline-flex items-center gap-1"><Send size={14} /> Telegram</span>
-                                </button>
+                                    <span className="inline-flex items-center justify-center gap-1"><Send size={14} /> Telegram</span>
+                                </DrawablyButton>
                             </div>
                         </div>
 

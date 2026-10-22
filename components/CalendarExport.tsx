@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Calendar, RefreshCw, Send, BookOpen, Timer } from 'lucide-react'
 import { generateComprehensiveICal, generateWeeklyBlocksICal, generateScheduleItemsICal, generateFocusSessionsICal, downloadICalFile, CalendarEvent } from '@/lib/ical-export'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
+import { DrawablyButton } from 'drawably/react'
 
 interface CalendarExportProps {
     compact?: boolean
@@ -314,53 +315,57 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
             </p>
 
             <div className="space-y-3">
-                <button
+                <DrawablyButton
                     onClick={exportComprehensive}
                     disabled={loading === 'comprehensive'}
-                    className="btn btn-primary w-full"
+                    variant="solid"
+                    className="w-full"
                 >
                     {loading === 'comprehensive' ? (
                         'Generating...'
                     ) : (
-                        <>
+                        <span className="flex items-center justify-center gap-1.5">
                             <Send size={16} />
                             Export Full Schedule
-                        </>
+                        </span>
                     )}
-                </button>
+                </DrawablyButton>
 
                 <div className="grid grid-cols-2 gap-2">
-                    <button
+                    <DrawablyButton
                         onClick={exportWeeklyBlocks}
                         disabled={loading === 'blocks'}
-                        className="btn btn-secondary btn-sm flex-1"
+                        variant="outline" tone="neutral"
+                        className="flex-1"
                     >
                         {loading === 'blocks' ? '...' : <span className="inline-flex items-center gap-1"><BookOpen size={14} /> {study} Blocks</span>}
-                    </button>
+                    </DrawablyButton>
 
-                    <button
+                    <DrawablyButton
                         onClick={exportUniversitySchedule}
                         disabled={loading === 'university'}
-                        className="btn btn-secondary btn-sm flex-1"
+                        variant="outline" tone="neutral"
+                        className="flex-1"
                     >
                         {loading === 'university' ? '...' : <span className="inline-flex items-center gap-1"><Calendar size={14} /> {schedule}</span>}
-                    </button>
+                    </DrawablyButton>
                 </div>
 
-                <button
+                <DrawablyButton
                     onClick={exportFocusSessions}
                     disabled={loading === 'sessions'}
-                    className="btn btn-secondary w-full"
+                    variant="outline" tone="neutral"
+                    className="w-full"
                 >
                     {loading === 'sessions' ? (
                         'Generating...'
                     ) : (
-                        <>
+                        <span className="flex items-center justify-center gap-1.5">
                             <Timer size={16} />
                             Export Focus Sessions
-                        </>
+                        </span>
                     )}
-                </button>
+                </DrawablyButton>
             </div>
 
             {lastSync && (

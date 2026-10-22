@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Send, Loader, AlertCircle, Info } from 'lucide-react';
 import { toast } from 'sonner';
+import { DrawablyButton } from 'drawably/react';
 
 interface SubmissionFormProps {
   collaborationId: string;
@@ -138,23 +139,23 @@ export default function SubmissionForm({
 
         {/* Submit Button */}
         <div className="flex gap-3 justify-end pt-4">
-          <button
+          <DrawablyButton
             type="submit"
             disabled={submitting || !artifacts.trim()}
-            className="btn btn-primary"
+            variant="solid"
           >
             {submitting ? (
               <>
-                <Loader className="w-5 h-5 animate-spin" />
+                <Loader className="w-5 h-5 animate-spin mr-1.5" />
                 Submitting...
               </>
             ) : (
               <>
-                <Send className="w-5 h-5" />
+                <Send className="w-5 h-5 mr-1.5" />
                 Submit Solution
               </>
             )}
-          </button>
+          </DrawablyButton>
         </div>
       </form>
     </div>

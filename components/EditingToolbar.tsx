@@ -39,22 +39,22 @@ export default function EditingToolbar() {
                     {confirmReset ? (
                         <>
                             <span className="text-xs text-muted-foreground">Reset layout?</span>
-                            <button
+                            <DrawablyButton
                                 onClick={handleReset}
-                                className="btn btn-ghost btn-sm text-destructive"
+                                variant="solid" tone="danger"
                                 aria-label="Confirm layout reset"
                             >
-                                <Check size={12} />
+                                <Check size={12} className="mr-1" />
                                 Yes
-                            </button>
-                            <button
+                            </DrawablyButton>
+                            <DrawablyButton
                                 onClick={cancelReset}
-                                className="btn btn-ghost btn-sm"
+                                variant="scribble"
                                 aria-label="Cancel layout reset"
                             >
-                                <X size={12} />
+                                <X size={12} className="mr-1" />
                                 No
-                            </button>
+                            </DrawablyButton>
                         </>
                     ) : (
                         <>

@@ -8,6 +8,7 @@ import { fireConfetti } from '@/lib/confetti'
 import { toast } from 'sonner'
 import { useAutoRefresh } from '@/hooks/useAutoRefresh'
 import { playSoundIfEnabled } from '@/lib/sounds'
+import { DrawablyButton } from 'drawably/react'
 
 interface SubGoal {
     id: string
@@ -576,19 +577,21 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                             </div>
                         )}
                         <div className="flex justify-end gap-2">
-                            <button
+                            <DrawablyButton
                                 onClick={() => setCompletingBlock(null)}
-                                className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                                variant="scribble"
+
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </DrawablyButton>
+                            <DrawablyButton
                                 onClick={confirmComplete}
                                 disabled={showCustomTime && (!customMinutes || isNaN(parseInt(customMinutes)) || parseInt(customMinutes) <= 0 || parseInt(customMinutes) > 480)}
-                                className="px-4 py-2 rounded-xl text-sm font-medium bg-verdigris text-verdigris-foreground hover:bg-verdigris/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                variant="solid"
+
                             >
                                 Done
-                            </button>
+                            </DrawablyButton>
                         </div>
                     </div>
                 </div>
@@ -644,19 +647,21 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                     autoFocus
                                 />
                                 <div className="flex justify-end gap-2 mt-3">
-                                    <button
+                                    <DrawablyButton
                                         onClick={() => { setSkippingBlock(null); setCustomSkipReason('') }}
-                                        className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                                        variant="scribble"
+
                                     >
                                         Cancel
-                                    </button>
-                                    <button
+                                    </DrawablyButton>
+                                    <DrawablyButton
                                         onClick={() => handleSkip(skippingBlock, `other: ${customSkipReason || 'Unspecified'}`)}
                                         disabled={!customSkipReason.trim()}
-                                        className="px-4 py-2 rounded-xl text-sm font-medium bg-ochre text-ochre-foreground hover:bg-ochre/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                        variant="solid"
+
                                     >
                                         Skip
-                                    </button>
+                                    </DrawablyButton>
                                 </div>
                             </div>
                         )}

@@ -5,6 +5,7 @@ import { Play, Pause, Square, X, Timer, Target, RotateCcw, GripVertical } from '
 import { toast } from 'sonner'
 import { useFocusTimer } from '@/hooks/useFocusTimer'
 import { getPosition, savePosition } from '@/lib/focus-timer/local-storage'
+import { DrawablyButton } from 'drawably/react'
 
 interface TimerPosition {
   x: number
@@ -231,40 +232,44 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
       {/* Controls */}
       <div className="flex items-center justify-center gap-2 px-4 pb-3">
         {timer.isPaused ? (
-          <button
+          <DrawablyButton
             onClick={(e) => { e.stopPropagation(); timer.resume() }}
-            className="btn btn-primary btn-sm"
+            variant="solid"
+
             aria-label="Resume timer"
           >
             <Play size={12} />
             Resume
-          </button>
+          </DrawablyButton>
         ) : (
-          <button
+          <DrawablyButton
             onClick={(e) => { e.stopPropagation(); timer.pause() }}
-            className="btn btn-secondary btn-sm"
+            variant="outline" tone="neutral"
+
             aria-label="Pause timer"
           >
             <Pause size={12} />
             Pause
-          </button>
+          </DrawablyButton>
         )}
-        <button
+        <DrawablyButton
           onClick={(e) => { e.stopPropagation(); handleReset() }}
-          className="btn btn-ghost btn-sm"
+          variant="scribble"
+
           aria-label="Reset timer"
         >
           <RotateCcw size={12} />
           Reset
-        </button>
-        <button
+        </DrawablyButton>
+        <DrawablyButton
           onClick={(e) => { e.stopPropagation(); handleStop() }}
-          className="flex items-center gap-1.5 px-3 py-2 bg-muted/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+          variant="solid" tone="danger"
+
           aria-label={timer.isBreak ? 'End break' : 'Stop and save session'}
         >
           <Square size={12} />
           {timer.isBreak ? 'End' : 'Save'}
-        </button>
+        </DrawablyButton>
       </div>
     </div>
   )

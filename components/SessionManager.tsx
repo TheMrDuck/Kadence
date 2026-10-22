@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import { DrawablyButton } from 'drawably/react'
 
 interface Session {
   id: string
@@ -127,24 +128,27 @@ export default function SessionManager() {
                 </div>
               </div>
             </div>
-            <button
+            <DrawablyButton
               onClick={() => handleRevoke(session.id)}
               disabled={revoking === session.id}
-              className="text-xs text-destructive hover:underline shrink-0 ml-2 min-h-[44px] px-2"
+              variant="solid" tone="danger"
+
+              className="text-xs shrink-0 ml-2"
             >
               {revoking === session.id ? 'Revoking...' : 'Revoke'}
-            </button>
+            </DrawablyButton>
           </div>
         ))}
       </div>
 
       {sessions.filter(s => !s.isCurrent).length > 0 && (
-        <button
+        <DrawablyButton
           onClick={handleRevokeAllOthers}
-          className="btn-settings-danger text-xs w-full"
+          variant="solid" tone="danger"
+          className="w-full text-xs"
         >
           Revoke All Other Sessions
-        </button>
+        </DrawablyButton>
       )}
     </div>
   )

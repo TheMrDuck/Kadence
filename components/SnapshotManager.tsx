@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import { DrawablyButton, DrawablyInput } from 'drawably/react'
 
 interface Snapshot {
     id: string
@@ -112,21 +113,21 @@ export default function SnapshotManager() {
 
             {/* Save new snapshot */}
             <div className="flex flex-col sm:flex-row gap-2">
-                <input
+                <DrawablyInput
                     type="text"
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                     placeholder="Snapshot label (optional)"
-                    className="flex-1 input-standard"
+                    className="flex-1"
                     aria-label="Snapshot label"
                 />
-                <button
+                <DrawablyButton
                     onClick={handleSave}
                     disabled={saving}
-                    className="btn btn-primary btn-sm"
+                    variant="solid"
                 >
                     {saving ? 'Saving...' : 'Save Snapshot'}
-                </button>
+                </DrawablyButton>
             </div>
 
             {/* Snapshot list */}
@@ -155,35 +156,43 @@ export default function SnapshotManager() {
                             <div className="flex gap-2 items-center">
                                 {pendingAction?.id === snapshot.id ? (
                                     <span className="flex items-center gap-1">
-                                        <button
+                                        <DrawablyButton
                                             onClick={() => pendingAction.type === 'restore' ? handleRestore(snapshot.id) : handleDelete(snapshot.id)}
                                             disabled={saving}
-                                            className="px-2 py-1 text-xs text-destructive font-medium rounded hover:bg-destructive/10 transition disabled:opacity-50"
+                                            variant="solid" tone="danger"
+
+                                            className="text-xs"
                                         >
                                             Confirm
-                                        </button>
-                                        <button
+                                        </DrawablyButton>
+                                        <DrawablyButton
                                             onClick={() => setPendingAction(null)}
-                                            className="px-2 py-1 text-xs text-muted-foreground font-medium rounded hover:bg-muted transition"
+                                            variant="scribble"
+
+                                            className="text-xs"
                                         >
                                             Cancel
-                                        </button>
+                                        </DrawablyButton>
                                     </span>
                                 ) : (
                                     <>
-                                        <button
+                                        <DrawablyButton
                                             onClick={() => setPendingAction({ id: snapshot.id, type: 'restore' })}
                                             disabled={saving}
-                                            className="px-3 py-1 text-sm bg-secondary text-foreground rounded hover:bg-secondary/80 transition disabled:opacity-50"
+                                            variant="outline" tone="neutral"
+
+                                            className="text-sm"
                                         >
                                             Restore
-                                        </button>
-                                        <button
+                                        </DrawablyButton>
+                                        <DrawablyButton
                                             onClick={() => setPendingAction({ id: snapshot.id, type: 'delete' })}
-                                            className="px-3 py-1 text-sm text-destructive hover:bg-destructive/10 rounded transition"
+                                            variant="solid" tone="danger"
+
+                                            className="text-sm"
                                         >
                                             Delete
-                                        </button>
+                                        </DrawablyButton>
                                     </>
                                 )}
                             </div>

@@ -6,6 +6,7 @@ import { ArrowLeft, Loader, AlertCircle, Download, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import PlanBrowser from '@/components/planner/PlanBrowser';
+import { DrawablyButton } from 'drawably/react';
 
 interface ExternalPlan {
   id: string;
@@ -160,48 +161,50 @@ export default function PlanDetailPage() {
           </div>
 
           <div className="flex gap-2 flex-shrink-0">
-            <button
+            <DrawablyButton
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-card text-foreground border border-border rounded-lg hover:bg-muted transition-colors font-medium"
+              variant="outline" tone="neutral"
               title="Export plan as JSON"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4 mr-1.5" />
               Export
-            </button>
+            </DrawablyButton>
             {pendingDelete ? (
               <span className="flex items-center gap-2">
-                <button
+                <DrawablyButton
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="btn btn-danger btn-sm"
+                  variant="solid" tone="danger"
                 >
                   Confirm delete
-                </button>
-                <button
+                </DrawablyButton>
+                <DrawablyButton
                   onClick={() => setPendingDelete(false)}
-                  className="btn btn-ghost btn-sm"
+                  variant="scribble"
+
                 >
                   Cancel
-                </button>
+                </DrawablyButton>
               </span>
             ) : (
-              <button
+              <DrawablyButton
                 onClick={() => setPendingDelete(true)}
                 disabled={deleting}
-                className="btn btn-danger"
+                variant="solid" tone="danger"
+
               >
                 {deleting ? (
                   <>
-                    <Loader className="w-4 h-4 animate-spin" />
+                    <Loader className="w-4 h-4 animate-spin mr-1.5" />
                     Deleting...
                   </>
                 ) : (
                   <>
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4 mr-1.5" />
                     Delete
                   </>
                 )}
-              </button>
+              </DrawablyButton>
             )}
           </div>
         </div>

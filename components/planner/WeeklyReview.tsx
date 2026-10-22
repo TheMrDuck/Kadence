@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { FileText, BarChart, Target, Clock, MessageSquare, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { DrawablyButton } from 'drawably/react'
 
 interface WeeklyStats {
     totalBlocks: number
@@ -224,12 +225,13 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
     return (
         <>
             {/* Review Button */}
-            <button
+            <DrawablyButton
                 onClick={() => setIsOpen(true)}
-                className="btn btn-secondary btn-sm"
+                variant="outline" tone="neutral"
+
             >
                 <span className="flex items-center gap-2"><FileText size={16} /> Weekly Review</span>
-            </button>
+            </DrawablyButton>
 
             {/* Modal */}
             {isOpen && (
@@ -250,13 +252,14 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                             <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                                 <span className="flex items-center gap-2"><BarChart size={20} /> Weekly Review</span>
                             </h2>
-                            <button
+                            <DrawablyButton
                                 onClick={() => setIsOpen(false)}
-                                className="btn btn-icon btn-ghost"
+                                variant="scribble"
+
                                 aria-label="Close"
                             >
                                 <X size={18} />
-                            </button>
+                            </DrawablyButton>
                         </div>
 
                         {loading ? (
@@ -394,18 +397,19 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
 
                                 {/* Save Button */}
                                 <div className="flex justify-end gap-3">
-                                    <button
+                                    <DrawablyButton
                                         onClick={() => setIsOpen(false)}
-                                        className="btn btn-ghost btn-sm"
+                                        variant="scribble"
+
                                     >
                                         Cancel
-                                    </button>
-                                    <button
+                                    </DrawablyButton>
+                                    <DrawablyButton
                                         onClick={handleSaveReflection}
-                                        className="btn btn-primary btn-sm"
+                                        variant="solid"
                                     >
                                         Save Reflection
-                                    </button>
+                                    </DrawablyButton>
                                 </div>
                             </div>
                         ) : (

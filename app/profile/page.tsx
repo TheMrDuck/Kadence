@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import NotebookFolio from '@/components/NotebookFolio';
+import { DrawablyButton } from 'drawably/react';
 
 interface UserProfile {
   id: string;
@@ -222,12 +222,15 @@ function ProfileContent() {
             <div>
               <h3 className="text-lg font-bold text-destructive">Error Loading Profile</h3>
               <p className="text-destructive/80 mt-1">{error || 'Profile not found'}</p>
-              <button
-                onClick={() => window.location.reload()}
-                className="btn btn-primary btn-sm mt-4"
-              >
-                Retry
-              </button>
+              <div className="mt-4">
+                <DrawablyButton
+                  onClick={() => window.location.reload()}
+                  variant="solid"
+
+                >
+                  Retry
+                </DrawablyButton>
+              </div>
             </div>
           </div>
         </div>
@@ -260,9 +263,7 @@ function ProfileContent() {
   const avgScore = typeof stats.avgScore === 'number' ? stats.avgScore : 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
-      <NotebookFolio>
-        <div className="space-y-8">
+    <div className="space-y-8">
           {/* Header */}
           <div>
             <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block font-mono text-xs">
@@ -378,41 +379,46 @@ function ProfileContent() {
         <div className="flex gap-4 flex-col md:flex-row">
           {pendingLogout ? (
             <span className="flex-1 flex items-center gap-2">
-              <button
+              <DrawablyButton
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="btn btn-danger flex-1"
+                variant="solid" tone="danger"
+                className="flex-1"
               >
                 Confirm logout
-              </button>
-              <button
+              </DrawablyButton>
+              <DrawablyButton
                 onClick={() => setPendingLogout(false)}
-                className="btn btn-secondary"
+                variant="outline" tone="neutral"
               >
                 Cancel
-              </button>
+              </DrawablyButton>
             </span>
           ) : (
-            <button
+            <DrawablyButton
               onClick={() => setPendingLogout(true)}
               disabled={isLoggingOut}
-              className="btn btn-danger flex-1"
+              variant="solid" tone="danger"
+              className="flex-1"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-5 h-5 mr-1.5" />
               {isLoggingOut ? 'Logging out...' : 'Logout'}
-            </button>
+            </DrawablyButton>
           )}
           <Link
             href="/settings"
-            className="btn btn-primary flex-1"
+            className="flex-1 inline-flex"
           >
-            <Settings className="w-5 h-5" />
-            Settings
+            <DrawablyButton
+              variant="solid"
+              className="w-full"
+            >
+              <Settings className="w-5 h-5 mr-1.5" />
+              Settings
+            </DrawablyButton>
           </Link>
         </div>
-        </div>
-      </NotebookFolio>
-    </div>
+      </div>
   );
 }
 

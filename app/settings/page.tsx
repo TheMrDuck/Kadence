@@ -252,8 +252,7 @@ export default function SettingsPage() {
     }
 
     return (
-        <NotebookFolio>
-            <div className="space-y-8">
+        <div className="space-y-8">
                 {/* ── Journal Page Header ── */}
                 <div className="journal-page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div>
@@ -516,20 +515,25 @@ export default function SettingsPage() {
 
                         <div className="space-y-4">
                             <div className="flex flex-col sm:flex-row gap-3">
-                                <button
+                                <DrawablyButton
                                     onClick={handleExport}
                                     disabled={exporting}
-                                    className="btn btn-secondary flex-1"
+                                    variant="outline" tone="neutral"
+                                    className="flex-1"
                                 >
-                                    <Download size={16} />
+                                    <Download size={16} className="mr-1.5" />
                                     <span>{exporting ? 'Exporting...' : 'Export Backup JSON'}</span>
-                                </button>
+                                </DrawablyButton>
                                 <label className="flex-1 cursor-pointer">
                                     <input type="file" accept=".json" onChange={handleImport} className="hidden" />
-                                    <span className="btn btn-secondary w-full">
-                                        <Upload size={16} />
+                                    <DrawablyButton
+                                        type="button"
+                                        variant="outline" tone="neutral"
+                                        className="w-full pointer-events-none"
+                                    >
+                                        <Upload size={16} className="mr-1.5" />
                                         <span>Import Backup</span>
-                                    </span>
+                                    </DrawablyButton>
                                 </label>
                             </div>
                             <div className="rule-line" />
@@ -553,55 +557,57 @@ export default function SettingsPage() {
                             <SessionManager />
                             <div className="rule-line" />
                             <div className="flex flex-wrap gap-3">
-                                <button
+                                <DrawablyButton
                                     type="button"
                                     onClick={restartOnboarding}
-                                    className="btn btn-secondary btn-sm"
+                                    variant="outline" tone="neutral"
                                 >
-                                    <RotateCcw size={14} />
+                                    <RotateCcw size={14} className="mr-1.5" />
                                     <span>Restart Tour</span>
-                                </button>
+                                </DrawablyButton>
 
                                 {pendingLogout ? (
                                     <span className="flex items-center gap-2">
-                                        <button type="button" onClick={handleLogout} disabled={saving} className="btn btn-danger btn-sm">
+                                        <DrawablyButton type="button" onClick={handleLogout} disabled={saving} variant="solid" tone="danger">
                                             Confirm logout
-                                        </button>
-                                        <button type="button" onClick={() => setPendingLogout(false)} className="btn btn-secondary btn-sm">
+                                        </DrawablyButton>
+                                        <DrawablyButton type="button" onClick={() => setPendingLogout(false)} variant="outline" tone="neutral">
                                             Cancel
-                                        </button>
+                                        </DrawablyButton>
                                     </span>
                                 ) : (
-                                    <button
+                                    <DrawablyButton
                                         type="button"
                                         onClick={() => setPendingLogout(true)}
                                         disabled={saving}
-                                        className="btn btn-secondary btn-sm"
+                                        variant="outline" tone="neutral"
+
                                     >
-                                        <LogOut size={14} />
+                                        <LogOut size={14} className="mr-1.5" />
                                         <span>Log Out</span>
-                                    </button>
+                                    </DrawablyButton>
                                 )}
 
                                 {pendingDeleteAccount ? (
                                     <span className="flex items-center gap-2">
-                                        <button type="button" onClick={handleDeleteAccount} disabled={saving} className="btn btn-danger btn-sm">
+                                        <DrawablyButton type="button" onClick={handleDeleteAccount} disabled={saving} variant="solid" tone="danger">
                                             Confirm delete
-                                        </button>
-                                        <button type="button" onClick={() => setPendingDeleteAccount(false)} className="btn btn-secondary btn-sm">
+                                        </DrawablyButton>
+                                        <DrawablyButton type="button" onClick={() => setPendingDeleteAccount(false)} variant="outline" tone="neutral">
                                             Cancel
-                                        </button>
+                                        </DrawablyButton>
                                     </span>
                                 ) : (
-                                    <button
+                                    <DrawablyButton
                                         type="button"
                                         onClick={() => setPendingDeleteAccount(true)}
                                         disabled={saving}
-                                        className="btn btn-danger btn-sm"
+                                        variant="solid" tone="danger"
+
                                     >
-                                        <Trash2 size={14} />
+                                        <Trash2 size={14} className="mr-1.5" />
                                         <span>Delete Account</span>
-                                    </button>
+                                    </DrawablyButton>
                                 )}
                             </div>
                         </div>
@@ -633,6 +639,5 @@ export default function SettingsPage() {
                 </DrawablyButton>
             </div>
         </div>
-    </NotebookFolio>
     )
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Clock, Zap, Sparkles, Leaf, Sun, Flame, Moon, Smile, Dumbbell, Shield, Loader2 } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 interface PlanningWizardProps {
     onGenerate: (preferences: { timeAvailable: string; energy: string; minimumViable: boolean }) => void
@@ -152,24 +153,29 @@ export default function PlanningWizard({ onGenerate, onCancel, isGenerating }: P
             {/* Navigation */}
             <div className="flex gap-3 mt-8">
                 {step > 1 ? (
-                    <button
+                    <DrawablyButton
+                        variant="outline"
+                        tone="neutral"
                         onClick={() => setStep(step - 1)}
-                        className="btn btn-secondary flex-1"
+                        className="flex-1 text-xs py-2 cursor-pointer"
                     >
                         ← Back
-                    </button>
+                    </DrawablyButton>
                 ) : (
-                    <button
+                    <DrawablyButton
+                        variant="outline"
+                        tone="neutral"
                         onClick={onCancel}
-                        className="btn btn-secondary flex-1"
+                        className="flex-1 text-xs py-2 cursor-pointer"
                     >
                         Cancel
-                    </button>
+                    </DrawablyButton>
                 )}
-                <button
+                <DrawablyButton
+                    variant="solid"
                     onClick={handleNext}
                     disabled={isGenerating}
-                    className="btn btn-primary flex-1"
+                    className="flex-1 text-xs font-semibold py-2 cursor-pointer"
                 >
                     {isGenerating
                         ? <span className="flex items-center justify-center gap-2"><Loader2 size={16} className="animate-spin" /> Generating...</span>
@@ -177,7 +183,7 @@ export default function PlanningWizard({ onGenerate, onCancel, isGenerating }: P
                             ? <span className="flex items-center justify-center gap-2"><Sparkles size={16} /> Generate My Week</span>
                             : 'Next →'
                     }
-                </button>
+                </DrawablyButton>
             </div>
         </div>
     )

@@ -6,6 +6,7 @@ import EmptyState from './EmptyState'
 import { GridSkeleton } from './Skeleton'
 import { toast } from 'sonner'
 import { Plus, X, Calendar, Pencil, Trash2, Check, Circle, GraduationCap } from 'lucide-react'
+import { DrawablyButton, DrawablyInput } from 'drawably/react'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
 
 interface ExamCountdownSectionProps {
@@ -185,47 +186,58 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                 <span className="text-[10px] text-foreground/60 tabular-mono uppercase tracking-wider">
                     Upcoming {examsLabel}
                 </span>
-                <button
+                <DrawablyButton
+                    variant="outline"
+                    tone="neutral"
                     onClick={() => setShowForm(!showForm)}
-                    className="text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm"
+                    className="p-1 cursor-pointer flex items-center justify-center text-muted-foreground hover:text-foreground"
                     aria-label={showForm ? `Close ${exam.toLowerCase()} form` : `Add ${exam.toLowerCase()}`}
                 >
-                    {showForm ? <X size={14} /> : <Plus size={14} />}
-                </button>
+                    {showForm ? <X size={13} /> : <Plus size={13} />}
+                </DrawablyButton>
             </div>
 
             {showForm && (
-                <form onSubmit={handleAddDeadline} className="mb-4 space-y-2 p-3 bg-muted/20 rounded-lg border border-border/30">
-                    <input
+                <form onSubmit={handleAddDeadline} className="mb-4 space-y-2.5 p-3.5 bg-card/40 rounded-xl border border-dashed border-border/60">
+                    <DrawablyInput
                         type="text"
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
-                        placeholder="Name"
+                        placeholder="Name..."
                         aria-label={`${exam} name`}
-                        className="w-full px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="w-full text-xs"
                         required
                     />
                     <div className="grid grid-cols-2 gap-2">
-                        <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)}
+                        <DrawablyInput
+                            type="date"
+                            value={newDate}
+                            onChange={(e) => setNewDate(e.target.value)}
                             aria-label={`${exam} date`}
-                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" required />
-                        <input type="time" value={newTime} onChange={(e) => setNewTime(e.target.value)}
+                            className="w-full text-xs"
+                            required
+                        />
+                        <DrawablyInput
+                            type="time"
+                            value={newTime}
+                            onChange={(e) => setNewTime(e.target.value)}
                             aria-label={`${exam} time`}
-                            className="px-3 py-2 bg-background/50 border border-border/50 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                            className="w-full text-xs"
+                        />
                     </div>
-                    <div className="flex gap-3 text-xs">
-                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground/70">
+                    <div className="flex gap-3 text-xs py-0.5">
+                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground/80">
                             <input type="radio" name="deadlineType" value="mid" checked={newType === 'mid'} onChange={() => setNewType('mid')} aria-label="Mid deadline" />
                             Mid
                         </label>
-                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground/70">
+                        <label className="flex items-center gap-1.5 cursor-pointer text-foreground/80">
                             <input type="radio" name="deadlineType" value="final" checked={newType === 'final'} onChange={() => setNewType('final')} aria-label="Final deadline" />
                             Final
                         </label>
                     </div>
-                    <button type="submit" className="btn btn-primary btn-sm w-full">
+                    <DrawablyButton type="submit" variant="solid" className="w-full text-xs font-semibold py-1.5 cursor-pointer">
                         Add {exam}
-                    </button>
+                    </DrawablyButton>
                 </form>
             )}
 
@@ -318,8 +330,8 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
                                 </label>
                             </div>
                             <div className="flex gap-2 pt-1">
-                                <button type="button" onClick={() => setEditingDeadline(null)} className="btn btn-secondary btn-sm flex-1">Cancel</button>
-                                <button type="submit" disabled={loading} className="btn btn-primary btn-sm flex-1">{loading ? 'Saving...' : 'Save'}</button>
+                                <DrawablyButton type="button" variant="outline" tone="neutral" onClick={() => setEditingDeadline(null)} className="text-xs px-3 py-1 flex-1 cursor-pointer">Cancel</DrawablyButton>
+                                <DrawablyButton type="submit" variant="solid" disabled={loading} className="text-xs px-3 py-1 flex-1 cursor-pointer">{loading ? 'Saving...' : 'Save'}</DrawablyButton>
                             </div>
                         </form>
                     </div>

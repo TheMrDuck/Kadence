@@ -188,11 +188,9 @@ export default function PlansPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background text-foreground transition-colors duration-300">
-      <NotebookFolio>
-        <div className="space-y-8">
-          {/* Header */}
-          <header className="animate-fade-in">
+    <div className="space-y-8">
+      {/* Header */}
+      <header className="animate-fade-in">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-primary/10 rounded-lg">
@@ -284,9 +282,11 @@ export default function PlansPage() {
                       </div>
                     </div>
 
-                    <button className="w-full px-4 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-lg font-medium transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      View Plan →
-                    </button>
+                    <div className="pt-2">
+                      <DrawablyButton variant="outline" tone="neutral" className="w-full">
+                        View Plan →
+                      </DrawablyButton>
+                    </div>
                   </div>
                 </div>
               </Link>
@@ -300,16 +300,17 @@ export default function PlansPage() {
             <div ref={importModalRef} className="bg-card rounded-xl border border-border shadow-modal max-w-md w-full p-6 animate-scale-in">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-foreground">Import Plan</h2>
-                <button
+                <DrawablyButton
                   onClick={() => {
                     setShowImportModal(false);
                     setImportMode(null);
                   }}
-                  className="p-1 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
+                  variant="scribble"
+
                   aria-label="Close"
                 >
-                  <X className="w-6 h-6" />
-                </button>
+                  <X className="w-5 h-5" />
+                </DrawablyButton>
               </div>
 
               {!importMode ? (
@@ -348,31 +349,33 @@ export default function PlansPage() {
                     </p>
                   </div>
 
-                  <button
+                  <DrawablyButton
                     onClick={handleImportPreset}
                     disabled={importing}
-                    className="btn btn-primary w-full"
+                    variant="solid"
+                    className="w-full"
                   >
                     {importing ? (
                       <>
-                        <Loader className="w-5 h-5 animate-spin" />
+                        <Loader className="w-5 h-5 animate-spin mr-1.5" />
                         Importing...
                       </>
                     ) : (
                       <>
-                        <Upload className="w-5 h-5" />
+                        <Upload className="w-5 h-5 mr-1.5" />
                         Import Curriculum
                       </>
                     )}
-                  </button>
+                  </DrawablyButton>
 
-                  <button
+                  <DrawablyButton
                     onClick={() => setImportMode(null)}
                     disabled={importing}
-                    className="btn btn-secondary w-full"
+                    variant="outline" tone="neutral"
+                    className="w-full"
                   >
                     Back
-                  </button>
+                  </DrawablyButton>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -402,13 +405,15 @@ export default function PlansPage() {
                       }}
                       className="hidden"
                     />
-                    <button
+                    <DrawablyButton
                       onClick={() => fileInputRef.current?.click()}
                       disabled={importing}
-                      className="text-primary hover:text-primary/80 font-semibold text-sm disabled:opacity-50 transition-colors"
+                      variant="scribble"
+
+                      className="text-primary hover:text-primary/80 font-semibold"
                     >
                       or click to browse
-                    </button>
+                    </DrawablyButton>
                   </div>
 
                   <div className="bg-secondary/50 rounded-lg p-3">
@@ -417,20 +422,19 @@ export default function PlansPage() {
                     </p>
                   </div>
 
-                  <button
+                  <DrawablyButton
                     onClick={() => setImportMode(null)}
                     disabled={importing}
-                    className="w-full px-4 py-2 text-foreground hover:bg-secondary/50 rounded-lg font-medium transition-colors disabled:opacity-50"
+                    variant="outline" tone="neutral"
+                    className="w-full"
                   >
                     Back
-                  </button>
+                  </DrawablyButton>
                 </div>
               )}
             </div>
           </div>
         )}
-        </div>
-      </NotebookFolio>
-    </main>
+    </div>
   );
 }

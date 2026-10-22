@@ -148,42 +148,40 @@ export default function DashboardCanvas({
     return (
         <>
             <EditingToolbar />
+            {header && <div className="mb-6">{header}</div>}
 
-            {/* ── LIVING NOTEBOOK & JOURNAL FOLIO SPREAD ── */}
-            <NotebookFolio header={header}>
-                {/* Discreet page arrangement control */}
-                {!isEditing && (
-                    <div className="flex justify-end mb-2">
-                        <button
-                            onClick={() => enterEditMode()}
-                            className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground/60 hover:text-foreground transition-colors px-2.5 py-1 rounded-md hover:bg-muted/30 cursor-pointer"
-                            aria-label="Arrange journal sections"
-                            title="Arrange sections: reorder, hide or customize"
-                        >
-                            <BookOpen size={12} className="opacity-60" />
-                            <span>Arrange Page</span>
-                        </button>
-                    </div>
-                )}
-
-                {/* ── RESPONSIVE SEMANTIC CSS GRID — content-driven, no absolute coordinates ──
-                    <768px: 1 column · 768–1023px: 2 columns · ≥1024px: 12-column layout
-                    Cards flow in `order`; each section carries its own column span (SectionWrapper). */}
-                <div
-                    className={`journal-canvas w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6 items-start pb-12 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
-                    data-editing={isEditing ? 'true' : undefined}
-                >
-                    {effectiveIds.map(id => {
-                        const section = byId.get(id)
-                        if (!section) return null
-                        return (
-                            <HiddenSectionFilter key={id} id={section.id} title={section.title}>
-                                {section.content}
-                            </HiddenSectionFilter>
-                        )
-                    })}
+            {/* Discreet page arrangement control */}
+            {!isEditing && (
+                <div className="flex justify-end mb-2">
+                    <button
+                        onClick={() => enterEditMode()}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground/60 hover:text-foreground transition-colors px-2.5 py-1 rounded-md hover:bg-muted/30 cursor-pointer"
+                        aria-label="Arrange journal sections"
+                        title="Arrange sections: reorder, hide or customize"
+                    >
+                        <BookOpen size={12} className="opacity-60" />
+                        <span>Arrange Page</span>
+                    </button>
                 </div>
-            </NotebookFolio>
+            )}
+
+            {/* ── RESPONSIVE SEMANTIC CSS GRID — content-driven, no absolute coordinates ──
+                <768px: 1 column · 768–1023px: 2 columns · ≥1024px: 12-column layout
+                Cards flow in `order`; each section carries its own column span (SectionWrapper). */}
+            <div
+                className={`journal-canvas w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6 items-start pb-12 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
+                data-editing={isEditing ? 'true' : undefined}
+            >
+                {effectiveIds.map(id => {
+                    const section = byId.get(id)
+                    if (!section) return null
+                    return (
+                        <HiddenSectionFilter key={id} id={section.id} title={section.title}>
+                            {section.content}
+                        </HiddenSectionFilter>
+                    )
+                })}
+            </div>
         </>
     )
 }

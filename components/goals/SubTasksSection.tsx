@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Trash2, CheckCircle2, Circle } from 'lucide-react'
 import { toast } from 'sonner'
 import EmptyState from '../EmptyState'
+import { DrawablyButton } from 'drawably/react'
 
 export interface SubGoal {
     id: string
@@ -243,34 +244,38 @@ export default function SubTasksSection({ goalId, subGoals = [], onSubTasksChang
                                 className="w-full journal-input text-sm resize-none h-16"
                             />
                             <div className="flex gap-3 pt-2">
-                                <button
+                                <DrawablyButton
                                     type="submit"
+                                    variant="solid"
                                     disabled={isLoading}
-                                    className="btn btn-primary btn-sm flex-1 sketchy btn-press"
+                                    className="flex-1 text-xs font-semibold py-1.5 cursor-pointer"
                                 >
                                     {isLoading ? 'Adding...' : 'Add'}
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
                                     type="button"
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => {
                                         setIsAdding(false)
                                         setNewSubTaskName('')
                                         setNewSubTaskDesc('')
                                     }}
-                                    className="btn btn-secondary btn-sm flex-1 sketchy btn-press"
+                                    className="flex-1 text-xs py-1.5 cursor-pointer"
                                 >
                                     Cancel
-                                </button>
+                                </DrawablyButton>
                             </div>
                         </form>
                     ) : (
-                        <button
+                        <DrawablyButton
+                            variant="outline"
                             onClick={() => setIsAdding(true)}
-                            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/15 transition-colors duration-200 sketchy btn-press border border-dashed border-primary/45 rounded-lg"
+                            className="w-full flex items-center justify-center gap-2 py-2 text-xs font-medium cursor-pointer"
                         >
-                            <Plus className="w-4 h-4" />
+                            <Plus className="w-3.5 h-3.5" />
                             Add Subtask
-                        </button>
+                        </DrawablyButton>
                     )}
                 </div>
             )}

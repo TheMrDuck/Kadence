@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { useHaptics } from '@/hooks/useHaptics'
 import { Plus, X, Target, CheckSquare, Timer, BookOpen, Languages, Briefcase, GraduationCap, Home } from 'lucide-react'
 import { useRoleLabels } from '@/hooks/useRoleLabels'
+import { DrawablyButton } from 'drawably/react'
 
 interface QuickAddProps {
     onAddGoal?: (name: string, type: string) => void
@@ -264,13 +265,14 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                         )
                                     })}
                                 </div>
-                                <button
+                                <DrawablyButton
                                     onClick={handleAddGoal}
                                     disabled={isSubmitting || !goalName.trim()}
-                                    className="btn btn-primary w-full"
+                                    variant="solid"
+                                    className="w-full"
                                 >
                                     {isSubmitting ? 'Creating...' : `Create ${goal}`}
-                                </button>
+                                </DrawablyButton>
                             </>
                         )}
 
@@ -296,13 +298,14 @@ export default function QuickAddFloatingBar({ onAddGoal, onAddTodo }: QuickAddPr
                                     autoFocus
                                     aria-label="Todo text"
                                 />
-                                <button
+                                <DrawablyButton
                                     onClick={handleAddTodo}
                                     disabled={isSubmitting || !todoText.trim()}
-                                    className="btn btn-primary w-full"
+                                    variant="solid"
+                                    className="w-full"
                                 >
                                     {isSubmitting ? 'Adding...' : 'Add Task'}
-                                </button>
+                                </DrawablyButton>
                             </>
                         )}
                     </div>

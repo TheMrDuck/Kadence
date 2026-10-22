@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle, Zap, Clock, AlertCircle, Loader } from 'lucide-react';
 import { toast } from 'sonner';
+import { DrawablyButton } from 'drawably/react';
 
 interface PlanTask {
   id: string;
@@ -126,18 +127,20 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
 
           {/* Convert Button */}
           {!isLinked && !converting && (
-            <button
+            <DrawablyButton
               onClick={() => setShowConversionModal(true)}
-              className="flex-shrink-0 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+              variant="solid"
+
+              className="flex-shrink-0"
             >
               Convert
-            </button>
+            </DrawablyButton>
           )}
 
           {converting && (
-            <button disabled className="flex-shrink-0 px-3 py-2 bg-muted text-muted-foreground rounded-lg text-sm font-medium cursor-not-allowed" aria-label="Converting task">
+            <DrawablyButton disabled variant="outline" tone="neutral" className="flex-shrink-0" aria-label="Converting task">
               <Loader className="w-4 h-4 animate-spin inline" />
-            </button>
+            </DrawablyButton>
           )}
         </div>
       </div>
@@ -181,13 +184,14 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
 
             {/* Buttons */}
             <div className="flex gap-3 justify-end">
-              <button
+              <DrawablyButton
                 onClick={() => setShowConversionModal(false)}
-                className="btn btn-ghost btn-sm"
+                variant="scribble"
+
               >
                 Cancel
-              </button>
-              <button
+              </DrawablyButton>
+              <DrawablyButton
                 onClick={() => {
                   const radioElement = document.querySelector(
                     'input[name="type"]:checked'
@@ -195,7 +199,8 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
                   handleConvert((radioElement?.value as ConversionType) || null);
                 }}
                 disabled={converting}
-                className="px-4 py-2 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground rounded-lg font-medium transition-colors"
+                variant="solid"
+
               >
                 {converting ? (
                   <>
@@ -205,7 +210,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
                 ) : (
                   'Convert'
                 )}
-              </button>
+              </DrawablyButton>
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Trophy, Merge, Send, Loader } from 'lucide-react';
 import { toast } from 'sonner';
+import { DrawablyButton } from 'drawably/react';
 
 interface DecisionFormProps {
   collaborationId: string;
@@ -181,23 +182,23 @@ export default function DecisionForm({
 
         {/* Submit Button */}
         <div className="flex gap-3 justify-end pt-4 border-t border-border">
-          <button
+          <DrawablyButton
             type="submit"
             disabled={submitting || !winner}
-            className="flex items-center gap-2 px-6 py-3 bg-verdigris hover:bg-verdigris/80 disabled:bg-muted text-verdigris-foreground rounded-lg font-semibold transition-colors"
+            variant="solid"
           >
             {submitting ? (
               <>
-                <Loader className="w-5 h-5 animate-spin" />
+                <Loader className="w-5 h-5 animate-spin mr-1.5" />
                 Recording...
               </>
             ) : (
               <>
-                <Trophy className="w-5 h-5" />
+                <Trophy className="w-5 h-5 mr-1.5" />
                 Confirm Winner
               </>
             )}
-          </button>
+          </DrawablyButton>
         </div>
       </form>
     </div>

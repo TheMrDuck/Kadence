@@ -6,6 +6,7 @@ import MoodSelector, { MOODS } from './MoodSelector'
 import MoodTrajectoryModal from './MoodTrajectoryModal'
 import { Flame, Sparkles } from 'lucide-react'
 import Portal from './Portal'
+import { DrawablyButton } from 'drawably/react'
 
 interface CheckInDay {
     date: string
@@ -224,13 +225,14 @@ export default function DailyCheckIn() {
                                 <span className="text-sm">{(() => { const Icon = MOODS[todayMood - 1].icon; return <Icon size={16} />; })()}</span>
                                 <span>{MOODS[todayMood - 1].label}</span>
                             </span>
-                            <button
+                            <DrawablyButton
                                 onClick={() => setTodayMood(null)}
-                                className="text-xs text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm"
+                                variant="scribble"
+
                                 aria-label="Change mood"
                             >
                                 Change
-                            </button>
+                            </DrawablyButton>
                         </div>
                     )}
                 </div>
@@ -261,12 +263,13 @@ export default function DailyCheckIn() {
                                 <Flame size={24} className="text-ochre" />
                                 <span className="tabular-mono">{streak} Day{streak !== 1 ? 's' : ''}</span>
                             </div>
-                            <button
+                            <DrawablyButton
                                 onClick={() => setShowReward(false)}
-                                className="btn btn-primary w-full"
+                                variant="solid"
+                                className="w-full"
                             >
                                 Continue
-                            </button>
+                            </DrawablyButton>
                         </div>
                     </div>
                 </Portal>

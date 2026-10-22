@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Mail, ArrowLeft, CheckCircle, Loader2, Fingerprint } from 'lucide-react'
+import { DrawablyButton, DrawablyInput } from 'drawably/react'
 
 export default function ForgotPasswordPage() {
     const router = useRouter()
@@ -59,7 +60,7 @@ export default function ForgotPasswordPage() {
                         <h1 className="text-xl md:text-2xl font-bold text-foreground mb-2">Check Your Email</h1>
                         <p className="text-sm text-muted-foreground mb-3">If an account exists with that email, we&apos;ve sent a password reset link.</p>
                         <p className="text-sm text-muted-foreground mb-5">The link expires in 1 hour. Check spam if you don&apos;t see it.</p>
-                        <button onClick={() => router.push('/login')} className="btn btn-primary btn-sm">Back to Login</button>
+                        <DrawablyButton onClick={() => router.push('/login')} variant="solid">Back to Login</DrawablyButton>
                     </div>
                 </div>
             </div>
@@ -69,9 +70,9 @@ export default function ForgotPasswordPage() {
     return (
         <div className="min-h-dvh bg-background text-foreground flex flex-col items-center justify-center p-4">
             <div className="w-full max-w-md relative z-10">
-                <button onClick={() => router.push('/login')} className="flex items-center gap-1.5 text-foreground hover:text-foreground mb-4 transition-colors">
-                    <ArrowLeft size={14} /> <span className="text-sm font-medium">Back to Login</span>
-                </button>
+                <DrawablyButton onClick={() => router.push('/login')} variant="scribble" className="mb-4">
+                    <ArrowLeft size={14} className="mr-1.5" /> <span className="text-sm font-medium">Back to Login</span>
+                </DrawablyButton>
                 <div className="bg-card border border-border rounded-2xl shadow-hover p-6 md:p-8 animate-fade-in">
                     <div className="text-center mb-6">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 border border-primary/30 rounded-xl mb-3">
@@ -83,15 +84,13 @@ export default function ForgotPasswordPage() {
                     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                         <div>
                             <label htmlFor="email" className="block text-sm font-semibold text-foreground mb-1.5">Email Address</label>
-                            <input
+                            <DrawablyInput
                                 id="email"
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="you@example.com"
-                                className={`w-full bg-muted border rounded-xl text-sm px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary transition-colors ${
-                                    error ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : 'border-border'
-                                }`}
+                                className="w-full"
                                 aria-invalid={!!error}
                                 aria-describedby={error ? 'email-error' : undefined}
                                 disabled={loading}
@@ -105,15 +104,19 @@ export default function ForgotPasswordPage() {
                                 <p className="text-sm text-muted-foreground mt-1.5">We&apos;ll send a reset link to this address</p>
                             )}
                         </div>
-                        <button type="submit" disabled={loading}
-                            className="btn btn-primary btn-sm w-full">
+                        <DrawablyButton
+                            type="submit"
+                            disabled={loading}
+                            variant="solid"
+                            className="w-full"
+                        >
                             {loading ? (
                                 <>
-                                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                                    <Loader2 size={16} className="animate-spin mr-1.5" aria-hidden="true" />
                                     <span>Sending...</span>
                                 </>
                             ) : 'Send Reset Link'}
-                        </button>
+                        </DrawablyButton>
                     </form>
                     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-6 pt-4 border-t border-border">
                         <Fingerprint size={14} aria-hidden="true" />
