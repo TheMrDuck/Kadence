@@ -10,6 +10,8 @@ import { enableNotifications, sendNotification, usePWA } from '@/hooks/usePWA'
 import CalendarExport from '@/components/CalendarExport'
 import EmailDigest from '@/components/EmailDigest'
 import ThemeCustomizer from '@/components/ThemeCustomizer'
+import NotebookFolio from '@/components/NotebookFolio'
+import { DrawablyButton } from 'drawably/react'
 import Link from 'next/link'
 import {
     Save,
@@ -250,27 +252,31 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="space-y-8">
-            {/* ── Journal Page Header ── */}
-            <div className="journal-page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                    <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Preferences</p>
-                    <h1 className="journal-page-date">Sanctuary Settings</h1>
-                    <p className="journal-page-entry-line">
-                        Configure your schedule, timer defaults, theme, and data backups.
-                    </p>
-                </div>
+        <NotebookFolio>
+            <div className="space-y-8">
+                {/* ── Journal Page Header ── */}
+                <div className="journal-page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <p className="type-overline" style={{ marginBottom: '0.25rem' }}>Preferences</p>
+                        <h1 className="journal-page-date">Sanctuary Settings</h1>
+                        <p className="journal-page-entry-line">
+                            Configure your schedule, timer defaults, theme, and data backups.
+                        </p>
+                    </div>
 
-                {/* Primary Save Action */}
-                <button
-                    onClick={handleSave}
-                    disabled={saving}
-                    className="btn btn-primary btn-lg self-start md:self-auto shrink-0"
-                >
-                    <Save size={18} aria-hidden="true" />
-                    <span>{saving ? 'Saving...' : 'Save Changes'}</span>
-                </button>
-            </div>
+                    {/* Primary Save Action */}
+                    <DrawablyButton
+                        variant="solid"
+                        onClick={handleSave}
+                        disabled={saving}
+                        className="px-4 py-2 font-semibold text-xs self-start md:self-auto shrink-0 cursor-pointer"
+                    >
+                        <span className="flex items-center gap-1.5">
+                            <Save size={16} aria-hidden="true" />
+                            <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+                        </span>
+                    </DrawablyButton>
+                </div>
 
             {/* ── 2-Column Editorial Grid ── */}
             <div className="editorial-grid">
@@ -614,15 +620,19 @@ export default function SettingsPage() {
                     View Changelog
                 </Link>
 
-                <button
+                <DrawablyButton
+                    variant="solid"
                     onClick={handleSave}
                     disabled={saving}
-                    className="btn btn-primary btn-lg"
+                    className="px-5 py-2 font-semibold text-xs cursor-pointer"
                 >
-                    <Save size={18} aria-hidden="true" />
-                    <span>{saving ? 'Saving...' : 'Save Changes'}</span>
-                </button>
+                    <span className="flex items-center gap-1.5">
+                        <Save size={16} aria-hidden="true" />
+                        <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+                    </span>
+                </DrawablyButton>
             </div>
         </div>
+    </NotebookFolio>
     )
 }

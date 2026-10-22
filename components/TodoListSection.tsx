@@ -1,6 +1,6 @@
 'use client'
 
-import { DrawablyButton } from 'drawably/react'
+import { DrawablyButton, DrawablyInput, DrawablySelect } from 'drawably/react'
 
 import { useState, useEffect } from 'react'
 import useSWR from 'swr'
@@ -285,13 +285,13 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     <div className="space-y-3">
                         {/* Title + Submit — always visible */}
                         <div className="flex gap-2 items-center">
-                            <input
+                            <DrawablyInput
                                 type="text"
                                 aria-label="New task title"
                                 value={newTodoTitle}
                                 onChange={(e) => setNewTodoTitle(e.target.value)}
                                 placeholder="Add a new task..."
-                                className="input-standard pl-4 pr-4 py-2.5 text-sm font-medium flex-1"
+                                className="flex-1 text-sm font-medium"
                             />
                             <DrawablyButton
                                 type="submit"
@@ -307,7 +307,7 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                         <button
                             type="button"
                             onClick={() => setShowAdvanced(!showAdvanced)}
-                            className="flex items-center gap-1 text-[11px] md:text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+                            className="flex items-center gap-1 text-[11px] md:text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors cursor-pointer"
                         >
                             <ChevronRight size={12} className={`transition-transform ${showAdvanced ? 'rotate-90' : ''}`} />
                             More options
@@ -315,54 +315,49 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
 
                         {/* Advanced fields — progressive disclosure */}
                         {showAdvanced && (
-                            <div className="flex flex-wrap gap-2 items-center animate-fade-in">
-                                <div className="relative flex-1 min-w-[120px]">
-                                    <AlignLeft size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40" />
-                                    <input
+                            <div className="flex flex-wrap gap-2 items-center animate-fade-in pt-1">
+                                <div className="flex-1 min-w-[140px]">
+                                    <DrawablyInput
                                         type="text"
                                         aria-label="Task description"
                                         value={newTodoDescription}
                                         onChange={(e) => setNewTodoDescription(e.target.value)}
-                                        placeholder="Description"
-                                        className="w-full pl-8 pr-3 py-2 input-standard text-xs"
+                                        placeholder="Description..."
+                                        className="w-full text-xs"
                                     />
                                 </div>
-                                <div className="relative">
-                                    <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/40 pointer-events-none" />
-                                    <select
+                                <div>
+                                    <DrawablySelect
                                         aria-label="Task priority"
                                         value={newTodoPriority}
                                         onChange={(e) => setNewTodoPriority(e.target.value)}
-                                        className="appearance-none input-standard pr-7 text-xs"
+                                        className="text-xs"
                                     >
                                         <option value="low">Low</option>
                                         <option value="medium">Medium</option>
                                         <option value="high">High</option>
-                                    </select>
+                                    </DrawablySelect>
                                 </div>
-                                <div className="relative">
-                                    <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40 pointer-events-none" />
-                                    <input
+                                <div>
+                                    <DrawablyInput
                                         type="date"
                                         aria-label="Due date"
                                         value={newTodoDueDate}
                                         onChange={(e) => setNewTodoDueDate(e.target.value)}
-                                        className="pl-9 pr-3 py-2 input-standard text-xs"
+                                        className="text-xs"
                                     />
                                 </div>
-                                <button
+                                <DrawablyButton
                                     type="button"
+                                    variant={newTodoRecurring ? 'solid' : 'outline'}
+                                    tone="neutral"
                                     onClick={() => setNewTodoRecurring(!newTodoRecurring)}
-                                    className={`p-2 rounded-lg transition-colors ${
-                                        newTodoRecurring
-                                            ? 'bg-primary/10 text-primary border border-primary/20'
-                                            : 'bg-background/50 text-muted-foreground/40 border border-border/50 hover:text-muted-foreground'
-                                    }`}
+                                    className="p-1.5 cursor-pointer flex items-center justify-center"
                                     title="Recurring task"
                                     aria-label="Recurring task"
                                 >
                                     <Repeat size={14} />
-                                </button>
+                                </DrawablyButton>
                             </div>
                         )}
                     </div>

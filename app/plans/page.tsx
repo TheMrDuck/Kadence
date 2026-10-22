@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Plus, Loader, AlertCircle, Upload, X, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { DrawablyButton } from 'drawably/react';
+import NotebookFolio from '@/components/NotebookFolio';
 
 interface Plan {
   id: string;
@@ -186,55 +188,62 @@ export default function PlansPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background text-foreground p-4 md:p-8 transition-colors duration-300">
-      <div className="max-w-6xl mx-auto space-y-8">
-        {/* Header */}
-        <header className="animate-fade-in">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-primary/10 rounded-lg">
-                <BookOpen className="w-6 h-6 text-primary" />
+    <main className="min-h-screen bg-background text-foreground transition-colors duration-300">
+      <NotebookFolio>
+        <div className="space-y-8">
+          {/* Header */}
+          <header className="animate-fade-in">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
+              <div className="flex items-center gap-3">
+                <div className="p-3 bg-primary/10 rounded-lg">
+                  <BookOpen className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h1 className="text-3xl md:text-4xl font-serif italic text-foreground">
+                    Learning Plans
+                  </h1>
+                  <p className="text-muted-foreground text-sm mt-1">
+                    Import structured curricula and collaborate with peers
+                  </p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-                  Learning Plans
-                </h1>
-                <p className="text-muted-foreground text-sm mt-1">
-                  Import structured curricula and collaborate with peers
-                </p>
-              </div>
+              <DrawablyButton
+                variant="solid"
+                onClick={() => setShowImportModal(true)}
+                className="px-4 py-2 font-semibold text-xs cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Plus className="w-4 h-4" />
+                  Import Plan
+                </span>
+              </DrawablyButton>
             </div>
-            <button
-              onClick={() => setShowImportModal(true)}
-              className="btn btn-primary"
-            >
-              <Plus className="w-5 h-5" />
-              Import Plan
-            </button>
-          </div>
-        </header>
+          </header>
 
-        {/* Plans Grid */}
-        {plans.length === 0 ? (
-          <div className="bg-card rounded-xl border border-border shadow-resting p-12 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary/20 mb-4">
-              <BookOpen className="w-8 h-8 text-primary" />
+          {/* Plans Grid */}
+          {plans.length === 0 ? (
+            <div className="bg-card/50 rounded-xl border border-dashed border-border/70 p-12 text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary/20 mb-4">
+                <BookOpen className="w-8 h-8 text-primary" />
+              </div>
+              <h2 className="text-xl font-serif italic text-foreground mb-2">No Plans Yet</h2>
+              <p className="text-muted-foreground mb-6 max-w-md mx-auto text-sm">
+                Get started by importing the 8-week master blueprint curriculum or uploading your own learning plan.
+              </p>
+              <DrawablyButton
+                variant="solid"
+                onClick={() => {
+                  setShowImportModal(true);
+                  setImportMode('preset');
+                }}
+                className="px-5 py-2.5 font-semibold text-sm cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <Upload className="w-4 h-4" />
+                  Import 8-Week Curriculum
+                </span>
+              </DrawablyButton>
             </div>
-            <h2 className="text-xl font-bold text-foreground mb-2">No Plans Yet</h2>
-            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              Get started by importing the 8-week master blueprint curriculum or uploading your own learning plan.
-            </p>
-            <button
-              onClick={() => {
-                setShowImportModal(true);
-                setImportMode('preset');
-              }}
-              className="btn btn-primary"
-            >
-              <Upload className="w-5 h-5" />
-              Import 8-Week Curriculum
-            </button>
-          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {plans.map((plan) => (
@@ -420,7 +429,8 @@ export default function PlansPage() {
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </NotebookFolio>
     </main>
   );
 }

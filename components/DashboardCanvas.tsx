@@ -7,6 +7,7 @@ import { DrawablyButton } from 'drawably/react'
 import EditingToolbar from './EditingToolbar'
 import SectionWrapper from './SectionWrapper'
 import HiddenSectionFilter from './HiddenSectionFilter'
+import NotebookFolio from './NotebookFolio'
 import TodaysFocus from './planner/TodaysFocus'
 import RescheduleSuggestions from './planner/RescheduleSuggestions'
 import MoodSelector from './MoodSelector'
@@ -25,6 +26,7 @@ interface DashboardCanvasProps {
     todos: any
     habits: any[]
     todaysBlocks: any[]
+    header?: React.ReactNode
 }
 
 export default function DashboardCanvas({
@@ -34,6 +36,7 @@ export default function DashboardCanvas({
     todos,
     habits,
     todaysBlocks,
+    header,
 }: DashboardCanvasProps) {
     const { isEditing, order, enterEditMode, animationsEnabled } = useOrder()
 
@@ -146,63 +149,41 @@ export default function DashboardCanvas({
         <>
             <EditingToolbar />
 
-
-
             {/* ── LIVING NOTEBOOK & JOURNAL FOLIO SPREAD ── */}
-            <div className="notebook-desk-container">
-                <div className="notebook-folio-spread">
-                    {/* Spine binding stitches */}
-                    <div className="notebook-spine-binding" aria-hidden="true">
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                    </div>
-
-                    {/* Red / Ochre Margin Line (classic legal / diary margin) */}
-                    <div className="notebook-margin-line" aria-hidden="true" />
-
-                    {/* Silk bookmark ribbon hanging from top edge */}
-                    <div className="notebook-ribbon" aria-hidden="true" title="Living Journal Ribbon Marker" />
-
-                    <div className="notebook-folio-content">
-                        {/* Discreet page arrangement control */}
-                        {!isEditing && (
-                            <div className="flex justify-end mb-2">
-                                <button
-                                    onClick={() => enterEditMode()}
-                                    className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground/60 hover:text-foreground transition-colors px-2.5 py-1 rounded-md hover:bg-muted/30 cursor-pointer"
-                                    aria-label="Arrange journal sections"
-                                    title="Arrange sections: reorder, hide or customize"
-                                >
-                                    <BookOpen size={12} className="opacity-60" />
-                                    <span>Arrange Page</span>
-                                </button>
-                            </div>
-                        )}
-
-                        {/* ── RESPONSIVE SEMANTIC CSS GRID — content-driven, no absolute coordinates ──
-                            <768px: 1 column · 768–1023px: 2 columns · ≥1024px: 12-column layout
-                            Cards flow in `order`; each section carries its own column span (SectionWrapper). */}
-                        <div
-                            className={`journal-canvas w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6 items-start pb-12 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
-                            data-editing={isEditing ? 'true' : undefined}
+            <NotebookFolio header={header}>
+                {/* Discreet page arrangement control */}
+                {!isEditing && (
+                    <div className="flex justify-end mb-2">
+                        <button
+                            onClick={() => enterEditMode()}
+                            className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground/60 hover:text-foreground transition-colors px-2.5 py-1 rounded-md hover:bg-muted/30 cursor-pointer"
+                            aria-label="Arrange journal sections"
+                            title="Arrange sections: reorder, hide or customize"
                         >
-                            {effectiveIds.map(id => {
-                                const section = byId.get(id)
-                                if (!section) return null
-                                return (
-                                    <HiddenSectionFilter key={id} id={section.id} title={section.title}>
-                                        {section.content}
-                                    </HiddenSectionFilter>
-                                )
-                            })}
-                        </div>
+                            <BookOpen size={12} className="opacity-60" />
+                            <span>Arrange Page</span>
+                        </button>
                     </div>
+                )}
+
+                {/* ── RESPONSIVE SEMANTIC CSS GRID — content-driven, no absolute coordinates ──
+                    <768px: 1 column · 768–1023px: 2 columns · ≥1024px: 12-column layout
+                    Cards flow in `order`; each section carries its own column span (SectionWrapper). */}
+                <div
+                    className={`journal-canvas w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6 items-start pb-12 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
+                    data-editing={isEditing ? 'true' : undefined}
+                >
+                    {effectiveIds.map(id => {
+                        const section = byId.get(id)
+                        if (!section) return null
+                        return (
+                            <HiddenSectionFilter key={id} id={section.id} title={section.title}>
+                                {section.content}
+                            </HiddenSectionFilter>
+                        )
+                    })}
                 </div>
-            </div>
+            </NotebookFolio>
         </>
     )
 }

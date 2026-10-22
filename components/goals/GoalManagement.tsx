@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Target, Satellite, Inbox } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 import { Goal, GoalWithSubGoals } from '@/types'
 import GoalCard from './GoalCard'
 import GoalForm from './GoalForm'
@@ -124,12 +125,13 @@ export default function GoalManagement({ initialGoals }: GoalManagementProps) {
                     </div>
                 </div>
 
-                <button
+                <DrawablyButton
+                    variant="solid"
                     onClick={() => setIsAddingGoal(true)}
-                    className="btn btn-primary btn-sm"
+                    className="text-xs px-3.5 py-1.5 font-semibold cursor-pointer"
                 >
-                    <span>+</span> Add Goal
-                </button>
+                    + Add Goal
+                </DrawablyButton>
             </div>
 
             {/* Filters */}

@@ -80,12 +80,13 @@ export default async function TodayPage() {
 
     return (
         <ReorderProvider>
-            <JournalPageHeader
-                totalBlocks={totalBlocks}
-                totalMinutes={totalMinutes}
-            />
-
             <DashboardCanvas
+                header={
+                    <JournalPageHeader
+                        totalBlocks={totalBlocks}
+                        totalMinutes={totalMinutes}
+                    />
+                }
                 scheduleItems={scheduleItems}
                 prayerTimes={prayerTimes}
                 examsData={examsData}

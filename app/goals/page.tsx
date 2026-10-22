@@ -4,6 +4,7 @@ import { getExamsWithCountdown } from '@/lib/data'
 import { getUserIdFromCookies } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import ExamCountdownSection from '@/components/ExamCountdownSection'
+import NotebookFolio from '@/components/NotebookFolio'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,7 @@ export default async function GoalsPage() {
     ])
 
     return (
-        <>
+        <NotebookFolio>
             {/* ── Journal Page Header ── */}
             <div className="journal-page-header">
                 <p className="type-overline mb-1">Chapter</p>
@@ -59,6 +60,6 @@ export default async function GoalsPage() {
                 </div>
 
             </div>
-        </>
+        </NotebookFolio>
     )
 }

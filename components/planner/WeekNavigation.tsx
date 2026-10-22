@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { DrawablyButton } from 'drawably/react'
 
 interface WeekNavigationProps {
     currentWeekStart: Date
@@ -51,39 +52,44 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
 
     return (
         <div className="flex items-center gap-2">
-            <button
+            <DrawablyButton
+                variant="outline"
+                tone="neutral"
                 onClick={goToPreviousWeek}
-                className="btn btn-secondary btn-sm"
+                className="text-xs px-3 py-1 cursor-pointer"
                 title="Previous week"
             >
                 ← Prev
-            </button>
+            </DrawablyButton>
 
             <div className="text-center min-w-[140px]">
-                <span className="text-sm font-medium">
+                <span className="text-sm font-medium font-serif italic text-foreground">
                     Week {weekNumber}, {year}
                 </span>
-                <p className="text-xs text-foreground/60">
+                <p className="text-xs text-muted-foreground/75 mt-0.5">
                     {formatWeekRange(currentWeekStart)}
                 </p>
             </div>
 
-            <button
+            <DrawablyButton
+                variant="outline"
+                tone="neutral"
                 onClick={goToNextWeek}
-                className="btn btn-secondary btn-sm"
+                className="text-xs px-3 py-1 cursor-pointer"
                 title="Next week"
             >
                 Next →
-            </button>
+            </DrawablyButton>
 
             {!isCurrentWeek && (
-                <button
+                <DrawablyButton
+                    variant="solid"
                     onClick={goToCurrentWeek}
-                    className="btn btn-secondary btn-sm ml-2"
+                    className="text-xs px-2.5 py-1 ml-1 cursor-pointer"
                     title="Go to current week"
                 >
                     Today
-                </button>
+                </DrawablyButton>
             )}
         </div>
     )

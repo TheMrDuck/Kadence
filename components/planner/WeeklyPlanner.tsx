@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { DrawablyButton } from 'drawably/react'
 import { Calendar, Brain, Clock, BookOpen, Target, FileText, Scale, Zap, Settings, CheckCircle, Sparkles, Trophy, Lock } from 'lucide-react'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, DragOverlay, DragStartEvent, DragOverEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
@@ -591,14 +592,15 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                     )}
                 </div>
 
-                <button
+                <DrawablyButton
+                    variant="solid"
                     onClick={() => setShowWizard(true)}
                     disabled={isGenerating || !canGeneratePlan}
                     title={!canGeneratePlan ? 'Cannot generate plans for past weeks' : undefined}
-                    className="btn btn-primary"
+                    className="text-xs font-semibold px-4 py-2 cursor-pointer"
                 >
-                    {isGenerating ? <span className="flex items-center gap-1"><Zap size={14} className="animate-spin" /> Generating...</span> : !canGeneratePlan ? 'Past Week' : plan ? <span className="flex items-center gap-1"><Zap size={14} /> Regenerate</span> : <span className="flex items-center gap-1"><Sparkles size={14} /> Generate Week</span>}
-                </button>
+                    {isGenerating ? <span className="flex items-center gap-1.5"><Zap size={14} className="animate-spin" /> Generating...</span> : !canGeneratePlan ? 'Past Week' : plan ? <span className="flex items-center gap-1.5"><Zap size={14} /> Regenerate</span> : <span className="flex items-center gap-1.5"><Sparkles size={14} /> Generate Week</span>}
+                </DrawablyButton>
             </div>
 
             {/* Plan Explanation - How the algorithm works */}
@@ -824,12 +826,15 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             <p className="type-caption text-muted-foreground mb-6 max-w-md mx-auto">
                                 Answer 3 quick questions and let the planner create your personalized week.
                             </p>
-                            <button
+                            <DrawablyButton
+                                variant="solid"
                                 onClick={() => setShowWizard(true)}
-                                className="btn btn-primary btn-lg"
+                                className="px-5 py-2.5 text-sm font-semibold cursor-pointer"
                             >
-                                <Sparkles size={18} /> Create My Week
-                            </button>
+                                <span className="flex items-center gap-2">
+                                    <Sparkles size={16} /> Create My Week
+                                </span>
+                            </DrawablyButton>
                         </>
                     )}
                 </div>
@@ -1174,18 +1179,21 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             </div>
                         )}
                         <div className="flex justify-end gap-2">
-                            <button
+                            <DrawablyButton
+                                variant="outline"
+                                tone="neutral"
                                 onClick={() => setCompletingBlock(null)}
-                                className="btn btn-ghost btn-sm"
+                                className="text-xs px-3 py-1 cursor-pointer"
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </DrawablyButton>
+                            <DrawablyButton
+                                variant="solid"
                                 onClick={confirmComplete}
-                                className="btn btn-primary btn-sm"
+                                className="text-xs px-3 py-1 cursor-pointer"
                             >
                                 Done
-                            </button>
+                            </DrawablyButton>
                         </div>
                     </div>
                 </div>
@@ -1239,19 +1247,22 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                     aria-label="Reschedule reason"
                                 />
                                 <div className="flex justify-end gap-2 mt-2">
-                                    <button
+                                    <DrawablyButton
+                                        variant="outline"
+                                        tone="neutral"
                                         onClick={() => { setSkippingBlock(null); setCustomSkipReason(null) }}
-                                        className="btn btn-ghost btn-sm"
+                                        className="text-xs px-3 py-1 cursor-pointer"
                                     >
                                         Cancel
-                                    </button>
-                                    <button
+                                    </DrawablyButton>
+                                    <DrawablyButton
+                                        variant="solid"
                                         onClick={() => { handleSkipBlock(skippingBlock, `other: ${customSkipReason || 'Unspecified'}`); setCustomSkipReason(null) }}
                                         disabled={!customSkipReason.trim()}
-                                        className="btn btn-primary btn-sm"
+                                        className="text-xs px-3 py-1 cursor-pointer"
                                     >
                                         Skip
-                                    </button>
+                                    </DrawablyButton>
                                 </div>
                             </div>
                         )}

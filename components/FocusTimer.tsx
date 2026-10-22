@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Settings, Clock, VolumeX, CloudRain, Music, Leaf, Coffee, Footprints, Droplets, PersonStanding, Eye, Wind, Target, Square } from 'lucide-react'
 import { toast } from 'sonner'
+import { DrawablyButton } from 'drawably/react'
 import EmptyState from './EmptyState'
 import { useFocusTimer } from '@/hooks/useFocusTimer'
 import { fetchGoals, fetchSettings, fetchRecentSessions, fetchTodos } from '@/lib/focus-timer/api'
@@ -675,47 +676,56 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
 
       {/* Controls */}
       <div className="flex flex-wrap gap-3 items-center">
-      <button
-        onClick={handleToggle}
-        className={`btn ${(timer.isActive && !timer.isPaused) || (timer.isBreak && timer.session && !timer.isPaused) ? 'btn-danger' : 'btn-primary'}`}
-      >
+        <DrawablyButton
+          variant="solid"
+          tone={(timer.isActive && !timer.isPaused) || (timer.isBreak && timer.session && !timer.isPaused) ? 'danger' : undefined}
+          onClick={handleToggle}
+          className="px-5 py-2.5 text-sm font-semibold cursor-pointer"
+        >
           {timer.isBreak
             ? (timer.isPaused ? 'Resume Break' : timer.session ? 'Pause Break' : 'Start Break')
             : (timer.isActive && !timer.isPaused ? 'Pause' : timer.isPaused ? 'Resume' : 'Start Focus')
           }
-        </button>
+        </DrawablyButton>
         {timer.isActive && !timer.isBreak && (
-          <button
+          <DrawablyButton
+            variant="outline"
+            tone="danger"
             onClick={handleStopAndSave}
-            className="btn btn-danger"
+            className="px-4 py-2 text-xs font-semibold cursor-pointer"
           >
-            <span className="flex items-center gap-1"><Square size={14} /> Stop & Save</span>
-          </button>
+            <span className="flex items-center gap-1.5"><Square size={14} /> Stop & Save</span>
+          </DrawablyButton>
         )}
         {timer.isBreak && timer.session && (
-          <button
+          <DrawablyButton
+            variant="solid"
             onClick={() => {
               timer.reset()
             }}
-            className="btn btn-primary"
+            className="px-4 py-2 text-xs font-semibold cursor-pointer"
           >
-            <span className="flex items-center gap-1"><Square size={14} /> End Break</span>
-          </button>
+            <span className="flex items-center gap-1.5"><Square size={14} /> End Break</span>
+          </DrawablyButton>
         )}
-        <button
+        <DrawablyButton
+          variant="outline"
+          tone="neutral"
           onClick={handleReset}
-          className="btn btn-secondary"
+          className="px-4 py-2 text-xs cursor-pointer"
         >
           Reset
-        </button>
-        <button
+        </DrawablyButton>
+        <DrawablyButton
+          variant="outline"
+          tone="neutral"
           onClick={() => setShowSettings(!showSettings)}
-          className="btn btn-icon"
+          className="p-2 cursor-pointer"
           title="Settings"
           aria-label="Settings"
         >
-          <Settings size={20} />
-        </button>
+          <Settings size={18} />
+        </DrawablyButton>
       </div>
 
       {/* Quick Duration Presets */}

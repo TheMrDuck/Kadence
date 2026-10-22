@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import NotebookFolio from '@/components/NotebookFolio';
 
 interface UserProfile {
   id: string;
@@ -259,13 +260,14 @@ function ProfileContent() {
   const avgScore = typeof stats.avgScore === 'number' ? stats.avgScore : 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground px-4 py-6 sm:px-6 overflow-x-hidden">
-      <div className="max-w-4xl mx-auto w-full space-y-8">
-        {/* Header */}
-        <div>
-          <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block">
-            ← Back
-          </Link>
+    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+      <NotebookFolio>
+        <div className="space-y-8">
+          {/* Header */}
+          <div>
+            <Link href="/" className="text-primary hover:text-primary/80 mb-6 inline-block font-mono text-xs">
+              ← Back to Journal
+            </Link>
 
           <div className="bg-card border border-border rounded-xl p-8">
             <div className="flex items-start justify-between flex-col md:flex-row gap-6">
@@ -408,7 +410,8 @@ function ProfileContent() {
             Settings
           </Link>
         </div>
-      </div>
+        </div>
+      </NotebookFolio>
     </div>
   );
 }

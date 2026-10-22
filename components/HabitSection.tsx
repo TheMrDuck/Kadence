@@ -255,12 +255,14 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
                                 </button>
                             </span>
                         ) : (
-                            <button
+                            <DrawablyButton
+                                variant="outline"
+                                tone="neutral"
                                 onClick={() => setPendingBulkComplete(true)}
-                                className="text-xs text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-lg border border-border/40 hover:border-border transition-colors touch-item min-h-8"
+                                className="text-xs px-2.5 py-1 min-h-8 cursor-pointer"
                             >
                                 Complete All
-                            </button>
+                            </DrawablyButton>
                         )
                     )}
                 </div>
@@ -315,14 +317,21 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
                             className="habit-chip group touch-item"
                             data-completed={habit.completed}
                         >
-                            {/* Check button */}
+                            {/* Check button — living sketch circle */}
                             <button
                                 onClick={() => handleToggle(habit.id, !habit.completed)}
-                                className="habit-chip-check flex-shrink-0"
+                                className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none"
                                 aria-label={habit.completed ? 'Mark incomplete' : 'Mark complete'}
                             >
-                                {habit.completed && (
-                                    <Check size={10} className="text-primary-foreground" />
+                                {habit.completed ? (
+                                    <svg className="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <circle cx="12" cy="12" r="9" fill="hsl(var(--primary) / 0.18)" stroke="hsl(var(--primary))" strokeWidth="1.8" />
+                                        <path d="M7.5 12.5 L10.5 15.5 L16.5 8.5" stroke="hsl(var(--primary))" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                ) : (
+                                    <svg className="w-5 h-5 text-muted-foreground/35 hover:text-primary/70 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <circle cx="12" cy="12" r="8.5" strokeWidth="1.6" strokeDasharray="50" strokeDashoffset="2" strokeLinecap="round" />
+                                    </svg>
                                 )}
                             </button>
 
