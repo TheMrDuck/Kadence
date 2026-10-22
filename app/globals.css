@@ -1,3 +1,5 @@
+@import "drawably/style.css";
+
 /* ═══════════════════════════════════════════════════════════════
    KADENCE V2 — THE LIVING JOURNAL
    Design System: Field Notes — Botanical Journal Visual Language
@@ -14,7 +16,16 @@
    ───────────────────────────────────────────────────────── */
 
 @layer base {
-  :root {
+    :root {
+    /* ── Drawably Hand-Drawn UI Tokens (mapped to Kadence Living Journal palette) ── */
+    --drawably-stroke: hsl(var(--primary));
+    --drawably-fill: hsl(var(--primary));
+    --drawably-paper: hsl(var(--card));
+    --drawably-width: 1.5;
+    --drawably-ink: hsl(var(--foreground));
+    --drawably-error: hsl(var(--destructive));
+    --drawably-success: hsl(var(--sage));
+
     /* ── Core 5-Color Palette ──
        Every color has ONE specific meaning. No rainbow. */
 
@@ -199,7 +210,12 @@
 
   /* ── Light Mode (muted, warm paper — secondary) ──
      For users who prefer light. Same 5 colors, inverted roles. */
-  .light {
+    .light {
+    --drawably-stroke: hsl(var(--primary));
+    --drawably-fill: hsl(var(--primary));
+    --drawably-paper: hsl(var(--card));
+    --drawably-ink: hsl(var(--foreground));
+
     --background: 42 22% 94%;       /* warm paper */
     --foreground: 24 22% 11%;       /* dark ink */
     --card: 43 30% 97%;             /* bleached page */
@@ -2892,3 +2908,180 @@ select.journal-input option,
   .btn-icon-sm { min-width: 44px; min-height: 44px; }
 }
 
+
+
+/* ═══════════════════════════════════════════════════════════════
+   THE LIVING NOTEBOOK & JOURNAL FOLIO SYSTEM
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Override drawably default font to match Kadence typography */
+.drawably-host {
+  font-family: inherit !important;
+}
+
+/* Desk container that grounds the notebook on the desk */
+.notebook-desk-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  padding: 0 var(--sp-2) var(--sp-12);
+}
+
+/* The physical bound notebook / open journal folio spread */
+.notebook-folio-spread {
+  position: relative;
+  background-color: hsl(var(--card));
+  border-radius: var(--r-xl);
+  border: 1px solid hsl(var(--border) / 0.55);
+  /* Physical paper sheet layering effect (depth of bound pages underneath) */
+  box-shadow:
+    0 2px 4px rgba(25, 18, 12, 0.12),
+    0 8px 24px rgba(25, 18, 12, 0.14),
+    0 20px 48px rgba(25, 18, 12, 0.10),
+    2px 2px 0 0 hsl(var(--border) / 0.35),
+    4px 4px 0 0 hsl(var(--card)),
+    4px 4px 0 1px hsl(var(--border) / 0.25),
+    7px 7px 0 0 hsl(var(--card)),
+    7px 7px 0 1px hsl(var(--border) / 0.15);
+  overflow: visible;
+  transition: box-shadow 300ms ease;
+}
+
+/* Left-side notebook spine & sewn thread binding (desktop) */
+.notebook-spine-binding {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  background: linear-gradient(to right,
+    hsl(var(--ink) / 0.30) 0%,
+    hsl(var(--card)) 70%,
+    transparent 100%
+  );
+  border-right: 1px dashed hsl(var(--border) / 0.45);
+  display: none;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: var(--sp-8) 0;
+  z-index: 20;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .notebook-spine-binding {
+    display: flex;
+  }
+}
+
+/* Hand-sewn thread stitch marks along the spine */
+.notebook-stitch {
+  width: 2px;
+  height: 14px;
+  background-color: hsl(var(--gold) / 0.45);
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Red/Ochre Notebook Margin Line (the classic legal pad & diary margin) */
+.notebook-margin-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36px;
+  width: 1.5px;
+  background: linear-gradient(to bottom,
+    hsl(var(--gold) / 0.25) 0%,
+    hsl(var(--rose-dust) / 0.28) 50%,
+    hsl(var(--gold) / 0.25) 100%
+  );
+  display: none;
+  z-index: 10;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .notebook-margin-line {
+    display: block;
+  }
+}
+
+/* Silk bookmark ribbon hanging from the top edge */
+.notebook-ribbon {
+  position: absolute;
+  top: -8px;
+  right: 48px;
+  width: 22px;
+  height: 48px;
+  background: linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(var(--gold-hover)) 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  z-index: 30;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% calc(100% - 10px), 0% 100%);
+  pointer-events: none;
+  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.notebook-ribbon:hover {
+  transform: translateY(4px);
+}
+
+/* Notebook folio content padding */
+.notebook-folio-content {
+  position: relative;
+  padding: var(--sp-6) var(--sp-4);
+}
+@media (min-width: 768px) {
+  .notebook-folio-content {
+    padding: var(--sp-8) var(--sp-6) var(--sp-8) var(--sp-10);
+  }
+}
+@media (min-width: 1024px) {
+  .notebook-folio-content {
+    padding: var(--sp-10) var(--sp-10) var(--sp-10) calc(var(--sp-10) + 20px);
+  }
+}
+
+/* Chapter header banner inside the notebook */
+.journal-chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.chapter-badge-roman {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: hsl(var(--gold));
+  background: hsl(var(--gold) / 0.12);
+  border: 1px solid hsl(var(--gold) / 0.25);
+  padding: 2px 7px;
+  border-radius: var(--r-organic-sm);
+  text-transform: uppercase;
+}
+
+/* Hand-drawn ink checkboxes & checkmarks */
+.sketchy-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sketchy-checkbox:active {
+  transform: scale(0.92);
+}
+
+/* Subtle notebook lines across chapter bodies */
+.notebook-ruled-section {
+  background-image:
+    linear-gradient(
+      transparent calc(2.25rem - 1px),
+      hsl(var(--border) / 0.28) calc(2.25rem - 1px),
+      hsl(var(--border) / 0.28) 2.25rem,
+      transparent 2.25rem
+    );
+  background-size: 100% 2.25rem;
+}

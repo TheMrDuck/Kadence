@@ -30,6 +30,7 @@
     "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
     "date-fns": "^3.0.0",
+    "drawably": "^0.4.2",
     "eslint": "^8.57.1",
     "eslint-config-next": "^14.2.35",
     "file-type": "^22.0.1",

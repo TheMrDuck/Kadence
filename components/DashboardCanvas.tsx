@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { useOrder, DEFAULT_ORDER } from './ReorderProvider'
-import { Move } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
 import EditingToolbar from './EditingToolbar'
 import SectionWrapper from './SectionWrapper'
 import HiddenSectionFilter from './HiddenSectionFilter'
@@ -145,36 +145,59 @@ export default function DashboardCanvas({
         <>
             <EditingToolbar />
 
-            {/* Reorder button — visible when not editing */}
+            {/* Arrange Journal button — visible when not editing */}
             {!isEditing && (
                 <button
                     onClick={() => enterEditMode()}
-                    className="fixed bottom-24 right-4 md:bottom-6 md:right-8 z-50 flex items-center gap-1.5 px-3 py-2 text-sm bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors shadow-fab border border-border min-h-[44px] group"
-                    aria-label="Enter edit mode to reorder, customize, or hide dashboard sections"
-                    title="Edit layout: reorder sections, customize appearance, or hide them"
+                    className="fixed bottom-24 right-4 md:bottom-6 md:right-8 z-50 flex items-center gap-2 px-3.5 py-2 text-xs font-mono tracking-wider uppercase bg-card text-foreground rounded-full hover:bg-muted/80 transition-all shadow-fab border border-primary/30 min-h-[44px] group"
+                    aria-label="Enter edit mode to reorder, customize, or hide journal chapters"
+                    title="Arrange Journal: reorder chapters, customize appearance, or tuck them away"
                     data-onboarding="edit-mode"
                 >
-                    <Move size={14} className="group-hover:text-primary transition-colors" />
-                    <span>Edit Layout</span>
+                    <BookOpen size={14} className="group-hover:text-primary transition-colors text-primary" />
+                    <span>Arrange Journal</span>
                 </button>
             )}
 
-            {/* ── RESPONSIVE SEMANTIC CSS GRID — content-driven, no absolute coordinates ──
-                <768px: 1 column · 768–1023px: 2 columns · ≥1024px: 12-column layout
-                Cards flow in `order`; each section carries its own column span (SectionWrapper). */}
-            <div
-                className={`journal-canvas w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6 items-start pb-24 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
-                data-editing={isEditing ? 'true' : undefined}
-            >
-                {effectiveIds.map(id => {
-                    const section = byId.get(id)
-                    if (!section) return null
-                    return (
-                        <HiddenSectionFilter key={id} id={section.id} title={section.title}>
-                            {section.content}
-                        </HiddenSectionFilter>
-                    )
-                })}
+            {/* ── LIVING NOTEBOOK & JOURNAL FOLIO SPREAD ── */}
+            <div className="notebook-desk-container">
+                <div className="notebook-folio-spread">
+                    {/* Spine binding stitches */}
+                    <div className="notebook-spine-binding" aria-hidden="true">
+                        <span className="notebook-stitch" />
+                        <span className="notebook-stitch" />
+                        <span className="notebook-stitch" />
+                        <span className="notebook-stitch" />
+                        <span className="notebook-stitch" />
+                        <span className="notebook-stitch" />
+                    </div>
+
+                    {/* Red / Ochre Margin Line (classic legal / diary margin) */}
+                    <div className="notebook-margin-line" aria-hidden="true" />
+
+                    {/* Silk bookmark ribbon hanging from top edge */}
+                    <div className="notebook-ribbon" aria-hidden="true" title="Living Journal Ribbon Marker" />
+
+                    <div className="notebook-folio-content">
+                        {/* ── RESPONSIVE SEMANTIC CSS GRID — content-driven, no absolute coordinates ──
+                            <768px: 1 column · 768–1023px: 2 columns · ≥1024px: 12-column layout
+                            Cards flow in `order`; each section carries its own column span (SectionWrapper). */}
+                        <div
+                            className={`journal-canvas w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6 items-start pb-12 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
+                            data-editing={isEditing ? 'true' : undefined}
+                        >
+                            {effectiveIds.map(id => {
+                                const section = byId.get(id)
+                                if (!section) return null
+                                return (
+                                    <HiddenSectionFilter key={id} id={section.id} title={section.title}>
+                                        {section.content}
+                                    </HiddenSectionFilter>
+                                )
+                            })}
+                        </div>
+                    </div>
+                </div>
             </div>
         </>
     )

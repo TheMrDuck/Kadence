@@ -18,6 +18,20 @@ interface SectionWrapperProps {
 // Compact widgets: half-width on tablet, half-width (6 of 12) desktop columns.
 const HERO_SPAN = 'col-span-1 md:col-span-2 lg:col-span-12 xl:col-span-12'
 const COMPACT_SPAN = 'col-span-1 md:col-span-1 lg:col-span-6 xl:col-span-6'
+
+// ── Journal Chapters Metadata (Living Journal Visual Language) ───────────────
+const SECTION_CHAPTERS: Record<string, { roman: string; rubric: string }> = {
+    'todays-focus':      { roman: '§ I',   rubric: 'Focal Points' },
+    'schedule':          { roman: '§ II',  rubric: 'Daily Chronicle' },
+    'todo':              { roman: '§ III', rubric: 'Intentions & Tasks' },
+    'habits':            { roman: '§ IV',  rubric: 'Daily Rhythms' },
+    'mood-checkin':      { roman: '§ V',   rubric: 'Daily Affect' },
+    'daily-streak':      { roman: '§ VI',  rubric: 'Continuity' },
+    'prayer':            { roman: '§ VII', rubric: 'Celestial Hours' },
+    'exams':             { roman: '§ VIII',rubric: 'Chapter Markers' },
+    'smart-suggestions': { roman: '§ IX',  rubric: 'Reflections' },
+}
+
 const GRID_SPANS: Record<string, string> = {
     'todays-focus':      HERO_SPAN,
     'schedule':          HERO_SPAN,
@@ -212,10 +226,17 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 />
                 {/* ── Section header ── */}
                 {title && (
-                    <div className="flex items-center justify-between pt-3 px-5">
-                        <h2 className="font-display text-[0.9375rem] font-normal italic text-current opacity-[0.85] tracking-tight leading-snug">
-                            {title}
-                        </h2>
+                    <div className="flex items-center justify-between pt-3.5 px-5">
+                        <div className="flex items-center gap-2">
+                            {SECTION_CHAPTERS[sortId] && (
+                                <span className="chapter-badge-roman" aria-hidden="true">
+                                    {SECTION_CHAPTERS[sortId].roman}
+                                </span>
+                            )}
+                            <h2 className="font-display text-[1rem] font-normal italic text-current opacity-[0.9] tracking-tight leading-snug">
+                                {title}
+                            </h2>
+                        </div>
 
                         {isEditing && (
                             <div className="flex items-center gap-0.5">
@@ -261,7 +282,11 @@ export default function SectionWrapper({ children, title, id, variant = 'default
                 )}
 
                 {title && (
-                    <div className="rule-line mx-5 mt-2" role="separator" />
+                    <div className="mx-5 mt-2 flex items-center justify-center opacity-30" role="separator" aria-hidden="true">
+                        <svg className="w-full h-1.5 text-current" preserveAspectRatio="none" viewBox="0 0 100 4">
+                            <path d="M0,2 Q25,0.5 50,2 T100,2" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+                        </svg>
+                    </div>
                 )}
 
                 <div className={title ? 'px-5 pt-3 pb-5' : 'p-5'}>

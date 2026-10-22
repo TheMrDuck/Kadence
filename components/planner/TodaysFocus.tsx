@@ -342,33 +342,39 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                             >
                                 {/* Block Header */}
                                 <div className="flex items-center gap-2.5">
-                                    {/* Complete/Undo Button */}
+                                    {/* Complete/Undo Button — living sketch checkbox */}
                                     {block.isCompleted ? (
                                         <button
                                             onClick={() => handleUndo(block.id)}
                                             disabled={completing === block.id}
-                                            className="flex-shrink-0 w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center text-primary"
+                                            className="sketchy-checkbox flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-primary group"
                                             title="Undo completion"
                                             aria-label="Undo completion"
                                         >
                                             {completing === block.id ? (
-                                                <Loader2 size={14} className="animate-spin" />
+                                                <Loader2 size={16} className="animate-spin" />
                                             ) : (
-                                                <Check size={14} />
+                                                <svg className="w-6 h-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                    <circle cx="12" cy="12" r="9" className="opacity-20" fill="hsl(var(--primary) / 0.15)" />
+                                                    <path d="M12 2.5 A9.5 9.5 0 1 1 3 14" strokeWidth="1.6" className="opacity-60" />
+                                                    <path d="M7.5 12.5 L10.5 15.5 L16.5 8.5" strokeWidth="2.4" />
+                                                </svg>
                                             )}
                                         </button>
                                     ) : (
                                         <button
                                             onClick={() => openTimePrompt(block.id)}
                                             disabled={completing === block.id}
-                                            className="flex-shrink-0 w-11 h-11 rounded-lg border-2 border-muted-foreground/20 flex items-center justify-center text-muted-foreground/40 hover:border-primary hover:text-primary transition-colors"
+                                            className="sketchy-checkbox flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-muted-foreground/50 hover:text-primary transition-colors group"
                                             title="Mark as complete"
                                             aria-label="Mark as complete"
                                         >
                                             {completing === block.id ? (
-                                                <Loader2 size={14} className="animate-spin" />
+                                                <Loader2 size={16} className="animate-spin" />
                                             ) : (
-                                                <Circle size={14} />
+                                                <svg className="w-6 h-6 text-muted-foreground/40 group-hover:text-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                                                    <path d="M3.8 12.5 C3.5 7.5 7.8 3.5 12.5 3.5 C17.5 3.5 21.2 7.2 21.2 12.2 C21.2 17.2 17.2 21 12.2 21 C7.8 21 4.2 17.8 3.8 13.2" />
+                                                </svg>
                                             )}
                                         </button>
                                     )}
@@ -450,11 +456,13 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                                                         isDoneToday ? 'bg-primary/5 text-muted-foreground' : 'hover:bg-secondary/50 text-foreground'
                                                     } ${block.isCompleted ? 'opacity-50' : ''}`}
                                                 >
-                                                    <span className={`flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center ${
-                                                        isDoneToday ? 'bg-primary border-primary text-primary-foreground' : 'border-muted-foreground/30'
+                                                    <span className={`flex-shrink-0 w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
+                                                        isDoneToday ? 'bg-primary/20 border-primary text-primary' : 'border-muted-foreground/30 hover:border-primary/50'
                                                     }`}>
                                                         {completingSubGoal === sg.id ? '' : isDoneToday ? (
-                                                            <Check size={8} />
+                                                            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className="text-primary">
+                                                                <path d="M2 5L4.2 7.5L8 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                                            </svg>
                                                         ) : ''}
                                                     </span>
                                                     <span className={`flex-1 text-left ${isDoneToday ? 'line-through' : ''}`}>{sg.name}</span>
