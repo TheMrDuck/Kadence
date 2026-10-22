@@ -1,5 +1,7 @@
 'use client'
 
+import { DrawablyButton } from 'drawably/react'
+
 import { useState, useEffect, useCallback, memo } from 'react'
 import { toast } from 'sonner'
 import { Frown, Meh, Smile, SmilePlus } from 'lucide-react'
@@ -117,19 +119,21 @@ const MoodSelector = memo(function MoodSelector({ onMoodSelected, initialMood, c
                 )}
                 <div className="flex gap-1" role="group" aria-label="Mood selector">
                     {MOODS.map((mood) => (
-                        <button
+                        <DrawablyButton
                             key={mood.value}
+                            variant={selectedMood === mood.value ? 'solid' : 'outline'}
+                            tone="neutral"
                             onClick={() => handleMoodSelect(mood.value)}
                             disabled={isSubmitting}
-                            className={`text-2xl p-2 rounded-lg transition-[colors,transform] active:scale-95 ${mood.color}
-                                ${selectedMood === mood.value ? 'ring-2 ring-primary scale-110' : ''}
+                            className={`p-1.5 rounded-lg transition-transform cursor-pointer ${mood.color}
+                                ${selectedMood === mood.value ? 'scale-110' : ''}
                                 disabled:opacity-50`}
                             title={mood.label}
                             aria-label={`Mood: ${mood.label}`}
                             aria-pressed={selectedMood === mood.value}
                         >
-                            {(() => { const Icon = mood.icon; return <Icon size={24} />; })()}
-                        </button>
+                            {(() => { const Icon = mood.icon; return <Icon size={20} />; })()}
+                        </DrawablyButton>
                     ))}
                 </div>
             </div>

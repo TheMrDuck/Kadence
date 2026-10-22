@@ -1,5 +1,7 @@
 'use client'
 
+import { DrawablyButton } from 'drawably/react'
+
 import { ScheduleItem } from '@/types'
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
@@ -38,31 +40,35 @@ export default function ScheduleSection({ items, isLoading = false }: ScheduleSe
                         <CalendarDays size={14} className="text-muted-foreground/40" />
                         <span className="text-xs text-muted-foreground/60 tabular-mono">{today}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                        <div className="flex gap-0.5 bg-muted/30 rounded-lg p-0.5">
-                            <button
+                    <div className="flex items-center gap-1.5">
+                        <div className="flex gap-1 items-center">
+                            <DrawablyButton
+                                variant={view === 'day' ? 'solid' : 'outline'}
+                                tone="neutral"
                                 onClick={() => setView('day')}
-                                className={`touch-target-sm px-3 py-1.5 rounded-md text-xs font-medium transition-colors tabular-mono
-                                    ${view === 'day' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
+                                className="px-2.5 py-1 text-xs font-medium cursor-pointer"
                             >
                                 Today
-                            </button>
-                            <button
+                            </DrawablyButton>
+                            <DrawablyButton
+                                variant={view === 'week' ? 'solid' : 'outline'}
+                                tone="neutral"
                                 onClick={() => setView('week')}
-                                className={`touch-target-sm px-3 py-1.5 rounded-md text-xs font-medium transition-colors tabular-mono
-                                    ${view === 'week' ? 'bg-primary/10 text-primary' : 'text-muted-foreground/50 hover:text-foreground'}`}
+                                className="px-2.5 py-1 text-xs font-medium cursor-pointer"
                             >
                                 Week
-                            </button>
+                            </DrawablyButton>
                         </div>
-                        <button
+                        <DrawablyButton
+                            variant="outline"
+                            tone="neutral"
                             onClick={() => setShowEditor(true)}
-                            className="text-muted-foreground/40 hover:text-foreground transition-colors touch-target-sm"
+                            className="p-1.5 cursor-pointer flex items-center justify-center text-muted-foreground hover:text-foreground"
                             title="Manage Schedule"
                             aria-label="Manage schedule"
                         >
                             <Plus size={14} />
-                        </button>
+                        </DrawablyButton>
                     </div>
                 </div>
 

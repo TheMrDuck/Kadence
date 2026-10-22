@@ -2,6 +2,7 @@
 
 import { ReactNode } from 'react'
 import { Calendar, CheckCircle2, Clock, Inbox, Target } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 const STRING_ICONS: Record<string, ReactNode> = {
     calendar: <Calendar size={32} className="text-primary/60" />,
@@ -57,22 +58,25 @@ export default function EmptyState({
                 </p>
             )}
             {(action || secondaryAction) && (
-                <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 mt-4">
                     {action && (
-                        <button
+                        <DrawablyButton
+                            variant="solid"
                             onClick={action.onClick}
-                            className="btn btn-primary btn-sm"
+                            className="px-4 py-2 text-xs font-semibold cursor-pointer"
                         >
                             {action.label}
-                        </button>
+                        </DrawablyButton>
                     )}
                     {secondaryAction && (
-                        <button
+                        <DrawablyButton
+                            tone="neutral"
+                            variant="outline"
                             onClick={secondaryAction.onClick}
-                            className="btn btn-secondary btn-sm"
+                            className="px-4 py-2 text-xs font-medium cursor-pointer"
                         >
                             {secondaryAction.label}
-                        </button>
+                        </DrawablyButton>
                     )}
                 </div>
             )}

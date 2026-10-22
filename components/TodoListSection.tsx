@@ -1,5 +1,7 @@
 'use client'
 
+import { DrawablyButton } from 'drawably/react'
+
 import { useState, useEffect } from 'react'
 import useSWR from 'swr'
 import { toast } from 'sonner'
@@ -291,13 +293,14 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                                 placeholder="Add a new task..."
                                 className="input-standard pl-4 pr-4 py-2.5 text-sm font-medium flex-1"
                             />
-                            <button
+                            <DrawablyButton
                                 type="submit"
-                                className="btn btn-primary btn-sm flex-shrink-0"
+                                variant="solid"
+                                className="px-3 py-1.5 text-xs font-semibold flex items-center gap-1 flex-shrink-0 cursor-pointer"
                             >
                                 <Plus size={14} />
                                 Add
-                            </button>
+                            </DrawablyButton>
                         </div>
 
                         {/* More options toggle */}
@@ -369,33 +372,30 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                 <div className="py-2.5 flex items-center justify-between border-b border-border/30">
                     <div className="flex items-center gap-2">
                         <Filter size={12} className="text-muted-foreground/40" />
-                        <button
+                        <DrawablyButton
+                            variant={filter === 'all' ? 'solid' : 'outline'}
+                            tone="neutral"
                             onClick={() => setFilter('all')}
-                            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors tabular-mono ${filter === 'all'
-                                ? 'bg-primary/10 text-primary border border-primary/20'
-                                : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
-                                }`}
+                            className="px-2.5 py-0.5 text-xs font-medium cursor-pointer"
                         >
                             All
-                        </button>
-                        <button
+                        </DrawablyButton>
+                        <DrawablyButton
+                            variant={filter === 'active' ? 'solid' : 'outline'}
+                            tone="neutral"
                             onClick={() => setFilter('active')}
-                            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors tabular-mono ${filter === 'active'
-                                ? 'bg-primary/10 text-primary border border-primary/20'
-                                : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
-                                }`}
+                            className="px-2.5 py-0.5 text-xs font-medium cursor-pointer"
                         >
                             Active
-                        </button>
-                        <button
+                        </DrawablyButton>
+                        <DrawablyButton
+                            variant={filter === 'completed' ? 'solid' : 'outline'}
+                            tone="neutral"
                             onClick={() => setFilter('completed')}
-                            className={`px-3 py-1 rounded-md text-xs font-medium transition-colors tabular-mono ${filter === 'completed'
-                                ? 'bg-primary/10 text-primary border border-primary/20'
-                                : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/50'
-                                }`}
+                            className="px-2.5 py-0.5 text-xs font-medium cursor-pointer"
                         >
                             Done
-                        </button>
+                        </DrawablyButton>
                     </div>
                     {todos.some(t => !t.isCompleted) && (
                         pendingBulkComplete ? (

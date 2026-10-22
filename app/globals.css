@@ -3100,3 +3100,23 @@ select.journal-input option,
     );
   background-size: 100% 2.25rem;
 }
+
+/* Auth pages centered layout (eliminates sidebar margin offset) */
+.auth-main-content {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0 !important;
+  padding: 0;
+}
+.auth-page-inner {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
