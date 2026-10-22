@@ -1,5 +1,7 @@
 'use client'
 
+import { DrawablyButton, DrawablyCheckbox, DrawablyUnderline } from 'drawably/react'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -135,16 +137,18 @@ export default function LoginPage() {
     ]
 
     return (
-        <div className="min-h-dvh bg-background text-foreground transition-colors duration-300 flex flex-col items-center justify-center p-4">
-
-            <div className="w-full max-w-md relative z-10">
+        <div className="w-full max-w-md relative z-10 my-auto">
                 <div className="journal-card paper-grain p-6 md:p-8 animate-fade-in">
                     {/* Header */}
                     <div className="text-center mb-6 md:mb-8">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 border border-primary/30 rounded-xl mb-3">
                             <Target size={24} className="text-primary" />
                         </div>
-                        <h1 className="text-2xl md:text-3xl font-semibold text-foreground mb-1">Kadence</h1>
+                        <h1 className="text-2xl md:text-3xl font-display font-medium text-foreground mb-1">
+                            <DrawablyUnderline stroke="hsl(var(--gold))" roughness={1.2}>
+                                Kadence
+                            </DrawablyUnderline>
+                        </h1>
                         <p className="text-sm text-muted-foreground">Goals, focus, habits, and journal. Your personal productivity companion.</p>
                     </div>
 
@@ -162,17 +166,27 @@ export default function LoginPage() {
                     </div>
 
                     {/* Mode Tabs */}
-                    <div className="flex gap-1 mb-6 md:mb-8 bg-muted/40 p-1 rounded-xl border border-border" role="tablist" aria-label="Authentication mode">
-                        <button onClick={() => { setMode('login'); setError(''); setFieldErrors({}) }}
-                            className={`flex-1 py-2 md:py-2.5 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 text-xs md:text-sm ${mode === 'login' ? 'bg-primary text-primary-foreground shadow-resting' : 'text-foreground hover:text-foreground'}`}
-                            role="tab" aria-selected={mode === 'login'}>
-                            <LogIn size={14} /> Sign In
-                        </button>
-                        <button onClick={() => { setMode('signup'); setError(''); setFieldErrors({}) }}
-                            className={`flex-1 py-2 md:py-2.5 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 text-xs md:text-sm ${mode === 'signup' ? 'bg-primary text-primary-foreground shadow-resting' : 'text-foreground hover:text-foreground'}`}
-                            role="tab" aria-selected={mode === 'signup'}>
-                            <UserPlus size={14} /> Get Started
-                        </button>
+                    <div className="flex gap-2 mb-6 md:mb-8" role="tablist" aria-label="Authentication mode">
+                        <DrawablyButton
+                            type="button"
+                            variant={mode === 'login' ? 'solid' : 'outline'}
+                            onClick={() => { setMode('login'); setError(''); setFieldErrors({}) }}
+                            className="flex-1 py-2 font-semibold text-xs md:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                            role="tab"
+                            aria-selected={mode === 'login'}
+                        >
+                            <LogIn size={14} /> <span>Sign In</span>
+                        </DrawablyButton>
+                        <DrawablyButton
+                            type="button"
+                            variant={mode === 'signup' ? 'solid' : 'outline'}
+                            onClick={() => { setMode('signup'); setError(''); setFieldErrors({}) }}
+                            className="flex-1 py-2 font-semibold text-xs md:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                            role="tab"
+                            aria-selected={mode === 'signup'}
+                        >
+                            <UserPlus size={14} /> <span>Get Started</span>
+                        </DrawablyButton>
                     </div>
 
                     {/* Form */}
@@ -328,22 +342,30 @@ export default function LoginPage() {
                         {mode === 'login' && (
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-                                    <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded border-border text-primary focus:outline-none focus:ring-2 focus:ring-primary" />
-                                    Remember me
+                                    <DrawablyCheckbox
+                                        checked={rememberMe}
+                                        onChange={(e) => setRememberMe(e.target.checked)}
+                                    />
+                                    <span>Remember me</span>
                                 </label>
                                 <button type="button" onClick={() => router.push('/forgot-password')} className="text-sm text-primary hover:underline">Forgot Password?</button>
                             </div>
                         )}
 
-                        <button type="submit" disabled={loading}
-                            className="btn btn-primary w-full py-3 text-sm font-bold transition-[colors,transform] active:scale-95 disabled:cursor-not-allowed shadow-hover flex items-center justify-center gap-2">
+                        <DrawablyButton
+                            type="submit"
+                            variant="solid"
+                            state={loading ? 'loading' : 'idle'}
+                            disabled={loading}
+                            className="w-full py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                        >
                             {loading ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                                     <span>{mode === 'login' ? 'Signing in...' : 'Creating account...'}</span>
                                 </>
                             ) : mode === 'login' ? 'Sign In' : 'Create Account'}
-                        </button>
+                        </DrawablyButton>
                     </form>
 
                     <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground mt-6 pt-4 border-t border-border">
@@ -352,6 +374,5 @@ export default function LoginPage() {
                     </div>
                 </div>
             </div>
-        </div>
     )
 }

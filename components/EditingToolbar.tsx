@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useOrder } from './ReorderProvider'
 import { Lock, RotateCcw, Move, X, Check } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 import { toast } from 'sonner'
 
 export default function EditingToolbar() {
@@ -57,30 +58,35 @@ export default function EditingToolbar() {
                         </>
                     ) : (
                         <>
-                            <button
+                            <DrawablyButton
+                                tone="neutral"
+                                variant="outline"
                                 onClick={handleReset}
-                                className="btn btn-ghost btn-sm"
+                                className="px-2.5 py-1 text-xs flex items-center gap-1 cursor-pointer"
                                 aria-label="Reset layout to default"
                             >
                                 <RotateCcw size={12} />
                                 Reset
-                            </button>
-                            <button
+                            </DrawablyButton>
+                            <DrawablyButton
+                                tone="neutral"
+                                variant="outline"
                                 onClick={cancelEditMode}
-                                className="btn btn-ghost btn-sm"
+                                className="px-2.5 py-1 text-xs flex items-center gap-1 cursor-pointer"
                                 aria-label="Cancel editing and revert changes"
                             >
                                 <X size={12} />
                                 Cancel
-                            </button>
-                            <button
+                            </DrawablyButton>
+                            <DrawablyButton
+                                variant="solid"
                                 onClick={exitEditMode}
-                                className="btn btn-primary btn-sm"
+                                className="px-3 py-1 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                                 aria-label="Lock layout and exit editing"
                             >
                                 <Lock size={12} />
                                 Done
-                            </button>
+                            </DrawablyButton>
                         </>
                     )}
                 </div>

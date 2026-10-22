@@ -2919,6 +2919,21 @@ select.journal-input option,
   font-family: inherit !important;
 }
 
+.drawably-button {
+  font-family: inherit !important;
+  font-weight: 500;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.drawably-button--solid {
+  color: hsl(var(--primary-foreground)) !important;
+  font-weight: 600;
+}
+
+.drawably-card {
+  font-family: inherit !important;
+}
+
 /* Desk container that grounds the notebook on the desk */
 .notebook-desk-container {
   max-width: 1200px;

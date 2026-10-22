@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Cookie } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 import Portal from './Portal'
 
 export default function CookieConsent() {
@@ -52,19 +53,22 @@ export default function CookieConsent() {
                         </p>
                     </div>
                     <div className="flex items-center gap-2 mt-3">
-                        <button
+                        <DrawablyButton
+                            variant="solid"
                             onClick={accept}
-                            className="btn btn-primary btn-sm flex-1 min-h-[36px]"
+                            className="flex-1 py-1.5 text-xs font-semibold cursor-pointer"
                             autoFocus
                         >
                             Accept
-                        </button>
-                        <button
+                        </DrawablyButton>
+                        <DrawablyButton
+                            tone="neutral"
+                            variant="outline"
                             onClick={decline}
-                            className="btn btn-secondary btn-sm flex-1 min-h-[36px]"
+                            className="flex-1 py-1.5 text-xs font-semibold cursor-pointer"
                         >
                             Decline
-                        </button>
+                        </DrawablyButton>
                     </div>
                 </div>
             </aside>

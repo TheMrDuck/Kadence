@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useOrder, DEFAULT_ORDER } from './ReorderProvider'
 import { BookOpen } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 import EditingToolbar from './EditingToolbar'
 import SectionWrapper from './SectionWrapper'
 import HiddenSectionFilter from './HiddenSectionFilter'
@@ -147,16 +148,17 @@ export default function DashboardCanvas({
 
             {/* Arrange Journal button — visible when not editing */}
             {!isEditing && (
-                <button
+                <DrawablyButton
+                    variant="outline"
                     onClick={() => enterEditMode()}
-                    className="fixed bottom-24 right-4 md:bottom-6 md:right-8 z-50 flex items-center gap-2 px-3.5 py-2 text-xs font-mono tracking-wider uppercase bg-card text-foreground rounded-full hover:bg-muted/80 transition-all shadow-fab border border-primary/30 min-h-[44px] group"
+                    className="fixed bottom-24 right-4 md:bottom-6 md:right-8 z-50 flex items-center gap-2 px-4 py-2.5 text-xs font-mono tracking-wider uppercase rounded-full shadow-fab min-h-[44px] cursor-pointer group bg-card"
                     aria-label="Enter edit mode to reorder, customize, or hide journal chapters"
                     title="Arrange Journal: reorder chapters, customize appearance, or tuck them away"
                     data-onboarding="edit-mode"
                 >
                     <BookOpen size={14} className="group-hover:text-primary transition-colors text-primary" />
                     <span>Arrange Journal</span>
-                </button>
+                </DrawablyButton>
             )}
 
             {/* ── LIVING NOTEBOOK & JOURNAL FOLIO SPREAD ── */}
