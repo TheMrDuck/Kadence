@@ -3001,6 +3001,25 @@ select.journal-input option,
   transition: box-shadow 300ms ease;
 }
 
+@media (min-width: 1024px) {
+  .notebook-desk-container {
+    padding-bottom: var(--sp-2);
+  }
+  .notebook-folio-spread {
+    height: calc(100dvh - 105px);
+    max-height: calc(100dvh - 105px);
+    display: flex;
+    flex-direction: column;
+  }
+  .notebook-page-single {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
 /* Left-side notebook spine & sewn thread binding (desktop) */
 .notebook-spine-binding {
   position: absolute;
@@ -3095,33 +3114,6 @@ select.journal-input option,
   background-color: hsl(var(--gold) / 0.45);
   border-radius: 1px;
   box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-}
-
-/* Brass / Gold Protective Metal Corners (stationary luxury hallmark) */
-.notebook-corner-brass {
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  z-index: 32;
-  pointer-events: none;
-}
-.notebook-corner-brass--tr {
-  top: -1px;
-  right: -1px;
-  border-top: 2.5px solid #d4af37;
-  border-right: 2.5px solid #d4af37;
-  border-radius: 0 var(--r-xl) 0 0;
-  background: linear-gradient(135deg, transparent 55%, rgba(212, 175, 55, 0.3) 100%);
-  box-shadow: inset 1px -1px 2px rgba(255, 255, 255, 0.4);
-}
-.notebook-corner-brass--br {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 2.5px solid #d4af37;
-  border-right: 2.5px solid #d4af37;
-  border-radius: 0 0 var(--r-xl) 0;
-  background: linear-gradient(45deg, transparent 55%, rgba(212, 175, 55, 0.3) 100%);
-  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.4);
 }
 
 /* Right-Edge Physical Section Tabs (The Notebook Index Dividers) */
@@ -3278,7 +3270,12 @@ select.journal-input option,
 }
 @media (min-width: 1024px) {
   .notebook-folio-content {
-    padding: var(--sp-10) var(--sp-10) var(--sp-10) calc(var(--sp-10) + 20px);
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    padding: var(--sp-8) var(--sp-8) var(--sp-8) calc(var(--sp-8) + 20px);
   }
 }
 

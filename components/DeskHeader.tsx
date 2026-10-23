@@ -5,6 +5,7 @@ import Link from 'next/link'
 import KadenceLogo from './KadenceLogo'
 import ThemeToggle from './ThemeToggle'
 import { Plus, Command, Keyboard } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 export default function DeskHeader() {
     const [cmdHovered, setCmdHovered] = useState(false)
@@ -37,12 +38,13 @@ export default function DeskHeader() {
                     </Link>
                 </div>
 
-                {/* Center: Search & Quick Add */}
-                <div className="desk-center-tools flex items-center gap-2">
+                {/* Center: Search & Quick Add (Desktop/Tablet) */}
+                <div className="desk-center-tools hidden sm:flex items-center gap-2">
                     {/* New Entry Button */}
-                    <button
+                    <DrawablyButton
                         type="button"
-                        className="desk-action-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-handwriting font-bold tracking-wide transition-all"
+                        variant="solid"
+                        className="px-3 py-1 text-xs font-handwriting font-bold tracking-wide cursor-pointer flex items-center gap-1.5"
                         onClick={() => {
                             if (typeof window !== 'undefined') {
                                 if (window.innerWidth >= 768) {
@@ -54,14 +56,16 @@ export default function DeskHeader() {
                         }}
                         aria-label="Quick add new entry"
                     >
-                        <Plus size={14} strokeWidth={2.5} className="text-primary" />
+                        <Plus size={14} strokeWidth={2.5} />
                         <span>New Entry</span>
-                    </button>
+                    </DrawablyButton>
 
                     {/* Command Palette Search Strip */}
-                    <button
+                    <DrawablyButton
                         type="button"
-                        className="desk-search-strip flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-ui text-muted-foreground hover:text-foreground transition-colors"
+                        variant="outline"
+                        tone="neutral"
+                        className="flex items-center gap-2 px-3 py-1 text-xs font-ui cursor-pointer"
                         onMouseEnter={() => setCmdHovered(true)}
                         onMouseLeave={() => setCmdHovered(false)}
                         onClick={() => {
@@ -79,14 +83,16 @@ export default function DeskHeader() {
                         >
                             Alt K
                         </kbd>
-                    </button>
+                    </DrawablyButton>
                 </div>
 
                 {/* Right: Desk Utilities (Shortcuts & Theme) */}
                 <div className="desk-right-tools flex items-center gap-2">
-                    <button
+                    <DrawablyButton
                         type="button"
-                        className="desk-tool-icon flex items-center gap-1.5 px-2 py-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors"
+                        variant="outline"
+                        tone="neutral"
+                        className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer"
                         onClick={() => {
                             if (typeof window !== 'undefined') {
                                 window.dispatchEvent(new CustomEvent('openKeyboardShortcuts'))
@@ -95,11 +101,11 @@ export default function DeskHeader() {
                         aria-label="Open keyboard shortcuts (Shift + ?)"
                         title="Keyboard Shortcuts (Shift + ?)"
                     >
-                        <Keyboard size={16} aria-hidden="true" />
+                        <Keyboard size={15} aria-hidden="true" />
                         <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80">
                             Shift ?
                         </kbd>
-                    </button>
+                    </DrawablyButton>
 
                     <div className="desk-theme-toggle-wrap">
                         <ThemeToggle />

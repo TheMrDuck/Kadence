@@ -11,7 +11,7 @@ import CalendarExport from '@/components/CalendarExport'
 import EmailDigest from '@/components/EmailDigest'
 import ThemeCustomizer from '@/components/ThemeCustomizer'
 
-import { DrawablyButton } from 'drawably/react'
+import { DrawablyButton, DrawablyToggle, DrawablySelect, DrawablyInput } from 'drawably/react'
 import Link from 'next/link'
 import {
     Save,
@@ -300,11 +300,12 @@ export default function SettingsPage() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                     <div>
                                         <span className="type-caption block mb-1">Focus Duration (min)</span>
-                                        <input
+                                        <DrawablyInput
+                                            id="pomodoro-work"
                                             type="number"
                                             value={pomodoroWork}
                                             onChange={(e) => setPomodoroWork(Number(e.target.value))}
-                                            className="field-input"
+                                            className="w-full"
                                             aria-label="Focus duration in minutes"
                                             min={1}
                                             max={120}
@@ -312,11 +313,12 @@ export default function SettingsPage() {
                                     </div>
                                     <div>
                                         <span className="type-caption block mb-1">Break Duration (min)</span>
-                                        <input
+                                        <DrawablyInput
+                                            id="pomodoro-break"
                                             type="number"
                                             value={pomodoroBreak}
                                             onChange={(e) => setPomodoroBreak(Number(e.target.value))}
-                                            className="field-input"
+                                            className="w-full"
                                             aria-label="Break duration in minutes"
                                             min={1}
                                             max={30}
@@ -328,17 +330,17 @@ export default function SettingsPage() {
                             {/* User Role */}
                             <div>
                                 <label className="type-overline block mb-2" htmlFor="role-select">Persona / Profile Role</label>
-                                <select
+                                <DrawablySelect
                                     id="role-select"
                                     value={role}
                                     onChange={(e) => setRole(e.target.value)}
-                                    className="field-input"
+                                    className="w-full"
                                 >
                                     <option value="HOBBYIST">Hobbyist / Personal Planner</option>
                                     <option value="STUDENT">Student</option>
                                     <option value="PROFESSIONAL">Professional</option>
                                     <option value="FREELANCER">Freelancer</option>
-                                </select>
+                                </DrawablySelect>
                             </div>
 
                             {/* Active Days */}
@@ -382,17 +384,12 @@ export default function SettingsPage() {
                             <div className="rule-line" />
                             <div className="flex items-center justify-between py-2">
                                 <span className="type-label">Section Animations</span>
-                                <span className="touch-target-sm">
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={animationsEnabled}
+                                <span className="touch-target-sm flex items-center">
+                                    <DrawablyToggle
+                                        checked={animationsEnabled}
+                                        onChange={(e) => setAnimationsEnabled(e.target.checked)}
                                         aria-label="Enable section animations"
-                                        onClick={() => setAnimationsEnabled(!animationsEnabled)}
-                                        className={`relative w-11 h-6 rounded-full transition-colors ${animationsEnabled ? 'bg-primary' : 'bg-muted'}`}
-                                    >
-                                        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-transform ${animationsEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                                    </button>
+                                    />
                                 </span>
                             </div>
                         </div>
@@ -432,25 +429,12 @@ export default function SettingsPage() {
                                     <div className="space-y-4">
                                         <div className="flex items-center justify-between py-2">
                                             <span className="type-label">Push Notifications</span>
-                                            <span className="touch-target-sm">
-                                                <button
-                                                    type="button"
-                                                    role="switch"
-                                                    aria-checked={notificationsEnabled}
+                                            <span className="touch-target-sm flex items-center">
+                                                <DrawablyToggle
+                                                    checked={notificationsEnabled}
+                                                    onChange={(e) => setNotificationsEnabled(e.target.checked)}
                                                     aria-label="Enable push notifications"
-                                                    onClick={() => setNotificationsEnabled(!notificationsEnabled)}
-                                                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                                                        notificationsEnabled
-                                                            ? 'bg-primary border-primary'
-                                                            : 'bg-muted-foreground/25 dark:bg-zinc-800 border-border/80'
-                                                    }`}
-                                                >
-                                                    <span
-                                                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background dark:bg-foreground shadow-sm ring-0 transition duration-200 ease-in-out mt-[1px] ml-[1px] ${
-                                                            notificationsEnabled ? 'translate-x-5' : 'translate-x-0'
-                                                        }`}
-                                                    />
-                                                </button>
+                                                />
                                             </span>
                                         </div>
 

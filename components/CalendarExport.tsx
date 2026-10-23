@@ -286,13 +286,18 @@ export default function CalendarExport({ compact = false, embedded = false }: Ca
                 <h3 className="font-bold text-lg flex items-center gap-2">
                     <Calendar size={18} /> Calendar Export
                 </h3>
-                <button
+                <DrawablyButton
                     onClick={refreshData}
                     disabled={loading === 'refresh'}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    variant="outline"
+                    tone="neutral"
+                    className="text-xs px-2.5 py-0.5 cursor-pointer"
                 >
-                    <RefreshCw size={14} className={loading === 'refresh' ? 'animate-spin' : ''} /> {loading === 'refresh' ? 'Syncing...' : 'Sync'}
-                </button>
+                    <span className="flex items-center gap-1">
+                        <RefreshCw size={13} className={loading === 'refresh' ? 'animate-spin' : ''} />
+                        <span>{loading === 'refresh' ? 'Syncing...' : 'Sync'}</span>
+                    </span>
+                </DrawablyButton>
             </div>
 
             {/* Stats */}

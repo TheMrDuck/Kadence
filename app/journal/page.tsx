@@ -21,7 +21,7 @@ export default async function JournalPage() {
   })
 
   return (
-    <div className="max-w-3xl mx-auto py-4">
+    <div className="space-y-6 md:space-y-8">
         {/* Journal Page Header */}
         <div className="journal-page-header mb-8">
           <p className="type-overline mb-1">Chapter</p>

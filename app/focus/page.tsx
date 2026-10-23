@@ -11,7 +11,7 @@ function FocusContent() {
     const todoId = searchParams.get('todoId')
 
     return (
-        <div className="max-w-2xl mx-auto space-y-6 md:space-y-8 py-4">
+        <div className="space-y-6 md:space-y-8">
             {/* ── Journal Page Header ── */}
             <div className="journal-page-header text-center">
                 <p className="type-overline mb-1">Sanctuary</p>

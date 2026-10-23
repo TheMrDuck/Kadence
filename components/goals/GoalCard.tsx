@@ -168,49 +168,51 @@ const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactiv
 
             {/* Actions */}
             {showActions && goal.status === 'ACTIVE' && (
-                <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-foreground/5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
-                    {onEdit && (
-                        <DrawablyButton
-                            onClick={() => onEdit(goal)}
-                            variant="scribble"
+                <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-border/40">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                        {onEdit && (
+                            <DrawablyButton
+                                onClick={() => onEdit(goal)}
+                                variant="outline"
+                                tone="neutral"
+                                className="text-xs px-2.5 py-1 cursor-pointer"
+                            >
+                                <Pencil size={12} className="mr-1" />
+                                Edit
+                            </DrawablyButton>
+                        )}
+                        {onArchive && (
+                            <DrawablyButton
+                                onClick={() => onArchive(goal.id)}
+                                variant="outline"
+                                tone="neutral"
+                                className="text-xs px-2 py-1 cursor-pointer"
+                                aria-label="Archive goal"
+                            >
+                                <Archive size={12} />
+                            </DrawablyButton>
+                        )}
+                        <GoalShare goal={goal} />
+                    </div>
 
-                            className="flex-1 text-xs"
-                        >
-                            <Pencil size={12} className="mr-1" />
-                            Edit
-                        </DrawablyButton>
-                    )}
                     {onComplete && (
                         <DrawablyButton
                             onClick={() => onComplete(goal.id)}
                             variant="solid"
-
-                            className="flex-1 text-xs"
+                            className="text-xs px-3 py-1 font-semibold cursor-pointer shrink-0"
                         >
                             <CheckCircle2 size={12} className="mr-1" />
                             Complete
                         </DrawablyButton>
                     )}
-                    {onArchive && (
-                        <DrawablyButton
-                            onClick={() => onArchive(goal.id)}
-                            variant="scribble"
-
-                            aria-label="Archive goal"
-                        >
-                            <Archive size={12} />
-                        </DrawablyButton>
-                    )}
-                    <GoalShare goal={goal} />
                 </div>
             )}
             {showActions && goal.status !== 'ACTIVE' && onReactivate && (
-                <div className="flex gap-2 mt-4 pt-3 border-t border-foreground/5">
+                <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-border/40">
                     <DrawablyButton
                         onClick={() => onReactivate(goal.id)}
                         variant="solid"
-
-                        className="flex-1 text-xs"
+                        className="text-xs px-3 py-1 cursor-pointer"
                     >
                         <RotateCcw size={12} className="mr-1" />
                         Reactivate

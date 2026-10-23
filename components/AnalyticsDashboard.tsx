@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import ContributionGraph from './ContributionGraph'
 import { Timer, Target, Flame, Calendar, BarChart3, TrendingUp, FileText } from 'lucide-react'
 import { DrawablyButton } from 'drawably/react'
+import { roughRoundedRect, roughCircle, scribbleFill } from 'drawably'
 
 interface ActivityData {
     date: string
@@ -111,6 +112,45 @@ function RangeFilter({ value, onChange }: { value: TimeRange; onChange: (v: Time
                 </DrawablyButton>
             ))}
         </div>
+    )
+}
+
+function HandDrawnBar(props: any) {
+    const { x = 0, y = 0, width = 0, height = 0, fill } = props
+    const numX = Number(x)
+    const numY = Number(y)
+    const numW = Number(width)
+    const numH = Number(height)
+    const absW = Math.abs(numW)
+    const absH = Math.abs(numH)
+    if (absW <= 1 || absH <= 1) return null
+    const finalX = numW < 0 ? numX + numW : numX
+    const finalY = numH < 0 ? numY + numH : numY
+
+    const seed = (Math.abs(Math.floor(finalX * 17 + finalY * 31 + absW * 7 + absH * 13)) % 9999) + 1
+    const pathD = roughRoundedRect(finalX, finalY, absW, absH, 3, { seed, roughness: 1.1 })
+    const fillD = scribbleFill(finalX, finalY, absW, absH, { seed, roughness: 1.1 })
+    
+    return (
+        <g className="transition-opacity hover:opacity-85">
+            <path d={pathD} fill={fill} opacity={0.65} />
+            <path d={fillD} fill="none" stroke={fill} strokeWidth={1} opacity={0.45} />
+            <path d={pathD} fill="none" stroke="hsl(var(--foreground) / 0.35)" strokeWidth={1} />
+        </g>
+    )
+}
+
+function HandDrawnDot(props: any) {
+    const { cx, cy, fill } = props
+    if (cx == null || cy == null) return null
+    const numCx = Number(cx)
+    const numCy = Number(cy)
+    const seed = (Math.abs(Math.floor(numCx * 23 + numCy * 41)) % 9999) + 1
+    const circleD = roughCircle(numCx, numCy, 4.5, { seed, roughness: 1.2 })
+    return (
+        <g>
+            <path d={circleD} fill={fill} stroke="hsl(var(--card))" strokeWidth={1.5} />
+        </g>
     )
 }
 
@@ -310,8 +350,8 @@ export default function AnalyticsDashboard() {
                                     <Tooltip
                                         contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                     />
-                                    <Bar dataKey="thisWeek" fill="hsl(var(--primary))" name="This Week" radius={[4, 4, 0, 0]} />
-                                    <Bar dataKey="lastWeek" fill="hsl(var(--muted-foreground) / 0.4)" name="Last Week" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="thisWeek" fill="hsl(var(--primary))" name="This Week" shape={<HandDrawnBar />} />
+                                    <Bar dataKey="lastWeek" fill="hsl(var(--muted-foreground) / 0.4)" name="Last Week" shape={<HandDrawnBar />} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </ClientOnly>
@@ -338,8 +378,8 @@ export default function AnalyticsDashboard() {
                                         type="monotone"
                                         dataKey="productivity"
                                         stroke="hsl(var(--sage))"
-                                        strokeWidth={3}
-                                        dot={{ fill: 'hsl(var(--sage))', strokeWidth: 2 }}
+                                        strokeWidth={2.5}
+                                        dot={<HandDrawnDot />}
                                     />
                                 </LineChart>
                             </ResponsiveContainer>
@@ -374,7 +414,7 @@ export default function AnalyticsDashboard() {
                                             contentStyle={{ backgroundColor: 'var(--card)', borderRadius: '8px', border: '1px solid var(--border)', color: 'hsl(var(--foreground))' }}
                                             formatter={(value, name, props) => [value, `${props.payload.fullName} Sessions`]}
                                         />
-                                        <Bar dataKey="sessions" fill="hsl(var(--gold))" radius={[0, 4, 4, 0]} />
+                                        <Bar dataKey="sessions" fill="hsl(var(--gold))" shape={<HandDrawnBar />} />
                                     </BarChart>
                                 </ResponsiveContainer>
                             ) : (

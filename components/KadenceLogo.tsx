@@ -35,6 +35,16 @@ export default function KadenceLogo({
                 <filter id="k-subtle-shadow" x="-10%" y="-10%" width="120%" height="120%">
                     <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#211812" floodOpacity="0.16" />
                 </filter>
+                <style>{`
+                    .cadence-logo-bg { fill: #FAF6EE; stroke: #E5DEC9; }
+                    .cadence-logo-dash { stroke: #D4C8AE; }
+                    .cadence-logo-spine { fill: #241E19; }
+                    .cadence-pearl-stroke { stroke: #FAF6EE; }
+                    :is(.dark, [data-theme="dark"]) .cadence-logo-bg { fill: #261F1A; stroke: #483B2E; }
+                    :is(.dark, [data-theme="dark"]) .cadence-logo-dash { stroke: #68533F; }
+                    :is(.dark, [data-theme="dark"]) .cadence-logo-spine { fill: #F5EFE4; }
+                    :is(.dark, [data-theme="dark"]) .cadence-pearl-stroke { stroke: #261F1A; }
+                `}</style>
             </defs>
 
             {/* Background Base Badge (Soft Rounded Square) */}
@@ -70,7 +80,7 @@ export default function KadenceLogo({
 
             {/* Architectural 'K' Monogram */}
             <g filter="url(#k-subtle-shadow)">
-                {/* Vertical Spine */}
+                {/* Vertical Spine / Quill Stem */}
                 <path
                     d="M 28 22 C 30 22, 33 24, 33 28 L 33 72 C 33 76, 30 78, 28 78 L 38 78 C 36 78, 33 76, 33 72 L 33 28 C 33 24, 36 22, 38 22 Z"
                     className="cadence-logo-spine"

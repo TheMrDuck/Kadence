@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import { DrawablyButton } from 'drawably/react'
 
 // Primary accent colors with light/dark HSL channel values
 const PRIMARY_COLORS = [
@@ -291,7 +292,9 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
             <div className="mb-5">
                 <div className="flex items-center justify-between mb-2">
                     <p className="text-sm text-muted-foreground font-medium">Custom Primary</p>
-                    <button
+                    <DrawablyButton
+                        variant={customEnabled ? 'solid' : 'outline'}
+                        tone={customEnabled ? undefined : 'neutral'}
                         onClick={() => {
                             if (!customEnabled) {
                                 setCustomEnabled(true)
@@ -302,14 +305,10 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                                 handlePrimaryClick('default')
                             }
                         }}
-                        className={`text-xs px-3 py-1.5 rounded-full transition-colors ${
-                            customEnabled 
-                                ? 'bg-primary text-primary-foreground' 
-                                : 'bg-secondary hover:bg-secondary/80'
-                        }`}
+                        className="text-xs px-2.5 py-0.5 cursor-pointer"
                     >
                         {customEnabled ? 'Active ✓' : 'Enable'}
-                    </button>
+                    </DrawablyButton>
                 </div>
                 
                 {customEnabled && (

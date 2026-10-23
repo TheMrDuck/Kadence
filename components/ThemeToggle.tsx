@@ -3,6 +3,7 @@
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 import { Laptop, Moon, Sun } from 'lucide-react'
+import { DrawablyButton } from 'drawably/react'
 
 export default function ThemeToggle() {
     const { theme, setTheme } = useTheme()
@@ -29,9 +30,11 @@ export default function ThemeToggle() {
         : 'System theme active'
 
     return (
-        <button
+        <DrawablyButton
+            variant="outline"
+            tone="neutral"
             onClick={cycleTheme}
-            className="touch-target-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
+            className="p-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
             aria-label={`${activeLabel}. ${nextLabel}.`}
             title={nextLabel}
         >
@@ -42,6 +45,6 @@ export default function ThemeToggle() {
             ) : (
                 <Laptop size={15} className="text-muted-foreground" />
             )}
-        </button>
+        </DrawablyButton>
     )
 }

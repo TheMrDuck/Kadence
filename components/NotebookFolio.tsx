@@ -17,10 +17,6 @@ export default function NotebookFolio({
     return (
         <div className="notebook-desk-container">
             <div className={`notebook-folio-spread ${className}`}>
-                {/* Brass / Gold Protective Metal Corners (stationary hallmark) */}
-                <div className="notebook-corner-brass notebook-corner-brass--tr" aria-hidden="true" />
-                <div className="notebook-corner-brass notebook-corner-brass--br" aria-hidden="true" />
-
                 {/* Left Spine: Golden Twin-Ring Spiral Binding & Bookbinding Stitches */}
                 <div className="notebook-spine-binding" aria-hidden="true">
                     {/* Golden Spiral Coil Rings (Multi-Subject Notebook hallmark) */}

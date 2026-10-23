@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
+import { DrawablyToggle, DrawablySelect } from 'drawably/react'
 
 /**
  * Auto theme scheduling - switches between light and dark mode based on time of day
@@ -73,20 +74,12 @@ export default function ThemeScheduler({ embedded = false }: { embedded?: boolea
                     <span className="text-sm">Schedule theme changes</span>
                     <p className="text-xs text-muted-foreground">Uses your device&apos;s local time</p>
                 </div>
-                <span className="touch-target-sm">
-                    <button
-                        onClick={toggleAutoSchedule}
-                        className={`relative w-12 h-6 rounded-full transition-colors ${autoSchedule ? 'bg-primary' : 'bg-muted'
-                            }`}
+                <span className="touch-target-sm flex items-center">
+                    <DrawablyToggle
+                        checked={autoSchedule}
+                        onChange={toggleAutoSchedule}
                         aria-label={autoSchedule ? 'Disable auto theme scheduling' : 'Enable auto theme scheduling'}
-                        role="switch"
-                        aria-checked={autoSchedule}
-                    >
-                        <span
-                            className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${autoSchedule ? 'translate-x-6' : ''
-                                }`}
-                        />
-                    </button>
+                    />
                 </span>
             </div>
 
@@ -96,35 +89,35 @@ export default function ThemeScheduler({ embedded = false }: { embedded?: boolea
                         <label htmlFor="light-mode-time" className="block text-xs text-muted-foreground mb-1">
                             Light mode at
                         </label>
-                        <select
+                        <DrawablySelect
                             id="light-mode-time"
                             value={lightStart}
                             onChange={(e) => updateLightStart(parseInt(e.target.value))}
-                            className="w-full p-2 rounded-lg bg-secondary border border-border text-sm"
+                            className="w-full"
                         >
                             {Array.from({ length: 12 }, (_, i) => i + 5).map(hour => (
                                 <option key={hour} value={hour}>
                                     {hour === 12 ? '12:00 PM' : hour > 12 ? `${hour - 12}:00 PM` : `${hour}:00 AM`}
                                 </option>
                             ))}
-                        </select>
+                        </DrawablySelect>
                     </div>
                     <div>
                         <label htmlFor="dark-mode-time" className="block text-xs text-muted-foreground mb-1">
                             Dark mode at
                         </label>
-                        <select
+                        <DrawablySelect
                             id="dark-mode-time"
                             value={darkStart}
                             onChange={(e) => updateDarkStart(parseInt(e.target.value))}
-                            className="w-full p-2 rounded-lg bg-secondary border border-border text-sm"
+                            className="w-full"
                         >
                             {Array.from({ length: 8 }, (_, i) => i + 17).map(hour => (
                                 <option key={hour} value={hour}>
                                     {hour === 24 ? '12:00 AM' : hour > 12 ? `${hour - 12}:00 PM` : `${hour}:00 PM`}
                                 </option>
                             ))}
-                        </select>
+                        </DrawablySelect>
                     </div>
                 </div>
             )}

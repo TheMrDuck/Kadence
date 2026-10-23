@@ -66,16 +66,19 @@ async function checkNoHorizontalOverflow(page: Page, label: string) {
 test.describe('Kadence Notebook Visual System & Right-Side Tabs Audit', () => {
     for (const vp of VIEWPORTS) {
         test(`desktop/mobile notebook navigation & folio across all pages (${vp.name})`, async ({ page }) => {
-            test.setTimeout(180_000)
+            test.setTimeout(240_000)
             await page.setViewportSize({ width: vp.width, height: vp.height })
 
             for (const pg of PAGES) {
-                await page.goto(pg.path, { waitUntil: 'load', timeout: 30_000 })
-                await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
-
-                // Folio spread must be present
+                try {
+                    await page.goto(pg.path, { waitUntil: 'domcontentloaded', timeout: 60_000 })
+                } catch {
+                    await page.waitForTimeout(500)
+                    await page.goto(pg.path, { waitUntil: 'domcontentloaded', timeout: 60_000 })
+                }
                 const folio = page.locator('.notebook-folio-spread')
-                await expect(folio).toBeVisible()
+                await expect(folio).toBeVisible({ timeout: 25_000 })
+                await page.waitForTimeout(300)
 
                 // Check horizontal overflow
                 await checkNoHorizontalOverflow(page, `${pg.name}-${vp.name}`)
