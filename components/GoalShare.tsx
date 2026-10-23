@@ -117,12 +117,13 @@ Track my progress: ${generateShareUrl()}`
         <>
             <DrawablyButton
                 onClick={() => shareViaWebShare()}
-                variant="scribble"
-
-                className="text-xs"
+                variant="outline"
+                tone="neutral"
+                className="text-xs px-2 py-1 cursor-pointer"
+                aria-label="Share goal progress"
+                title="Share goal progress"
             >
-                <Send size={14} className="mr-1.5" />
-                Share Progress
+                <Send size={12} />
             </DrawablyButton>
 
             {/* Share Modal */}

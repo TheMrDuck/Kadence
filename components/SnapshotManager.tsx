@@ -159,16 +159,16 @@ export default function SnapshotManager() {
                                         <DrawablyButton
                                             onClick={() => pendingAction.type === 'restore' ? handleRestore(snapshot.id) : handleDelete(snapshot.id)}
                                             disabled={saving}
-                                            variant="solid" tone="danger"
-
+                                            variant="solid"
+                                            tone="danger"
                                             className="text-xs"
                                         >
                                             Confirm
                                         </DrawablyButton>
                                         <DrawablyButton
                                             onClick={() => setPendingAction(null)}
-                                            variant="scribble"
-
+                                            variant="outline"
+                                            tone="neutral"
                                             className="text-xs"
                                         >
                                             Cancel
@@ -179,16 +179,16 @@ export default function SnapshotManager() {
                                         <DrawablyButton
                                             onClick={() => setPendingAction({ id: snapshot.id, type: 'restore' })}
                                             disabled={saving}
-                                            variant="outline" tone="neutral"
-
+                                            variant="outline"
+                                            tone="neutral"
                                             className="text-sm"
                                         >
                                             Restore
                                         </DrawablyButton>
                                         <DrawablyButton
                                             onClick={() => setPendingAction({ id: snapshot.id, type: 'delete' })}
-                                            variant="solid" tone="danger"
-
+                                            variant="solid"
+                                            tone="danger"
                                             className="text-sm"
                                         >
                                             Delete

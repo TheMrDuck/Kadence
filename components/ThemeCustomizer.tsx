@@ -343,10 +343,10 @@ export default function ThemeCustomizer({ compact = false, embedded = false }: T
                     <div className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold text-center shadow-resting">
                         Primary
                     </div>
-                    <div className="flex-1 py-2.5 rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold text-center border border-border">
+                    <div className="flex-1 py-2.5 rounded-lg bg-secondary text-foreground text-sm font-semibold text-center border border-border">
                         Secondary
                     </div>
-                    <div className="flex-1 py-2.5 rounded-lg bg-muted text-muted-foreground text-sm font-semibold text-center">
+                    <div className="flex-1 py-2.5 rounded-lg bg-secondary/40 text-foreground/80 text-sm font-semibold text-center border border-border/60">
                         Muted
                     </div>
                 </div>

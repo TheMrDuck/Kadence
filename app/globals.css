@@ -18,7 +18,8 @@
 @layer base {
     :root {
     /* ── Drawably Hand-Drawn UI Tokens (mapped to Kadence Living Journal palette) ── */
-    --drawably-stroke: hsl(30 30% 20%);
+    --drawably-stroke: hsl(38 50% 75%);
+    --drawably-ink: hsl(var(--foreground));
     --drawably-fill: hsl(var(--primary));
     --drawably-paper: hsl(var(--card));
     --drawably-width: 1.85;
@@ -232,6 +233,7 @@
      For users who prefer light. Same 5 colors, inverted roles. */
     .light {
     --drawably-stroke: hsl(30 30% 20%);
+    --drawably-ink: hsl(var(--foreground));
     --drawably-fill: hsl(var(--primary));
     --drawably-paper: hsl(var(--card));
     --drawably-width: 1.85;
@@ -1265,7 +1267,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 .desk-top-bar-inner {
-  max-width: 1240px;
+  max-width: 1400px;
   margin: 0 auto;
   height: 52px;
   padding: 0 var(--sp-4);
@@ -1389,25 +1391,27 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 @media (min-width: 1024px) {
   .main-content {
-    padding-top: var(--sp-6);
-    padding-right: 80px; /* Room for protruding notebook section tabs */
-    padding-left: 24px;
+    padding-top: var(--sp-3);
+    padding-bottom: var(--sp-3);
+    padding-right: 76px; /* Room for protruding notebook section tabs */
+    padding-left: 20px;
   }
 }
 
 /* Page inner container */
 .page-inner {
-  max-width: 980px;
+  max-width: 1400px;
+  width: 100%;
   margin: 0 auto;
-  padding: var(--sp-4) var(--sp-4);
+  padding: 0;
 }
 @media (min-width: 768px) {
   .page-inner {
-    padding: var(--sp-6) var(--sp-6);
+    padding: 0;
   }
 }
 .page-inner--wide {
-  max-width: 1120px;
+  max-width: 1400px;
 }
 .page-inner--narrow {
   max-width: 680px;
@@ -2930,6 +2934,28 @@ select.journal-input option,
   transition: transform 120ms ease, opacity 120ms ease;
 }
 
+.drawably-button {
+  font-family: var(--font-handwritten-body), var(--font-body), sans-serif !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.drawably-button .drawably-outline {
+  stroke: var(--drawably-stroke) !important;
+}
+
+/* Any outline button default (with or without tone="neutral") */
+.drawably-button:not(.drawably-button--solid):not(.drawably-button--danger) {
+  --drawably-stroke: hsl(38 55% 72%) !important;
+  --drawably-fill: transparent !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.light .drawably-button:not(.drawably-button--solid):not(.drawably-button--danger) {
+  --drawably-stroke: hsl(30 25% 25%) !important;
+  --drawably-fill: transparent !important;
+  color: hsl(var(--foreground)) !important;
+}
+
 .drawably-button--neutral {
   --drawably-stroke: hsl(38 60% 70%) !important;
   --drawably-fill: transparent !important;
@@ -2942,7 +2968,7 @@ select.journal-input option,
   color: hsl(var(--foreground)) !important;
 }
 
-.drawably-button--neutral:hover:not(:disabled) .drawably-outline {
+.drawably-button:not(.drawably-button--solid):hover:not(:disabled) .drawably-outline {
   fill: hsl(var(--gold) / 0.12) !important;
 }
 
@@ -2966,13 +2992,74 @@ select.journal-input option,
   color: hsl(var(--destructive)) !important;
 }
 
+/* Drawably inputs, textareas, selects — high contrast in both themes */
+:is(.drawably-inputbox, .drawably-textarea, .drawably-select) {
+  --drawably-stroke: hsl(38 45% 65%) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.light :is(.drawably-inputbox, .drawably-textarea, .drawably-select) {
+  --drawably-stroke: hsl(30 25% 30%) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+:is(.drawably-inputbox, .drawably-textarea, .drawably-select) :is(input, textarea, select) {
+  color: hsl(var(--foreground)) !important;
+  background-color: transparent !important;
+}
+
+:is(.drawably-inputbox, .drawably-textarea, .drawably-select) :is(input, textarea, select)::placeholder {
+  color: hsl(var(--foreground) / 0.55) !important;
+}
+
 .drawably-card {
   font-family: inherit !important;
 }
 
+/* Drawably Toggle — explicit high contrast in dark and light themes */
+.drawably-toggle .drawably-outline {
+  stroke: hsl(38 45% 65%) !important;
+  fill: hsl(var(--card)) !important;
+}
+
+.drawably-toggle .drawably-knob {
+  fill: hsl(38 35% 60%) !important;
+  stroke: hsl(38 35% 60%) !important;
+}
+
+.drawably-toggle[data-checked] .drawably-outline {
+  stroke: hsl(var(--gold)) !important;
+  fill: hsl(var(--gold) / 0.22) !important;
+}
+
+.drawably-toggle[data-checked] .drawably-knob {
+  fill: hsl(var(--gold)) !important;
+  stroke: hsl(var(--gold)) !important;
+}
+
+.light .drawably-toggle .drawably-outline {
+  stroke: hsl(30 25% 35%) !important;
+  fill: hsl(var(--card)) !important;
+}
+
+.light .drawably-toggle .drawably-knob {
+  fill: hsl(30 20% 50%) !important;
+  stroke: hsl(30 20% 50%) !important;
+}
+
+.light .drawably-toggle[data-checked] .drawably-outline {
+  stroke: hsl(var(--primary)) !important;
+  fill: hsl(var(--primary) / 0.18) !important;
+}
+
+.light .drawably-toggle[data-checked] .drawably-knob {
+  fill: hsl(var(--primary)) !important;
+  stroke: hsl(var(--primary)) !important;
+}
+
 /* Desk container that grounds the notebook on the desk — unified across all pages */
 .notebook-desk-container {
-  max-width: 1080px;
+  max-width: 1400px;
   width: 100%;
   margin: 0 auto;
   position: relative;
@@ -3003,11 +3090,13 @@ select.journal-input option,
 
 @media (min-width: 1024px) {
   .notebook-desk-container {
+    max-width: 1400px;
+    width: 100%;
     padding-bottom: var(--sp-2);
   }
   .notebook-folio-spread {
-    height: calc(100dvh - 105px);
-    max-height: calc(100dvh - 105px);
+    height: calc(100dvh - 84px);
+    max-height: calc(100dvh - 84px);
     display: flex;
     flex-direction: column;
   }

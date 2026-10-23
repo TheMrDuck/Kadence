@@ -169,7 +169,7 @@ const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactiv
             {/* Actions */}
             {showActions && goal.status === 'ACTIVE' && (
                 <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-border/40">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="flex items-center gap-1.5 shrink-0">
                         {onEdit && (
                             <DrawablyButton
                                 onClick={() => onEdit(goal)}
@@ -188,6 +188,7 @@ const GoalCard = memo(function GoalCard({ goal, onComplete, onArchive, onReactiv
                                 tone="neutral"
                                 className="text-xs px-2 py-1 cursor-pointer"
                                 aria-label="Archive goal"
+                                title="Archive goal"
                             >
                                 <Archive size={12} />
                             </DrawablyButton>

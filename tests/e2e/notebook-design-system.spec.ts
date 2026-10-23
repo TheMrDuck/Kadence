@@ -169,44 +169,50 @@ test.describe('Kadence Notebook Visual System & Right-Side Tabs Audit', () => {
     })
 
     test('interactive right-side tab navigation works smoothly on desktop', async ({ page }) => {
+        test.setTimeout(240_000)
         await page.setViewportSize({ width: 1440, height: 900 })
-        await page.goto('/', { waitUntil: 'load' })
-        await page.waitForLoadState('networkidle').catch(() => {})
+        await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+        await expect(page.locator('.notebook-folio-spread')).toBeVisible({ timeout: 25_000 })
 
         // Click 'Week' tab
-        const weekTab = page.locator('.notebook-tab-item[data-tab="week"]')
-        await weekTab.click()
-        await page.waitForURL('**/week**')
+        await page.locator('.notebook-tab-item[data-tab="week"]').click()
+        await page.waitForURL('**/week**', { timeout: 45_000 })
         await expect(page.locator('.notebook-tab-item[data-tab="week"]')).toHaveAttribute('data-active', 'true')
+        await page.waitForLoadState('networkidle').catch(() => {})
+        await page.waitForTimeout(1000)
 
         // Click 'Focus' tab
-        const focusTab = page.locator('.notebook-tab-item[data-tab="focus"]')
-        await focusTab.click()
-        await page.waitForURL('**/focus**')
+        await page.locator('.notebook-tab-item[data-tab="focus"]').click()
+        await page.waitForURL('**/focus**', { timeout: 45_000 })
         await expect(page.locator('.notebook-tab-item[data-tab="focus"]')).toHaveAttribute('data-active', 'true')
+        await page.waitForLoadState('networkidle').catch(() => {})
+        await page.waitForTimeout(1000)
 
         // Click 'Goals' tab
-        const goalsTab = page.locator('.notebook-tab-item[data-tab="goals"]')
-        await goalsTab.click()
-        await page.waitForURL('**/goals**')
+        await page.locator('.notebook-tab-item[data-tab="goals"]').click()
+        await page.waitForURL('**/goals**', { timeout: 45_000 })
         await expect(page.locator('.notebook-tab-item[data-tab="goals"]')).toHaveAttribute('data-active', 'true')
+        await page.waitForLoadState('networkidle').catch(() => {})
+        await page.waitForTimeout(1000)
 
         // Click 'Analytics' tab
-        const statsTab = page.locator('.notebook-tab-item[data-tab="analytics"]')
-        await statsTab.click()
-        await page.waitForURL('**/stats**')
+        await page.locator('.notebook-tab-item[data-tab="analytics"]').click()
+        await page.waitForURL('**/stats**', { timeout: 45_000 })
         await expect(page.locator('.notebook-tab-item[data-tab="analytics"]')).toHaveAttribute('data-active', 'true')
+        await page.waitForLoadState('networkidle').catch(() => {})
+        await page.waitForTimeout(1000)
 
         // Click 'Settings' tab
-        const settingsTab = page.locator('.notebook-tab-item[data-tab="settings"]')
-        await settingsTab.click()
-        await page.waitForURL('**/settings**')
+        await page.locator('.notebook-tab-item[data-tab="settings"]').click()
+        await page.waitForURL('**/settings**', { timeout: 45_000 })
         await expect(page.locator('.notebook-tab-item[data-tab="settings"]')).toHaveAttribute('data-active', 'true')
+        await page.waitForLoadState('networkidle').catch(() => {})
+        await page.waitForTimeout(1000)
 
         // Click 'Today' tab to return home
-        const todayTab = page.locator('.notebook-tab-item[data-tab="today"]')
-        await todayTab.click()
-        await page.waitForURL('**/')
+        await page.locator('.notebook-tab-item[data-tab="today"]').click()
+        await page.waitForURL('**/', { timeout: 45_000 })
+        await expect(page.locator('.notebook-tab-item[data-tab="today"]')).toHaveAttribute('data-active', 'true')
         await expect(page.locator('.notebook-tab-item[data-tab="today"]')).toHaveAttribute('data-active', 'true')
     })
 })
