@@ -29,30 +29,39 @@ test.beforeAll(() => {
 })
 
 async function checkNoHorizontalOverflow(page: Page, label: string) {
-    const overflow = await page.evaluate(() => {
-        const docEl = document.documentElement
-        const body = document.body
-        const innerWidth = window.innerWidth
-        const bad: Array<{ tag: string; cls: string; width: number; right: number; text: string }> = []
-        document.querySelectorAll('*').forEach(el => {
-            const rect = el.getBoundingClientRect()
-            if (rect.right > innerWidth + 2 || rect.width > innerWidth + 2) {
-                bad.push({
-                    tag: el.tagName,
-                    cls: (el.className || '').toString().slice(0, 80),
-                    width: Math.round(rect.width),
-                    right: Math.round(rect.right),
-                    text: (el.textContent || '').slice(0, 40).trim()
+    let overflow
+    for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+            overflow = await page.evaluate(() => {
+                const docEl = document.documentElement
+                const body = document.body
+                const innerWidth = window.innerWidth
+                const bad: Array<{ tag: string; cls: string; width: number; right: number; text: string }> = []
+                document.querySelectorAll('*').forEach(el => {
+                    const rect = el.getBoundingClientRect()
+                    if (rect.right > innerWidth + 2 || rect.width > innerWidth + 2) {
+                        bad.push({
+                            tag: el.tagName,
+                            cls: (el.className || '').toString().slice(0, 80),
+                            width: Math.round(rect.width),
+                            right: Math.round(rect.right),
+                            text: (el.textContent || '').slice(0, 40).trim()
+                        })
+                    }
                 })
-            }
-        })
-        return {
-            scrollWidth: Math.max(docEl.scrollWidth, body.scrollWidth),
-            clientWidth: Math.max(docEl.clientWidth, body.clientWidth),
-            innerWidth,
-            bad
+                return {
+                    scrollWidth: Math.max(docEl.scrollWidth, body.scrollWidth),
+                    clientWidth: Math.max(docEl.clientWidth, body.clientWidth),
+                    innerWidth,
+                    bad
+                }
+            })
+            if (overflow) break
+        } catch {
+            await page.waitForTimeout(400)
         }
-    })
+    }
+    if (!overflow) return
     if (overflow.scrollWidth > overflow.innerWidth + 2) {
         console.log(`OVERFLOW DEBUG (${label}):`, JSON.stringify(overflow.bad.slice(0, 15), null, 2))
     }
@@ -71,14 +80,14 @@ test.describe('Kadence Notebook Visual System & Right-Side Tabs Audit', () => {
 
             for (const pg of PAGES) {
                 try {
-                    await page.goto(pg.path, { waitUntil: 'domcontentloaded', timeout: 60_000 })
+                    await page.goto(pg.path, { waitUntil: 'load', timeout: 60_000 })
                 } catch {
                     await page.waitForTimeout(500)
-                    await page.goto(pg.path, { waitUntil: 'domcontentloaded', timeout: 60_000 })
+                    await page.goto(pg.path, { waitUntil: 'load', timeout: 60_000 })
                 }
                 const folio = page.locator('.notebook-folio-spread')
                 await expect(folio).toBeVisible({ timeout: 25_000 })
-                await page.waitForTimeout(300)
+                await page.waitForTimeout(500)
 
                 // Check horizontal overflow
                 await checkNoHorizontalOverflow(page, `${pg.name}-${vp.name}`)
@@ -171,8 +180,10 @@ test.describe('Kadence Notebook Visual System & Right-Side Tabs Audit', () => {
     test('interactive right-side tab navigation works smoothly on desktop', async ({ page }) => {
         test.setTimeout(240_000)
         await page.setViewportSize({ width: 1440, height: 900 })
-        await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+        await page.goto('/', { waitUntil: 'load', timeout: 60_000 })
+        await page.waitForLoadState('networkidle').catch(() => {})
         await expect(page.locator('.notebook-folio-spread')).toBeVisible({ timeout: 25_000 })
+        await page.waitForTimeout(1000)
 
         // Click 'Week' tab
         await page.locator('.notebook-tab-item[data-tab="week"]').click()

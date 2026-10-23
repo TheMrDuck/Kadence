@@ -1267,7 +1267,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 }
 
 .desk-top-bar-inner {
-  max-width: 1400px;
+  max-width: 1080px;
   margin: 0 auto;
   height: 52px;
   padding: 0 var(--sp-4);
@@ -1400,7 +1400,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
 
 /* Page inner container */
 .page-inner {
-  max-width: 1400px;
+  max-width: 1080px;
   width: 100%;
   margin: 0 auto;
   padding: 0;
@@ -1411,7 +1411,7 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   }
 }
 .page-inner--wide {
-  max-width: 1400px;
+  max-width: 1080px;
 }
 .page-inner--narrow {
   max-width: 680px;
@@ -3059,7 +3059,7 @@ select.journal-input option,
 
 /* Desk container that grounds the notebook on the desk — unified across all pages */
 .notebook-desk-container {
-  max-width: 1400px;
+  max-width: 1080px;
   width: 100%;
   margin: 0 auto;
   position: relative;
@@ -3090,13 +3090,13 @@ select.journal-input option,
 
 @media (min-width: 1024px) {
   .notebook-desk-container {
-    max-width: 1400px;
+    max-width: 1080px;
     width: 100%;
     padding-bottom: var(--sp-2);
   }
   .notebook-folio-spread {
-    height: calc(100dvh - 84px);
-    max-height: calc(100dvh - 84px);
+    min-height: 880px;
+    height: max(880px, calc(100dvh - 84px));
     display: flex;
     flex-direction: column;
   }
