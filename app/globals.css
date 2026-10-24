@@ -2973,17 +2973,45 @@ select.journal-input option,
 }
 
 .drawably-button--solid {
+  --drawably-ink: hsl(var(--primary)) !important;
   --drawably-fill: hsl(var(--primary)) !important;
   --drawably-stroke: hsl(30 35% 10%) !important;
   color: hsl(var(--primary-foreground)) !important;
   font-weight: 600;
+  background-color: hsl(var(--primary) / 0.18) !important;
+  border-radius: var(--r-md) !important;
+}
+
+.drawably-button--solid .drawably-blob {
+  fill: hsl(var(--primary)) !important;
+  stroke: hsl(var(--primary)) !important;
 }
 
 .dark .drawably-button--solid {
+  --drawably-ink: hsl(var(--gold)) !important;
   --drawably-fill: hsl(var(--gold)) !important;
   --drawably-stroke: #18120a !important;
   color: #18120a !important;
-  font-weight: 600;
+  font-weight: 700;
+  background-color: hsl(var(--gold) / 0.22) !important;
+  border-radius: var(--r-md) !important;
+}
+
+.dark .drawably-button--solid .drawably-blob {
+  fill: hsl(var(--gold)) !important;
+  stroke: hsl(var(--gold)) !important;
+}
+
+.dark .drawably-button--solid .drawably-outline {
+  stroke: #18120a !important;
+}
+
+.drawably-button--solid:disabled {
+  opacity: 0.8 !important;
+}
+
+.drawably-button--solid[data-state="loading"] {
+  opacity: 0.88 !important;
 }
 
 .drawably-button--danger {
