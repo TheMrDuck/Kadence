@@ -99,7 +99,6 @@ describe('DashboardCanvas frozen section IDs (spec 4.6)', () => {
         const canonical = [
             'todays-focus',
             'todo',
-            'schedule',
             'habits',
             'mood-checkin',
             'smart-suggestions',

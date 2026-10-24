@@ -15,20 +15,16 @@ interface SectionWrapperProps {
 }
 
 // ── Semantic responsive grid spans ──────────────────────────────────────────
-// Within the two-page spread: Left page is a 2-col subgrid (Hero=2-cols, Compact=1-col).
-// Right page is a single-column stack where every card takes full width (w-full).
-const HERO_SPAN = 'col-span-1 sm:col-span-2 w-full'
-const COMPACT_SPAN = 'col-span-1 w-full'
-
+// Within the two-page spread: Every card comfortably fills its page column (w-full).
 const GRID_SPANS: Record<string, string> = {
-    'todays-focus':      HERO_SPAN,
-    'schedule':          HERO_SPAN,
+    'todays-focus':      'w-full',
+    'schedule':          'w-full',
     'todo':              'w-full',
-    'mood-checkin':      COMPACT_SPAN,
-    'daily-streak':      COMPACT_SPAN,
+    'mood-checkin':      'w-full',
+    'daily-streak':      'w-full',
     'habits':            'w-full',
-    'prayer':            COMPACT_SPAN,
-    'exams':             COMPACT_SPAN,
+    'prayer':            'w-full',
+    'exams':             'w-full',
     'smart-suggestions': 'w-full',
 }
 
@@ -44,7 +40,7 @@ export default function SectionWrapper({ children, title, id, variant = 'default
     const appearance = getSectionAppearance(sortId)
     const attachment = getSectionAttachment(sortId)
 
-    const gridSpan = GRID_SPANS[sortId] ?? 'col-span-1 md:col-span-2 lg:col-span-12'
+    const gridSpan = GRID_SPANS[sortId] ?? 'w-full'
 
     useEffect(() => {
         setMounted(true)

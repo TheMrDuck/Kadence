@@ -11,7 +11,6 @@ import NotebookFolio from './NotebookFolio'
 import TodaysFocus from './planner/TodaysFocus'
 import RescheduleSuggestions from './planner/RescheduleSuggestions'
 import MoodSelector from './MoodSelector'
-import ScheduleSection from './ScheduleSection'
 import TodoListSection from './TodoListSection'
 import HabitSection from './HabitSection'
 import dynamic from 'next/dynamic'
@@ -53,7 +52,7 @@ export default function DashboardCanvas({
             content: (
                 <SectionWrapper title="Today's Focus" id="todays-focus" variant="pinned">
                     <div data-onboarding="today-focus">
-                        <TodaysFocus initialBlocks={memoizedTodaysBlocks} />
+                        <TodaysFocus initialBlocks={memoizedTodaysBlocks} scheduleItems={scheduleItems} />
                     </div>
                 </SectionWrapper>
             ),
@@ -73,15 +72,6 @@ export default function DashboardCanvas({
             content: (
                 <SectionWrapper title="How are you feeling?" id="mood-checkin" variant="default">
                     <MoodSelector compact />
-                </SectionWrapper>
-            ),
-        },
-        {
-            id: 'schedule',
-            title: 'Schedule',
-            content: (
-                <SectionWrapper title="Schedule" id="schedule" variant="default">
-                    <ScheduleSection items={scheduleItems} />
                 </SectionWrapper>
             ),
         },
@@ -148,7 +138,6 @@ export default function DashboardCanvas({
     // Left Page (Verso): Overview, Anchor Timeline, Mental State & Streaks
     const LEFT_PAGE_SECTION_IDS = new Set([
         'todays-focus',
-        'schedule',
         'daily-streak',
         'mood-checkin',
         'prayer',
@@ -178,9 +167,9 @@ export default function DashboardCanvas({
                 data-editing={isEditing ? 'true' : undefined}
             >
                 {/* ── LEFT PAGE (Verso) ── */}
-                <div className="notebook-page notebook-page-left w-full grid grid-cols-1 sm:grid-cols-2 gap-4 items-start min-w-0 lg:pr-3">
+                <div className="notebook-page notebook-page-left w-full flex flex-col gap-6 items-start min-w-0 lg:pr-3">
                     {header && (
-                        <div className="sm:col-span-2 w-full mb-1">
+                        <div className="w-full mb-1">
                             {header}
                         </div>
                     )}
@@ -192,7 +181,7 @@ export default function DashboardCanvas({
                 </div>
 
                 {/* ── RIGHT PAGE (Recto) ── */}
-                <div className="notebook-page notebook-page-right w-full flex flex-col gap-4 items-start min-w-0 lg:pl-3">
+                <div className="notebook-page notebook-page-right w-full flex flex-col gap-6 items-start min-w-0 lg:pl-3">
                     {/* Right page top folio title & arrange control */}
                     <div className="w-full flex items-center justify-between border-b border-border/40 pb-2 mb-1">
                         <div className="flex items-center gap-2 text-muted-foreground/70 font-mono text-[11px] uppercase tracking-wider">

@@ -2,6 +2,10 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
+import Portal from '../Portal'
+
+const ScheduleEditor = dynamic(() => import('../ScheduleEditor'), { ssr: false })
 import { useRouter } from 'next/navigation'
 import { Check, Circle, Clock, SkipForward, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
 import { fireConfetti } from '@/lib/confetti'
@@ -47,12 +51,27 @@ interface DailyBlock {
     } | null
 }
 
-interface TodaysFocusProps {
-    initialBlocks: DailyBlock[]
+interface ScheduleItem {
+    id: string
+    dayOfWeek: string
+    title: string
+    startTime: string
+    endTime: string
+    type: string
+    energyMultiplier?: number
+    color?: string
+    location?: string
 }
 
-export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
+interface TodaysFocusProps {
+    initialBlocks: DailyBlock[]
+    scheduleItems?: ScheduleItem[]
+}
+
+export default function TodaysFocus({ initialBlocks, scheduleItems = [] }: TodaysFocusProps) {
     const router = useRouter()
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'long' })
+    const todaySchedule = (scheduleItems || []).filter(item => item.dayOfWeek === today)
     const [blocks, setBlocks] = useState<DailyBlock[]>(initialBlocks)
     const [completing, setCompleting] = useState<string | null>(null)
     const [completingSubGoal, setCompletingSubGoal] = useState<string | null>(null)
@@ -63,6 +82,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
     const [showCustomTime, setShowCustomTime] = useState(false)
     const [skippingBlock, setSkippingBlock] = useState<string | null>(null)
     const [customSkipReason, setCustomSkipReason] = useState('')
+    const [showScheduleEditor, setShowScheduleEditor] = useState(false)
 
     useEffect(() => {
         const idsWithSubGoals = blocks
@@ -317,6 +337,72 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 </div>
             )}
 
+            {/* Today's Fixed Commitments (University Lectures, Job Shifts, Classes) */}
+            {todaySchedule.length > 0 && (
+                <div className="mb-4 space-y-2" data-section-id="schedule">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground/75 uppercase tracking-wider px-1">
+                        <span className="flex items-center gap-1.5 font-medium text-foreground/80">
+                            <Clock size={12} className="text-primary" />
+                            <span>Today's Commitments & Lectures</span>
+                        </span>
+                        <div className="flex items-center gap-2">
+                            <span>{todaySchedule.length} anchor{todaySchedule.length !== 1 ? 's' : ''}</span>
+                            <button
+                                type="button"
+                                onClick={() => setShowScheduleEditor(true)}
+                                className="text-[10px] text-primary/80 hover:text-primary transition-colors hover:underline cursor-pointer"
+                                aria-label="Manage schedule commitments"
+                            >
+                                Edit
+                            </button>
+                        </div>
+                    </div>
+                    {todaySchedule.map(item => {
+                        const [sh, sm] = (item.startTime || '00:00').split(':').map(Number)
+                        const [eh, em] = (item.endTime || '00:00').split(':').map(Number)
+                        const duration = Math.max(0, (eh * 60 + em) - (sh * 60 + sm))
+
+                        return (
+                            <div
+                                key={item.id}
+                                className="compact-card p-3 rounded-lg border border-primary/25 bg-primary/[0.03] flex items-center justify-between gap-3"
+                            >
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0 text-primary">
+                                        <Clock size={14} />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-medium text-sm text-foreground truncate">
+                                                {item.title}
+                                            </span>
+                                            <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/20 shrink-0">
+                                                {item.type || 'Lecture'}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-xs text-muted-foreground/80 font-mono mt-0.5">
+                                            <span className="text-foreground/90 font-medium">{item.startTime} – {item.endTime}</span>
+                                            {duration > 0 && (
+                                                <>
+                                                    <span>·</span>
+                                                    <span>{duration} min</span>
+                                                </>
+                                            )}
+                                            {item.location && (
+                                                <>
+                                                    <span>·</span>
+                                                    <span className="truncate">{item.location}</span>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
+            )}
+
             {/* Today's Blocks */}
             {blocks.length > 0 ? (
                 <div className="space-y-2">
@@ -488,7 +574,7 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                 </div>
             ) : (
                 <div className="py-8 text-center px-4 rounded-xl border border-dashed border-border/40 bg-card/20">
-                    <p className="font-serif italic text-sm text-foreground/85">No focus blocks planned for today.</p>
+                    <p className="font-serif italic text-sm text-foreground/85">{todaySchedule.length > 0 ? "No study blocks planned around your commitments today." : "No focus blocks planned for today."}</p>
                     <p className="text-xs text-muted-foreground mt-2 max-w-sm mx-auto leading-relaxed">
                         An open stretch of time to focus or rest. You can{' '}
                         <button
@@ -595,6 +681,19 @@ export default function TodaysFocus({ initialBlocks }: TodaysFocusProps) {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {/* Schedule Editor Modal */}
+            {showScheduleEditor && (
+                <Portal>
+                    <ScheduleEditor
+                        items={scheduleItems as any}
+                        onClose={() => {
+                            setShowScheduleEditor(false)
+                            router.refresh()
+                        }}
+                    />
+                </Portal>
             )}
 
             {/* Skip Picker */}
