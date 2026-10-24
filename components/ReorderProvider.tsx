@@ -150,24 +150,22 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         // Mark layout as ready after order is loaded
         setLayoutReady(true)
 
+        const PRAYER_MIGRATED_KEY = 'dashboard_prayer_default_visible_v1'
         if (storedHidden) {
             try {
-                const parsed = JSON.parse(storedHidden) as string[]
+                let parsed = JSON.parse(storedHidden) as string[]
+                if (!localStorage.getItem(PRAYER_MIGRATED_KEY)) {
+                    parsed = parsed.filter(id => id !== 'prayer')
+                    localStorage.setItem(HIDDEN_KEY, JSON.stringify(parsed))
+                    localStorage.setItem(PRAYER_MIGRATED_KEY, 'true')
+                }
                 setHiddenSections(new Set(parsed))
             } catch {}
         } else {
-            fetch('/api/settings')
-                .then(res => res.json())
-                .then(data => {
-                    const defaults = new Set<string>(['prayer'])
-                    setHiddenSections(defaults)
-                    localStorage.setItem(HIDDEN_KEY, JSON.stringify([...defaults]))
-                })
-                .catch(() => {
-                    const defaults = new Set<string>(['prayer'])
-                    setHiddenSections(defaults)
-                    localStorage.setItem(HIDDEN_KEY, JSON.stringify([...defaults]))
-                })
+            const defaults = new Set<string>()
+            setHiddenSections(defaults)
+            localStorage.setItem(HIDDEN_KEY, JSON.stringify([]))
+            localStorage.setItem(PRAYER_MIGRATED_KEY, 'true')
         }
 
         const storedAppearances = localStorage.getItem(APPEARANCES_KEY)
