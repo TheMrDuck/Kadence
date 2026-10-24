@@ -2,48 +2,44 @@
 
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
-import { Laptop, Moon, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { DrawablyButton } from 'drawably/react'
 
 export default function ThemeToggle() {
-    const { theme, setTheme } = useTheme()
+    const { theme, setTheme, resolvedTheme } = useTheme()
     const [mounted, setMounted] = useState(false)
 
     useEffect(() => setMounted(true), [])
 
-    if (!mounted) return null
-
-    const cycleTheme = () => {
-        if (theme === 'dark') setTheme('light')
-        else if (theme === 'light') setTheme('system')
-        else setTheme('dark')
+    if (!mounted) {
+        return (
+            <div className="h-8 w-8" aria-hidden="true" />
+        )
     }
 
-    const nextLabel =
-        theme === 'dark' ? 'Switch to light theme'
-        : theme === 'light' ? 'Switch to dark theme'
-        : 'Switch to dark theme'
+    const currentTheme = resolvedTheme || theme || 'dark'
+    const isDark = currentTheme === 'dark'
 
-    const activeLabel =
-        theme === 'dark' ? 'Dark theme active'
-        : theme === 'light' ? 'Light theme active'
-        : 'System theme active'
+    const toggleTheme = () => {
+        setTheme(isDark ? 'light' : 'dark')
+    }
+
+    const nextLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme'
+    const activeLabel = isDark ? 'Dark theme active' : 'Light theme active'
 
     return (
         <DrawablyButton
             variant="outline"
             tone="neutral"
-            onClick={cycleTheme}
-            className="p-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
+            onClick={toggleTheme}
+            className="h-8 w-8 p-0 cursor-pointer text-muted-foreground hover:text-foreground flex items-center justify-center"
             aria-label={`${activeLabel}. ${nextLabel}.`}
             title={nextLabel}
         >
-            {theme === 'dark' ? (
-                <Moon size={15} className="text-amber-200" />
-            ) : theme === 'light' ? (
-                <Sun size={15} className="text-amber-500" />
+            {isDark ? (
+                <Sun size={15} className="text-amber-400" />
             ) : (
-                <Laptop size={15} className="text-muted-foreground" />
+                <Moon size={15} className="text-amber-600" />
             )}
         </DrawablyButton>
     )

@@ -3174,19 +3174,14 @@ select:-webkit-autofill {
   }
 }
 
-/* Left-side notebook spine & sewn thread binding (desktop) */
+/* Left-side notebook spine & golden twin-ring spiral coils (desktop) */
 .notebook-spine-binding {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 32px;
-  background: linear-gradient(to right,
-    hsl(var(--ink) / 0.35) 0%,
-    hsl(var(--card)) 75%,
-    transparent 100%
-  );
-  border-right: 1px dashed hsl(var(--border) / 0.45);
+  width: 28px;
+  background: transparent;
   display: none;
   flex-direction: column;
   justify-content: space-between;
@@ -3253,22 +3248,7 @@ select:-webkit-autofill {
   transform: rotate(10deg);
 }
 
-.notebook-stitches-column {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  height: 100%;
-  width: 2px;
-}
 
-/* Hand-sewn thread stitch marks along the spine */
-.notebook-stitch {
-  width: 2px;
-  height: 14px;
-  background-color: hsl(var(--gold) / 0.45);
-  border-radius: 1px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-}
 
 /* Right-Edge Physical Section Tabs (The Notebook Index Dividers) */
 .notebook-section-tabs-rail {

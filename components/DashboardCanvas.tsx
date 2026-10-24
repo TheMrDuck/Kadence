@@ -38,7 +38,7 @@ export default function DashboardCanvas({
     todaysBlocks,
     header,
 }: DashboardCanvasProps) {
-    const { isEditing, order, enterEditMode, animationsEnabled } = useOrder()
+    const { isEditing, order, enterEditMode, animationsEnabled, getSectionPage } = useOrder()
 
     // Memoize initial data to avoid deep-clone on every render
     const memoizedTodaysBlocks = useMemo(() => structuredClone(todaysBlocks), [todaysBlocks])
@@ -136,25 +136,17 @@ export default function DashboardCanvas({
         ...registrationIds.filter(id => !order.includes(id) && !DEFAULT_ORDER.includes(id)),
     ]
 
-    // Left Page (Verso): Overview, Anchor Timeline, Mental State & Streaks
-    const LEFT_PAGE_SECTION_IDS = new Set([
-        'todays-focus',
-        'daily-streak',
-        'mood-checkin',
-        'prayer',
-        'exams',
-    ])
-
+    // Left Page (Verso) vs Right Page (Recto) assignments (configurable per section)
     const leftSections = effectiveIds
-        .filter(id => LEFT_PAGE_SECTION_IDS.has(id))
+        .filter(id => getSectionPage(id) === 'left')
         .map(id => byId.get(id))
         .filter(Boolean) as Array<{ id: string; title: string; content: React.ReactNode }>
 
-    // Right Page (Recto): Intentions, Actionable Tasks, Habits & Insights
     const rightSections = effectiveIds
-        .filter(id => !LEFT_PAGE_SECTION_IDS.has(id))
+        .filter(id => getSectionPage(id) === 'right')
         .map(id => byId.get(id))
         .filter(Boolean) as Array<{ id: string; title: string; content: React.ReactNode }>
+
 
     return (
         <>

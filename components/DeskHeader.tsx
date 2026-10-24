@@ -44,7 +44,7 @@ export default function DeskHeader() {
                     <DrawablyButton
                         type="button"
                         variant="solid"
-                        className="px-3 py-1 text-xs font-handwriting font-bold tracking-wide cursor-pointer flex items-center gap-1.5"
+                        className="h-8 px-3 text-xs font-ui font-semibold tracking-wide cursor-pointer flex items-center gap-1.5"
                         onClick={() => {
                             if (typeof window !== 'undefined') {
                                 if (window.innerWidth >= 768) {
@@ -65,7 +65,7 @@ export default function DeskHeader() {
                         type="button"
                         variant="outline"
                         tone="neutral"
-                        className="flex items-center gap-2 px-3 py-1 text-xs font-ui cursor-pointer"
+                        className="h-8 flex items-center gap-2 px-3 text-xs font-ui cursor-pointer"
                         onMouseEnter={() => setCmdHovered(true)}
                         onMouseLeave={() => setCmdHovered(false)}
                         onClick={() => {
@@ -78,7 +78,7 @@ export default function DeskHeader() {
                         <Command size={13} aria-hidden="true" />
                         <span className="hidden sm:inline">Search</span>
                         <kbd
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80"
+                            className="h-5 inline-flex items-center gap-0.5 px-1.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80 leading-none"
                             style={{ opacity: cmdHovered ? 1 : 0.75 }}
                         >
                             Alt K
@@ -92,7 +92,7 @@ export default function DeskHeader() {
                         type="button"
                         variant="outline"
                         tone="neutral"
-                        className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer"
+                        className="h-8 hidden md:inline-flex items-center gap-1.5 px-2.5 text-xs font-ui cursor-pointer"
                         onClick={() => {
                             if (typeof window !== 'undefined') {
                                 window.dispatchEvent(new CustomEvent('openKeyboardShortcuts'))
@@ -101,8 +101,8 @@ export default function DeskHeader() {
                         aria-label="Open keyboard shortcuts (Shift + ?)"
                         title="Keyboard Shortcuts (Shift + ?)"
                     >
-                        <Keyboard size={15} aria-hidden="true" />
-                        <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80">
+                        <Keyboard size={14} aria-hidden="true" />
+                        <kbd className="h-5 inline-flex items-center gap-0.5 px-1.5 rounded border border-border/60 text-[10px] font-mono text-muted-foreground/80 leading-none">
                             Shift ?
                         </kbd>
                     </DrawablyButton>

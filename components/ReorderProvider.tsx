@@ -5,6 +5,17 @@ import { createContext, useContext, useState, useEffect, ReactNode, useCallback,
 const ORDER_KEY = 'dashboard_section_order'
 const LOCK_KEY = 'dashboard_sections_unlocked'
 const HIDDEN_KEY = 'dashboard_hidden_sections'
+const PAGES_KEY = 'dashboard_section_pages'
+export const DEFAULT_PAGE_ASSIGNMENTS: Record<string, 'left' | 'right'> = {
+    'todays-focus': 'left',
+    'daily-streak': 'left',
+    'mood-checkin': 'left',
+    'prayer': 'left',
+    'exams': 'left',
+    'todo': 'right',
+    'habits': 'right',
+    'smart-suggestions': 'right',
+}
 // Obsolete keys from the free-form 2D canvas era — removed on mount and on reset
 const OBSOLETE_POSITIONS_KEY = 'dashboard_section_positions'
 const OBSOLETE_CANVAS_HEIGHT_KEY = 'dashboard_canvas_height'
@@ -72,6 +83,10 @@ interface ReorderContextType {
     sectionAttachments: Record<string, SectionAttachment>
     getSectionAttachment: (id: string) => SectionAttachment
     setSectionAttachment: (id: string, attachment: SectionAttachment) => void
+    // Page assignments (two-page living notebook)
+    pageAssignments: Record<string, 'left' | 'right'>
+    getSectionPage: (id: string) => 'left' | 'right'
+    toggleSectionPage: (id: string) => void
     // Animation control
     animationsEnabled: boolean
     setAnimationsEnabled: (enabled: boolean) => void
@@ -100,6 +115,9 @@ const ReorderContext = createContext<ReorderContextType>({
     sectionAttachments: {},
     getSectionAttachment: () => ({ type: 'none' }),
     setSectionAttachment: () => {},
+    pageAssignments: DEFAULT_PAGE_ASSIGNMENTS,
+    getSectionPage: (id: string) => DEFAULT_PAGE_ASSIGNMENTS[id] ?? 'left',
+    toggleSectionPage: () => {},
     animationsEnabled: true,
     setAnimationsEnabled: () => {},
     isUnlocked: false,
@@ -126,11 +144,18 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
     const [sectionAppearances, setSectionAppearancesState] = useState<Record<string, SectionAppearance>>(DEFAULT_APPEARANCES)
     const [sectionAttachments, setSectionAttachmentsState] = useState<Record<string, SectionAttachment>>({})
     const [animationsEnabled, setAnimationsEnabledState] = useState(true)
+    const [pageAssignments, setPageAssignmentsState] = useState<Record<string, 'left' | 'right'>>(DEFAULT_PAGE_ASSIGNMENTS)
     // Snapshot of section order when entering edit mode (for cancel)
     const preEditOrderRef = useRef<string[] | null>(null)
 
     useEffect(() => {
         setMounted(true)
+        const storedPages = localStorage.getItem(PAGES_KEY)
+        if (storedPages) {
+            try {
+                setPageAssignmentsState({ ...DEFAULT_PAGE_ASSIGNMENTS, ...JSON.parse(storedPages) })
+            } catch {}
+        }
         const storedHidden = localStorage.getItem(HIDDEN_KEY)
 
         // Purge obsolete free-form canvas keys (deprecated in Phase 2)
@@ -228,6 +253,19 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         })
     }, [hiddenSections, persistOrder])
 
+    const getSectionPage = useCallback((id: string): 'left' | 'right' => {
+        return pageAssignments[id] ?? DEFAULT_PAGE_ASSIGNMENTS[id] ?? 'left'
+    }, [pageAssignments])
+
+    const toggleSectionPage = useCallback((id: string) => {
+        setPageAssignmentsState(prev => {
+            const current = prev[id] ?? DEFAULT_PAGE_ASSIGNMENTS[id] ?? 'left'
+            const targetPage: 'left' | 'right' = current === 'left' ? 'right' : 'left'
+            const next: Record<string, 'left' | 'right'> = { ...prev, [id]: targetPage }
+            localStorage.setItem(PAGES_KEY, JSON.stringify(next))
+            return next
+        })
+    }, [])
     const enterEditMode = useCallback(() => {
         preEditOrderRef.current = [...order]
         setIsEditing(true)
@@ -256,6 +294,8 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
         persistOrder(DEFAULT_ORDER)
         localStorage.removeItem(OBSOLETE_POSITIONS_KEY)
         localStorage.removeItem(OBSOLETE_CANVAS_HEIGHT_KEY)
+        setPageAssignmentsState(DEFAULT_PAGE_ASSIGNMENTS)
+        localStorage.removeItem(PAGES_KEY)
         localStorage.removeItem(HIDDEN_KEY)
         localStorage.removeItem(APPEARANCES_KEY)
         localStorage.removeItem(ATTACHMENTS_KEY)
@@ -334,6 +374,9 @@ export function ReorderProvider({ children }: { children: ReactNode }) {
             sectionAttachments,
             getSectionAttachment,
             setSectionAttachment,
+            pageAssignments,
+            getSectionPage,
+            toggleSectionPage,
             animationsEnabled,
             setAnimationsEnabled,
             // Legacy

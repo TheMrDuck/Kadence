@@ -17,7 +17,7 @@ export default function NotebookFolio({
     return (
         <div className="notebook-desk-container">
             <div className={`notebook-folio-spread ${className}`}>
-                {/* Left Spine: Golden Twin-Ring Spiral Binding & Bookbinding Stitches */}
+                {/* Left Spine: Golden Twin-Ring Spiral Binding */}
                 <div className="notebook-spine-binding" aria-hidden="true">
                     {/* Golden Spiral Coil Rings (Multi-Subject Notebook hallmark) */}
                     <div className="notebook-spiral-coils">
@@ -28,16 +28,6 @@ export default function NotebookFolio({
                                 <span className="spiral-wire-bottom" />
                             </div>
                         ))}
-                    </div>
-
-                    {/* Bookbinding spine stitches */}
-                    <div className="notebook-stitches-column">
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
-                        <span className="notebook-stitch" />
                     </div>
                 </div>
 

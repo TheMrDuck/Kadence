@@ -363,66 +363,68 @@ export default function TodoListSection({ initialData }: TodoListSectionProps) {
                     </div>
                 </form>
 
-                {/* Filter Buttons */}
+                {/* Filter Buttons & Bulk Actions */}
                 <div className="py-2.5 flex items-center justify-between border-b border-border/30">
-                    <div className="inline-flex rounded-lg p-0.5 bg-muted/30 border border-border/40 text-xs">
-                        <button
+                    <div className="flex items-center gap-1.5">
+                        <DrawablyButton
                             type="button"
+                            variant={filter === 'all' ? 'solid' : 'outline'}
+                            tone="neutral"
                             onClick={() => setFilter('all')}
-                            className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
-                                filter === 'all'
-                                    ? 'bg-card text-foreground shadow-xs'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                            className="text-xs px-2.5 py-1 h-7 cursor-pointer font-ui font-medium"
                         >
                             All
-                        </button>
-                        <button
+                        </DrawablyButton>
+                        <DrawablyButton
                             type="button"
+                            variant={filter === 'active' ? 'solid' : 'outline'}
+                            tone="neutral"
                             onClick={() => setFilter('active')}
-                            className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
-                                filter === 'active'
-                                    ? 'bg-card text-foreground shadow-xs'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                            className="text-xs px-2.5 py-1 h-7 cursor-pointer font-ui font-medium"
                         >
                             Active
-                        </button>
-                        <button
+                        </DrawablyButton>
+                        <DrawablyButton
                             type="button"
+                            variant={filter === 'completed' ? 'solid' : 'outline'}
+                            tone="neutral"
                             onClick={() => setFilter('completed')}
-                            className={`px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors ${
-                                filter === 'completed'
-                                    ? 'bg-card text-foreground shadow-xs'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                            className="text-xs px-2.5 py-1 h-7 cursor-pointer font-ui font-medium"
                         >
                             Done
-                        </button>
+                        </DrawablyButton>
                     </div>
                     {todos.some(t => !t.isCompleted) && (
                         pendingBulkComplete ? (
-                            <span className="flex items-center gap-1">
-                                <button
+                            <span className="flex items-center gap-1.5">
+                                <DrawablyButton
+                                    type="button"
+                                    variant="solid"
                                     onClick={() => { handleBulkComplete(); setPendingBulkComplete(false) }}
-                                    className="text-xs text-destructive font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-destructive/10 transition-colors"
+                                    className="text-xs px-2.5 py-1 h-7 text-destructive cursor-pointer font-ui font-medium"
                                 >
                                     Yes, complete {activeTodos.length}
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
+                                    type="button"
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => setPendingBulkComplete(false)}
-                                    className="text-xs text-muted-foreground font-medium px-2 py-1.5 min-h-[44px] rounded hover:bg-muted transition-colors"
+                                    className="text-xs px-2 py-1 h-7 text-muted-foreground cursor-pointer font-ui"
                                 >
-                                    No
-                                </button>
+                                    Cancel
+                                </DrawablyButton>
                             </span>
                         ) : (
-                            <button
+                            <DrawablyButton
+                                type="button"
+                                variant="outline"
+                                tone="neutral"
                                 onClick={() => setPendingBulkComplete(true)}
-                                className="text-xs text-muted-foreground/60 hover:text-foreground px-3 py-1 rounded-md hover:bg-muted/50 transition-colors"
+                                className="text-xs px-2.5 py-1 h-7 cursor-pointer font-ui text-muted-foreground hover:text-foreground"
                             >
                                 Complete All
-                            </button>
+                            </DrawablyButton>
                         )
                     )}
                 </div>

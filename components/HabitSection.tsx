@@ -2,7 +2,7 @@
 
 import { useState, useEffect, memo } from 'react'
 import { Check, Trash2, Sparkles } from 'lucide-react'
-import { DrawablyButton } from 'drawably/react'
+import { DrawablyButton, DrawablyInput } from 'drawably/react'
 import { fireConfetti } from '@/lib/confetti'
 import { toast } from 'sonner'
 import EmptyState from './EmptyState'
@@ -224,7 +224,7 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
             <div className="flex justify-between items-center mb-3">
                 <div className="flex items-center gap-2">
                     <DrawablyButton
-                        variant={isAdding ? 'solid' : 'outline'}
+                        variant={isAdding ? 'outline' : 'solid'}
                         onClick={() => setIsAdding(!isAdding)}
                         className="text-xs px-2.5 py-1 min-h-8 cursor-pointer"
                     >
@@ -241,18 +241,21 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
                     {habits.some(h => !h.completed) && (
                         pendingBulkComplete ? (
                             <span className="flex items-center gap-1">
-                                <button
+                                <DrawablyButton
+                                    variant="solid"
                                     onClick={() => { handleBulkComplete(); setPendingBulkComplete(false) }}
-                                    className="text-xs text-destructive font-medium px-1.5 py-0.5 rounded hover:bg-destructive/10 transition-colors"
+                                    className="text-xs text-destructive font-medium px-2 py-1 min-h-8 cursor-pointer"
                                 >
                                     Yes, complete {habits.filter(h => !h.completed).length}
-                                </button>
-                                <button
+                                </DrawablyButton>
+                                <DrawablyButton
+                                    variant="outline"
+                                    tone="neutral"
                                     onClick={() => setPendingBulkComplete(false)}
-                                    className="text-xs text-muted-foreground font-medium px-1.5 py-0.5 rounded hover:bg-muted transition-colors"
+                                    className="text-xs text-muted-foreground font-medium px-2 py-1 min-h-8 cursor-pointer"
                                 >
                                     No
-                                </button>
+                                </DrawablyButton>
                             </span>
                         ) : (
                             <DrawablyButton
@@ -275,14 +278,14 @@ const HabitSection = memo(function HabitSection({ initialHabits, isLoading = fal
 
             {/* Quick add form */}
             {isAdding && (
-                <form onSubmit={handleCreate} className="mb-3 flex gap-2 animate-fade-in items-end">
-                    <input
+                <form onSubmit={handleCreate} className="mb-3 flex gap-2 animate-fade-in items-center">
+                    <DrawablyInput
                         type="text"
                         value={newHabitTitle}
                         onChange={(e) => setNewHabitTitle(e.target.value)}
                         placeholder="Habit name..."
                         aria-label="New habit name"
-                        className="mobile-compact-input flex-1 bg-muted border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="flex-1 text-xs"
                         autoFocus
                     />
                     <DrawablyButton

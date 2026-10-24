@@ -3,7 +3,7 @@
 import { ReactNode, useEffect, useState, useRef } from 'react'
 import ErrorBoundary from './ErrorBoundary'
 import SectionCustomizer from './SectionCustomizer'
-import { Eye, EyeOff, Palette, ChevronUp, ChevronDown } from 'lucide-react'
+import { Eye, EyeOff, Palette, ChevronUp, ChevronDown, ArrowLeft, ArrowRight } from 'lucide-react'
 import { useOrder, AttachmentType } from './ReorderProvider'
 import { DrawablyButton } from 'drawably/react'
 
@@ -29,8 +29,19 @@ const GRID_SPANS: Record<string, string> = {
 }
 
 export default function SectionWrapper({ children, title, id, variant = 'default' }: SectionWrapperProps) {
-    const { isEditing, moveSection, hiddenSections, toggleSectionHidden, getSectionAppearance, getSectionAttachment, animationsEnabled } = useOrder()
+    const {
+        isEditing,
+        moveSection,
+        hiddenSections,
+        toggleSectionHidden,
+        getSectionAppearance,
+        getSectionAttachment,
+        animationsEnabled,
+        getSectionPage,
+        toggleSectionPage,
+    } = useOrder()
     const sortId = id || title?.toLowerCase().replace(/\s+/g, '-') || 'unknown'
+    const currentPage = getSectionPage(sortId)
     const [mounted, setMounted] = useState(false)
     const [showCustomizer, setShowCustomizer] = useState(false)
     const customizeRef = useRef<HTMLButtonElement | null>(null)
@@ -221,6 +232,16 @@ export default function SectionWrapper({ children, title, id, variant = 'default
 
                         {isEditing && (
                             <div className="flex items-center gap-0.5">
+                                <DrawablyButton
+                                    variant="outline"
+                                    tone="neutral"
+                                    onClick={() => toggleSectionPage(sortId)}
+                                    className="p-1 cursor-pointer text-muted-foreground hover:text-foreground"
+                                    title={currentPage === 'left' ? 'Move to Right Page' : 'Move to Left Page'}
+                                    aria-label={currentPage === 'left' ? `Move ${title} to right page` : `Move ${title} to left page`}
+                                >
+                                    {currentPage === 'left' ? <ArrowRight size={13} /> : <ArrowLeft size={13} />}
+                                </DrawablyButton>
                                 <DrawablyButton
                                     variant="outline"
                                     tone="neutral"
