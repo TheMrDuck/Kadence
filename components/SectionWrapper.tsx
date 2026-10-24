@@ -14,22 +14,22 @@ interface SectionWrapperProps {
     variant?: 'default' | 'sticky-wheat' | 'sticky-sage' | 'sticky-rose' | 'pinned' | 'notebook'
 }
 
-// ── Semantic responsive grid spans (Phase 8 contract §4.1) ─────────────────────
-// Hero / high-density sections: full-width on tablet, full-width (12 of 12) desktop columns.
-// Compact widgets: half-width on tablet, half-width (6 of 12) desktop columns.
-const HERO_SPAN = 'col-span-1 md:col-span-2 lg:col-span-12 xl:col-span-12'
-const COMPACT_SPAN = 'col-span-1 md:col-span-1 lg:col-span-6 xl:col-span-6'
+// ── Semantic responsive grid spans ──────────────────────────────────────────
+// Within the two-page spread: Left page is a 2-col subgrid (Hero=2-cols, Compact=1-col).
+// Right page is a single-column stack where every card takes full width (w-full).
+const HERO_SPAN = 'col-span-1 sm:col-span-2 w-full'
+const COMPACT_SPAN = 'col-span-1 w-full'
 
 const GRID_SPANS: Record<string, string> = {
     'todays-focus':      HERO_SPAN,
     'schedule':          HERO_SPAN,
-    'todo':              HERO_SPAN,
+    'todo':              'w-full',
     'mood-checkin':      COMPACT_SPAN,
     'daily-streak':      COMPACT_SPAN,
-    'habits':            COMPACT_SPAN,
+    'habits':            'w-full',
     'prayer':            COMPACT_SPAN,
     'exams':             COMPACT_SPAN,
-    'smart-suggestions': COMPACT_SPAN,
+    'smart-suggestions': 'w-full',
 }
 
 export default function SectionWrapper({ children, title, id, variant = 'default' }: SectionWrapperProps) {

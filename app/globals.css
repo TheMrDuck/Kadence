@@ -3156,13 +3156,13 @@ select:-webkit-autofill {
 
 @media (min-width: 1024px) {
   .notebook-desk-container {
-    max-width: 1080px;
+    max-width: 1440px;
     width: 100%;
-    padding-bottom: var(--sp-2);
+    padding-bottom: var(--sp-4);
   }
   .notebook-folio-spread {
-    min-height: 880px;
-    height: max(880px, calc(100dvh - 84px));
+    min-height: calc(100vh - 96px);
+    height: auto;
     display: flex;
     flex-direction: column;
   }
@@ -3171,7 +3171,6 @@ select:-webkit-autofill {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
   }
 }
 
@@ -3412,6 +3411,49 @@ select:-webkit-autofill {
   transform: translateY(4px);
 }
 
+/* Center Crease / Paper Valley Fold across the two-page spread */
+.notebook-center-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  pointer-events: none;
+  z-index: 15;
+  display: none;
+  background: linear-gradient(to right,
+    transparent 0%,
+    rgba(25, 18, 12, 0.02) 20%,
+    rgba(25, 18, 12, 0.07) 47%,
+    rgba(25, 18, 12, 0.14) 50%,
+    rgba(25, 18, 12, 0.07) 53%,
+    rgba(25, 18, 12, 0.02) 80%,
+    transparent 100%
+  );
+}
+@media (min-width: 1024px) {
+  .notebook-center-crease {
+    display: block;
+  }
+  .notebook-ribbon {
+    left: calc(50% - 11px);
+    right: auto;
+    top: -8px;
+  }
+}
+.dark .notebook-center-crease {
+  background: linear-gradient(to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.06) 20%,
+    rgba(0, 0, 0, 0.22) 47%,
+    rgba(0, 0, 0, 0.42) 50%,
+    rgba(0, 0, 0, 0.22) 53%,
+    rgba(0, 0, 0, 0.06) 80%,
+    transparent 100%
+  );
+}
+
 /* Notebook folio content padding — fills the physical page */
 .notebook-folio-content {
   position: relative;
@@ -3427,10 +3469,8 @@ select:-webkit-autofill {
   .notebook-folio-content {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-gutter: stable;
-    padding: var(--sp-8) var(--sp-8) var(--sp-8) calc(var(--sp-8) + 20px);
+    overflow: visible;
+    padding: var(--sp-6) var(--sp-8) var(--sp-8) calc(var(--sp-8) + 16px);
   }
 }
 

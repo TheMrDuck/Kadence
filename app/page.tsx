@@ -80,12 +80,13 @@ export default async function Home() {
 
     return (
         <ReorderProvider>
-            <JournalPageHeader
-                totalBlocks={totalBlocks}
-                totalMinutes={totalMinutes}
-            />
-
             <DashboardCanvas
+                header={
+                    <JournalPageHeader
+                        totalBlocks={totalBlocks}
+                        totalMinutes={totalMinutes}
+                    />
+                }
                 scheduleItems={scheduleItems}
                 prayerTimes={prayerTimes}
                 examsData={examsData}

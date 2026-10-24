@@ -51,6 +51,12 @@ export default function NotebookFolio({
                     title="Living Journal Ribbon Marker"
                 />
 
+                {/* Center Crease / Paper Valley Fold across the two-page spread */}
+                <div
+                    className="notebook-center-crease"
+                    aria-hidden="true"
+                />
+
                 {/* Folio Main Page Content */}
                 <div className="notebook-folio-content">
                     {header && <div className="mb-6">{header}</div>}
