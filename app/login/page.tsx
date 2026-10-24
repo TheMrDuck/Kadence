@@ -1,6 +1,6 @@
 'use client'
 
-import { DrawablyButton, DrawablyCheckbox, DrawablyUnderline } from 'drawably/react'
+import { DrawablyButton, DrawablyCard, DrawablyCheckbox, DrawablyInput, DrawablyUnderline } from 'drawably/react'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -58,36 +58,37 @@ export default function LoginPage() {
         e.preventDefault()
         setLoading(true)
         setError('')
+        setFieldErrors({})
 
         if (!email || email.trim() === '') {
-            setError('Email is required')
             setFieldErrors({ email: 'Email is required' })
+            setError('')
             setLoading(false)
             return
         }
 
         if (mode === 'signup') {
             if (!name || name.trim().length < 2) {
-                setError('Name is required')
                 setFieldErrors({ name: 'Name must be at least 2 characters' })
+                setError('')
                 setLoading(false)
                 return
             }
             if (!password) {
-                setError('Password is required')
                 setFieldErrors({ password: 'Password is required' })
+                setError('')
                 setLoading(false)
                 return
             }
             if (!allRequirementsMet) {
-                setError('Password must meet all requirements')
                 setFieldErrors({ password: 'Password must meet all requirements' })
+                setError('')
                 setLoading(false)
                 return
             }
             if (password !== confirmPassword) {
-                setError('Passwords do not match')
                 setFieldErrors({ confirmPassword: 'Passwords do not match' })
+                setError('')
                 setLoading(false)
                 return
             }
@@ -111,17 +112,19 @@ export default function LoginPage() {
                 router.refresh()
             } else {
                 const msg = data.message || 'Incorrect email or password'
-                setError(msg)
                 if (data.field) {
                     setFieldErrors({ [data.field]: msg })
+                    setError('')
                 } else {
-                    setFieldErrors({ password: msg })
+                    setError(msg)
+                    setFieldErrors({})
                 }
                 setPassword('')
                 setConfirmPassword('')
             }
         } catch {
             setError('Something went wrong. Check your connection and try again.')
+            setFieldErrors({})
             setPassword('')
             setConfirmPassword('')
         } finally {
@@ -146,60 +149,61 @@ export default function LoginPage() {
 
                 {/* Mode Tabs */}
                 <div className="flex gap-2 mb-6" role="tablist" aria-label="Authentication mode">
-                    <button
+                    <DrawablyButton
+                        key={`tab-signin-${mode}`}
                         type="button"
                         role="tab"
                         aria-selected={mode === 'login'}
+                        variant={mode === 'login' ? 'solid' : 'outline'}
                         onClick={() => { setMode('login'); setError(''); setFieldErrors({}) }}
-                        className={`flex-1 py-2.5 px-3 text-xs md:text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer border ${
-                            mode === 'login'
-                                ? 'bg-[hsl(var(--gold))] text-[#18120a] border-[hsl(var(--gold))] shadow-sm font-bold'
-                                : 'bg-card/40 text-foreground/80 hover:text-foreground border-border/60 hover:bg-card/70'
-                        }`}
+                        className="flex-1 py-2 px-3 text-xs md:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
                     >
-                        <LogIn size={15} /> <span>Sign In</span>
-                    </button>
-                    <button
+                        <span className="relative z-10 flex items-center justify-center gap-2">
+                            <LogIn size={15} /> <span>Sign In</span>
+                        </span>
+                    </DrawablyButton>
+                    <DrawablyButton
+                        key={`tab-signup-${mode}`}
                         type="button"
                         role="tab"
                         aria-selected={mode === 'signup'}
+                        variant={mode === 'signup' ? 'solid' : 'outline'}
                         onClick={() => { setMode('signup'); setError(''); setFieldErrors({}) }}
-                        className={`flex-1 py-2.5 px-3 text-xs md:text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer border ${
-                            mode === 'signup'
-                                ? 'bg-[hsl(var(--gold))] text-[#18120a] border-[hsl(var(--gold))] shadow-sm font-bold'
-                                : 'bg-card/40 text-foreground/80 hover:text-foreground border-border/60 hover:bg-card/70'
-                        }`}
+                        className="flex-1 py-2 px-3 text-xs md:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
                     >
-                        <UserPlus size={15} /> <span>Get Started</span>
-                    </button>
+                        <span className="relative z-10 flex items-center justify-center gap-2">
+                            <UserPlus size={15} /> <span>Get Started</span>
+                        </span>
+                    </DrawablyButton>
                 </div>
 
                 {/* Form */}
                 {error && (
-                    <div
+                    <DrawablyCard
                         id="form-error"
-                        className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive text-sm text-center font-medium mb-4"
+                        stroke="hsl(var(--destructive))"
+                        roughness={1.2}
                         role="alert"
                         aria-live="assertive"
+                        className="!p-3 bg-destructive/10 text-destructive text-sm text-center font-medium mb-4 block"
                     >
                         {error}
-                    </div>
+                    </DrawablyCard>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                     {mode === 'signup' && (
                         <div>
                             <label htmlFor="name" className="block text-sm font-semibold text-foreground mb-1.5">Full Name</label>
-                            <input
+                            <DrawablyInput
                                 id="name"
                                 type="text"
                                 value={name}
                                 onChange={(e) => { setName(e.target.value); validateField('name', e.target.value) }}
                                 onBlur={() => validateField('name', name)}
                                 placeholder="Your name"
-                                className={`field-input w-full text-sm px-3 py-2.5 ${
-                                    fieldErrors.name ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
-                                }`}
+                                stroke={fieldErrors.name ? 'hsl(var(--destructive))' : undefined}
+                                className="block w-full text-sm"
                                 aria-invalid={!!fieldErrors.name}
                                 aria-describedby={fieldErrors.name ? 'name-error' : undefined}
                                 disabled={loading}
@@ -213,16 +217,15 @@ export default function LoginPage() {
 
                     <div>
                         <label htmlFor="email" className="block text-sm font-semibold text-foreground mb-1.5">Email Address</label>
-                        <input
+                        <DrawablyInput
                             id="email"
                             type="email"
                             value={email}
                             onChange={(e) => { setEmail(e.target.value); validateField('email', e.target.value) }}
                             onBlur={() => validateField('email', email)}
                             placeholder="you@example.com"
-                            className={`field-input w-full text-sm px-3 py-2.5 ${
-                                fieldErrors.email ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
-                            }`}
+                            stroke={fieldErrors.email ? 'hsl(var(--destructive))' : undefined}
+                            className="block w-full text-sm"
                             aria-invalid={!!fieldErrors.email}
                             aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                             disabled={loading}
@@ -237,16 +240,15 @@ export default function LoginPage() {
                     <div>
                         <label htmlFor="password" className="block text-sm font-semibold text-foreground mb-1.5">{mode === 'login' ? 'Password' : 'Create Password'}</label>
                         <div className="relative">
-                            <input
+                            <DrawablyInput
                                 id="password"
                                 type={showPassword ? 'text' : 'password'}
                                 value={password}
                                 onChange={(e) => { setPassword(e.target.value); validateField('password', e.target.value) }}
                                 onBlur={() => validateField('password', password)}
                                 placeholder="••••••••"
-                                className={`field-input w-full text-sm px-3 py-2.5 pr-10 ${
-                                    fieldErrors.password ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
-                                }`}
+                                stroke={fieldErrors.password ? 'hsl(var(--destructive))' : undefined}
+                                className="block w-full text-sm [&_input]:pr-10"
                                 aria-invalid={!!fieldErrors.password}
                                 aria-describedby={fieldErrors.password ? 'password-error' : 'password-hint'}
                                 disabled={loading}
@@ -254,7 +256,12 @@ export default function LoginPage() {
                                 required={mode === 'signup'}
                                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                             />
-                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground z-10 transition-colors cursor-pointer"
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            >
                                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
                         </div>
@@ -269,16 +276,15 @@ export default function LoginPage() {
                     {mode === 'signup' && (
                         <div>
                             <label htmlFor="confirmPassword" className="block text-sm font-semibold text-foreground mb-1.5">Confirm Password</label>
-                            <input
+                            <DrawablyInput
                                 id="confirmPassword"
                                 type="password"
                                 value={confirmPassword}
                                 onChange={(e) => { setConfirmPassword(e.target.value); validateField('confirmPassword', e.target.value) }}
                                 onBlur={() => validateField('confirmPassword', confirmPassword)}
                                 placeholder="••••••••"
-                                className={`field-input w-full text-sm px-3 py-2.5 ${
-                                    fieldErrors.confirmPassword ? 'border-destructive focus-visible:ring-2 focus-visible:ring-destructive' : ''
-                                }`}
+                                stroke={fieldErrors.confirmPassword ? 'hsl(var(--destructive))' : undefined}
+                                className="block w-full text-sm"
                                 aria-invalid={!!fieldErrors.confirmPassword}
                                 aria-describedby={fieldErrors.confirmPassword ? 'confirm-error' : undefined}
                                 disabled={loading}
