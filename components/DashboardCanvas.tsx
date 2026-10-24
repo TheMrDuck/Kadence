@@ -18,6 +18,7 @@ const DailyStreakCard = dynamic(() => import('./DailyStreakCard').then(mod => ({
 import PrayerTimesSection from './PrayerTimesSection'
 import ExamCountdownSection from './ExamCountdownSection'
 
+// Canvas Section Registry — canonical dashboard widgets (schedule items unified into TodaysFocus)
 interface DashboardCanvasProps {
     scheduleItems: any[]
     prayerTimes: any
