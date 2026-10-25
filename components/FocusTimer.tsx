@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Settings, Clock, VolumeX, CloudRain, Music, Leaf, Coffee, Footprints, Droplets, PersonStanding, Eye, Wind, Target, Square } from 'lucide-react'
 import { toast } from 'sonner'
-import { DrawablyButton } from 'drawably/react'
+import { DrawablyButton, DrawablySelect } from 'drawably/react'
 import EmptyState from './EmptyState'
 import { useFocusTimer } from '@/hooks/useFocusTimer'
 import { fetchGoals, fetchSettings, fetchRecentSessions, fetchTodos } from '@/lib/focus-timer/api'
@@ -617,12 +617,12 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
             <label htmlFor="focus-task" className="block type-label text-muted-foreground mb-2">
               Task:
             </label>
-            <select
+            <DrawablySelect
               id="focus-task"
               value={selectedTodoId || ''}
               onChange={(e) => handleTodoChange(e.target.value)}
               disabled={timer.isActive}
-              className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full"
               aria-label="Focus task"
             >
               <option value="">No task — general focus</option>
@@ -633,19 +633,20 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
                     {todo.title}
                   </option>
                 ))}
-            </select>
+            </DrawablySelect>
           </div>
 
           {/* Goal Selector */}
           <div className="w-full max-w-sm">
-            <label className="block type-label text-muted-foreground mb-2">
+            <label htmlFor="focus-goal" className="block type-label text-muted-foreground mb-2">
               Focusing on:
             </label>
-            <select
+            <DrawablySelect
+              id="focus-goal"
               value={selectedGoalId || ''}
               onChange={(e) => setSelectedGoalId(e.target.value || null)}
               disabled={timer.isActive || goalLocked}
-              className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full"
               aria-label="Focus goal"
             >
               <option value="">General Focus</option>
@@ -654,7 +655,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
                   {goal.name}
                 </option>
               ))}
-            </select>
+            </DrawablySelect>
             {goalLocked && (
               <p className="text-xs text-muted-foreground mt-1.5">
                 Goal is bound to this task.

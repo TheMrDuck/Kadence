@@ -1398,9 +1398,9 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   }
 }
 
-/* Page inner container */
+/* Page inner container — allows the notebook desk container to control its canonical dimensions */
 .page-inner {
-  max-width: 1080px;
+  max-width: none;
   width: 100%;
   margin: 0 auto;
   padding: 0;
@@ -1411,13 +1411,14 @@ body::-webkit-scrollbar-thumb:hover { background: hsl(var(--paper-40)); }
   }
 }
 .page-inner--wide {
-  max-width: 1080px;
+  max-width: none;
 }
 .page-inner--narrow {
   max-width: 680px;
 }
 
-/* Home page: remove page-inner max-width so canvas fills all space next to sidebar */
+/* Ensure notebook desk container expands cleanly to its full canonical spread width */
+.page-inner:has(.notebook-desk-container),
 .page-inner:has(.journal-canvas) {
   max-width: none;
 }

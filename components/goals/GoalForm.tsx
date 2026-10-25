@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 import { Target, Satellite, Sprout, Zap, Flame, CheckCircle, BarChart3, FileText, RefreshCw, Calendar, X } from 'lucide-react'
 import { Goal, GoalType, CognitiveLoad, ProgressType } from '@/types'
-import { DrawablyButton } from 'drawably/react'
+import { DrawablyButton, DrawablySelect } from 'drawably/react'
 import Portal from '../Portal'
 
 interface GoalFormProps {
@@ -254,17 +254,17 @@ export default function GoalForm({ goal, onClose, onSubmit }: GoalFormProps) {
                                 <label htmlFor="goal-category" className="block text-sm font-medium text-foreground mb-1.5">
                                     Category
                                 </label>
-                                <select
+                                <DrawablySelect
                                     id="goal-category"
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
-                                    className="journal-select w-full"
+                                    className="w-full"
                                 >
                                     <option value="">Select...</option>
                                     {CATEGORIES.map(cat => (
                                         <option key={cat} value={cat}>{cat}</option>
                                     ))}
-                                </select>
+                                </DrawablySelect>
                             </div>
                             <div>
                                 <label htmlFor="goal-est-time" className="block text-sm font-medium text-foreground mb-1.5">
