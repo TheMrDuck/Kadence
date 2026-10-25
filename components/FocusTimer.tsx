@@ -505,7 +505,7 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
     : ''
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-6">
+    <div className="w-full">
       {/* Reflection Checkpoint — post-session handoff */}
       {reflection && (
         <div
@@ -596,268 +596,295 @@ export default function FocusTimer({ initialGoalId, initialBlockId, initialTodoI
         </div>
       )}
 
-      {/* Sync Status */}
-      {syncIndicator && (
-        <div className="text-xs text-muted-foreground">{syncIndicator}</div>
-      )}
-
-      {/* Task Selector */}
-      <div className="w-full max-w-xs">
-        <label htmlFor="focus-task" className="block type-label text-muted-foreground mb-2">
-          Task:
-        </label>
-        <select
-          id="focus-task"
-          value={selectedTodoId || ''}
-          onChange={(e) => handleTodoChange(e.target.value)}
-          disabled={timer.isActive}
-          className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-label="Focus task"
-        >
-          <option value="">No task — general focus</option>
-          {todos
-            .filter((t) => !t.isCompleted)
-            .map((todo) => (
-              <option key={todo.id} value={todo.id}>
-                {todo.title}
-              </option>
-            ))}
-        </select>
-      </div>
-
-      {/* Goal Selector */}
-      <div className="w-full max-w-xs">
-        <label className="block type-label text-muted-foreground mb-2">
-          Focusing on:
-        </label>
-        <select
-          value={selectedGoalId || ''}
-          onChange={(e) => setSelectedGoalId(e.target.value || null)}
-          disabled={timer.isActive || goalLocked}
-          className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-label="Focus goal"
-        >
-          <option value="">General Focus</option>
-          {goals.map((goal) => (
-            <option key={goal.id} value={goal.id}>
-              {goal.name}
-            </option>
-          ))}
-        </select>
-        {goalLocked && (
-          <p className="text-xs text-muted-foreground mt-1.5">
-            Goal is bound to this task.
-          </p>
-        )}
-      </div>
-
-      {/* Timer Display */}
-      <div className="relative w-64 h-64 flex items-center justify-center">
-        <svg className="w-full h-full transform -rotate-90">
-          <circle
-            cx="128"
-            cy="128"
-            r="120"
-            stroke="currentColor"
-            strokeWidth="8"
-            fill="transparent"
-            className="text-muted/20"
-          />
-          <circle
-            cx="128"
-            cy="128"
-            r="120"
-            stroke="currentColor"
-            strokeWidth="8"
-            fill="transparent"
-            strokeDasharray={2 * Math.PI * 120}
-            strokeDashoffset={2 * Math.PI * 120 * (1 - progress / 100)}
-            strokeLinecap="round"
-            className={`transition-colors duration-300 ${timer.isBreak ? 'text-verdigris' : 'text-primary'}`}
-          />
-        </svg>
-        <div className="absolute text-center">
-          <div className="type-display">
-            {formatTime(displaySeconds)}
+      {/* Facing Two-Page Spread Layout */}
+      <div className="notebook-two-page-grid pb-12">
+        {/* ── LEFT PAGE (Verso): Header, Goal/Task Binding & Timer Controls ── */}
+        <div className="notebook-page-verso space-y-6 flex flex-col items-center">
+          <div className="w-full text-left">
+            <p className="type-overline mb-1">Sanctuary</p>
+            <h1 className="journal-page-date">Deep Focus Desk</h1>
+            <p className="journal-page-entry-line">
+              Eliminate distractions and immerse yourself in single-task work.
+            </p>
           </div>
-          <div className="type-caption text-muted-foreground mt-1">
-            {timer.isBreak ? <span className="flex items-center gap-1"><Coffee size={14} /> Break Time</span> : <span className="flex items-center gap-1"><Target size={14} /> Focus Mode</span>}
-          </div>
-        </div>
-      </div>
 
-      {/* Controls */}
-      <div className="flex flex-wrap gap-3 items-center">
-        <DrawablyButton
-          variant="solid"
-          tone={(timer.isActive && !timer.isPaused) || (timer.isBreak && timer.session && !timer.isPaused) ? 'danger' : undefined}
-          onClick={handleToggle}
-          className="px-5 py-2.5 text-sm font-semibold cursor-pointer"
-        >
-          {timer.isBreak
-            ? (timer.isPaused ? 'Resume Break' : timer.session ? 'Pause Break' : 'Start Break')
-            : (timer.isActive && !timer.isPaused ? 'Pause' : timer.isPaused ? 'Resume' : 'Start Focus')
-          }
-        </DrawablyButton>
-        {timer.isActive && !timer.isBreak && (
-          <DrawablyButton
-            variant="outline"
-            tone="danger"
-            onClick={handleStopAndSave}
-            className="px-4 py-2 text-xs font-semibold cursor-pointer"
-          >
-            <span className="flex items-center gap-1.5"><Square size={14} /> Stop & Save</span>
-          </DrawablyButton>
-        )}
-        {timer.isBreak && timer.session && (
-          <DrawablyButton
-            variant="solid"
-            onClick={() => {
-              timer.reset()
-            }}
-            className="px-4 py-2 text-xs font-semibold cursor-pointer"
-          >
-            <span className="flex items-center gap-1.5"><Square size={14} /> End Break</span>
-          </DrawablyButton>
-        )}
-        <DrawablyButton
-          variant="outline"
-          tone="neutral"
-          onClick={handleReset}
-          className="px-4 py-2 text-xs cursor-pointer"
-        >
-          Reset
-        </DrawablyButton>
-        <DrawablyButton
-          variant="outline"
-          tone="neutral"
-          onClick={() => setShowSettings(!showSettings)}
-          className="p-2 cursor-pointer"
-          title="Settings"
-          aria-label="Settings"
-        >
-          <Settings size={18} />
-        </DrawablyButton>
-      </div>
+          {syncIndicator && (
+            <div className="text-xs text-muted-foreground">{syncIndicator}</div>
+          )}
 
-      {/* Quick Duration Presets */}
-      {!timer.isActive && !timer.isBreak && (
-        <div className="flex gap-2">
-          {[15, 25, 45, 60].map((mins) => (
-            <DrawablyButton
-              key={mins}
-              variant={workDuration === mins ? 'solid' : 'outline'}
-              tone={workDuration === mins ? undefined : 'neutral'}
-              onClick={() => {
-                setWorkDuration(mins)
-              }}
-              className="px-3 py-1 text-xs font-semibold cursor-pointer"
+          {/* Task Selector */}
+          <div className="w-full max-w-sm">
+            <label htmlFor="focus-task" className="block type-label text-muted-foreground mb-2">
+              Task:
+            </label>
+            <select
+              id="focus-task"
+              value={selectedTodoId || ''}
+              onChange={(e) => handleTodoChange(e.target.value)}
+              disabled={timer.isActive}
+              className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Focus task"
             >
-              {mins}m
-            </DrawablyButton>
-          ))}
-        </div>
-      )}
-
-      {/* Ambient Sound Selector */}
-      <div className="flex flex-wrap items-center gap-4">
-        <span className="text-sm text-muted-foreground">Ambient:</span>
-        {AMBIENT_SOUNDS.map((sound) => (
-          <DrawablyButton
-            key={sound.id}
-            variant={ambientSound === sound.id ? 'solid' : 'outline'}
-            tone={ambientSound === sound.id ? undefined : 'neutral'}
-            onClick={() => handleAmbientSoundChange(sound.id)}
-            title={sound.name}
-            aria-label={sound.name}
-            className="p-2 cursor-pointer"
-          >
-            {sound.icon}
-          </DrawablyButton>
-        ))}
-      </div>
-
-      {/* Break Activity Suggestion */}
-      {timer.isBreak && breakActivity && (
-        <div className="journal-card p-4 text-center max-w-xs">
-          <p className="text-verdigris dark:text-verdigris font-medium">
-            {breakActivity.icon} {breakActivity.activity}
-          </p>
-        </div>
-      )}
-
-      {/* Settings Panel */}
-      {showSettings && (
-        <div className="journal-card paper-grain p-4 w-full max-w-xs space-y-4">
-          <h3 className="font-semibold">Timer Settings</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="work-duration" className="text-xs text-muted-foreground">Work (min)</label>
-              <input
-                id="work-duration"
-                type="number"
-                value={workDuration}
-                onChange={(e) => setWorkDuration(Number(e.target.value))}
-                className="input-standard"
-                min={1}
-                max={120}
-              />
-            </div>
-            <div>
-              <label htmlFor="break-duration" className="text-xs text-muted-foreground">Break (min)</label>
-              <input
-                id="break-duration"
-                type="number"
-                value={breakDuration}
-                onChange={(e) => setBreakDuration(Number(e.target.value))}
-                className="input-standard"
-                min={1}
-                max={30}
-              />
-            </div>
+              <option value="">No task — general focus</option>
+              {todos
+                .filter((t) => !t.isCompleted)
+                .map((todo) => (
+                  <option key={todo.id} value={todo.id}>
+                    {todo.title}
+                  </option>
+                ))}
+            </select>
           </div>
-        </div>
-      )}
 
-      {/* Session History */}
-      {sessions.length > 0 ? (
-        <div className="w-full max-w-md">
-          <h3 className="text-sm font-medium text-muted-foreground mb-2">Recent Sessions</h3>
-          <div className="space-y-2 max-h-40 overflow-y-auto">
-            {sessions.slice(0, 5).map((session) => (
-              <div
-                key={session.id}
-                className="bg-secondary/30 rounded-lg p-2 flex items-center justify-between text-sm"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <span className="text-foreground truncate">
-                    {session.goalName || 'General Focus'}
-                  </span>
-                  {session.todoId && (
-                    <span
-                      className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary shrink-0"
-                      title={session.todoTitle || undefined}
-                    >
-                      Task{session.todoTitle ? `: ${session.todoTitle}` : ''}
-                    </span>
-                  )}
-                </span>
-                <span className="text-muted-foreground shrink-0">
-                  {session.duration}m · {new Date(session.completedAt).toLocaleDateString()}
-                </span>
+          {/* Goal Selector */}
+          <div className="w-full max-w-sm">
+            <label className="block type-label text-muted-foreground mb-2">
+              Focusing on:
+            </label>
+            <select
+              value={selectedGoalId || ''}
+              onChange={(e) => setSelectedGoalId(e.target.value || null)}
+              disabled={timer.isActive || goalLocked}
+              className="journal-input journal-select w-full bg-card text-foreground border border-border/60 rounded-lg px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Focus goal"
+            >
+              <option value="">General Focus</option>
+              {goals.map((goal) => (
+                <option key={goal.id} value={goal.id}>
+                  {goal.name}
+                </option>
+              ))}
+            </select>
+            {goalLocked && (
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Goal is bound to this task.
+              </p>
+            )}
+          </div>
+
+          {/* Timer Display */}
+          <div className="relative w-64 h-64 flex items-center justify-center my-2">
+            <svg className="w-full h-full transform -rotate-90">
+              <circle
+                cx="128"
+                cy="128"
+                r="120"
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="transparent"
+                className="text-muted/20"
+              />
+              <circle
+                cx="128"
+                cy="128"
+                r="120"
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="transparent"
+                strokeDasharray={2 * Math.PI * 120}
+                strokeDashoffset={2 * Math.PI * 120 * (1 - progress / 100)}
+                strokeLinecap="round"
+                className={`transition-colors duration-300 ${timer.isBreak ? 'text-verdigris' : 'text-primary'}`}
+              />
+            </svg>
+            <div className="absolute text-center">
+              <div className="type-display">
+                {formatTime(displaySeconds)}
               </div>
-            ))}
+              <div className="type-caption text-muted-foreground mt-1">
+                {timer.isBreak ? <span className="flex items-center gap-1"><Coffee size={14} /> Break Time</span> : <span className="flex items-center gap-1"><Target size={14} /> Focus Mode</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="flex flex-wrap gap-3 items-center justify-center">
+            <DrawablyButton
+              variant="solid"
+              tone={(timer.isActive && !timer.isPaused) || (timer.isBreak && timer.session && !timer.isPaused) ? 'danger' : undefined}
+              onClick={handleToggle}
+              className="px-5 py-2.5 text-sm font-semibold cursor-pointer"
+            >
+              {timer.isBreak
+                ? (timer.isPaused ? 'Resume Break' : timer.session ? 'Pause Break' : 'Start Break')
+                : (timer.isActive && !timer.isPaused ? 'Pause' : timer.isPaused ? 'Resume' : 'Start Focus')
+              }
+            </DrawablyButton>
+            {timer.isActive && !timer.isBreak && (
+              <DrawablyButton
+                variant="outline"
+                tone="danger"
+                onClick={handleStopAndSave}
+                className="px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5"><Square size={14} /> Stop & Save</span>
+              </DrawablyButton>
+            )}
+            {timer.isBreak && timer.session && (
+              <DrawablyButton
+                variant="solid"
+                onClick={() => {
+                  timer.reset()
+                }}
+                className="px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5"><Square size={14} /> End Break</span>
+              </DrawablyButton>
+            )}
+            <DrawablyButton
+              variant="outline"
+              tone="neutral"
+              onClick={handleReset}
+              className="px-4 py-2 text-xs cursor-pointer"
+            >
+              Reset
+            </DrawablyButton>
+            <DrawablyButton
+              variant="outline"
+              tone="neutral"
+              onClick={() => setShowSettings(!showSettings)}
+              className="p-2 cursor-pointer"
+              title="Settings"
+              aria-label="Settings"
+            >
+              <Settings size={18} />
+            </DrawablyButton>
           </div>
         </div>
-      ) : (
-        <div className="w-full max-w-md">
-          <EmptyState
-            icon={<Clock size={20} />}
-            title="No sessions yet"
-            description="Start a focus session to begin tracking your productivity."
-          />
+
+        {/* ── RIGHT PAGE (Recto): Ambience, Settings & Recent Session History ── */}
+        <div className="notebook-page-recto space-y-6">
+          <div className="chapter-header mb-1">
+            <span className="chapter-number">§ Ambience</span>
+            <span className="chapter-title">Presets & Environment</span>
+          </div>
+
+          {/* Quick Duration Presets */}
+          {!timer.isActive && !timer.isBreak && (
+            <div className="journal-card p-4 paper-grain space-y-2">
+              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block">Session Duration</span>
+              <div className="flex gap-2">
+                {[15, 25, 45, 60].map((mins) => (
+                  <DrawablyButton
+                    key={mins}
+                    variant={workDuration === mins ? 'solid' : 'outline'}
+                    tone={workDuration === mins ? undefined : 'neutral'}
+                    onClick={() => {
+                      setWorkDuration(mins)
+                    }}
+                    className="px-3 py-1 text-xs font-semibold cursor-pointer"
+                  >
+                    {mins}m
+                  </DrawablyButton>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Ambient Sound Selector */}
+          <div className="journal-card p-4 paper-grain space-y-2">
+            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground block">Soundscapes</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {AMBIENT_SOUNDS.map((sound) => (
+                <DrawablyButton
+                  key={sound.id}
+                  variant={ambientSound === sound.id ? 'solid' : 'outline'}
+                  tone={ambientSound === sound.id ? undefined : 'neutral'}
+                  onClick={() => handleAmbientSoundChange(sound.id)}
+                  title={sound.name}
+                  aria-label={sound.name}
+                  className="p-2 cursor-pointer"
+                >
+                  {sound.icon}
+                </DrawablyButton>
+              ))}
+            </div>
+          </div>
+
+          {/* Break Activity Suggestion */}
+          {timer.isBreak && breakActivity && (
+            <div className="journal-card p-4 text-center paper-grain">
+              <p className="text-verdigris dark:text-verdigris font-medium">
+                {breakActivity.icon} {breakActivity.activity}
+              </p>
+            </div>
+          )}
+
+          {/* Settings Panel */}
+          {showSettings && (
+            <div className="journal-card paper-grain p-4 space-y-4">
+              <h3 className="font-semibold text-sm">Timer Customization</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="work-duration" className="text-xs text-muted-foreground">Work (min)</label>
+                  <input
+                    id="work-duration"
+                    type="number"
+                    value={workDuration}
+                    onChange={(e) => setWorkDuration(Number(e.target.value))}
+                    className="input-standard"
+                    min={1}
+                    max={120}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="break-duration" className="text-xs text-muted-foreground">Break (min)</label>
+                  <input
+                    id="break-duration"
+                    type="number"
+                    value={breakDuration}
+                    onChange={(e) => setBreakDuration(Number(e.target.value))}
+                    className="input-standard"
+                    min={1}
+                    max={30}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Session History */}
+          <div className="space-y-3">
+            <div className="chapter-header">
+              <span className="chapter-number">§ Log</span>
+              <span className="chapter-title">Recent Focus Sessions</span>
+            </div>
+            {sessions.length > 0 ? (
+              <div className="space-y-2 max-h-56 overflow-y-auto">
+                {sessions.slice(0, 6).map((session) => (
+                  <div
+                    key={session.id}
+                    className="journal-card p-3 flex items-center justify-between text-sm"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="text-foreground truncate font-medium">
+                        {session.goalName || 'General Focus'}
+                      </span>
+                      {session.todoId && (
+                        <span
+                          className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary shrink-0"
+                          title={session.todoTitle || undefined}
+                        >
+                          Task{session.todoTitle ? `: ${session.todoTitle}` : ''}
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-muted-foreground text-xs shrink-0 font-mono">
+                      {session.duration}m · {new Date(session.completedAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                icon={<Clock size={20} />}
+                title="No sessions yet"
+                description="Start a focus session to begin tracking your productivity."
+              />
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }

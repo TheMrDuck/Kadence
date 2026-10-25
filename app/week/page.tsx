@@ -100,44 +100,62 @@ export default async function WeekPage({
     const plan = await getWeekPlan(currentWeekStart)
 
     return (
-        <div className="space-y-6 md:space-y-8">
-            {/* ── Journal Page Header ── */}
-            <div className="journal-page-header">
-                <p className="type-overline mb-1">Weekly Spread</p>
-                <h1 className="journal-page-date">Week {weekNumber} · {year}</h1>
-                <p className="journal-page-entry-line">
-                    Map out your week, review accomplishments, and structure your days.
-                </p>
+        <div className="notebook-two-page-grid pb-12">
+            {/* ── LEFT PAGE (Verso): Overview, Navigation, Reflection & Smart Rescheduling ── */}
+            <div className="notebook-page-verso space-y-6">
+                {/* Journal Page Header */}
+                <div className="journal-page-header">
+                    <p className="type-overline mb-1">Weekly Spread</p>
+                    <h1 className="journal-page-date">Week {weekNumber} · {year}</h1>
+                    <p className="journal-page-entry-line">
+                        Map out your week, review accomplishments, and structure your days.
+                    </p>
+                </div>
+
+                {/* Week Navigation */}
+                <div className="flex justify-start">
+                    <WeekNavigation
+                        currentWeekStart={currentWeekStart}
+                        weekNumber={weekNumber}
+                        year={year}
+                    />
+                </div>
+
+                {/* Smart Rescheduler */}
+                {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
+
+                {/* Weekly Review & Reflection */}
+                {plan ? (
+                    <div className="journal-card p-4 md:p-6 paper-grain">
+                        <div className="chapter-header mb-4">
+                            <span className="chapter-number">§ Review</span>
+                            <span className="chapter-title">Weekly Reflection</span>
+                        </div>
+                        <WeeklyReview weeklyPlanId={plan.id} weekStart={weekStartStr} />
+                    </div>
+                ) : (
+                    <div className="journal-card p-5 md:p-6 paper-grain space-y-3">
+                        <div className="chapter-header mb-1">
+                            <span className="chapter-number">§ Intention</span>
+                            <span className="chapter-title">Planning Ahead</span>
+                        </div>
+                        <p className="text-sm text-foreground/80 leading-relaxed font-body">
+                            Take a moment to establish your priorities for this week. Use the right page to generate a structured timeline that balances deep focus with recovery.
+                        </p>
+                        <p className="text-xs text-muted-foreground font-mono">
+                            Weekly plans dynamically balance your university or work commitments with personal goals.
+                        </p>
+                    </div>
+                )}
             </div>
 
-            {/* Week Navigation */}
-            <div className="flex justify-center">
-                <WeekNavigation
-                    currentWeekStart={currentWeekStart}
-                    weekNumber={weekNumber}
-                    year={year}
+            {/* ── RIGHT PAGE (Recto): Interactive Weekly Plan & Schedule Grid ── */}
+            <div className="notebook-page-recto space-y-6">
+                <WeeklyPlanner
+                    initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
+                    weekStart={currentWeekStart.toISOString().split('T')[0]}
                 />
             </div>
-
-            {/* Smart Rescheduler */}
-            {plan && <SmartRescheduler weeklyPlanId={plan.id} />}
-
-            {/* Weekly Planner */}
-            <WeeklyPlanner
-                initialPlan={plan ? JSON.parse(JSON.stringify(plan)) : null}
-                weekStart={currentWeekStart.toISOString().split('T')[0]}
-            />
-
-            {/* Weekly Review */}
-            {plan && (
-                <div className="journal-card p-4 md:p-6 paper-grain">
-                    <div className="chapter-header mb-4">
-                        <span className="chapter-number">§ Review</span>
-                        <span className="chapter-title">Weekly Reflection</span>
-                    </div>
-                    <WeeklyReview weeklyPlanId={plan.id} weekStart={weekStartStr} />
-                </div>
-            )}
         </div>
     )
 }

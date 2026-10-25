@@ -277,11 +277,11 @@ export default function SettingsPage() {
                     </DrawablyButton>
                 </div>
 
-            {/* ── 2-Column Editorial Grid ── */}
-            <div className="editorial-grid">
+            {/* ── Facing Two-Page Spread ── */}
+            <div className="notebook-two-page-grid pb-12">
 
-                {/* Column 1: Preferences & Appearance */}
-                <div className="journal-section">
+                {/* ── LEFT PAGE (Verso): Preferences, Schedule & Appearance ── */}
+                <div className="notebook-page-verso space-y-6">
 
                     {/* Schedule & Focus Defaults */}
                     <div className="journal-card p-4 sm:p-6 paper-grain max-w-full overflow-hidden">
@@ -397,8 +397,8 @@ export default function SettingsPage() {
 
                 </div>
 
-                {/* Column 2: Integrations, Backup & Account */}
-                <div className="journal-section">
+                {/* ── RIGHT PAGE (Recto): Integrations, Backup & Account ── */}
+                <div className="notebook-page-recto space-y-6">
 
                     {/* Notifications & Export */}
                     <div className="journal-card p-4 sm:p-6 paper-grain max-w-full overflow-hidden">

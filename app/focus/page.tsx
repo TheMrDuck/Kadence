@@ -11,20 +11,8 @@ function FocusContent() {
     const todoId = searchParams.get('todoId')
 
     return (
-        <div className="space-y-6 md:space-y-8">
-            {/* ── Journal Page Header ── */}
-            <div className="journal-page-header text-center">
-                <p className="type-overline mb-1">Sanctuary</p>
-                <h1 className="journal-page-date">Deep Focus Desk</h1>
-                <p className="journal-page-entry-line">
-                    Eliminate distractions and immerse yourself in single-task work.
-                </p>
-            </div>
-
-            {/* Timer view rendered directly on the journal folio paper */}
-            <div className="py-2">
-                <FocusTimer initialGoalId={goalId} initialBlockId={blockId} initialTodoId={todoId} />
-            </div>
+        <div className="w-full">
+            <FocusTimer initialGoalId={goalId} initialBlockId={blockId} initialTodoId={todoId} />
         </div>
     )
 }

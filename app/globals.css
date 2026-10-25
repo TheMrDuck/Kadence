@@ -3156,12 +3156,9 @@ select:-webkit-autofill {
 
 @media (min-width: 1024px) {
   .notebook-desk-container {
-    max-width: 1280px;
+    max-width: 1480px;
     width: 100%;
     padding-bottom: var(--sp-4);
-  }
-  .notebook-desk-container.is-two-page-desk {
-    max-width: 1480px;
   }
   .notebook-folio-spread {
     min-height: calc(100vh - 96px);
@@ -3178,7 +3175,7 @@ select:-webkit-autofill {
 }
 
 @media (min-width: 1536px) {
-  .notebook-desk-container.is-two-page-desk {
+  .notebook-desk-container {
     max-width: 1560px;
   }
 }
@@ -3306,19 +3303,14 @@ select:-webkit-autofill {
 }
 
 @media (min-width: 1024px) {
-  .notebook-folio-two-page .notebook-ribbon {
+  .notebook-ribbon {
     left: calc(50% - 11px);
     right: auto;
     top: -8px;
   }
-  .notebook-folio-single-page .notebook-ribbon {
-    right: 48px;
-    left: auto;
-    top: -8px;
-  }
 }
 
-/* Center Crease / Paper Valley Fold across the two-page spread (facing pages ONLY) */
+/* Center Crease / Paper Valley Fold down the center of the two-page spread */
 .notebook-center-crease {
   position: absolute;
   top: 0;
@@ -3340,11 +3332,11 @@ select:-webkit-autofill {
   );
 }
 @media (min-width: 1024px) {
-  .notebook-folio-two-page .notebook-center-crease {
+  .notebook-center-crease {
     display: block;
   }
 }
-.dark .notebook-folio-two-page .notebook-center-crease {
+.dark .notebook-center-crease {
   background: linear-gradient(to right,
     transparent 0%,
     rgba(0, 0, 0, 0.04) 20%,
@@ -3354,6 +3346,60 @@ select:-webkit-autofill {
     rgba(0, 0, 0, 0.04) 80%,
     transparent 100%
   );
+}
+
+/* ── Canonical Notebook Facing Two-Page Grid ── */
+.notebook-two-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+  width: 100%;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .notebook-two-page-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  .notebook-two-page-grid {
+    column-gap: 4rem;
+  }
+}
+
+.notebook-page-verso {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 1024px) {
+  .notebook-page-verso {
+    padding-right: var(--sp-6);
+  }
+}
+@media (min-width: 1280px) {
+  .notebook-page-verso {
+    padding-right: var(--sp-8);
+  }
+}
+
+.notebook-page-recto {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 1024px) {
+  .notebook-page-recto {
+    padding-left: var(--sp-6);
+  }
+}
+@media (min-width: 1280px) {
+  .notebook-page-recto {
+    padding-left: var(--sp-8);
+  }
 }
 
 /* Notebook folio content padding — fills the physical page symmetrically */
