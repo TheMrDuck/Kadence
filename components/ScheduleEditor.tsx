@@ -4,11 +4,12 @@ import { useState, useEffect, useRef } from 'react'
 import { ScheduleItem } from '@/types'
 import { toast } from 'sonner'
 import { X, Pencil, Trash2 } from 'lucide-react'
-import { DrawablyButton } from 'drawably/react'
+import { DrawablyButton, DrawablyInput, DrawablySelect } from 'drawably/react'
 
 interface ScheduleEditorProps {
     items: ScheduleItem[]
     onClose: () => void
+    onItemsChange?: (items: ScheduleItem[]) => void
 }
 
 const ALL_DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']
@@ -55,7 +56,7 @@ function TimeSelect({ value, onChange, label }: { value: string; onChange: (v: s
     )
 }
 
-export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) {
+export default function ScheduleEditor({ items, onClose, onItemsChange }: ScheduleEditorProps) {
     const [localItems, setLocalItems] = useState<ScheduleItem[]>(items)
     const [loaded, setLoaded] = useState(false)
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
@@ -69,12 +70,13 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             .then(data => {
                 if (!cancelled && data.success && data.data) {
                     setLocalItems(data.data)
+                    onItemsChange?.(data.data)
                 }
             })
             .catch(() => {})
             .finally(() => { if (!cancelled) setLoaded(true) })
         return () => { cancelled = true }
-    }, [])
+    }, [onItemsChange])
 
     useEffect(() => {
         const modal = modalRef.current
@@ -112,6 +114,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             const data = await response.json()
             if (data.success && data.data) {
                 setLocalItems(data.data)
+                onItemsChange?.(data.data)
             }
         } catch {}
     }
@@ -134,12 +137,12 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                         dayOfWeek: editingItem.dayOfWeek || 'Sunday',
                         startTime: editingItem.startTime,
                         endTime: editingItem.endTime,
-                        type: editingItem.type || 'lecture'
+                        type: editingItem.type || 'routine'
                     }),
                 })
                 const data = await response.json()
                 if (data.success) {
-                    toast.success('Class updated')
+                    toast.success('Commitment updated')
                     setEditingItem(null)
                     setSelectedDays([])
                     await refreshFromAPI()
@@ -165,7 +168,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                             dayOfWeek: day,
                             startTime: editingItem.startTime,
                             endTime: editingItem.endTime,
-                            type: editingItem.type || 'lecture'
+                            type: editingItem.type || 'routine'
                         }),
                     })
                     const data = await response.json()
@@ -197,7 +200,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
             })
             const data = await response.json()
             if (data.success) {
-                toast.info('Class deleted')
+                toast.info('Commitment deleted')
                 await refreshFromAPI()
             }
         } catch (error) {
@@ -254,35 +257,38 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                     {/* Form for Adding/Editing */}
                     <div className="bg-secondary/20 p-5 journal-card-sketch mb-8 border border-border paper-grain relative overflow-hidden">
                         <h3 className="font-semibold text-foreground mb-4">
-                            {editingItem?.id ? 'Edit Class' : 'Add New Class'}
+                            {editingItem?.id ? 'Edit Fixed Commitment' : 'Add New Fixed Commitment'}
                         </h3>
                         <form onSubmit={handleSave} className="space-y-4">
                             {/* Title and Type row */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <input
-                                    className="journal-input"
-                                    placeholder="Title (e.g., AI Lecture)"
+                                <DrawablyInput
+                                    className="w-full text-xs"
+                                    placeholder="Title (e.g., Work Shift, Gym, AI Lecture)"
                                     value={editingItem?.title || ''}
                                     onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
                                     required
-                                    aria-label="Class title"
+                                    aria-label="Commitment title"
                                 />
-                                <select
-                                    className="journal-select"
-                                    value={editingItem?.type || 'lecture'}
+                                <DrawablySelect
+                                    className="w-full text-xs"
+                                    value={editingItem?.type || 'routine'}
                                     onChange={e => setEditingItem({ ...editingItem, type: e.target.value })}
-                                    aria-label="Class type"
+                                    aria-label="Commitment type"
                                 >
-                                    <option value="lecture">Lecture</option>
-                                    <option value="transportation">Transportation</option>
-                                    <option value="lab">Lab</option>
-                                </select>
+                                    <option value="routine">Routine / Habit</option>
+                                    <option value="work">Work Shift / Job</option>
+                                    <option value="lecture">Lecture / Class</option>
+                                    <option value="transportation">Commute / Travel</option>
+                                    <option value="lab">Practice / Lab</option>
+                                    <option value="other">Other Commitment</option>
+                                </DrawablySelect>
                             </div>
 
                             {/* Day selector circles */}
                             <div>
                                 <label className="text-xs text-muted-foreground mb-2 block">
-                                    {editingItem?.id ? 'Day' : 'Select days'}
+                                    {editingItem?.id ? 'Day' : 'Select recurring days'}
                                 </label>
                                 <div className="flex gap-2 justify-center">
                                     {ALL_DAYS.map(dayShort => {
@@ -339,7 +345,7 @@ export default function ScheduleEditor({ items, onClose }: ScheduleEditorProps) 
                                     className="text-xs px-4 py-2 font-semibold cursor-pointer"
                                     disabled={loading || (!editingItem?.id && selectedDays.length === 0)}
                                 >
-                                    {loading ? 'Saving...' : (editingItem?.id ? 'Update' : `Add Class${selectedDays.length > 1 ? ` (${selectedDays.length} days)` : ''}`)}
+                                    {loading ? 'Saving...' : (editingItem?.id ? 'Update' : `Add Commitment${selectedDays.length > 1 ? ` (${selectedDays.length} days)` : ''}`)}
                                 </DrawablyButton>
                             </div>
                         </form>

@@ -15,9 +15,10 @@ interface ExamCountdownSectionProps {
         hideSection: boolean
     } | null
     isLoading?: boolean
+    compact?: boolean
 }
 
-export default function ExamCountdownSection({ initialData, isLoading = false }: ExamCountdownSectionProps) {
+export default function ExamCountdownSection({ initialData, isLoading = false, compact = false }: ExamCountdownSectionProps) {
     const [deadlines, setDeadlines] = useState<DeadlineWithCountdown[]>(initialData?.deadlines || [])
     const [hideSection, setHideSection] = useState(initialData?.hideSection || false)
     const [manuallyShown, setManuallyShown] = useState(false)
@@ -242,16 +243,29 @@ export default function ExamCountdownSection({ initialData, isLoading = false }:
             )}
 
             {isLoading ? (
-                <GridSkeleton items={3} />
+                <GridSkeleton items={compact ? 2 : 3} />
             ) : deadlines.length === 0 ? (
-                <div className="py-4">
-                    <EmptyState 
-                        icon={<GraduationCap size={20} className="text-muted-foreground/30" />} 
-                        title={`No ${examsLabel.toLowerCase()}`} 
-                        description={`Add your first ${exam.toLowerCase()}`} 
-                        action={{ label: 'Add', onClick: () => setShowForm(true) }} 
-                    />
-                </div>
+                compact ? (
+                    <div className="py-2.5 text-center text-xs text-muted-foreground">
+                        <span>No upcoming deadlines. </span>
+                        <button
+                            type="button"
+                            onClick={() => setShowForm(true)}
+                            className="text-primary hover:underline font-semibold cursor-pointer"
+                        >
+                            + Add one
+                        </button>
+                    </div>
+                ) : (
+                    <div className="py-4">
+                        <EmptyState 
+                            icon={<GraduationCap size={20} className="text-muted-foreground/30" />} 
+                            title={`No ${examsLabel.toLowerCase()}`} 
+                            description={`Add your first ${exam.toLowerCase()}`} 
+                            action={{ label: 'Add', onClick: () => setShowForm(true) }} 
+                        />
+                    </div>
+                )
             ) : (
                 <div className="space-y-0">
                     {deadlines.map((deadline) => (
