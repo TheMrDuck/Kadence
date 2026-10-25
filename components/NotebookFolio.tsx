@@ -1,39 +1,31 @@
 'use client'
 
 import { ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import NotebookSectionTabs from './NotebookSectionTabs'
 
 interface NotebookFolioProps {
     children: ReactNode
     className?: string
     header?: ReactNode
+    twoPageSpread?: boolean
 }
 
 export default function NotebookFolio({
     children,
     className = '',
     header,
+    twoPageSpread,
 }: NotebookFolioProps) {
+    const pathname = usePathname()
+    // Determine whether this page should be displayed as a two-page spread (facing pages).
+    // Today's focus ('/' and '/today') uses two facing pages; all other sections
+    // (/week, /focus, /goals, /journal, /analytics, /settings, /plans) are single-page views.
+    const isTwoPage = twoPageSpread ?? (pathname === '/' || pathname === '/today')
+
     return (
-        <div className="notebook-desk-container">
-            <div className={`notebook-folio-spread ${className}`}>
-                {/* Left Spine: Golden Twin-Ring Spiral Binding */}
-                <div className="notebook-spine-binding" aria-hidden="true">
-                    {/* Golden Spiral Coil Rings (Multi-Subject Notebook hallmark) */}
-                    <div className="notebook-spiral-coils">
-                        {Array.from({ length: 14 }).map((_, i) => (
-                            <div key={i} className="notebook-spiral-ring-unit">
-                                <span className="spiral-hole" />
-                                <span className="spiral-wire-top" />
-                                <span className="spiral-wire-bottom" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Classic Red / Ochre Margin Line */}
-                <div className="notebook-margin-line" aria-hidden="true" />
-
+        <div className={`notebook-desk-container ${isTwoPage ? 'is-two-page-desk' : 'is-single-page-desk'}`}>
+            <div className={`notebook-folio-spread ${isTwoPage ? 'notebook-folio-two-page' : 'notebook-folio-single-page'} ${className}`}>
                 {/* Silk Bookmark Ribbon Marker */}
                 <div
                     className="notebook-ribbon"
@@ -41,11 +33,13 @@ export default function NotebookFolio({
                     title="Living Journal Ribbon Marker"
                 />
 
-                {/* Center Crease / Paper Valley Fold across the two-page spread */}
-                <div
-                    className="notebook-center-crease"
-                    aria-hidden="true"
-                />
+                {/* Center Crease / Paper Valley Fold across the two-page spread (facing pages ONLY) */}
+                {isTwoPage && (
+                    <div
+                        className="notebook-center-crease"
+                        aria-hidden="true"
+                    />
+                )}
 
                 {/* Folio Main Page Content */}
                 <div className="notebook-folio-content">
@@ -59,3 +53,4 @@ export default function NotebookFolio({
         </div>
     )
 }
+

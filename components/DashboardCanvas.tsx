@@ -156,11 +156,11 @@ export default function DashboardCanvas({
                 Desktop (≥1024px): Two facing pages (Left: Focus & Timeline, Right: Tasks & Habits)
                 Mobile/Tablet (<1024px): Continuous single page scrolling naturally */}
             <div
-                className={`journal-canvas notebook-two-page-canvas w-full grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-start pb-12 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
+                className={`journal-canvas notebook-two-page-canvas w-full grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-14 xl:gap-16 items-start pb-12 ${isEditing ? 'editing' : ''} ${!animationsEnabled ? 'dashboard-animations-disabled' : ''}`}
                 data-editing={isEditing ? 'true' : undefined}
             >
                 {/* ── LEFT PAGE (Verso) ── */}
-                <div className="notebook-page notebook-page-left w-full flex flex-col gap-6 items-start min-w-0 lg:pr-3">
+                <div className="notebook-page notebook-page-left w-full flex flex-col gap-6 items-start min-w-0 lg:pr-6 xl:pr-8">
                     {header && (
                         <div className="w-full mb-1">
                             {header}
@@ -174,7 +174,7 @@ export default function DashboardCanvas({
                 </div>
 
                 {/* ── RIGHT PAGE (Recto) ── */}
-                <div className="notebook-page notebook-page-right w-full flex flex-col gap-6 items-start min-w-0 lg:pl-3">
+                <div className="notebook-page notebook-page-right w-full flex flex-col gap-6 items-start min-w-0 lg:pl-6 xl:pl-8">
                     {/* Right page top folio title & arrange control */}
                     <div className="w-full flex items-center justify-between border-b border-border/40 pb-2 mb-1">
                         <div className="flex items-center gap-2 text-muted-foreground/70 font-mono text-[11px] uppercase tracking-wider">
