@@ -665,7 +665,7 @@ export default function TodaysFocus({ initialBlocks, scheduleItems = [] }: Today
                         <div className="flex justify-end gap-2">
                             <DrawablyButton
                                 onClick={() => setCompletingBlock(null)}
-                                variant="scribble"
+                                variant="outline" tone="neutral"
 
                             >
                                 Cancel
@@ -748,7 +748,7 @@ export default function TodaysFocus({ initialBlocks, scheduleItems = [] }: Today
                                 <div className="flex justify-end gap-2 mt-3">
                                     <DrawablyButton
                                         onClick={() => { setSkippingBlock(null); setCustomSkipReason('') }}
-                                        variant="scribble"
+                                        variant="outline" tone="neutral"
 
                                     >
                                         Cancel

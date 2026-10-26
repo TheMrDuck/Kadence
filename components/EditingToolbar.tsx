@@ -49,7 +49,7 @@ export default function EditingToolbar() {
                             </DrawablyButton>
                             <DrawablyButton
                                 onClick={cancelReset}
-                                variant="scribble"
+                                variant="outline" tone="neutral"
                                 aria-label="Cancel layout reset"
                             >
                                 <X size={12} className="mr-1" />

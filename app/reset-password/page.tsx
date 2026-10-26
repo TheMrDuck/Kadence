@@ -98,7 +98,7 @@ function ResetPasswordContent() {
     return (
         <div className="min-h-dvh bg-background flex flex-col items-center justify-center p-4">
             <div className="w-full max-w-md relative z-10">
-                <DrawablyButton onClick={() => router.push('/login')} variant="scribble" className="mb-4">
+                <DrawablyButton onClick={() => router.push('/login')} variant="outline" tone="neutral" className="mb-4">
                     <ArrowLeft size={14} className="mr-1.5" /> <span className="text-sm font-medium">Back to Login</span>
                 </DrawablyButton>
                 <div className="bg-card border border-border rounded-2xl shadow-hover p-6 md:p-8 animate-fade-in">

@@ -227,7 +227,7 @@ export default function DailyCheckIn() {
                             </span>
                             <DrawablyButton
                                 onClick={() => setTodayMood(null)}
-                                variant="scribble"
+                                variant="outline" tone="neutral"
 
                                 aria-label="Change mood"
                             >

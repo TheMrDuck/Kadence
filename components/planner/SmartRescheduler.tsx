@@ -193,7 +193,7 @@ export default function SmartRescheduler({ weeklyPlanId, onReschedule }: SmartRe
                                 <DrawablyButton
                                     onClick={() => handleDismiss(block)}
                                     disabled={rescheduling === block.id}
-                                    variant="scribble"
+                                    variant="outline" tone="neutral"
 
                                     aria-label="Dismiss"
                                 >

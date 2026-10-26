@@ -305,7 +305,7 @@ export default function PlansPage() {
                     setShowImportModal(false);
                     setImportMode(null);
                   }}
-                  variant="scribble"
+                  variant="outline" tone="neutral"
 
                   aria-label="Close"
                 >
@@ -408,7 +408,7 @@ export default function PlansPage() {
                     <DrawablyButton
                       onClick={() => fileInputRef.current?.click()}
                       disabled={importing}
-                      variant="scribble"
+                      variant="outline" tone="neutral"
 
                       className="text-primary hover:text-primary/80 font-semibold"
                     >

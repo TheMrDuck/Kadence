@@ -186,7 +186,7 @@ const PlanTaskCard: React.FC<PlanTaskCardProps> = ({ task, planId, onConverted }
             <div className="flex gap-3 justify-end">
               <DrawablyButton
                 onClick={() => setShowConversionModal(false)}
-                variant="scribble"
+                variant="outline" tone="neutral"
 
               >
                 Cancel

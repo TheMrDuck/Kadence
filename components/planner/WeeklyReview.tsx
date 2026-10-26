@@ -254,7 +254,7 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                             </h2>
                             <DrawablyButton
                                 onClick={() => setIsOpen(false)}
-                                variant="scribble"
+                                variant="outline" tone="neutral"
 
                                 aria-label="Close"
                             >
@@ -399,7 +399,7 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                                 <div className="flex justify-end gap-3">
                                     <DrawablyButton
                                         onClick={() => setIsOpen(false)}
-                                        variant="scribble"
+                                        variant="outline" tone="neutral"
 
                                     >
                                         Cancel

@@ -144,7 +144,7 @@ Track my progress: ${generateShareUrl()}`
                             <h3 className="font-bold text-lg">Share Goal Progress</h3>
                             <DrawablyButton
                                 onClick={() => setShowShareModal(false)}
-                                variant="scribble"
+                                variant="outline" tone="neutral"
 
                                 aria-label="Close"
                             >

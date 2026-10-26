@@ -254,7 +254,7 @@ export default function UniversalFocusTimer({ onClose }: UniversalFocusTimerProp
         )}
         <DrawablyButton
           onClick={(e) => { e.stopPropagation(); handleReset() }}
-          variant="scribble"
+          variant="outline" tone="neutral"
 
           aria-label="Reset timer"
         >

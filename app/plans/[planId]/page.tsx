@@ -180,7 +180,7 @@ export default function PlanDetailPage() {
                 </DrawablyButton>
                 <DrawablyButton
                   onClick={() => setPendingDelete(false)}
-                  variant="scribble"
+                  variant="outline" tone="neutral"
 
                 >
                   Cancel

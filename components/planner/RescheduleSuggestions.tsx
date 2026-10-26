@@ -287,7 +287,7 @@ export default function RescheduleSuggestions() {
                                     </DrawablyButton>
                                     <DrawablyButton
                                         onClick={() => handleDismiss(suggestion)}
-                                        variant="scribble"
+                                        variant="outline" tone="neutral"
 
                                         className="text-xs"
                                     >

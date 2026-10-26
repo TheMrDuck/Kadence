@@ -323,7 +323,7 @@ export default function OnboardingFlow() {
                         </DrawablyButton>
                         <DrawablyButton
                             onClick={() => setShowWelcome(false)}
-                            variant="scribble"
+                            variant="outline" tone="neutral"
 
                         >
                             Skip for now
@@ -370,7 +370,7 @@ export default function OnboardingFlow() {
                     <div className="text-center mt-6">
                         <DrawablyButton
                             onClick={() => handleRoleSelect('STUDENT')}
-                            variant="scribble"
+                            variant="outline" tone="neutral"
 
                         >
                             Skip for now
@@ -406,7 +406,7 @@ export default function OnboardingFlow() {
                 <div className="flex items-center justify-between">
                     <DrawablyButton
                         onClick={handleSkip}
-                        variant="scribble"
+                        variant="outline" tone="neutral"
                     >
                         Skip tour
                     </DrawablyButton>
@@ -415,7 +415,7 @@ export default function OnboardingFlow() {
                         {currentStep > 0 && (
                             <DrawablyButton
                                 onClick={handlePrevious}
-                                variant="scribble"
+                                variant="outline" tone="neutral"
                             >
                                 ← Back
                             </DrawablyButton>

@@ -103,7 +103,7 @@ function PredictionCard({ prediction, onAction }: PredictionCardProps) {
                 <div className="mt-2">
                     <DrawablyButton
                         onClick={onAction}
-                        variant="scribble"
+                        variant="outline" tone="neutral"
                         className="w-full text-xs"
                     >
                         Take action
@@ -310,7 +310,7 @@ export default function AIInsights() {
 
                 <DrawablyButton
                     onClick={analyzeData}
-                    variant="scribble"
+                    variant="outline" tone="neutral"
                     className="text-xs"
                 >
                     <RefreshCw size={14} className="mr-1" /> Refresh

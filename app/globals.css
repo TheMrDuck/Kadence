@@ -2944,6 +2944,11 @@ select.journal-input option,
   stroke: var(--drawably-stroke) !important;
 }
 
+/* Prevent any drawably scribble fill lines from occluding button text/content */
+.drawably-button .drawably-scribble {
+  display: none !important;
+}
+
 /* Any outline button default (with or without tone="neutral") */
 .drawably-button--outline,
 .drawably-button:not(.drawably-button--solid):not(.drawably-button--danger) {
