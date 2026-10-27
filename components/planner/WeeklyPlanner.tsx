@@ -9,9 +9,10 @@ import { CSS } from '@dnd-kit/utilities'
 import { WeeklyPlanWithBlocks, DailyBlockWithGoal } from '@/types'
 import PlanningWizard from './PlanningWizard'
 import VelocityInsights from './VelocityInsights'
+import WeekNavigation from './WeekNavigation'
+import WeeklyReview from './WeeklyReview'
+import SmartRescheduler from './SmartRescheduler'
 import { fireConfetti } from '@/lib/confetti'
-import { ChevronRight, ChevronDown } from 'lucide-react'
-import { toast } from 'sonner'
 
 interface ScheduleItemDisplay {
     id: string
@@ -35,35 +36,20 @@ interface GoalProgress {
 interface WeeklyPlannerProps {
     initialPlan: WeeklyPlanWithBlocks | null
     weekStart?: string
+    weekNumber?: number
+    year?: number
+    currentWeekStart?: Date
+}
+
+function getWeekNumber(date: Date): number {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+    const dayNum = d.getUTCDay() || 7
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum)
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
+    return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7)
 }
 
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-const DAY_STYLES: Record<string, string> = {
-    Monday: 'border-primary/30',
-    Tuesday: 'border-verdigris/30',
-    Wednesday: 'border-ochre/30',
-    Thursday: 'border-primary/20',
-    Friday: 'border-verdigris/20',
-    Saturday: 'border-ochre/20',
-    Sunday: 'border-muted-foreground/20',
-}
-
-const DAY_COLORS: Record<string, string> = {
-    Monday: 'from-primary/5 to-primary/10',
-    Tuesday: 'from-verdigris/5 to-verdigris/10',
-    Wednesday: 'from-ochre/5 to-ochre/10',
-    Thursday: 'from-primary/3 to-primary/8',
-    Friday: 'from-verdigris/3 to-verdigris/8',
-    Saturday: 'from-ochre/3 to-ochre/8',
-    Sunday: 'from-muted/5 to-muted/10',
-}
-
-const BLOCK_TYPE_STYLES: Record<string, { bg: string; border: string; icon: string }> = {
-    PRIMARY: { bg: 'bg-primary/10', border: 'border-primary/30', icon: '' },
-    SECONDARY: { bg: 'bg-secondary/50', border: 'border-border', icon: '' },
-    RECOVERY: { bg: 'bg-verdigris/10', border: 'border-verdigris/30', icon: '' },
-}
 
 interface SortableBlockProps {
     block: DailyBlockWithGoal | any
@@ -171,14 +157,19 @@ function SortableBlock({ block, hoveredBlock, markingComplete, onComplete, onSki
     )
 }
 
-export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerProps) {
+export default function WeeklyPlanner({
+    initialPlan,
+    weekStart,
+    weekNumber,
+    year,
+    currentWeekStart,
+}: WeeklyPlannerProps) {
     const [plan, setPlan] = useState<WeeklyPlanWithBlocks | null>(initialPlan)
     const [performance, setPerformance] = useState<any>(null)
     const [adaptive, setAdaptive] = useState<any>(null)
     const [structuredExplanation, setStructuredExplanation] = useState<any>(null)
     const [isGenerating, setIsGenerating] = useState(false)
     const [showWizard, setShowWizard] = useState(false)
-    const [showExplanation, setShowExplanation] = useState(false)
     const [markingComplete, setMarkingComplete] = useState<string | null>(null)
     const [hoveredBlock, setHoveredBlock] = useState<string | null>(null)
     const [activeId, setActiveId] = useState<string | null>(null)
@@ -195,17 +186,20 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     // Skip picker state
     const [skippingBlock, setSkippingBlock] = useState<string | null>(null)
     const [customSkipReason, setCustomSkipReason] = useState<string | null>(null)
-    
+
     // Day detail panel state
     const [selectedDayDetail, setSelectedDayDetail] = useState<string | null>(null)
     const [dayMoods, setDayMoods] = useState<Record<string, any[]>>({})
     const [dayFocusSessions, setDayFocusSessions] = useState<Record<string, any[]>>({})
-    
-    const currentWeekStart = weekStart || new Date().toISOString().split('T')[0]
-    
+
+    const currentWeekStartStr = weekStart || new Date().toISOString().split('T')[0]
+    const resolvedWeekStart = currentWeekStart || (weekStart ? new Date(weekStart + 'T00:00:00') : new Date())
+    const resolvedWeekNumber = weekNumber || getWeekNumber(resolvedWeekStart)
+    const resolvedYear = year || resolvedWeekStart.getFullYear()
+
     // Check if the viewed week is in the past (cannot generate plans for past weeks)
     const getWeekStartDate = (d: string) => new Date(d)
-    const viewedWeekStart = getWeekStartDate(currentWeekStart)
+    const viewedWeekStart = getWeekStartDate(currentWeekStartStr)
     const todayDate = new Date()
     todayDate.setHours(0, 0, 0, 0)
     const daysDiff = Math.floor((todayDate.getTime() - viewedWeekStart.getTime()) / (1000 * 60 * 60 * 24))
@@ -296,8 +290,8 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
     const fetchPlan = useCallback(async () => {
         try {
-            const url = weekStart 
-                ? `/api/weekly-plan?week=${weekStart}` 
+            const url = weekStart
+                ? `/api/weekly-plan?week=${weekStart}`
                 : '/api/weekly-plan'
             const response = await fetch(url)
             if (!response.ok) {
@@ -336,7 +330,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...preferences,
-                    weekStart: currentWeekStart,
+                    weekStart: currentWeekStartStr,
                 }),
             })
             const data = await response.json()
@@ -351,7 +345,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 if (data.adaptive) {
                     setAdaptive(data.adaptive)
                     setStructuredExplanation(data.adaptive.structuredExplanation || null)
-                    setShowExplanation(true)
                 }
             }
         } catch (error) {
@@ -388,9 +381,9 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
     // Fetch mood + focus sessions for selected day detail
     useEffect(() => {
         if (!selectedDayDetail || !plan) return
-        
-        const dateStr = selectedDayDetail // YYYY-MM-DD format
-        
+
+        const dateStr = selectedDayDetail
+
         // Fetch moods (API returns last 30 days, filter client-side)
         fetch(`/api/moods?days=7`)
             .then(res => res.json())
@@ -403,7 +396,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 }
             })
             .catch(() => {})
-        
+
         // Fetch focus sessions (API returns last N sessions, filter client-side)
         fetch(`/api/focus-sessions?limit=50`)
             .then(res => res.json())
@@ -427,7 +420,7 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         setMarkingComplete(blockId)
         setCompletingBlock(null)
         const block = plan?.days?.find(b => b.id === blockId)
-        
+
         try {
             // Optimistic update
             setPlan(prev => {
@@ -456,7 +449,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
             })
 
             if (!response.ok) {
-                // Revert on error
                 await fetchPlan()
             }
         } catch (error) {
@@ -469,7 +461,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
     const handleSkipBlock = async (blockId: string, skipReason: string) => {
         setSkippingBlock(null)
-        const block = plan?.days?.find(b => b.id === blockId)
 
         try {
             // Optimistic update
@@ -483,7 +474,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                 }
             })
 
-            // Use blocks API for skip
             const response = await fetch('/api/blocks', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
@@ -503,7 +493,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         const block = plan?.days?.find(b => b.id === blockId)
         if (!block) return
 
-        // Check if focus sessions already exist for this goal today
         if (block.goalId) {
             try {
                 const todayStart = new Date()
@@ -564,68 +553,506 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
         ? Math.round((completedMinutes / totalPlannedMinutes) * 100)
         : 0
 
-    if (showWizard) {
-        return (
-            <PlanningWizard
-                onGenerate={generatePlan}
-                onCancel={() => setShowWizard(false)}
-                isGenerating={isGenerating}
-            />
-        )
-    }
-
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h2 className="type-headline">
-                        Weekly Plan
-                    </h2>
-                    {plan && (
-                        <p className="type-caption mt-1">
-                            Week {plan.weekNumber} · {plan.plannedHours.toFixed(1)}h planned
-                            {plan.isMinimumViable && (
-                                <span className="ml-2 text-ochre">(Minimum Viable)</span>
+        <div className="notebook-two-page-grid pb-12">
+            {/* ── LEFT PAGE (Verso): Centered Navigation & Weekly Generated Plan ── */}
+            <div className="notebook-page-verso space-y-6">
+                {/* Journal Page Header */}
+                <div className="journal-page-header">
+                    <p className="type-overline mb-1">Weekly Spread</p>
+                    <h1 className="journal-page-date">Week {resolvedWeekNumber} · {resolvedYear}</h1>
+                    <p className="journal-page-entry-line">
+                        Map out your week, review accomplishments, and structure your days.
+                    </p>
+                </div>
+
+                {/* Week Navigation - Centered */}
+                <div className="flex justify-center items-center my-2 w-full">
+                    <WeekNavigation
+                        currentWeekStart={resolvedWeekStart}
+                        weekNumber={resolvedWeekNumber}
+                        year={resolvedYear}
+                    />
+                </div>
+
+                {/* Plan Header & Action Controls */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-2 border-t border-border/40">
+                    <div>
+                        <h2 className="type-headline">
+                            Weekly Plan
+                        </h2>
+                        {plan && (
+                            <p className="type-caption mt-0.5">
+                                Week {plan.weekNumber} · {plan.plannedHours.toFixed(1)}h planned
+                                {plan.isMinimumViable && (
+                                    <span className="ml-2 text-ochre font-medium">(Minimum Viable)</span>
+                                )}
+                            </p>
+                        )}
+                    </div>
+
+                    <DrawablyButton
+                        variant="solid"
+                        onClick={() => setShowWizard(true)}
+                        disabled={isGenerating || !canGeneratePlan}
+                        title={!canGeneratePlan ? 'Cannot generate plans for past weeks' : undefined}
+                        className="text-xs font-semibold px-4 py-2 cursor-pointer"
+                    >
+                        {isGenerating ? (
+                            <span className="flex items-center gap-1.5"><Zap size={14} className="animate-spin" /> Generating...</span>
+                        ) : !canGeneratePlan ? (
+                            'Past Week'
+                        ) : plan ? (
+                            <span className="flex items-center gap-1.5"><Zap size={14} /> Regenerate</span>
+                        ) : (
+                            <span className="flex items-center gap-1.5"><Sparkles size={14} /> Generate Week</span>
+                        )}
+                    </DrawablyButton>
+                </div>
+
+                {/* No plan message */}
+                {!plan && (
+                    <div className="text-center py-12 px-4 max-w-lg mx-auto journal-card p-6 paper-grain">
+                        {!canGeneratePlan ? (
+                            <>
+                                <h3 className="type-title text-foreground mb-2">
+                                    Past Week - No Plan
+                                </h3>
+                                <p className="type-caption text-muted-foreground mb-4 max-w-md mx-auto">
+                                    No plan was generated for this week. You can only generate plans for current and future weeks.
+                                </p>
+                            </>
+                        ) : (
+                            <>
+                                <h3 className="type-title text-foreground mb-2">
+                                    No Plan for This Week
+                                </h3>
+                                <p className="type-caption text-muted-foreground mb-6 max-w-md mx-auto">
+                                    Answer 3 quick questions and let the planner create your personalized week.
+                                </p>
+                                <DrawablyButton
+                                    variant="solid"
+                                    onClick={() => setShowWizard(true)}
+                                    className="px-5 py-2.5 text-sm font-semibold cursor-pointer"
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <Sparkles size={16} /> Create My Week
+                                    </span>
+                                </DrawablyButton>
+                            </>
+                        )}
+                    </div>
+                )}
+
+                {/* Weekly Schedule Grid */}
+                {plan && (
+                    <DndContext
+                        id="weekly-planner-dnd"
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragStart={handleDragStart}
+                        onDragOver={handleDragOver}
+                        onDragEnd={handleDragEnd}
+                    >
+                        <div className="space-y-2">
+                            {DAYS_OF_WEEK.map(day => {
+                                const blocks = blocksByDay[day]
+                                const isToday = day === todayName
+                                const isDropTarget = overDay === day && activeId !== null
+                                const dayMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)
+                                const dayCompleted = blocks.filter(b => b.isCompleted).length
+
+                                const COGNITIVE_LOAD_MAP: Record<string, number> = {
+                                    'LIGHT': 2,
+                                    'MEDIUM': 5,
+                                    'HEAVY': 8,
+                                }
+                                const cognitiveLoadSum = blocks.reduce((sum, b) => {
+                                    if (b.blockType === 'RECOVERY' || b.goal?.isBuffer) return sum
+                                    return sum + (COGNITIVE_LOAD_MAP[b.goal?.cognitiveLoad] || 5)
+                                }, 0)
+
+                                const dayRate = performance?.weekdayCompletionRates?.[day]
+                                const isFailingDay = dayRate != null && dayRate < 0.45
+                                const maxCognitiveLoad = isFailingDay ? 13 : 20
+                                const loadPercentage = Math.min(100, Math.round((cognitiveLoadSum / maxCognitiveLoad) * 100))
+
+                                let barometerColor = 'bg-[var(--barometer-light)]'
+                                let textLoadColor = 'text-[var(--barometer-light-text)]'
+                                let loadLabel = 'Balanced'
+                                if (cognitiveLoadSum > maxCognitiveLoad) {
+                                    barometerColor = 'bg-[var(--barometer-overload)]'
+                                    textLoadColor = 'text-[var(--barometer-overload-text)]'
+                                    loadLabel = 'Overloaded'
+                                } else if (cognitiveLoadSum >= Math.round(maxCognitiveLoad * 0.75)) {
+                                    barometerColor = 'bg-[var(--barometer-heavy)]'
+                                    textLoadColor = 'text-[var(--barometer-heavy-text)]'
+                                    loadLabel = 'Heavy'
+                                } else if (cognitiveLoadSum >= Math.round(maxCognitiveLoad * 0.4)) {
+                                    barometerColor = 'bg-[var(--barometer-moderate)]'
+                                    textLoadColor = 'text-[var(--barometer-moderate-text)]'
+                                    loadLabel = 'Moderate'
+                                } else {
+                                    barometerColor = 'bg-[var(--barometer-light)]'
+                                    textLoadColor = 'text-[var(--barometer-light-text)]'
+                                    loadLabel = 'Light'
+                                }
+
+                                return (
+                                    <div
+                                        key={day}
+                                        className={`flex items-start gap-3 p-3 rounded-xl border transition-[colors,shadow] ${isToday
+                                                ? 'bg-primary/5 border-primary/40 ring-1 ring-primary/20'
+                                                : isDropTarget
+                                                    ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/10'
+                                                    : `bg-secondary/20 border-border/50 hover:border-border`
+                                            }`}
+                                    >
+                                        {/* Day Header — left side */}
+                                        <div className="w-16 shrink-0 text-center">
+                                            <button
+                                                onClick={() => {
+                                                    const dayIndex = DAYS_OF_WEEK.indexOf(day)
+                                                    const d = new Date(currentWeekStartStr)
+                                                    d.setDate(d.getDate() + dayIndex)
+                                                    const dateStr = d.toISOString().split('T')[0]
+                                                    setSelectedDayDetail(selectedDayDetail === dateStr ? null : dateStr)
+                                                }}
+                                                className={`font-bold text-sm ${isToday ? 'text-primary' : 'text-foreground'} hover:underline`}
+                                            >
+                                                {day.slice(0, 3)}
+                                            </button>
+                                            {isToday && (
+                                                <span className="block text-[10px] bg-primary text-primary-foreground px-1 py-0.5 rounded mt-0.5">
+                                                    Today
+                                                </span>
+                                            )}
+                                            {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) && (
+                                                <span className="block text-[9px] text-muted-foreground/60 uppercase tracking-wider mt-0.5">
+                                                    Past
+                                                </span>
+                                            )}
+                                            <span className="block text-xs text-muted-foreground mt-1">
+                                                {Math.round(dayMinutes / 60)}h
+                                            </span>
+                                            {blocks.length > 0 && (
+                                                <div className="relative group/baro mt-1.5 inline-block">
+                                                    <div className="w-2 h-5 rounded-full bg-[var(--barometer-bg)] border border-[var(--barometer-border)] relative overflow-hidden cursor-help mx-auto shadow-xs">
+                                                        <div
+                                                            className={`absolute bottom-0 left-0 right-0 rounded-b-full transition-[height] duration-700 ${barometerColor}`}
+                                                            style={{ height: `${loadPercentage}%` }}
+                                                        />
+                                                    </div>
+                                                    <div className="absolute left-full top-0 z-50 hidden group-hover/baro:block w-48 p-2.5 bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] border border-[var(--tooltip-border)] rounded-lg shadow-modal font-display text-xs leading-relaxed ml-2">
+                                                        <div className="font-bold mb-1">Cognitive Load</div>
+                                                        <div className="flex justify-between"><span>Load:</span><span className="font-mono">{cognitiveLoadSum} pts</span></div>
+                                                        <div className="flex justify-between"><span>Capacity:</span><span className="font-mono">{maxCognitiveLoad} pts</span></div>
+                                                        <div className={`mt-1 font-medium ${textLoadColor}`}>{loadLabel}</div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Day Blocks — horizontal flow */}
+                                        <div className="flex-1 min-w-0">
+                                            {/* Progress bar */}
+                                            {blocks.length > 0 && (
+                                                <div className="mb-2">
+                                                    <div className="h-1 bg-muted rounded-full overflow-hidden">
+                                                        <div
+                                                            className={`h-full rounded-full transition-[width] duration-500 ${
+                                                                dayCompleted === blocks.length
+                                                                    ? 'bg-verdigris'
+                                                                    : dayCompleted > 0
+                                                                        ? 'bg-primary'
+                                                                        : 'bg-muted-foreground/30'
+                                                            }`}
+                                                            style={{ width: `${(dayCompleted / blocks.length) * 100}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Fixed schedule blocks */}
+                                            {scheduleByDay[day]?.length > 0 && (
+                                                <div className="flex flex-wrap gap-1.5 mb-1.5">
+                                                    {scheduleByDay[day].map(item => (
+                                                        <div
+                                                            key={`fixed-${item.id}`}
+                                                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs bg-muted/50 border border-dashed border-muted-foreground/30 opacity-70"
+                                                            title={`${item.startTime} - ${item.endTime} (Fixed)`}
+                                                        >
+                                                            <span className="text-muted-foreground" aria-hidden="true"><Lock size={10} /></span>
+                                                            <span className="font-medium text-muted-foreground">{item.title}</span>
+                                                            <span className="text-muted-foreground/60">{item.startTime}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {/* Regular blocks */}
+                                            <SortableContext
+                                                items={blocks.map(b => b.id)}
+                                                strategy={verticalListSortingStrategy}
+                                            >
+                                                <div className="flex flex-wrap gap-1.5 min-h-[32px]">
+                                                    {blocks.length === 0 && scheduleByDay[day]?.length === 0 ? (
+                                                        <div className="text-xs py-1">
+                                                            {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) ? (
+                                                                <span className="text-muted-foreground/60 italic">Elapsed (0 tasks)</span>
+                                                            ) : (
+                                                                <span className="text-verdigris">Rest day</span>
+                                                            )}
+                                                        </div>
+                                                    ) : blocks.length === 0 ? (
+                                                        <div className="text-xs py-1">
+                                                            {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) ? (
+                                                                <span className="text-muted-foreground/60 italic">Elapsed (0 tasks)</span>
+                                                            ) : (
+                                                                <span className="text-muted-foreground">No tasks</span>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        blocks.map(block => (
+                                                            <div
+                                                                key={block.id}
+                                                                onMouseEnter={() => setHoveredBlock(block.id)}
+                                                                onMouseLeave={() => setHoveredBlock(null)}
+                                                            >
+                                                                <SortableBlock
+                                                                    block={block}
+                                                                    hoveredBlock={hoveredBlock}
+                                                                    markingComplete={markingComplete}
+                                                                    onComplete={openTimePrompt}
+                                                                    onSkip={(id) => setSkippingBlock(id)}
+                                                                />
+                                                            </div>
+                                                        ))
+                                                    )}
+                                                </div>
+                                            </SortableContext>
+
+                                            {/* Completion status */}
+                                            {blocks.length > 0 && (
+                                                <div className="mt-1.5">
+                                                    <span className={`type-label-sm ${
+                                                        dayCompleted === blocks.length
+                                                            ? 'text-verdigris'
+                                                            : 'text-muted-foreground'
+                                                    }`}>
+                                                        {dayCompleted === blocks.length
+                                                            ? <span className="flex items-center gap-1"><Trophy size={12} /> All done!</span>
+                                                            : `${dayCompleted}/${blocks.length} completed`
+                                                        }
+                                                    </span>
+                                                </div>
+                                            )}
+
+                                            {/* Day Detail Panel — mood + focus sessions */}
+                                            {selectedDayDetail === (() => {
+                                                const dayIndex = DAYS_OF_WEEK.indexOf(day)
+                                                const d = new Date(currentWeekStartStr)
+                                                d.setDate(d.getDate() + dayIndex)
+                                                return d.toISOString().split('T')[0]
+                                            })() && (
+                                                <div className="mt-2 pt-2 border-t border-border/30 space-y-2">
+                                                    {dayMoods[selectedDayDetail]?.length > 0 ? (
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-xs text-muted-foreground">Mood:</span>
+                                                            <span className="text-sm">
+                                                                {dayMoods[selectedDayDetail][0].mood === 5 ? 'Great' :
+                                                                 dayMoods[selectedDayDetail][0].mood === 4 ? 'Good' :
+                                                                 dayMoods[selectedDayDetail][0].mood === 3 ? 'Okay' :
+                                                                 dayMoods[selectedDayDetail][0].mood === 2 ? 'Bad' : 'Terrible'}
+                                                            </span>
+                                                            <span className="text-xs text-muted-foreground">
+                                                                {dayMoods[selectedDayDetail][0].timeOfDay}
+                                                            </span>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="text-xs text-muted-foreground italic">No mood logged</div>
+                                                    )}
+
+                                                    {dayFocusSessions[selectedDayDetail]?.length > 0 && (
+                                                        <div>
+                                                            <span className="text-xs text-muted-foreground block mb-1">
+                                                                Focus sessions ({dayFocusSessions[selectedDayDetail].length})
+                                                            </span>
+                                                            <div className="space-y-0.5">
+                                                                {dayFocusSessions[selectedDayDetail].map((session: any) => (
+                                                                    <div key={session.id} className="flex items-center gap-1.5 text-xs text-foreground">
+                                                                        <span className="text-verdigris"><Clock size={10} /></span>
+                                                                        <span>{session.durationMinutes}min</span>
+                                                                        {session.tag && (
+                                                                            <span className="text-muted-foreground">, {session.tag}</span>
+                                                                        )}
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {!dayMoods[selectedDayDetail]?.length && !dayFocusSessions[selectedDayDetail]?.length && (
+                                                        <div className="text-xs text-muted-foreground italic text-center py-1">
+                                                            No activity logged
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                        <DragOverlay>
+                            {activeBlock ? (
+                                <div className="p-2 rounded-lg text-sm bg-primary/20 border border-primary/40 shadow-hover opacity-90 cursor-grabbing">
+                                    <div className="flex items-center gap-1">
+                                        <span className="text-xs" aria-hidden="true">⋮⋮</span>
+                                        <p className="font-medium truncate text-xs">{activeBlock.goal?.name || 'Task'}</p>
+                                        <span className="text-muted-foreground text-xs">{activeBlock.plannedMinutes}m</span>
+                                    </div>
+                                </div>
+                            ) : null}
+                        </DragOverlay>
+                    </DndContext>
+                )}
+
+                {/* Velocity Insights — per-goal breakdown */}
+                {plan && (
+                    <VelocityInsights />
+                )}
+            </div>
+
+            {/* ── RIGHT PAGE (Recto): Reflections, Weekly Summary & Plan Methodology ── */}
+            <div className="notebook-page-recto space-y-6">
+                {/* Journal Page Header */}
+                <div className="journal-page-header">
+                    <p className="type-overline mb-1">Review & Methodology</p>
+                    <h2 className="journal-page-date">Reflection & Blueprint</h2>
+                    <p className="journal-page-entry-line">
+                        Reflect on your progress, review key performance metrics, and inspect the algorithm blueprint.
+                    </p>
+                </div>
+
+                {/* 1. Weekly Reflections (FIRST on right page) */}
+                <div className="journal-card p-4 md:p-5 paper-grain space-y-3">
+                    <div className="chapter-header mb-1">
+                        <span className="chapter-number">§ Reflection</span>
+                        <span className="chapter-title">Weekly Reflection</span>
+                    </div>
+                    <WeeklyReview weeklyPlanId={plan?.id} weekStart={currentWeekStartStr} />
+                </div>
+
+                {/* 2. Weekly Summary (SECOND on right page) */}
+                <div className="journal-card p-4 md:p-5 paper-grain space-y-4">
+                    <div className="chapter-header mb-1">
+                        <span className="chapter-number">§ Summary</span>
+                        <span className="chapter-title">Weekly Summary</span>
+                    </div>
+
+                    {plan ? (
+                        <>
+                            {/* Summary Metric Cards */}
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="note-card note-sage">
+                                    <div className="text-xl mb-1"><Zap size={20} /></div>
+                                    <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-sage-fg))' }}>{completionRate}%</p>
+                                    <p className="text-xs" style={{ color: 'hsl(var(--note-sage-fg) / 0.7)' }}>Completion Rate</p>
+                                </div>
+                                <div className="note-card note-wheat">
+                                    <div className="text-xl mb-1"><CheckCircle size={20} /></div>
+                                    <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{plan.days?.filter(b => b.isCompleted).length || 0}</p>
+                                    <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Tasks Done</p>
+                                </div>
+                                <div className="note-card note-wheat">
+                                    <div className="text-xl mb-1"><Clock size={20} /></div>
+                                    <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{Math.round(completedMinutes / 60)}h</p>
+                                    <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Time Spent</p>
+                                </div>
+                                <div className="note-card note-rose">
+                                    <div className="text-xl mb-1"><Target size={20} /></div>
+                                    <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-rose-fg))' }}>{plan.plannedHours.toFixed(0)}h</p>
+                                    <p className="text-xs" style={{ color: 'hsl(var(--note-rose-fg) / 0.7)' }}>Planned</p>
+                                </div>
+                            </div>
+
+                            {/* Semester Progress - Goals with Deadlines */}
+                            {goalsWithDeadlines.length > 0 && (
+                                <div className="pt-3 border-t border-border/40 space-y-3">
+                                    <h4 className="type-label text-foreground flex items-center gap-1.5 text-xs font-semibold">
+                                        <BookOpen size={14} /> Semester Progress
+                                    </h4>
+                                    <div className="space-y-3">
+                                        {goalsWithDeadlines.map(goal => {
+                                            const deadlineDate = new Date(goal.deadline!)
+                                            const now = new Date()
+                                            const weeksUntilDeadline = Math.max(0, Math.ceil((deadlineDate.getTime() - now.getTime()) / (7 * 24 * 60 * 60 * 1000)))
+                                            const estimatedWeeks = Math.ceil(goal.estimatedMinutes / (5 * 60))
+                                            const progress = goal.totalSessionsCompleted > 0
+                                                ? Math.min(100, Math.round((goal.totalSessionsCompleted * 25 / goal.estimatedMinutes) * 100))
+                                                : 0
+                                            const isBehind = weeksUntilDeadline < estimatedWeeks * 0.5 && progress < 50
+
+                                            return (
+                                                <div key={goal.id} className="flex items-center gap-3">
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-center gap-2">
+                                                            <p className="text-xs font-medium text-foreground line-clamp-1" title={goal.name}>{goal.name}</p>
+                                                            {isBehind && (
+                                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-ochre/20 text-ochre font-medium">
+                                                                    Behind
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex items-center gap-3 mt-1">
+                                                            <span className="text-[11px] text-muted-foreground">
+                                                                {weeksUntilDeadline}w left
+                                                            </span>
+                                                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                                                                <div
+                                                                    className={`h-full rounded-full transition-[width] ${isBehind ? 'bg-ochre' : 'bg-verdigris'}`}
+                                                                    style={{ width: `${progress}%` }}
+                                                                />
+                                                            </div>
+                                                            <span className="text-[11px] text-muted-foreground font-mono">
+                                                                {progress}%
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
                             )}
+                        </>
+                    ) : (
+                        <p className="text-xs text-muted-foreground/80 italic font-body">
+                            Summary metrics and semester progress will populate as soon as your weekly plan is active.
                         </p>
                     )}
                 </div>
 
-                <DrawablyButton
-                    variant="solid"
-                    onClick={() => setShowWizard(true)}
-                    disabled={isGenerating || !canGeneratePlan}
-                    title={!canGeneratePlan ? 'Cannot generate plans for past weeks' : undefined}
-                    className="text-xs font-semibold px-4 py-2 cursor-pointer"
-                >
-                    {isGenerating ? <span className="flex items-center gap-1.5"><Zap size={14} className="animate-spin" /> Generating...</span> : !canGeneratePlan ? 'Past Week' : plan ? <span className="flex items-center gap-1.5"><Zap size={14} /> Regenerate</span> : <span className="flex items-center gap-1.5"><Sparkles size={14} /> Generate Week</span>}
-                </DrawablyButton>
-            </div>
+                {/* 3. How the plan was built (THIRD on right page) */}
+                <div className="journal-card p-4 md:p-5 paper-grain space-y-3">
+                    <div className="chapter-header mb-1">
+                        <span className="chapter-number">§ Blueprint</span>
+                        <span className="chapter-title">How the Plan Was Built</span>
+                    </div>
 
-            {/* Plan Explanation - How the algorithm works */}
-            {plan && (
-                <div className="journal-card">
-                    <button
-                        onClick={() => setShowExplanation(!showExplanation)}
-                        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-secondary/50 transition-colors"
-                    >
-                        <div className="flex items-center gap-2">
-                            <span className="text-lg"><Brain size={18} /></span>
-                            <span className="type-label text-foreground">How this plan was built</span>
-                        </div>
-                        <span className="type-label-sm text-muted-foreground">{showExplanation ? '▲ Hide' : '▼ Show'}</span>
-                    </button>
-                    {showExplanation && (
-                        <div className="px-4 pb-4 space-y-3 text-sm">
+                    {plan ? (
+                        <div className="space-y-3 text-xs leading-relaxed font-body">
                             {/* Summary */}
-                            <p className="text-foreground/80">{structuredExplanation?.summary || `This plan allocates ${plan.days?.length || 0} days with ${plan.days?.filter((d: any) => !d.isRestDay).length || 0} active blocks totaling ${plan.plannedHours ? Math.round(plan.plannedHours * 60) : 0} minutes of study time.`}</p>
+                            <p className="text-foreground/80 leading-relaxed">
+                                {structuredExplanation?.summary || `This plan allocates ${plan.days?.length || 0} days with ${plan.days?.filter((d: any) => !d.isRestDay).length || 0} active blocks totaling ${plan.plannedHours ? Math.round(plan.plannedHours * 60) : 0} minutes of study time.`}
+                            </p>
 
                             {/* Mid-Week Schedule Adjustment Notice */}
                             {structuredExplanation?.midWeekAdjustment?.isMidWeek && (
-                                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-xs space-y-1">
+                                <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/20 text-xs space-y-1">
                                     <div className="flex items-center gap-1.5 font-semibold text-primary">
-                                        <Calendar size={14} />
+                                        <Calendar size={13} />
                                         <span>Mid-Week Schedule ({structuredExplanation.midWeekAdjustment.generatedDay})</span>
                                     </div>
                                     <p className="text-foreground/80 leading-relaxed">
@@ -636,30 +1063,30 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                             {/* Time Budget */}
                             <div className="flex items-start gap-2">
-                                <span className="text-ochre mt-0.5"><Clock size={16} /></span>
+                                <span className="text-ochre mt-0.5"><Clock size={15} /></span>
                                 <div>
-                                    <span className="font-medium text-foreground">Time Budget:</span>
-                                    <span className="text-foreground/70 ml-1">{structuredExplanation?.timeBudget?.description || `${Math.round((plan.plannedHours || 0) * 60)} minutes planned across the week`}</span>
+                                    <span className="font-semibold text-foreground">Time Budget:</span>
+                                    <span className="text-foreground/75 ml-1">{structuredExplanation?.timeBudget?.description || `${Math.round((plan.plannedHours || 0) * 60)} minutes planned across the week`}</span>
                                 </div>
                             </div>
 
                             {/* Schedule Awareness */}
                             {structuredExplanation?.scheduleAwareness?.hasClasses && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-primary mt-0.5"><BookOpen size={16} /></span>
+                                    <span className="text-primary mt-0.5"><BookOpen size={15} /></span>
                                     <div>
-                                        <span className="font-medium text-foreground">Schedule:</span>
-                                        <span className="text-foreground/70 ml-1">{structuredExplanation.scheduleAwareness.description}</span>
+                                        <span className="font-semibold text-foreground">Schedule:</span>
+                                        <span className="text-foreground/75 ml-1">{structuredExplanation.scheduleAwareness.description}</span>
                                     </div>
                                 </div>
                             )}
 
                             {/* Task Priorities */}
                             <div className="flex items-start gap-2">
-                                <span className="text-primary mt-0.5"><Target size={16} /></span>
+                                <span className="text-primary mt-0.5"><Target size={15} /></span>
                                 <div>
-                                    <span className="font-medium text-foreground">Top Priority:</span>
-                                    <span className="text-foreground/70 ml-1">{structuredExplanation?.taskPriorities?.topGoal || 'Tasks distributed across goals'}</span>
+                                    <span className="font-semibold text-foreground">Top Priority:</span>
+                                    <span className="text-foreground/75 ml-1">{structuredExplanation?.taskPriorities?.topGoal || 'Tasks distributed across goals'}</span>
                                     {structuredExplanation?.taskPriorities?.reason && (
                                         <span className="text-foreground/50 ml-1">. {structuredExplanation.taskPriorities.reason}</span>
                                     )}
@@ -669,11 +1096,11 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Exam Boosts */}
                             {(structuredExplanation?.taskPriorities?.examBoosts?.length || 0) > 0 && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-destructive mt-0.5"><FileText size={16} /></span>
+                                    <span className="text-destructive mt-0.5"><FileText size={15} /></span>
                                     <div>
-                                        <span className="font-medium text-foreground">Exam Boosts:</span>
+                                        <span className="font-semibold text-foreground">Exam Boosts:</span>
                                         {structuredExplanation.taskPriorities.examBoosts.map((eb: any, i: number) => (
-                                            <span key={i} className="text-foreground/70 ml-1">
+                                            <span key={i} className="text-foreground/75 ml-1">
                                                 {eb.goal} (exam in {eb.daysUntil} day{eb.daysUntil !== 1 ? 's' : ''}, +{eb.boost} priority){i < structuredExplanation.taskPriorities.examBoosts.length - 1 ? ', ' : ''}
                                             </span>
                                         ))}
@@ -683,10 +1110,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
 
                             {/* Cognitive Balance */}
                             <div className="flex items-start gap-2">
-                                <span className="text-verdigris mt-0.5"><Scale size={16} /></span>
+                                <span className="text-verdigris mt-0.5"><Scale size={15} /></span>
                                 <div>
-                                    <span className="font-medium text-foreground">Balance:</span>
-                                    <span className="text-foreground/70 ml-1">{structuredExplanation?.cognitiveBalance?.description || 'Balanced work and rest days'}</span>
+                                    <span className="font-semibold text-foreground">Balance:</span>
+                                    <span className="text-foreground/75 ml-1">{structuredExplanation?.cognitiveBalance?.description || 'Balanced work and rest days'}</span>
                                     {(structuredExplanation?.cognitiveBalance?.recoveryDays?.length || 0) > 0 && (
                                         <span className="text-foreground/50 ml-1">Recovery: {structuredExplanation.cognitiveBalance.recoveryDays.join(', ')}</span>
                                     )}
@@ -696,10 +1123,10 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Energy Shift */}
                             {structuredExplanation?.energyShift && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-ochre mt-0.5"><Zap size={16} /></span>
+                                    <span className="text-ochre mt-0.5"><Zap size={15} /></span>
                                     <div>
-                                        <span className="font-medium text-foreground">Adjustment:</span>
-                                        <span className="text-foreground/70 ml-1">{structuredExplanation.energyShift}</span>
+                                        <span className="font-semibold text-foreground">Adjustment:</span>
+                                        <span className="text-foreground/75 ml-1">{structuredExplanation.energyShift}</span>
                                     </div>
                                 </div>
                             )}
@@ -707,425 +1134,26 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {/* Other Adjustments */}
                             {(structuredExplanation?.adjustments?.length || 0) > 0 && (
                                 <div className="flex items-start gap-2">
-                                    <span className="text-muted-foreground mt-0.5"><Settings size={16} /></span>
+                                    <span className="text-muted-foreground mt-0.5"><Settings size={15} /></span>
                                     <div>
-                                        <span className="font-medium text-foreground">Other Adjustments:</span>
+                                        <span className="font-semibold text-foreground">Other Adjustments:</span>
                                         {structuredExplanation.adjustments.map((adj: string, i: number) => (
                                             <p key={i} className="text-foreground/50 ml-1 text-xs">{adj}</p>
                                         ))}
                                     </div>
                                 </div>
                             )}
-
-                            <button
-                                onClick={() => setShowExplanation(false)}
-                                className="text-xs text-muted-foreground hover:text-foreground transition-colors mt-2"
-                            >
-                                Hide explanation
-                            </button>
                         </div>
-                    )}
-                </div>
-            )}
-
-            {/* Weekly Stats */}
-            {plan && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className="note-card note-sage">
-                        <div className="text-2xl mb-1"><Zap size={24} /></div>
-                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-sage-fg))' }}>{completionRate}%</p>
-                        <p className="text-xs" style={{ color: 'hsl(var(--note-sage-fg) / 0.7)' }}>Completion Rate</p>
-                    </div>
-                    <div className="note-card note-wheat">
-                        <div className="text-2xl mb-1"><CheckCircle size={24} /></div>
-                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{plan.days?.filter(b => b.isCompleted).length || 0}</p>
-                        <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Tasks Done</p>
-                    </div>
-                    <div className="note-card note-wheat">
-                        <div className="text-2xl mb-1"><Clock size={24} /></div>
-                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-wheat-fg))' }}>{Math.round(completedMinutes / 60)}h</p>
-                        <p className="text-xs" style={{ color: 'hsl(var(--note-wheat-fg) / 0.7)' }}>Time Spent</p>
-                    </div>
-                    <div className="note-card note-rose">
-                        <div className="text-2xl mb-1"><Target size={24} /></div>
-                        <p className="text-2xl font-bold" style={{ color: 'hsl(var(--note-rose-fg))' }}>{plan.plannedHours.toFixed(0)}h</p>
-                        <p className="text-xs" style={{ color: 'hsl(var(--note-rose-fg) / 0.7)' }}>Planned</p>
-                    </div>
-                </div>
-            )}
-
-            {/* Semester Progress - Goals with Deadlines */}
-            {goalsWithDeadlines.length > 0 && (
-                <div className="journal-card p-4">
-                    <h3 className="type-label text-foreground mb-3 flex items-center gap-2">
-                        <span className="text-lg"><BookOpen size={18} /></span>
-                        Semester Progress
-                    </h3>
-                    <div className="space-y-3">
-                        {goalsWithDeadlines.map(goal => {
-                            const deadlineDate = new Date(goal.deadline!)
-                            const now = new Date()
-                            const weeksUntilDeadline = Math.max(0, Math.ceil((deadlineDate.getTime() - now.getTime()) / (7 * 24 * 60 * 60 * 1000)))
-                            const estimatedWeeks = Math.ceil(goal.estimatedMinutes / (5 * 60)) // Assuming 5h/week study
-                            const progress = goal.totalSessionsCompleted > 0
-                                ? Math.min(100, Math.round((goal.totalSessionsCompleted * 25 / goal.estimatedMinutes) * 100)) // Assuming 25min per session
-                                : 0
-                            const isBehind = weeksUntilDeadline < estimatedWeeks * 0.5 && progress < 50
-
-                            return (
-                                <div key={goal.id} className="flex items-center gap-3">
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2">
-                                            <p className="text-sm font-medium text-foreground line-clamp-1" title={goal.name}>{goal.name}</p>
-                                            {isBehind && (
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-ochre/20 text-ochre font-medium">
-                                                    Behind
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="flex items-center gap-3 mt-1">
-                                            <span className="text-xs text-muted-foreground">
-                                                {weeksUntilDeadline}w left
-                                            </span>
-                                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                                                <div
-                                                    className={`h-full rounded-full transition-[width] ${isBehind ? 'bg-ochre' : 'bg-verdigris'}`}
-                                                    style={{ width: `${progress}%` }}
-                                                />
-                                            </div>
-                                            <span className="text-xs text-muted-foreground">
-                                                {progress}%
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            )
-                        })}
-                    </div>
-                </div>
-            )}
-
-            {/* No plan message */}
-            {!plan && (
-                <div className="text-center py-16 px-4 max-w-lg mx-auto">
-                    {!canGeneratePlan ? (
-                        <>
-                            <h3 className="type-title text-foreground mb-2">
-                                Past Week - No Plan
-                            </h3>
-                            <p className="type-caption text-muted-foreground mb-6 max-w-md mx-auto">
-                                No plan was generated for this week. You can only generate plans for current and future weeks.
-                            </p>
-                        </>
                     ) : (
-                        <>
-                            <h3 className="type-title text-foreground mb-2">
-                                No Plan for This Week
-                            </h3>
-                            <p className="type-caption text-muted-foreground mb-6 max-w-md mx-auto">
-                                Answer 3 quick questions and let the planner create your personalized week.
-                            </p>
-                            <DrawablyButton
-                                variant="solid"
-                                onClick={() => setShowWizard(true)}
-                                className="px-5 py-2.5 text-sm font-semibold cursor-pointer"
-                            >
-                                <span className="flex items-center gap-2">
-                                    <Sparkles size={16} /> Create My Week
-                                </span>
-                            </DrawablyButton>
-                        </>
+                        <p className="text-xs text-muted-foreground/80 italic font-body">
+                            The planner algorithm distributes tasks across your available time, accounting for class schedules, task priorities, and cognitive balance.
+                        </p>
                     )}
                 </div>
-            )}
 
-            {/* Weekly Grid */}
-            {plan && (
-                <DndContext
-                    id="weekly-planner-dnd"
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragStart={handleDragStart}
-                    onDragOver={handleDragOver}
-                    onDragEnd={handleDragEnd}
-                >
-
-                    <div className="space-y-2">
-                        {DAYS_OF_WEEK.map(day => {
-                            const blocks = blocksByDay[day]
-                            const isToday = day === todayName
-                            const isDropTarget = overDay === day && activeId !== null
-                            const dayMinutes = blocks.reduce((sum, b) => sum + b.plannedMinutes, 0)
-                            const dayCompleted = blocks.filter(b => b.isCompleted).length
-
-                            // Cognitive load scoring
-                            const COGNITIVE_LOAD_MAP: Record<string, number> = {
-                                'LIGHT': 2,
-                                'MEDIUM': 5,
-                                'HEAVY': 8
-                            }
-                            const cognitiveLoadSum = blocks.reduce((sum, b) => {
-                                if (b.blockType === 'RECOVERY' || b.goal?.isBuffer) return sum
-                                return sum + (COGNITIVE_LOAD_MAP[b.goal?.cognitiveLoad] || 5)
-                            }, 0)
-
-                            // Dynamic capacity calibration based on historical weekday completion rates
-                            const dayRate = performance?.weekdayCompletionRates?.[day]
-                            const isFailingDay = dayRate != null && dayRate < 0.45
-                            const maxCognitiveLoad = isFailingDay ? 13 : 20 // 65% of 20 is 13
-                            const loadPercentage = Math.min(100, Math.round((cognitiveLoadSum / maxCognitiveLoad) * 100))
-
-                            // HSL tailored colors for wabi-sabi aesthetics
-                            let barometerColor = 'bg-[var(--barometer-light)]'
-                            let textLoadColor = 'text-[var(--barometer-light-text)]'
-                            let loadLabel = 'Balanced'
-                            if (cognitiveLoadSum > maxCognitiveLoad) {
-                                barometerColor = 'bg-[var(--barometer-overload)]'
-                                textLoadColor = 'text-[var(--barometer-overload-text)]'
-                                loadLabel = 'Overloaded'
-                            } else if (cognitiveLoadSum >= Math.round(maxCognitiveLoad * 0.75)) {
-                                barometerColor = 'bg-[var(--barometer-heavy)]'
-                                textLoadColor = 'text-[var(--barometer-heavy-text)]'
-                                loadLabel = 'Heavy'
-                            } else if (cognitiveLoadSum >= Math.round(maxCognitiveLoad * 0.4)) {
-                                barometerColor = 'bg-[var(--barometer-moderate)]'
-                                textLoadColor = 'text-[var(--barometer-moderate-text)]'
-                                loadLabel = 'Moderate'
-                            } else {
-                                barometerColor = 'bg-[var(--barometer-light)]'
-                                textLoadColor = 'text-[var(--barometer-light-text)]'
-                                loadLabel = 'Light'
-                            }
-
-                            const hasBufferBlock = blocks.some(b => b.goal?.isBuffer)
-
-                            return (
-                                <div
-                                    key={day}
-                                    className={`flex items-start gap-3 p-3 rounded-xl border transition-[colors,shadow] ${isToday
-                                            ? 'bg-primary/5 border-primary/40 ring-1 ring-primary/20'
-                                            : isDropTarget
-                                                ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/10'
-                                                : `bg-secondary/20 border-border/50 hover:border-border`
-                                        }`}
-                                >
-                                    {/* Day Header — left side */}
-                                    <div className="w-16 shrink-0 text-center">
-                                        <button
-                                            onClick={() => {
-                                                const dayIndex = DAYS_OF_WEEK.indexOf(day)
-                                                const d = new Date(currentWeekStart)
-                                                d.setDate(d.getDate() + dayIndex)
-                                                const dateStr = d.toISOString().split('T')[0]
-                                                setSelectedDayDetail(selectedDayDetail === dateStr ? null : dateStr)
-                                            }}
-                                            className={`font-bold text-sm ${isToday ? 'text-primary' : 'text-foreground'} hover:underline`}
-                                        >
-                                            {day.slice(0, 3)}
-                                        </button>
-                                        {isToday && (
-                                            <span className="block text-[10px] bg-primary text-primary-foreground px-1 py-0.5 rounded mt-0.5">
-                                                Today
-                                            </span>
-                                        )}
-                                        {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) && (
-                                            <span className="block text-[9px] text-muted-foreground/60 uppercase tracking-wider mt-0.5">
-                                                Past
-                                            </span>
-                                        )}
-                                        <span className="block text-xs text-muted-foreground mt-1">
-                                            {Math.round(dayMinutes / 60)}h
-                                        </span>
-                                        {blocks.length > 0 && (
-                                            <div className="relative group/baro mt-1.5 inline-block">
-                                                <div className="w-2 h-5 rounded-full bg-[var(--barometer-bg)] border border-[var(--barometer-border)] relative overflow-hidden cursor-help mx-auto shadow-xs">
-                                                    <div
-                                                        className={`absolute bottom-0 left-0 right-0 rounded-b-full transition-[height] duration-700 ${barometerColor}`}
-                                                        style={{ height: `${loadPercentage}%` }}
-                                                    />
-                                                </div>
-                                                <div className="absolute left-full top-0 z-50 hidden group-hover/baro:block w-48 p-2.5 bg-[var(--tooltip-bg)] text-[var(--tooltip-fg)] border border-[var(--tooltip-border)] rounded-lg shadow-modal font-display text-xs leading-relaxed ml-2">
-                                                    <div className="font-bold mb-1">Cognitive Load</div>
-                                                    <div className="flex justify-between"><span>Load:</span><span className="font-mono">{cognitiveLoadSum} pts</span></div>
-                                                    <div className="flex justify-between"><span>Capacity:</span><span className="font-mono">{maxCognitiveLoad} pts</span></div>
-                                                    <div className={`mt-1 font-medium ${textLoadColor}`}>{loadLabel}</div>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Day Blocks — right side, horizontal flow */}
-                                    <div className="flex-1 min-w-0">
-                                        {/* Progress bar */}
-                                        {blocks.length > 0 && (
-                                            <div className="mb-2">
-                                                <div className="h-1 bg-muted rounded-full overflow-hidden">
-                                                    <div
-                                                        className={`h-full rounded-full transition-[width] duration-500 ${
-                                                            dayCompleted === blocks.length
-                                                                ? 'bg-verdigris'
-                                                                : dayCompleted > 0
-                                                                    ? 'bg-primary'
-                                                                    : 'bg-muted-foreground/30'
-                                                        }`}
-                                                        style={{ width: `${(dayCompleted / blocks.length) * 100}%` }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Fixed schedule blocks */}
-                                        {scheduleByDay[day]?.length > 0 && (
-                                            <div className="flex flex-wrap gap-1.5 mb-1.5">
-                                                {scheduleByDay[day].map(item => (
-                                                    <div
-                                                        key={`fixed-${item.id}`}
-                                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs bg-muted/50 border border-dashed border-muted-foreground/30 opacity-70"
-                                                        title={`${item.startTime} - ${item.endTime} (Fixed)`}
-                                                    >
-                                                        <span className="text-muted-foreground" aria-hidden="true"><Lock size={10} /></span>
-                                                        <span className="font-medium text-muted-foreground">{item.title}</span>
-                                                        <span className="text-muted-foreground/60">{item.startTime}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-
-                                        {/* Regular blocks — horizontal flow */}
-                                        <SortableContext
-                                            items={blocks.map(b => b.id)}
-                                            strategy={verticalListSortingStrategy}
-                                        >
-                                            <div className="flex flex-wrap gap-1.5 min-h-[32px]">
-                                                {blocks.length === 0 && scheduleByDay[day]?.length === 0 ? (
-                                                    <div className="text-xs py-1">
-                                                        {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) ? (
-                                                            <span className="text-muted-foreground/60 italic">Elapsed (0 tasks)</span>
-                                                        ) : (
-                                                            <span className="text-verdigris">Rest day</span>
-                                                        )}
-                                                    </div>
-                                                ) : blocks.length === 0 ? (
-                                                    <div className="text-xs py-1">
-                                                        {structuredExplanation?.midWeekAdjustment?.pastDays?.includes(day) ? (
-                                                            <span className="text-muted-foreground/60 italic">Elapsed (0 tasks)</span>
-                                                        ) : (
-                                                            <span className="text-muted-foreground">No tasks</span>
-                                                        )}
-                                                    </div>
-                                                ) : (
-                                                    blocks.map(block => (
-                                                        <div
-                                                            key={block.id}
-                                                            onMouseEnter={() => setHoveredBlock(block.id)}
-                                                            onMouseLeave={() => setHoveredBlock(null)}
-                                                        >
-                                                            <SortableBlock
-                                                                block={block}
-                                                                hoveredBlock={hoveredBlock}
-                                                                markingComplete={markingComplete}
-                                                                onComplete={openTimePrompt}
-                                                                onSkip={(id) => setSkippingBlock(id)}
-                                                            />
-                                                        </div>
-                                                    ))
-                                                )}
-                                            </div>
-                                        </SortableContext>
-
-                                        {/* Completion status */}
-                                        {blocks.length > 0 && (
-                                            <div className="mt-1.5">
-                                                <span className={`type-label-sm ${
-                                                    dayCompleted === blocks.length
-                                                        ? 'text-verdigris'
-                                                        : 'text-muted-foreground'
-                                                }`}>
-                                                    {dayCompleted === blocks.length
-                                                        ? <span className="flex items-center gap-1"><Trophy size={12} /> All done!</span>
-                                                        : `${dayCompleted}/${blocks.length} completed`
-                                                    }
-                                                </span>
-                                            </div>
-                                        )}
-
-                                        {/* Day Detail Panel — mood + focus sessions */}
-                                        {selectedDayDetail === (() => {
-                                            const dayIndex = DAYS_OF_WEEK.indexOf(day)
-                                            const d = new Date(currentWeekStart)
-                                            d.setDate(d.getDate() + dayIndex)
-                                            return d.toISOString().split('T')[0]
-                                        })() && (
-                                            <div className="mt-2 pt-2 border-t border-border/30 space-y-2">
-                                                {/* Mood for this day */}
-                                                {dayMoods[selectedDayDetail]?.length > 0 ? (
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-xs text-muted-foreground">Mood:</span>
-                                                        <span className="text-sm">
-                                                             {dayMoods[selectedDayDetail][0].mood === 5 ? 'Great' :
-                                                              dayMoods[selectedDayDetail][0].mood === 4 ? 'Good' :
-                                                              dayMoods[selectedDayDetail][0].mood === 3 ? 'Okay' :
-                                                              dayMoods[selectedDayDetail][0].mood === 2 ? 'Bad' : 'Terrible'}
-                                                        </span>
-                                                        <span className="text-xs text-muted-foreground">
-                                                            {dayMoods[selectedDayDetail][0].timeOfDay}
-                                                        </span>
-                                                    </div>
-                                                ) : (
-                                                    <div className="text-xs text-muted-foreground italic">No mood logged</div>
-                                                )}
-
-                                                {/* Focus sessions for this day */}
-                                                {dayFocusSessions[selectedDayDetail]?.length > 0 && (
-                                                    <div>
-                                                        <span className="text-xs text-muted-foreground block mb-1">
-                                                            Focus sessions ({dayFocusSessions[selectedDayDetail].length})
-                                                        </span>
-                                                        <div className="space-y-0.5">
-                                                            {dayFocusSessions[selectedDayDetail].map((session: any) => (
-                                                                <div key={session.id} className="flex items-center gap-1.5 text-xs text-foreground">
-                                                                    <span className="text-verdigris"><Clock size={10} /></span>
-                                                                    <span>{session.durationMinutes}min</span>
-                                                                    {session.tag && (
-                                                                        <span className="text-muted-foreground">, {session.tag}</span>
-                                                                    )}
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* Empty state */}
-                                                {!dayMoods[selectedDayDetail]?.length && !dayFocusSessions[selectedDayDetail]?.length && (
-                                                    <div className="text-xs text-muted-foreground italic text-center py-1">
-                                                        No activity logged
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )
-                        })}
-                    </div>
-                    <DragOverlay>
-                        {activeBlock ? (
-                            <div className="p-2 rounded-lg text-sm bg-primary/20 border border-primary/40 shadow-hover opacity-90 cursor-grabbing">
-                                <div className="flex items-center gap-1">
-                                    <span className="text-xs" aria-hidden="true">⋮⋮</span>
-                                    <p className="font-medium truncate text-xs">{activeBlock.goal?.name || 'Task'}</p>
-                                    <span className="text-muted-foreground text-xs">{activeBlock.plannedMinutes}m</span>
-                                </div>
-                            </div>
-                        ) : null}
-                    </DragOverlay>
-                </DndContext>
-            )}
-
-            {/* Velocity Insights — per-goal breakdown (below days) */}
-            {plan && (
-                <VelocityInsights />
-            )}
+                {/* 4. Smart Rescheduler */}
+                {plan && <SmartRescheduler weeklyPlanId={plan.id} onReschedule={fetchPlan} />}
+            </div>
 
             {/* Time Prompt Modal */}
             {completingBlock && (
@@ -1142,7 +1170,6 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                             {(() => {
                                 const block = plan?.days?.find(b => b.id === completingBlock)
                                 const planned = block?.plannedMinutes || 25
-                                // Show planned time first, then standard options (deduplicated)
                                 const options = [planned, 25, 50, 75].filter((v, i, a) => a.indexOf(v) === i)
                                 return options.map(mins => (
                                     <DrawablyButton
@@ -1271,6 +1298,25 @@ export default function WeeklyPlanner({ initialPlan, weekStart }: WeeklyPlannerP
                                 </div>
                             </div>
                         )}
+                    </div>
+                </div>
+            )}
+
+            {/* Planning Wizard Overlay */}
+            {showWizard && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/50 backdrop-blur-sm animate-fade-in"
+                    onClick={() => setShowWizard(false)}
+                >
+                    <div
+                        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <PlanningWizard
+                            onGenerate={generatePlan}
+                            onCancel={() => setShowWizard(false)}
+                            isGenerating={isGenerating}
+                        />
                     </div>
                 </div>
             )}

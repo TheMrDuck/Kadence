@@ -51,19 +51,19 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
          new Date(currentWeekStart.getTime() + 7 * 24 * 60 * 60 * 1000) > new Date())
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2 sm:gap-3 w-full">
             <DrawablyButton
                 variant="outline"
                 tone="neutral"
                 onClick={goToPreviousWeek}
-                className="text-xs px-3 py-1 cursor-pointer"
+                className="text-xs px-3 py-1 cursor-pointer shrink-0"
                 title="Previous week"
             >
                 ← Prev
             </DrawablyButton>
 
-            <div className="text-center min-w-[140px]">
-                <span className="text-sm font-medium font-serif italic text-foreground">
+            <div className="text-center min-w-[150px]">
+                <span className="text-sm font-semibold font-serif italic text-foreground block">
                     Week {weekNumber}, {year}
                 </span>
                 <p className="text-xs text-muted-foreground/75 mt-0.5">
@@ -75,7 +75,7 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
                 variant="outline"
                 tone="neutral"
                 onClick={goToNextWeek}
-                className="text-xs px-3 py-1 cursor-pointer"
+                className="text-xs px-3 py-1 cursor-pointer shrink-0"
                 title="Next week"
             >
                 Next →
@@ -85,7 +85,7 @@ export default function WeekNavigation({ currentWeekStart, weekNumber, year }: W
                 <DrawablyButton
                     variant="solid"
                     onClick={goToCurrentWeek}
-                    className="text-xs px-2.5 py-1 ml-1 cursor-pointer"
+                    className="text-xs px-2.5 py-1 ml-1 cursor-pointer shrink-0"
                     title="Go to current week"
                 >
                     Today

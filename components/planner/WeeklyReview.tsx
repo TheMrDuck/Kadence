@@ -56,6 +56,7 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
     const [stats, setStats] = useState<WeeklyStats | null>(null)
     const [weekTotals, setWeekTotals] = useState<WeekTotals | null>(null)
     const [loading, setLoading] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
     const [reflection, setReflection] = useState({
         wentWell: '',
         couldImprove: '',
@@ -63,8 +64,25 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
     })
     const modalRef = useRef<HTMLDivElement>(null)
 
+    // Load existing reflection on mount
+    useEffect(() => {
+        if (!weekStart) return
+        fetch(`/api/weekly-reflections?week=${weekStart}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    setReflection({
+                        wentWell: data.data?.wentWell || '',
+                        couldImprove: data.data?.improve || '',
+                        nextWeekFocus: data.data?.focusNext || '',
+                    })
+                }
+            })
+            .catch(() => {})
+    }, [weekStart])
+
     const fetchStats = useCallback(async () => {
-        if (!weeklyPlanId || !weekStart) return
+        if (!weekStart) return
         setLoading(true)
         try {
             // Phase 6: server-side calendar window (from/to) — no client-side
@@ -152,24 +170,11 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
         } finally {
             setLoading(false)
         }
-    }, [weeklyPlanId, weekStart])
+    }, [weekStart])
 
     useEffect(() => {
         if (isOpen && weekStart) {
             fetchStats()
-            // Load existing reflection from DB (strict YYYY-MM-DD contract)
-            fetch(`/api/weekly-reflections?week=${weekStart}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        setReflection({
-                            wentWell: data.data?.wentWell || '',
-                            couldImprove: data.data?.improve || '',
-                            nextWeekFocus: data.data?.focusNext || '',
-                        })
-                    }
-                })
-                .catch(() => {})
         }
     }, [isOpen, weekStart, fetchStats])
 
@@ -193,6 +198,7 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
 
     const handleSaveReflection = async () => {
         if (!weekStart) return
+        setIsSaving(true)
         try {
             const response = await fetch('/api/weekly-reflections', {
                 method: 'POST',
@@ -206,7 +212,7 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
             })
             if (response.ok) {
                 toast.success('Reflection saved')
-                setIsOpen(false)
+                if (isOpen) setIsOpen(false)
             } else {
                 const errorData = await response.json().catch(() => null)
                 toast.error(errorData?.error || 'Failed to save reflection')
@@ -214,24 +220,81 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
         } catch (error) {
             console.error('Error saving reflection:', error)
             toast.error('Failed to save reflection')
+        } finally {
+            setIsSaving(false)
         }
     }
 
-    if (!weeklyPlanId || !weekStart) return null
+    if (!weekStart) return null
 
     const completionRate = stats ? Math.round((stats.completedBlocks / stats.totalBlocks) * 100) : 0
     const focusHours = weekTotals ? (weekTotals.focusMinutes / 60).toFixed(1) : '0.0'
 
     return (
-        <>
-            {/* Review Button */}
-            <DrawablyButton
-                onClick={() => setIsOpen(true)}
-                variant="outline" tone="neutral"
+        <div className="space-y-4">
+            {/* Inline Reflection Prompts on Right Page */}
+            <div className="space-y-3 font-body">
+                <div>
+                    <label htmlFor="went-well-inline" className="text-xs font-medium text-foreground/85 block mb-1">
+                        What went well this week?
+                    </label>
+                    <textarea
+                        id="went-well-inline"
+                        value={reflection.wentWell}
+                        onChange={e => setReflection(prev => ({ ...prev, wentWell: e.target.value }))}
+                        className="w-full bg-background/70 border border-border/70 rounded-lg p-2.5 text-foreground text-xs leading-relaxed resize-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                        rows={2}
+                        placeholder="Celebrate your wins, habits kept, or milestones reached..."
+                    />
+                </div>
+                <div>
+                    <label htmlFor="could-improve-inline" className="text-xs font-medium text-foreground/85 block mb-1">
+                        What could be improved?
+                    </label>
+                    <textarea
+                        id="could-improve-inline"
+                        value={reflection.couldImprove}
+                        onChange={e => setReflection(prev => ({ ...prev, couldImprove: e.target.value }))}
+                        className="w-full bg-background/70 border border-border/70 rounded-lg p-2.5 text-foreground text-xs leading-relaxed resize-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                        rows={2}
+                        placeholder="Observations, distractions to avoid, or adjustments needed..."
+                    />
+                </div>
+                <div>
+                    <label htmlFor="next-week-focus-inline" className="text-xs font-medium text-foreground/85 block mb-1">
+                        Focus for next week?
+                    </label>
+                    <textarea
+                        id="next-week-focus-inline"
+                        value={reflection.nextWeekFocus}
+                        onChange={e => setReflection(prev => ({ ...prev, nextWeekFocus: e.target.value }))}
+                        className="w-full bg-background/70 border border-border/70 rounded-lg p-2.5 text-foreground text-xs leading-relaxed resize-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                        rows={2}
+                        placeholder="The single most important objective to prioritize next week..."
+                    />
+                </div>
 
-            >
-                <span className="flex items-center gap-2"><FileText size={16} /> Weekly Review</span>
-            </DrawablyButton>
+                <div className="flex items-center justify-between pt-1">
+                    <DrawablyButton
+                        onClick={() => setIsOpen(true)}
+                        variant="outline"
+                        tone="neutral"
+                        className="text-xs px-2.5 py-1 cursor-pointer"
+                        title="View comprehensive weekly stats, goal breakdown, and missed sessions"
+                    >
+                        <span className="flex items-center gap-1.5"><BarChart size={13} /> Full Stats & Breakdown</span>
+                    </DrawablyButton>
+
+                    <DrawablyButton
+                        onClick={handleSaveReflection}
+                        variant="solid"
+                        disabled={isSaving}
+                        className="text-xs px-3.5 py-1 font-medium cursor-pointer"
+                    >
+                        {isSaving ? 'Saving...' : 'Save Reflection'}
+                    </DrawablyButton>
+                </div>
+            </div>
 
             {/* Modal */}
             {isOpen && (
@@ -255,7 +318,6 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                             <DrawablyButton
                                 onClick={() => setIsOpen(false)}
                                 variant="outline" tone="neutral"
-
                                 aria-label="Close"
                             >
                                 <X size={18} />
@@ -347,7 +409,7 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                                     </div>
                                 )}
 
-                                {/* Reflection Prompts */}
+                                {/* Reflection Prompts in Modal */}
                                 <div className="border-t border-border pt-6">
                                     <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
                                          <span className="flex items-center gap-2"><MessageSquare size={16} /> Reflect</span>
@@ -400,15 +462,15 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                                     <DrawablyButton
                                         onClick={() => setIsOpen(false)}
                                         variant="outline" tone="neutral"
-
                                     >
                                         Cancel
                                     </DrawablyButton>
                                     <DrawablyButton
                                         onClick={handleSaveReflection}
                                         variant="solid"
+                                        disabled={isSaving}
                                     >
-                                        Save Reflection
+                                        {isSaving ? 'Saving...' : 'Save Reflection'}
                                     </DrawablyButton>
                                 </div>
                             </div>
@@ -420,6 +482,6 @@ export default function WeeklyReview({ weeklyPlanId, weekStart }: WeeklyReviewPr
                     </div>
                 </div>
             )}
-        </>
+        </div>
     )
 }
