@@ -3088,6 +3088,30 @@ select:-webkit-autofill {
   font-family: inherit !important;
 }
 
+/* Use Drawably's SVG pen stroke as the shared card outline. */
+.drawably-card {
+  --drawably-stroke: hsl(var(--foreground) / 0.32);
+  --drawably-ink: hsl(var(--foreground) / 0.32);
+}
+
+.drawably-card.drawably-host {
+  border-color: transparent !important;
+}
+
+/* Dashboard sections already space their heading and content internally. */
+[data-section-id].drawably-card.drawably-host {
+  padding: 0;
+}
+
+.drawably-card .drawably-outline {
+  stroke: hsl(var(--foreground) / 0.34);
+  transition: stroke 180ms ease;
+}
+
+.drawably-card:hover .drawably-outline {
+  stroke: hsl(var(--primary) / 0.72);
+}
+
 /* Drawably Toggle — explicit high contrast in dark and light themes */
 .drawably-toggle .drawably-outline {
   stroke: hsl(38 45% 65%) !important;

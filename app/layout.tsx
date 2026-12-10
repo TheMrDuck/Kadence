@@ -20,6 +20,7 @@ import ThemeInitializer from '@/components/ThemeInitializer'
 import FocusTimerWrapper from '@/components/FocusTimerWrapper'
 import { FocusTimerProvider } from '@/hooks/useFocusTimer'
 import CookieConsent from '@/components/CookieConsent'
+import DrawablySurfaceEnhancer from '@/components/DrawablySurfaceEnhancer'
 
 /* ── V2 Font Stack — Field Notes Visual Language ── */
 const caveat = Caveat({
@@ -145,6 +146,7 @@ export default function RootLayout({
                         <FocusTimerWrapper />
                         <OnboardingFlow />
                         <ThemeInitializer />
+                        <DrawablySurfaceEnhancer />
                         <ServiceWorkerRegistration />
                         <Toaster
                             position="top-center"
