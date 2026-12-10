@@ -8,9 +8,27 @@ export interface ChangelogEntry {
     }[]
 }
 
-export const CURRENT_VERSION = '1.21.0'
+export const CURRENT_VERSION = '1.23.0'
 
 export const changelog: ChangelogEntry[] = [
+    {
+        version: '1.23.0',
+        date: '2026-12-10',
+        title: 'Living Notebook & Resilient Sign-in',
+        changes: [
+            { type: 'added', description: 'The daily planner now uses a two-page journal spread with movable sections and hand-drawn Drawably card outlines' },
+            { type: 'changed', description: 'The weekly planner places schedules, reflections, and planning methodology across the notebook spread' },
+            { type: 'fixed', description: 'Sign-in and other rate-limited routes fall back to process-local throttling when Upstash is unavailable' },
+        ],
+    },
+    {
+        version: '1.22.0',
+        date: '2026-10-19',
+        title: 'SVG Logo Suite & Cadence Arc Brand Identity',
+        changes: [
+            { type: 'added', description: 'Introduced the SVG logo suite and Cadence Arc brand identity' },
+        ],
+    },
     {
         version: '1.21.0',
         date: '2026-10-11',

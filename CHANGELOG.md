@@ -2,6 +2,20 @@
 
 All notable changes to Kadence will be documented in this file.
 
+## [1.23.0] - 2026-12-10
+
+### Added
+- The daily planner now uses a two-page journal spread with movable sections and shared Drawably pen-stroke card outlines.
+- The weekly planner adds a clearer schedule, reflections, and planning-methodology layout across the notebook spread.
+
+### Fixed
+- Sign-in and other rate-limited routes continue with process-local throttling when Upstash is unreachable, instead of failing with an internal error.
+
+## [1.22.0] - 2026-10-19
+
+### Added
+- Introduced the SVG logo suite and Cadence Arc brand identity.
+
 ## [1.21.0] - 2026-10-11
 
 ### Added
