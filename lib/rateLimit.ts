@@ -46,6 +46,63 @@ const memLimiter = new LRUCache<string, number[]>({
     ttl: 1000 * 60 * 30,
 })
 
+// Keep auth and other rate-limited routes available during a Redis outage.
+// The fallback is process-local, so it is less strict across serverless instances.
+const UPSTASH_RETRY_DELAY_MS = 30_000
+const UPSTASH_WARNING_INTERVAL_MS = 60_000
+let upstashRetryAfter = 0
+let lastUpstashWarningAt = 0
+
+function reportUpstashFailure(error: unknown): void {
+    const now = Date.now()
+    upstashRetryAfter = now + UPSTASH_RETRY_DELAY_MS
+
+    if (now - lastUpstashWarningAt < UPSTASH_WARNING_INTERVAL_MS) return
+    lastUpstashWarningAt = now
+
+    const causeCode = (error as { cause?: { code?: unknown } } | null)?.cause?.code
+    const detail = causeCode === 'ENOTFOUND' ? ' (DNS lookup failed)' : ''
+    console.warn(`[RateLimit] Upstash unavailable${detail}; using process-local limits temporarily.`)
+}
+
+function checkInMemoryLimit(key: string, maxAttempts: number, windowMs: number): boolean {
+    const now = Date.now()
+    const attempts = memLimiter.get(key) || []
+    const recentAttempts = attempts.filter((time) => now - time < windowMs)
+
+    if (recentAttempts.length >= maxAttempts) {
+        return false
+    }
+
+    recentAttempts.push(now)
+    memLimiter.set(key, recentAttempts)
+    return true
+}
+
+function getInMemoryRateLimitInfo(
+    key: string,
+    maxAttempts: number,
+    windowMs: number
+): { remaining: number; retryAfter: number; headers: Record<string, string> } {
+    const now = Date.now()
+    const attempts = memLimiter.get(key) || []
+    const recentAttempts = attempts.filter((time) => now - time < windowMs)
+    const remaining = Math.max(0, maxAttempts - recentAttempts.length)
+    const oldestAttempt = recentAttempts[0]
+    const retryAfter = oldestAttempt ? Math.ceil((oldestAttempt + windowMs - now) / 1000) : 0
+
+    return {
+        remaining,
+        retryAfter,
+        headers: {
+            'X-RateLimit-Limit': maxAttempts.toString(),
+            'X-RateLimit-Remaining': remaining.toString(),
+            'X-RateLimit-Reset': (now + retryAfter * 1000).toString(),
+            ...(remaining === 0 && { 'Retry-After': retryAfter.toString() }),
+        },
+    }
+}
+
 // DDoS protection: Track requests by IP in sliding windows
 const ipRequestCounts = new LRUCache<string, number[]>({
     max: 10000,
@@ -69,23 +126,18 @@ export async function checkRateLimit(
 ): Promise<boolean> {
     // Use Upstash if available
     const limiter = getUpstashLimiter(maxAttempts, windowMs)
-    if (limiter) {
-        const { success } = await limiter.limit(key)
-        return success
+    if (limiter && Date.now() >= upstashRetryAfter) {
+        try {
+            const { success } = await limiter.limit(key)
+            upstashRetryAfter = 0
+            return success
+        } catch (error) {
+            reportUpstashFailure(error)
+        }
     }
 
-    // Fallback: in-memory
-    const now = Date.now()
-    const attempts = memLimiter.get(key) || []
-    const recentAttempts = attempts.filter((time) => now - time < windowMs)
-
-    if (recentAttempts.length >= maxAttempts) {
-        return false
-    }
-
-    recentAttempts.push(now)
-    memLimiter.set(key, recentAttempts)
-    return true
+    // Fallback: process-local in-memory limits
+    return checkInMemoryLimit(key, maxAttempts, windowMs)
 }
 
 /**
@@ -102,39 +154,28 @@ export async function getRateLimitInfo(
 }> {
     // Use Upstash if available
     const limiter = getUpstashLimiter(maxAttempts, windowMs)
-    if (limiter) {
-        const { success, limit, remaining, reset } = await limiter.limit(key)
-        const retryAfter = success ? 0 : Math.ceil((reset - Date.now()) / 1000)
-        return {
-            remaining,
-            retryAfter,
-            headers: {
-                'X-RateLimit-Limit': limit.toString(),
-                'X-RateLimit-Remaining': remaining.toString(),
-                'X-RateLimit-Reset': reset.toString(),
-                ...(!success && { 'Retry-After': retryAfter.toString() }),
-            },
+    if (limiter && Date.now() >= upstashRetryAfter) {
+        try {
+            const { success, limit, remaining, reset } = await limiter.limit(key)
+            upstashRetryAfter = 0
+            const retryAfter = success ? 0 : Math.ceil((reset - Date.now()) / 1000)
+            return {
+                remaining,
+                retryAfter,
+                headers: {
+                    'X-RateLimit-Limit': limit.toString(),
+                    'X-RateLimit-Remaining': remaining.toString(),
+                    'X-RateLimit-Reset': reset.toString(),
+                    ...(!success && { 'Retry-After': retryAfter.toString() }),
+                },
+            }
+        } catch (error) {
+            reportUpstashFailure(error)
         }
     }
 
-    // Fallback: in-memory
-    const now = Date.now()
-    const attempts = memLimiter.get(key) || []
-    const recentAttempts = attempts.filter((time) => now - time < windowMs)
-    const remaining = Math.max(0, maxAttempts - recentAttempts.length)
-    const oldestAttempt = recentAttempts[0]
-    const retryAfter = oldestAttempt ? Math.ceil((oldestAttempt + windowMs - now) / 1000) : 0
-
-    return {
-        remaining,
-        retryAfter,
-        headers: {
-            'X-RateLimit-Limit': maxAttempts.toString(),
-            'X-RateLimit-Remaining': remaining.toString(),
-            'X-RateLimit-Reset': (now + retryAfter * 1000).toString(),
-            ...(remaining === 0 && { 'Retry-After': retryAfter.toString() }),
-        },
-    }
+    // Fallback: process-local in-memory limits
+    return getInMemoryRateLimitInfo(key, maxAttempts, windowMs)
 }
 
 /**
