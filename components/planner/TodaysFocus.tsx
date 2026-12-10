@@ -343,7 +343,7 @@ export default function TodaysFocus({ initialBlocks, scheduleItems = [] }: Today
                     <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground/75 uppercase tracking-wider px-1">
                         <span className="flex items-center gap-1.5 font-medium text-foreground/80">
                             <Clock size={12} className="text-primary" />
-                            <span>Today's Commitments & Lectures</span>
+                            <span>Today&apos;s Commitments & Lectures</span>
                         </span>
                         <div className="flex items-center gap-2">
                             <span>{todaySchedule.length} anchor{todaySchedule.length !== 1 ? 's' : ''}</span>
